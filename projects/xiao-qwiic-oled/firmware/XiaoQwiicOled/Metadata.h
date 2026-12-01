@@ -5,8 +5,8 @@
 
 namespace xiao_qwiic {
 
-constexpr const char* version = "0.1.0";
-constexpr const char* buildId = "xiao-qwiic-oled-0.1.0";
+constexpr const char* version = "0.2.0";
+constexpr const char* buildId = "xiao-qwiic-oled-0.2.0";
 constexpr const char* created = "2026-12-01";
 constexpr const char* board = "xiao-esp32s3-qwiic-sh1106";
 constexpr const char* batteryText = "BAT --";
@@ -16,7 +16,8 @@ constexpr const char* controllerStatus = "SH1106 configured, not detected";
 constexpr uint8_t kSdaPin = 5;
 constexpr uint8_t kSclPin = 6;
 constexpr uint32_t kProbeClockHz = 100000;
-constexpr uint32_t kTransferClockHz = 100000;
+// Adafruit SH1106G uses 400 kHz for frame writes; discovery/gamepad remain 100 kHz.
+constexpr uint32_t kTransferClockHz = 400000;
 constexpr uint16_t kI2cTimeoutMs = 20;
 
 constexpr int kWidth = 128;

@@ -16,7 +16,7 @@ includes = [
 ]
 cxx = os.environ.get('CXX', 'g++')
 with tempfile.TemporaryDirectory(prefix='xiao-qwiic-tests-') as tmp:
-  for test_name in ['mux_discovery_test', 'scene_overlay_test']:
+  for test_name in ['mux_discovery_test', 'gamepad_seesaw_test', 'scene_overlay_test']:
     exe = Path(tmp) / test_name
     subprocess.run(
         [

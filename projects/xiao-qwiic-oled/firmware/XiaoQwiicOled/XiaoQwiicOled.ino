@@ -4,6 +4,7 @@
 #include "I2cMuxOled.h"
 #include "Metadata.h"
 #include "Scene.h"
+#include "SeesawGamepad.h"
 #include "SerialControl.h"
 #include "Telemetry.h"
 
@@ -40,22 +41,32 @@ struct WireI2cBus final : public I2cBus {
     return Wire.endTransmission(true) == 0;
   }
 
+  bool read(uint8_t addr, uint8_t* data, size_t len) override {
+    if (len == 0) return true;
+    if (!data) return false;
+    if (Wire.requestFrom(addr, len, true) != len) return false;
+    return Wire.readBytes(data, len) == len;
+  }
+
   void delayMs(uint32_t ms) override { delay(ms); }
+  void delayUs(uint32_t us) override { delayMicroseconds(us); }
 };
 
-constexpr uint32_t kFrameIntervalMs = 95;
+constexpr uint32_t kFrameIntervalMs = 50;
 constexpr uint32_t kStatusIntervalMs = 2000;
 
 WireI2cBus bus;
 Sh1106MuxController controller;
+SeesawGamepadController gamepad;
 XiaoQwiicApp app(XIAO_QWIIC_DEFAULT_MODE == 0 ? AppMode::Hello : AppMode::Curious);
 SerialCommandParser serialParser;
 feather_water::Telemetry telemetry;
-uint8_t mono[kMonoBytes] = {};
+uint8_t mono[kMaxDisplays][kMonoBytes] = {};
 
 bool reportRequested = false;
 bool forceFrame = true;
 uint32_t lastFrameMs = 0;
+uint32_t lastPadPollMs = 0;
 uint32_t lastReportMs = 0;
 
 void handleSerialInput() {
@@ -83,11 +94,28 @@ void handleSerialInput() {
         break;
       case SerialCommand::Rescan:
         controller.requestRescan();
+        gamepad.requestRescan();
+        reportRequested = true;
+        forceFrame = true;
+        break;
+      case SerialCommand::SwapEyes:
+        controller.toggleSwap();
         reportRequested = true;
         forceFrame = true;
         break;
       case SerialCommand::None:
         break;
+    }
+  }
+}
+
+void pushReadyDisplays() {
+  for (uint8_t i = 0; i < controller.discovery.displayCount && i < kMaxDisplays; ++i) {
+    if (controller.isDisplayReady(i)) {
+      const bool ok = controller.pushFrame(bus, i, mono[i]);
+      if (!ok && !controller.isDisplayReady(i)) {
+        reportRequested = true;
+      }
     }
   }
 }
@@ -105,14 +133,14 @@ void setup() {
 
   const uint32_t now = millis();
   controller.ensureReady(bus, now);
-  app.render(mono, controller.discovery, controller.stats, now);
-  if (controller.stats.initialized) {
-    controller.pushFrame(bus, mono);
-  }
+  gamepad.poll(bus, now);
+  app.renderDisplays(mono, controller, gamepad, now);
+  pushReadyDisplays();
   lastFrameMs = now;
+  lastPadPollMs = now;
   lastReportMs = now;
 
-  formatStatusReport(telemetry, app, controller.discovery, controller.stats);
+  formatStatusReport(telemetry, app, controller, gamepad, millis());
   telemetry.pump(Serial);
 }
 
@@ -120,19 +148,34 @@ void loop() {
   const uint32_t now = millis();
   handleSerialInput();
 
-  const bool wasReady = controller.stats.initialized;
-  const bool ready = controller.ensureReady(bus, now);
-  if (ready != wasReady) {
+  const uint8_t wasReadyMask = controller.readyMask();
+  controller.ensureReady(bus, now);
+  const uint8_t readyMask = controller.readyMask();
+  if (readyMask != wasReadyMask) {
     reportRequested = true;
     forceFrame = true;
   }
 
-  if (forceFrame || uint32_t(now - lastFrameMs) >= kFrameIntervalMs) {
+  const bool wasPadConnected = gamepad.stats.connected;
+  bool needFrame = forceFrame || uint32_t(now - lastFrameMs) >= kFrameIntervalMs;
+  if (!gamepad.stats.connected) {
+    gamepad.poll(bus, now);
+  } else if (needFrame || uint32_t(now - lastPadPollMs) >= kGamepadPollIntervalMs) {
+    lastPadPollMs = now;
+    gamepad.poll(bus, now);
+  }
+  if (gamepad.stats.connected != wasPadConnected) {
+    reportRequested = true;
+    forceFrame = true;
+    needFrame = true;
+  }
+
+  if (needFrame) {
     forceFrame = false;
     lastFrameMs = now;
-    app.render(mono, controller.discovery, controller.stats, now);
-    if (ready) {
-      controller.pushFrame(bus, mono);
+    app.renderDisplays(mono, controller, gamepad, now);
+    if (readyMask != 0) {
+      pushReadyDisplays();
     }
   }
 
@@ -140,7 +183,7 @@ void loop() {
       (reportRequested || uint32_t(now - lastReportMs) >= kStatusIntervalMs)) {
     reportRequested = false;
     lastReportMs = now;
-    formatStatusReport(telemetry, app, controller.discovery, controller.stats);
+    formatStatusReport(telemetry, app, controller, gamepad, millis());
   }
   telemetry.pump(Serial);
   delay(1);

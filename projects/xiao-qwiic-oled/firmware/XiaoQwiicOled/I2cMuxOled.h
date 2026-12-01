@@ -14,6 +14,7 @@ constexpr uint8_t kOledAddrPrimary = 0x3C;
 constexpr uint8_t kOledAddrSecondary = 0x3D;
 constexpr uint8_t kSh1106ColOffset = 2;
 constexpr size_t kMaxCandidates = 16;
+constexpr uint8_t kMaxDisplays = 2;
 constexpr size_t kSh1106ChunkBytes = 64;
 
 constexpr uint32_t kDiscoveryRetryMs = 1000;
@@ -26,7 +27,9 @@ class I2cBus {
   virtual bool setClock(uint32_t hz) = 0;
   virtual bool probe(uint8_t addr) = 0;
   virtual bool write(uint8_t addr, const uint8_t* data, size_t len) = 0;
+  virtual bool read(uint8_t addr, uint8_t* data, size_t len) = 0;
   virtual void delayMs(uint32_t ms) = 0;
+  virtual void delayUs(uint32_t us) = 0;
 };
 
 struct OledCandidate {
@@ -35,13 +38,29 @@ struct OledCandidate {
   uint8_t oledAddr = 0;
 };
 
+enum class EyeSide : uint8_t {
+  WholeFace = 0,
+  Left = 1,
+  Right = 2,
+};
+
+inline const char* eyeSideName(EyeSide side) {
+  switch (side) {
+    case EyeSide::WholeFace: return "whole";
+    case EyeSide::Left: return "left";
+    case EyeSide::Right: return "right";
+  }
+  return "unknown";
+}
+
 enum class DiscoveryStatus : uint8_t {
   NotScanned = 0,
   NoMux = 1,
   NoOled = 2,
   UniqueOled = 3,
-  AmbiguousOled = 4,
-  BusError = 5,
+  DualOled = 4,
+  AmbiguousOled = 5,
+  BusError = 6,
 };
 
 inline const char* discoveryStatusName(DiscoveryStatus s) {
@@ -50,6 +69,7 @@ inline const char* discoveryStatusName(DiscoveryStatus s) {
     case DiscoveryStatus::NoMux: return "no_mux";
     case DiscoveryStatus::NoOled: return "no_oled";
     case DiscoveryStatus::UniqueOled: return "unique_oled";
+    case DiscoveryStatus::DualOled: return "dual_oled";
     case DiscoveryStatus::AmbiguousOled: return "ambiguous_oled";
     case DiscoveryStatus::BusError: return "bus_error";
   }
@@ -63,6 +83,8 @@ struct DiscoveryResult {
   uint8_t candidateCount = 0;
   uint16_t totalCandidates = 0;
   OledCandidate candidates[kMaxCandidates] = {};
+  uint8_t displayCount = 0;
+  OledCandidate displays[kMaxDisplays] = {};
   bool hasSelected = false;
   OledCandidate selected{};
   uint32_t probeErrors = 0;
@@ -129,7 +151,8 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
     return res;
   }
 
-  // Scan downstream channels 0..7 separately with all other channels disabled.
+  // Scan downstream channels 0..7 in deterministic ascending (mux, channel, oledAddr) order
+  // with all other channels disabled.
   static constexpr uint8_t kOledCandidates[2] = {kOledAddrPrimary, kOledAddrSecondary};
   for (uint8_t m = 0; m < res.muxCount; ++m) {
     const uint8_t muxAddr = res.muxAddrs[m];
@@ -153,16 +176,27 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
   }
 
   if (res.probeErrors > 0) {
-    // An incomplete/isolation-failed scan cannot establish uniqueness.
+    // An incomplete/isolation-failed scan cannot establish valid screen mapping.
     res.status = DiscoveryStatus::BusError;
   } else if (res.totalCandidates == 0) {
     res.status = DiscoveryStatus::NoOled;
   } else if (res.totalCandidates == 1) {
     res.status = DiscoveryStatus::UniqueOled;
+    res.displayCount = 1;
+    res.displays[0] = res.candidates[0];
+    res.hasSelected = true;
+    res.selected = res.candidates[0];
+  } else if (res.totalCandidates == 2) {
+    res.status = DiscoveryStatus::DualOled;
+    res.displayCount = 2;
+    res.displays[0] = res.candidates[0];
+    res.displays[1] = res.candidates[1];
     res.hasSelected = true;
     res.selected = res.candidates[0];
   } else {
+    // More than two OLED endpoints is ambiguous; refuse arbitrary selection.
     res.status = DiscoveryStatus::AmbiguousOled;
+    res.displayCount = 0;
     res.hasSelected = false;
   }
   return res;
@@ -171,35 +205,79 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
 class Sh1106MuxController {
  public:
   DiscoveryResult discovery;
+  TransferStats displayStats[kMaxDisplays];
   TransferStats stats;
+  bool swapped = false;
+  bool discoveryTried = false;
+  uint32_t lastDiscoveryMs = 0;
   uint32_t transferClockHz = kTransferClockHz;
+
+  void toggleSwap() { swapped = !swapped; }
+  void setSwapped(bool nextSwapped) { swapped = nextSwapped; }
+
+  EyeSide sideForDisplay(uint8_t idx) const {
+    if (discovery.displayCount <= 1 || idx >= discovery.displayCount) {
+      return EyeSide::WholeFace;
+    }
+    const bool isLeft = (idx == 0) ? !swapped : swapped;
+    return isLeft ? EyeSide::Left : EyeSide::Right;
+  }
+
+  unsigned eyeIndexForDisplay(uint8_t idx) const {
+    return sideForDisplay(idx) == EyeSide::Right ? 1u : 0u;
+  }
+
+  bool isDisplayReady(uint8_t idx) const {
+    return idx < discovery.displayCount && displayStats[idx].initialized;
+  }
+
+  uint8_t readyCount() const {
+    uint8_t count = 0;
+    for (uint8_t i = 0; i < discovery.displayCount && i < kMaxDisplays; ++i) {
+      if (displayStats[i].initialized) ++count;
+    }
+    return count;
+  }
+
+  uint8_t readyMask() const {
+    uint8_t mask = 0;
+    for (uint8_t i = 0; i < discovery.displayCount && i < kMaxDisplays; ++i) {
+      if (displayStats[i].initialized) mask |= uint8_t(1u << i);
+    }
+    return mask;
+  }
 
   void requestRescan() {
     discovery = DiscoveryResult{};
-    stats.discoveryTried = false;
-    stats.initTried = false;
-    stats.initialized = false;
-    stats.consecutiveErrors = 0;
+    for (uint8_t i = 0; i < kMaxDisplays; ++i) {
+      displayStats[i] = TransferStats{};
+    }
+    discoveryTried = false;
+    lastDiscoveryMs = 0;
+    syncAggregateStats();
   }
 
-  bool selectActiveChannel(I2cBus& bus) const {
-    if (!discovery.hasSelected) return false;
+  bool selectDisplayChannel(I2cBus& bus, uint8_t idx) const {
+    if (idx >= discovery.displayCount || idx >= kMaxDisplays) return false;
+    const OledCandidate& target = discovery.displays[idx];
     for (uint8_t m = 0; m < discovery.muxCount; ++m) {
-      if (discovery.muxAddrs[m] != discovery.selected.muxAddr) {
+      if (discovery.muxAddrs[m] != target.muxAddr) {
         if (!disableAllMuxChannels(bus, discovery.muxAddrs[m])) return false;
       }
     }
-    return selectMuxChannel(bus, discovery.selected.muxAddr, discovery.selected.channel);
+    return selectMuxChannel(bus, target.muxAddr, target.channel);
   }
 
-  bool initSelectedDisplay(I2cBus& bus) {
-    if (!discovery.hasSelected) return false;
+  bool selectActiveChannel(I2cBus& bus) const { return selectDisplayChannel(bus, 0); }
+
+  bool initDisplay(I2cBus& bus, uint8_t idx) {
+    if (idx >= discovery.displayCount || idx >= kMaxDisplays) return false;
     if (!bus.setClock(kProbeClockHz)) {
-      recordError();
+      recordError(idx);
       return false;
     }
-    if (!selectActiveChannel(bus)) {
-      recordError();
+    if (!selectDisplayChannel(bus, idx)) {
+      recordError(idx);
       return false;
     }
 
@@ -223,36 +301,42 @@ class Sh1106MuxController {
         0x20, 0x10,  // Page addressing mode
         0xA4,        // Resume RAM display
     };
-    if (!bus.write(discovery.selected.oledAddr, kInitCmds, sizeof(kInitCmds))) {
-      recordError();
+    const uint8_t addr = discovery.displays[idx].oledAddr;
+    if (!bus.write(addr, kInitCmds, sizeof(kInitCmds))) {
+      recordError(idx);
       return false;
     }
     bus.delayMs(100);
     static constexpr uint8_t kDisplayOn[] = {0x00, 0xAF};
-    if (!bus.write(discovery.selected.oledAddr, kDisplayOn, sizeof(kDisplayOn))) {
-      recordError();
+    if (!bus.write(addr, kDisplayOn, sizeof(kDisplayOn))) {
+      recordError(idx);
       return false;
     }
 
-    stats.initialized = true;
-    stats.consecutiveErrors = 0;
+    displayStats[idx].initialized = true;
+    displayStats[idx].consecutiveErrors = 0;
+    syncAggregateStats();
     return true;
   }
 
-  bool pushFrame(I2cBus& bus, const uint8_t* mono1024) {
-    if (!discovery.hasSelected || !stats.initialized || !mono1024) return false;
-    ++stats.frameAttempts;
+  bool initSelectedDisplay(I2cBus& bus) { return initDisplay(bus, 0); }
+
+  bool pushFrame(I2cBus& bus, uint8_t idx, const uint8_t* mono1024) {
+    if (idx >= discovery.displayCount || idx >= kMaxDisplays || !displayStats[idx].initialized || !mono1024) {
+      return false;
+    }
+    ++displayStats[idx].frameAttempts;
 
     if (!bus.setClock(transferClockHz)) {
-      recordError();
+      recordError(idx);
       return false;
     }
-    if (!selectActiveChannel(bus)) {
-      recordError();
+    if (!selectDisplayChannel(bus, idx)) {
+      recordError(idx);
       return false;
     }
 
-    const uint8_t addr = discovery.selected.oledAddr;
+    const uint8_t addr = discovery.displays[idx].oledAddr;
     uint8_t packet[1 + kSh1106ChunkBytes] = {};
     packet[0] = 0x40;  // Co=0, D/C#=1 data stream
 
@@ -264,7 +348,7 @@ class Sh1106MuxController {
           uint8_t(kSh1106ColOffset & 0x0Fu),
       };
       if (!bus.write(addr, pageCmd, sizeof(pageCmd))) {
-        recordError();
+        recordError(idx);
         return false;
       }
       const uint8_t* src = mono1024 + size_t(page) * kWidth;
@@ -274,49 +358,83 @@ class Sh1106MuxController {
           packet[1 + i] = src[offset + i];
         }
         if (!bus.write(addr, packet, 1 + chunk)) {
-          recordError();
+          recordError(idx);
           return false;
         }
       }
     }
 
-    ++stats.framesOk;
-    stats.consecutiveErrors = 0;
+    ++displayStats[idx].framesOk;
+    displayStats[idx].consecutiveErrors = 0;
+    syncAggregateStats();
     return true;
   }
 
+  bool pushFrame(I2cBus& bus, const uint8_t* mono1024) { return pushFrame(bus, 0, mono1024); }
+
   bool ensureReady(I2cBus& bus, uint32_t nowMs) {
-    if (!discovery.hasSelected) {
-      if (!stats.discoveryTried || uint32_t(nowMs - stats.lastDiscoveryMs) >= kDiscoveryRetryMs) {
-        stats.discoveryTried = true;
-        stats.lastDiscoveryMs = nowMs;
+    if (discovery.displayCount == 0) {
+      if (!discoveryTried || uint32_t(nowMs - lastDiscoveryMs) >= kDiscoveryRetryMs) {
+        discoveryTried = true;
+        lastDiscoveryMs = nowMs;
         discovery = discoverMuxAndOled(bus);
-        stats.initTried = false;
-        stats.initialized = false;
+        for (uint8_t i = 0; i < kMaxDisplays; ++i) {
+          displayStats[i] = TransferStats{};
+        }
+        syncAggregateStats();
       }
-      if (!discovery.hasSelected) return false;
+      if (discovery.displayCount == 0) return false;
     }
 
-    if (!stats.initialized) {
-      if (!stats.initTried || uint32_t(nowMs - stats.lastInitAttemptMs) >= kDisplayRetryMs) {
-        stats.initTried = true;
-        stats.lastInitAttemptMs = nowMs;
-        if (!initSelectedDisplay(bus) && stats.consecutiveErrors >= kMaxConsecutiveFrameErrors) {
-          // Force full mux re-discovery on repeated init failure in case wiring moved.
-          discovery.hasSelected = false;
+    for (uint8_t i = 0; i < discovery.displayCount && i < kMaxDisplays; ++i) {
+      if (!displayStats[i].initialized) {
+        if (!displayStats[i].initTried || uint32_t(nowMs - displayStats[i].lastInitAttemptMs) >= kDisplayRetryMs) {
+          displayStats[i].initTried = true;
+          displayStats[i].lastInitAttemptMs = nowMs;
+          if (!initDisplay(bus, i) && discovery.displayCount == 1 &&
+              displayStats[i].consecutiveErrors >= kMaxConsecutiveFrameErrors) {
+            // In single-display mode, re-scan after repeated init failures in case wiring moved.
+            // In dual-display mode, preserve endpoint assignments so one unplugged screen never
+            // silently turns the surviving screen into whole-face or the opposite eye.
+            discovery.displayCount = 0;
+            discovery.hasSelected = false;
+            break;
+          }
         }
       }
     }
-    return stats.initialized;
+    syncAggregateStats();
+    return readyCount() > 0;
   }
 
  private:
-  void recordError() {
-    ++stats.i2cErrors;
-    if (stats.consecutiveErrors < 255) ++stats.consecutiveErrors;
-    if (stats.consecutiveErrors >= kMaxConsecutiveFrameErrors) {
-      stats.initialized = false;
+  void recordError(uint8_t idx) {
+    if (idx >= kMaxDisplays) return;
+    ++displayStats[idx].i2cErrors;
+    if (displayStats[idx].consecutiveErrors < 255) ++displayStats[idx].consecutiveErrors;
+    if (displayStats[idx].consecutiveErrors >= kMaxConsecutiveFrameErrors) {
+      displayStats[idx].initialized = false;
     }
+    syncAggregateStats();
+  }
+
+  void syncAggregateStats() {
+    TransferStats agg;
+    agg.discoveryTried = discoveryTried;
+    agg.lastDiscoveryMs = lastDiscoveryMs;
+    for (uint8_t i = 0; i < kMaxDisplays; ++i) {
+      agg.frameAttempts += displayStats[i].frameAttempts;
+      agg.framesOk += displayStats[i].framesOk;
+      agg.i2cErrors += displayStats[i].i2cErrors;
+      if (displayStats[i].consecutiveErrors > agg.consecutiveErrors) {
+        agg.consecutiveErrors = displayStats[i].consecutiveErrors;
+      }
+      if (i < discovery.displayCount && displayStats[i].initialized) {
+        agg.initialized = true;
+      }
+      if (displayStats[i].initTried) agg.initTried = true;
+    }
+    stats = agg;
   }
 };
 
