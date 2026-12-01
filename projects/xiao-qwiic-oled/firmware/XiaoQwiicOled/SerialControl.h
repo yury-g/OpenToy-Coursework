@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "I2cMuxOled.h"
+#include "Lsm6ds3trcImu.h"
 #include "Metadata.h"
 #include "Scene.h"
 #include "SeesawGamepad.h"
@@ -19,6 +20,37 @@ enum class SerialCommand : uint8_t {
   ModeCurious = 4,
   Rescan = 5,
   SwapEyes = 6,
+  ImuReport = 7,
+  GamepadReport = 8,
+  AppsReport = 9,
+  HwReport = 10,
+  AppEyes1 = 11,
+  AppEyes2 = 12,
+  AppWater = 13,
+  AppOrange = 14,
+  AppNesso = 15,
+  PersonaCurious = 16,
+  PersonaDreamy = 17,
+  PersonaCheeky = 18,
+  MenuOpen = 19,
+  MenuUp = 20,
+  MenuDown = 21,
+  MenuSelect = 22,
+  MenuBack = 23,
+  ImuAxis0 = 24,
+  ImuAxis90 = 25,
+  ImuAxis180 = 26,
+  ImuAxis270 = 27,
+  ImuAxisCycle = 28,
+};
+
+enum class TelemetryPage : uint8_t {
+  None = 0,
+  Status = 1,
+  Imu = 2,
+  Gamepad = 3,
+  Apps = 4,
+  Hardware = 5,
 };
 
 class SerialCommandParser {
@@ -40,10 +72,52 @@ class SerialCommandParser {
         else if (std::strcmp(buf_, "hello") == 0) out = SerialCommand::ModeHello;
         else if (std::strcmp(buf_, "eyes") == 0 || std::strcmp(buf_, "curious") == 0) {
           out = SerialCommand::ModeCurious;
+        } else if (std::strcmp(buf_, "eyes1") == 0) {
+          out = SerialCommand::AppEyes1;
+        } else if (std::strcmp(buf_, "eyes2") == 0 || std::strcmp(buf_, "doodle") == 0) {
+          out = SerialCommand::AppEyes2;
+        } else if (std::strcmp(buf_, "water") == 0) {
+          out = SerialCommand::AppWater;
+        } else if (std::strcmp(buf_, "orange") == 0) {
+          out = SerialCommand::AppOrange;
+        } else if (std::strcmp(buf_, "nesso") == 0) {
+          out = SerialCommand::AppNesso;
+        } else if (std::strcmp(buf_, "dreamy") == 0) {
+          out = SerialCommand::PersonaDreamy;
+        } else if (std::strcmp(buf_, "cheeky") == 0) {
+          out = SerialCommand::PersonaCheeky;
         } else if (std::strcmp(buf_, "rescan") == 0 || std::strcmp(buf_, "scan") == 0) {
           out = SerialCommand::Rescan;
         } else if (std::strcmp(buf_, "swap") == 0) {
           out = SerialCommand::SwapEyes;
+        } else if (std::strcmp(buf_, "imu") == 0) {
+          out = SerialCommand::ImuReport;
+        } else if (std::strcmp(buf_, "gamepad") == 0) {
+          out = SerialCommand::GamepadReport;
+        } else if (std::strcmp(buf_, "apps") == 0) {
+          out = SerialCommand::AppsReport;
+        } else if (std::strcmp(buf_, "hw") == 0 || std::strcmp(buf_, "diag") == 0) {
+          out = SerialCommand::HwReport;
+        } else if (std::strcmp(buf_, "menu") == 0) {
+          out = SerialCommand::MenuOpen;
+        } else if (std::strcmp(buf_, "up") == 0) {
+          out = SerialCommand::MenuUp;
+        } else if (std::strcmp(buf_, "down") == 0) {
+          out = SerialCommand::MenuDown;
+        } else if (std::strcmp(buf_, "ok") == 0 || std::strcmp(buf_, "select") == 0) {
+          out = SerialCommand::MenuSelect;
+        } else if (std::strcmp(buf_, "back") == 0) {
+          out = SerialCommand::MenuBack;
+        } else if (std::strcmp(buf_, "imu0") == 0) {
+          out = SerialCommand::ImuAxis0;
+        } else if (std::strcmp(buf_, "imu90") == 0) {
+          out = SerialCommand::ImuAxis90;
+        } else if (std::strcmp(buf_, "imu180") == 0) {
+          out = SerialCommand::ImuAxis180;
+        } else if (std::strcmp(buf_, "imu270") == 0) {
+          out = SerialCommand::ImuAxis270;
+        } else if (std::strcmp(buf_, "imurot") == 0) {
+          out = SerialCommand::ImuAxisCycle;
         }
       }
       reset();
@@ -71,28 +145,44 @@ class SerialCommandParser {
   bool overflow_ = false;
 };
 
+inline void formatLocationStr(char (&out)[16],
+                              bool hasSelected,
+                              bool isRoot,
+                              uint8_t muxAddr,
+                              uint8_t channel) {
+  if (!hasSelected) {
+    std::snprintf(out, sizeof(out), "none");
+  } else if (isRoot) {
+    std::snprintf(out, sizeof(out), "root");
+  } else {
+    std::snprintf(out, sizeof(out), "0x%02x:ch%u", muxAddr, unsigned(channel));
+  }
+}
+
 inline void formatStatusReport(feather_water::Telemetry& tel,
                                const XiaoQwiicApp& app,
                                const Sh1106MuxController& ctrl,
                                const SeesawGamepadController& gamepad,
+                               const Lsm6ds3trcImuController& imu,
                                uint32_t nowMs) {
   const auto& disc = ctrl.discovery;
   const auto& stats = ctrl.stats;
-  tel.append("XIAO_QWIIC_OLED app=%s mode=%s version=%s created=%s board=%s overlay=%s bat=%s\n",
-             appShortName(app.mode), modeName(app.mode), version, created, board,
-             app.headerVisible ? "on" : "perf", batteryText);
-  tel.append("BUILD id=%s\n", buildId);
+  tel.append("XIAO_QWIIC_OLED app=%s slug=%s version=%s created=%s board=%s overlay=%s bat=%s menu=%u:%u\n",
+             appShortName(app.activeApp()), appSlug(app.activeApp()), version, created, board,
+             app.headerVisible ? "on" : "perf", batteryText,
+             unsigned(app.menu.page), app.menu.focus);
+  tel.append("BUILD id=%s persona=%u imu_axis=%d\n",
+             buildId, app.activePersona_, imuAxisRotationDegrees(imu.axisRotation));
 
   if (disc.displayCount > 0) {
-    tel.append("I2C status=%s displays=%u swap=%d mux=0x%02x ch=%u oled=0x%02x controller=\"%s\" muxes=%u candidates=%u\n",
+    tel.append("I2C status=%s displays=%u swap=%d mux=0x%02x ch=%u oled=0x%02x controller=\"%s\"\n",
                discoveryStatusName(disc.status), unsigned(disc.displayCount),
                ctrl.swapped ? 1 : 0, disc.displays[0].muxAddr,
                unsigned(disc.displays[0].channel), disc.displays[0].oledAddr,
-               controllerStatus, unsigned(disc.muxCount), unsigned(disc.totalCandidates));
+               controllerStatus);
   } else {
-    tel.append("I2C status=%s displays=0 swap=%d mux=none ch=-1 oled=none controller=\"%s\" muxes=%u candidates=%u\n",
-               discoveryStatusName(disc.status), ctrl.swapped ? 1 : 0, controllerStatus,
-               unsigned(disc.muxCount), unsigned(disc.totalCandidates));
+    tel.append("I2C status=%s displays=0 swap=%d mux=none ch=-1 oled=none controller=\"%s\"\n",
+               discoveryStatusName(disc.status), ctrl.swapped ? 1 : 0, controllerStatus);
   }
 
   for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
@@ -105,24 +195,104 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
                (unsigned long)ds.i2cErrors, unsigned(ds.consecutiveErrors));
   }
 
-  char gpLoc[16] = "none";
-  if (gamepad.discovery.hasSelected) {
-    if (gamepad.discovery.selected.location == GamepadLocation::Root) {
-      std::snprintf(gpLoc, sizeof(gpLoc), "root");
-    } else if (gamepad.discovery.selected.location == GamepadLocation::MuxChannel) {
-      std::snprintf(gpLoc, sizeof(gpLoc), "0x%02x:ch%u",
-                    gamepad.discovery.selected.muxAddr,
-                    unsigned(gamepad.discovery.selected.channel));
-    }
-  }
+  char gpLoc[16];
+  formatLocationStr(gpLoc, gamepad.discovery.hasSelected,
+                    gamepad.discovery.selected.location == GamepadLocation::Root,
+                    gamepad.discovery.selected.muxAddr, gamepad.discovery.selected.channel);
   const unsigned gpAddr = gamepad.discovery.hasSelected ? unsigned(gamepad.discovery.selected.addr) : unsigned(kGamepadAddr);
   const unsigned gpProduct = gamepad.discovery.hasSelected
       ? unsigned(gamepad.discovery.selected.product)
       : (gamepad.discovery.status == GamepadDiscoveryStatus::WrongProduct ? unsigned(gamepad.discovery.seenProduct) : 0u);
-  const bool gpValid = gamepad.isInputValid(nowMs);
-  tel.append("GAMEPAD status=%s loc=%s addr=0x%02x product=%u connected=%d valid=%d axes=%d,%d buttons=0x%lx samples=%lu errors=%lu age_ms=%ld\n",
+  tel.append("GAMEPAD status=%s loc=%s addr=0x%02x prod=%u conn=%d valid=%d axes=%d,%d btn=0x%lx smp=%lu err=%lu age=%ld\n",
              gamepadStatusName(gamepad.discovery.status), gpLoc, gpAddr, gpProduct,
-             gamepad.stats.connected ? 1 : 0, gpValid ? 1 : 0,
+             gamepad.stats.connected ? 1 : 0, gamepad.isInputValid(nowMs) ? 1 : 0,
+             gamepad.input.x, gamepad.input.y, (unsigned long)gamepad.input.buttons,
+             (unsigned long)gamepad.stats.samples, (unsigned long)gamepad.stats.errors,
+             (long)gamepad.ageMs(nowMs));
+
+  char imuLoc[16];
+  formatLocationStr(imuLoc, imu.discovery.hasSelected,
+                    imu.discovery.selected.location == ImuLocation::Root,
+                    imu.discovery.selected.muxAddr, imu.discovery.selected.channel);
+  const unsigned imuAddr = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.addr)
+      : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenAddr) : unsigned(kImuAddrPrimary));
+  const unsigned imuWho = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.whoAmI)
+      : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenWhoAmI) : 0u);
+  tel.append("IMU status=%s who=0x%02x loc=%s addr=0x%02x conn=%d valid=%d a=%.2f,%.2f,%.2f g=%.1f,%.1f,%.1f smp=%lu err=%lu stale=%lu age=%ld\n",
+             imuStatusName(imu.discovery.status), imuWho, imuLoc, imuAddr,
+             imu.stats.connected ? 1 : 0, imu.isMotionValid(nowMs) ? 1 : 0,
+             imu.sample.ax, imu.sample.ay, imu.sample.az,
+             imu.sample.gx, imu.sample.gy, imu.sample.gz,
+             (unsigned long)imu.stats.samples, (unsigned long)imu.stats.errors,
+             (unsigned long)imu.stats.staleTimeouts, (long)imu.ageMs(nowMs));
+
+  if (disc.status == DiscoveryStatus::BusError) {
+    tel.append("ERROR incomplete mux scan/isolation (%lu errors)\n", (unsigned long)disc.probeErrors);
+  } else if (disc.status == DiscoveryStatus::NoMux) {
+    tel.append("ERROR no TCA9548A mux in 0x70..0x77\n");
+  } else if (disc.status == DiscoveryStatus::NoOled) {
+    tel.append("ERROR no OLED on mux ch 0..7\n");
+  } else if (disc.status == DiscoveryStatus::AmbiguousOled) {
+    tel.append("ERROR >2 OLEDs (%u); refused\n", unsigned(disc.totalCandidates));
+  }
+
+  tel.append("XFER hz=%lu init=%d att=%lu ok=%lu err=%lu cmds=?:status,imu,gamepad,apps,hw,p,menu,swap,rescan\n",
+             (unsigned long)kTransferClockHz, stats.initialized ? 1 : 0,
+             (unsigned long)stats.frameAttempts, (unsigned long)stats.framesOk,
+             (unsigned long)stats.i2cErrors);
+}
+
+inline void formatImuReport(feather_water::Telemetry& tel,
+                            const Lsm6ds3trcImuController& imu,
+                            uint32_t nowMs) {
+  char imuLoc[16];
+  formatLocationStr(imuLoc, imu.discovery.hasSelected,
+                    imu.discovery.selected.location == ImuLocation::Root,
+                    imu.discovery.selected.muxAddr, imu.discovery.selected.channel);
+  const unsigned imuAddr = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.addr)
+      : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenAddr) : unsigned(kImuAddrPrimary));
+  const unsigned imuWho = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.whoAmI)
+      : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenWhoAmI) : 0u);
+  tel.append("IMU_DETAIL status=%s who=0x%02x expected=0x%02x loc=%s addr=0x%02x axis_deg=%d conn=%d valid=%d age_ms=%ld\n",
+             imuStatusName(imu.discovery.status), imuWho, unsigned(kLsm6ds3trcWhoAmI),
+             imuLoc, imuAddr, imuAxisRotationDegrees(imu.axisRotation),
+             imu.stats.connected ? 1 : 0, imu.isMotionValid(nowMs) ? 1 : 0, (long)imu.ageMs(nowMs));
+  tel.append("IMU_RAW a=%d,%d,%d g=%d,%d,%d smp=%lu err=%lu stale=%lu\n",
+             imu.sample.rawAx, imu.sample.rawAy, imu.sample.rawAz,
+             imu.sample.rawGx, imu.sample.rawGy, imu.sample.rawGz,
+             (unsigned long)imu.stats.samples, (unsigned long)imu.stats.errors,
+             (unsigned long)imu.stats.staleTimeouts);
+  float ax = 0, ay = 0, az = 0, gx = 0, gy = 0, gz = 0, spin = 0;
+  imu.mappedMotion(ax, ay, az, gx, gy, gz, spin);
+  tel.append("IMU_SCALED raw_g=%.4f,%.4f,%.4f map_g=%.4f,%.4f,%.4f dps=%.2f,%.2f,%.2f spin=%.2f\n",
+             imu.sample.ax, imu.sample.ay, imu.sample.az, ax, ay, az, gx, gy, gz, spin);
+  if (imu.stats.hasObservedRanges) {
+    tel.append("IMU_RANGES ax=%.3f..%.3f ay=%.3f..%.3f az=%.3f..%.3f gmax=%.1f,%.1f,%.1f spin_max=%.1f\n",
+               imu.stats.axMin, imu.stats.axMax, imu.stats.ayMin, imu.stats.ayMax,
+               imu.stats.azMin, imu.stats.azMax, imu.stats.gxMaxAbs,
+               imu.stats.gyMaxAbs, imu.stats.gzMaxAbs, imu.stats.spinMax);
+  } else {
+    tel.append("IMU_RANGES none\n");
+  }
+  tel.append("IMU_CFG odr_hz=104 accel_g=4 gyro_dps=500 bdu=1 if_inc=1 stale_ms=%lu retry_ms=%lu\n",
+             (unsigned long)kImuStaleMs, (unsigned long)kImuRetryMs);
+}
+
+inline void formatGamepadReport(feather_water::Telemetry& tel,
+                                const SeesawGamepadController& gamepad,
+                                uint32_t nowMs) {
+  char gpLoc[16];
+  formatLocationStr(gpLoc, gamepad.discovery.hasSelected,
+                    gamepad.discovery.selected.location == GamepadLocation::Root,
+                    gamepad.discovery.selected.muxAddr, gamepad.discovery.selected.channel);
+  const unsigned gpAddr = gamepad.discovery.hasSelected ? unsigned(gamepad.discovery.selected.addr) : unsigned(kGamepadAddr);
+  const unsigned gpProduct = gamepad.discovery.hasSelected
+      ? unsigned(gamepad.discovery.selected.product)
+      : (gamepad.discovery.status == GamepadDiscoveryStatus::WrongProduct ? unsigned(gamepad.discovery.seenProduct) : 0u);
+  tel.append("GAMEPAD status=%s loc=%s addr=0x%02x product=%u hw_id=0x%02x connected=%d valid=%d axes=%d,%d buttons=0x%lx samples=%lu errors=%lu age_ms=%ld\n",
+             gamepadStatusName(gamepad.discovery.status), gpLoc, gpAddr, gpProduct,
+             unsigned(gamepad.discovery.selected.hwId),
+             gamepad.stats.connected ? 1 : 0, gamepad.isInputValid(nowMs) ? 1 : 0,
              gamepad.input.x, gamepad.input.y, (unsigned long)gamepad.input.buttons,
              (unsigned long)gamepad.stats.samples, (unsigned long)gamepad.stats.errors,
              (long)gamepad.ageMs(nowMs));
@@ -132,7 +302,29 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
              gamepad.stats.hasObservedAxes ? gamepad.stats.yMin : -1,
              gamepad.stats.hasObservedAxes ? gamepad.stats.yMax : -1,
              (unsigned long)gamepad.stats.buttonsSeen);
+}
 
+inline void formatAppsReport(feather_water::Telemetry& tel, const XiaoQwiicApp& app) {
+  tel.append("APPS active=%s canonical=%s persona=%u(%s) menu_page=%u focus=%u overlay=%s\n",
+             appShortName(app.activeApp()), appCanonicalId(app.activeApp()),
+             app.activePersona_, feather_face::personality(app.activePersona_).name,
+             unsigned(app.menu.page), app.menu.focus, app.headerVisible ? "on" : "perf");
+  tel.append("RUNNABLE eyes1(curious/dreamy/cheeky),eyes2,water,orange,nesso,hello\n");
+  for (size_t i = 0; i < kUnavailableAppCount; ++i) {
+    const auto& u = unavailableApp(i);
+    tel.append("UNAVAILABLE id=%s reason=%s detail=\"%s %s\"\n",
+               u.id, u.reasonShort, u.reasonLine1, u.reasonLine2);
+  }
+}
+
+inline void formatHwReport(feather_water::Telemetry& tel,
+                           const Sh1106MuxController& ctrl,
+                           const SeesawGamepadController& gamepad,
+                           const Lsm6ds3trcImuController& imu) {
+  const auto& disc = ctrl.discovery;
+  tel.append("HW version=%s build=%s muxes=%u candidates=%u displays=%u swap=%d\n",
+             version, buildId, unsigned(disc.muxCount), unsigned(disc.totalCandidates),
+             unsigned(disc.displayCount), ctrl.swapped ? 1 : 0);
   if (disc.muxCount > 0) {
     tel.append("MUXES");
     for (uint8_t i = 0; i < disc.muxCount; ++i) {
@@ -140,35 +332,26 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
     }
     tel.append("\n");
   }
-
   if (disc.candidateCount > 0) {
     tel.append("CANDIDATES");
     for (uint8_t i = 0; i < disc.candidateCount; ++i) {
       tel.append(" 0x%02x:ch%u:0x%02x", disc.candidates[i].muxAddr,
                  unsigned(disc.candidates[i].channel), disc.candidates[i].oledAddr);
     }
-    if (disc.totalCandidates > disc.candidateCount) {
-      tel.append(" (+%u more)", unsigned(disc.totalCandidates - disc.candidateCount));
-    }
     tel.append("\n");
   }
+  tel.append("CAPS bat_gauge=0 spk=0 mic=0 touch=0 camera=0 ble=0 wifi=0 pad=%d imu=%d\n",
+             gamepad.stats.connected ? 1 : 0, imu.stats.connected ? 1 : 0);
+}
 
-  if (disc.status == DiscoveryStatus::BusError) {
-    tel.append("ERROR incomplete mux scan/isolation (%lu errors); refusing selection\n",
-               (unsigned long)disc.probeErrors);
-  } else if (disc.status == DiscoveryStatus::NoMux) {
-    tel.append("ERROR no TCA9548A mux acknowledged in 0x70..0x77\n");
-  } else if (disc.status == DiscoveryStatus::NoOled) {
-    tel.append("ERROR no OLED (0x3c/0x3d) acknowledged on mux channels 0..7\n");
-  } else if (disc.status == DiscoveryStatus::AmbiguousOled) {
-    tel.append("ERROR >2 OLED candidates (%u); refusing ambiguous mapping\n",
-               unsigned(disc.totalCandidates));
-  }
-
-  tel.append("XFER clock_hz=%lu init_ok=%d attempts=%lu frames_ok=%lu errors=%lu consecutive_err=%u cmds=?:status,p:perf,hello,eyes,swap,rescan\n",
-             (unsigned long)kTransferClockHz, stats.initialized ? 1 : 0,
-             (unsigned long)stats.frameAttempts, (unsigned long)stats.framesOk,
-             (unsigned long)stats.i2cErrors, unsigned(stats.consecutiveErrors));
+// Backward-compatible overloads for v0.2.0 test callers.
+inline void formatStatusReport(feather_water::Telemetry& tel,
+                               const XiaoQwiicApp& app,
+                               const Sh1106MuxController& ctrl,
+                               const SeesawGamepadController& gamepad,
+                               uint32_t nowMs) {
+  const Lsm6ds3trcImuController offlineImu;
+  formatStatusReport(tel, app, ctrl, gamepad, offlineImu, nowMs);
 }
 
 inline void formatStatusReport(feather_water::Telemetry& tel,
@@ -181,7 +364,8 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
   tmp.discovery = disc;
   tmp.displayStats[0] = stats;
   tmp.stats = stats;
-  formatStatusReport(tel, app, tmp, gamepad, nowMs);
+  const Lsm6ds3trcImuController offlineImu;
+  formatStatusReport(tel, app, tmp, gamepad, offlineImu, nowMs);
 }
 
 }  // namespace xiao_qwiic

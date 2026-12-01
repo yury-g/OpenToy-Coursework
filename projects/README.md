@@ -32,7 +32,7 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [Waveshare 1.69 touch](waveshare-1.69/README.md) — Curious Face + Gravity Water (`0.2.2-dev`) on `ESP32-S3-Touch-LCD-1.69` (`240x280` edge-to-edge canvas under 2-row overlaid status and compact control overlays; QMI8658 IMU; physical recheck pending).
 
-[XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — Curious Eyes `0.2.0` installed with QT gamepad starter controls and two OLEDs (one eye per screen). Live display/gamepad reads pass; owner visual/control acceptance pending. Single-OLED whole-face fallback, serial `p` and `swap`; historical XIAO class builds remain archived.
+[XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.3.0` installed (dual OLEDs ch0/5, QT gamepad ch3, IMU ch4), with Common Menu, LSM6DS3TR-C (`#4503`) IMU, Eyes 1/2, Gravity Water, Orange/Nesso Face (mono), and Hello Diagnostic (owner visual/control acceptance pending); historical XIAO class builds remain archived.
 
 [Waveshare 4.2 RLCD](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/waveshare-rlcd-4.2) — historical Eyes 0.2.0 build with native contours and KEY-only menu; source remains on its device branch. The camera prototype below uses the RLCD with ditherCam firmware.
 
