@@ -36,7 +36,7 @@ Model colors are for presentation. CAD images show source geometry; vendor photo
 | [Elecrow CrowPanel P4, 9-inch](crowpanel/README.md) | **OpenToy target: V1.0.** Assets for newer revisions must remain separately labeled. |
 | [M5Stack Tab5](tab5/README.md) | Original enclosure STL, real mesh renders, block diagram, all five B08 schematic sheets and dimension drawing. |
 | [Arduino UNO Q](uno-q/README.md) | UNO Q board assets. **The attached 2.8-inch TFT shield is unidentified**; no shield model or pinout is implied. |
-| [Seeed XIAO ESP32-S3 / Sense](xiao/README.md) | Base board and Sense add-on references, distinct from panel hardware and archived XIAO toy projects. |
+| [Seeed XIAO ESP32-S3 / Sense](xiao/README.md) | Base board and Sense add-on references, used by the [Qwiic SH1106 OLED](../projects/xiao-qwiic-oled/README.md) and [ditherCam](../projects/ditherCam/README.md) tracks, distinct from panel hardware and archived XIAO toy projects. |
 
 [File inventory and SHA-256 checksums](inventory.json) cover the local assets.
 

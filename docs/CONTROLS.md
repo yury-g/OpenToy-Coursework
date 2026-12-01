@@ -52,3 +52,5 @@ Performance mode hides the status area, menus and persistent control bars. It st
 ## Adoption sequence
 
 New Copy-Face follows these roles from its first maintained UI. RLCD replaces BOOT play/chords with the qualified KEY menu. CrowPanel consolidates its footer controls into the common menu; round Waveshare replaces hidden mute/personality zones with labelled menu items. Nesso and Feather gain the menu while preserving their existing direct play controls. Exact button qualification and physical checks belong to each device track.
+
+[XIAO + Qwiic SH1106 OLED](../projects/xiao-qwiic-oled/README.md) (`0.1.0`) has no qualified exposed user buttons or touchscreen (`BOOT`/`RESET` remain strictly recovery-only); this is a documented **serial-only limitation** (`?`/`status`, `p`/`perf` session-only Performance toggle, `hello`, `eyes`, `rescan` over native USB CDC serial), while Curious animation continues autonomously without serial input.

@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 1 — XIAO Qwiic OLED family
+
+[Hello World and Curious Eyes 0.1.0](../projects/xiao-qwiic-oled/README.md) now have a maintained XIAO ESP32-S3 + TCA9548A mux + 128×64 SH1106 OLED port. Curious is installed on the enrolled assembly; host tests, both builds, app verification and live I2C/serial checks passed. Next: owner visual confirmation of alignment, moving eyes and the header. USB power is qualified; input, battery sensing and audio additions need separate qualification. Other parked devices remain untouched.
+
 ## November 27 — full-screen apps
 
 Gravity Water uses the full native canvas under overlaid status text on Waveshare 1.69, Feather and Nesso. The 1.69 Eyes app does too. All three target builds and host regressions passed; Rainbow 1.69 `0.2.2-dev` is installed and USB-checked. Other boards remain untouched. Next: physical screen/touch/tilt acceptance and the remaining apps in the [status overlay migration table](APP-STATUS-BAR.md#adoption-and-compatibility-tracking). No parked device work resumes automatically.
