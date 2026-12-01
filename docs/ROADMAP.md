@@ -2,7 +2,7 @@
 
 ## December 1 — XIAO Qwiic OLED family
 
-[Hello World and Curious Eyes](../projects/xiao-qwiic-oled/README.md) `0.2.0` is installed on XIAO ESP32-S3 with two mux-isolated SH1106 OLEDs (one eye each) and the seesaw QT gamepad starter controls. OLED channels 0/5 and gamepad channel 3 passed live reads/transfers with zero errors; host tests and target builds pass. Next: owner visual/control acceptance and physical unplug/reconnect checks. USB power only; battery sensing/audio remain unqualified. Other parked devices remain untouched.
+[XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.3.0` is installed with the Common Menu, Eyes 1/2, Gravity Water, monochrome Orange/Nesso Face, and Hello Diagnostic. Live hardware: OLEDs on mux channels 0/5, gamepad on 3, LSM6DS3TR-C IMU on 4. Host checks and target builds pass; application-only installation preserves other flash. Next: owner visual/gamepad/tilt-direction acceptance and physical reconnect tests. USB power only; battery sensing/audio remain unqualified. Other parked devices remain untouched.
 
 ## November 27 — full-screen apps
 

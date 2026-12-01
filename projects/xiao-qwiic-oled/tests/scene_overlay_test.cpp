@@ -187,8 +187,43 @@ void testSerialCommandsAndStatusReporting() {
     if (c == '\r') assert(cmd == SerialCommand::SwapEyes);
     else assert(cmd == SerialCommand::None);
   }
+  auto feedCmd = [&](const char* s) {
+    SerialCommand last = SerialCommand::None;
+    for (size_t i = 0; s[i]; ++i) last = parser.feed(uint8_t(s[i]));
+    return last;
+  };
+  assert(feedCmd("imu\n") == SerialCommand::ImuReport);
+  assert(feedCmd("gamepad\n") == SerialCommand::GamepadReport);
+  assert(feedCmd("apps\n") == SerialCommand::AppsReport);
+  assert(feedCmd("hw\n") == SerialCommand::HwReport);
+  assert(feedCmd("eyes2\n") == SerialCommand::AppEyes2);
+  assert(feedCmd("water\n") == SerialCommand::AppWater);
+  assert(feedCmd("orange\n") == SerialCommand::AppOrange);
+  assert(feedCmd("nesso\n") == SerialCommand::AppNesso);
+  assert(feedCmd("dreamy\n") == SerialCommand::PersonaDreamy);
+  assert(feedCmd("cheeky\n") == SerialCommand::PersonaCheeky);
+  assert(feedCmd("menu\n") == SerialCommand::MenuOpen);
+  assert(feedCmd("up\n") == SerialCommand::MenuUp);
+  assert(feedCmd("down\n") == SerialCommand::MenuDown);
+  assert(feedCmd("ok\n") == SerialCommand::MenuSelect);
+  assert(feedCmd("back\n") == SerialCommand::MenuBack);
+  assert(feedCmd("imu90\n") == SerialCommand::ImuAxis90);
+  assert(feedCmd("imu270\n") == SerialCommand::ImuAxis270);
+  assert(feedCmd("imurot\n") == SerialCommand::ImuAxisCycle);
 
   // Format report for >2 ambiguous discovery + gamepad telemetry and verify all required fields + 1024-byte fit.
+  auto makeDualControllerSafe = []() {
+    Sh1106MuxController c;
+    c.discovery.status = DiscoveryStatus::DualOled;
+    c.discovery.muxCount = 1;
+    c.discovery.muxAddrs[0] = 0x70;
+    c.discovery.displayCount = 2;
+    c.discovery.totalCandidates = 2;
+    c.discovery.candidateCount = 2;
+    c.discovery.displays[0] = {0x70, 0, 0x3C};
+    c.discovery.displays[1] = {0x70, 5, 0x3C};
+    return c;
+  };
   XiaoQwiicApp app(AppMode::Hello);
   DiscoveryResult disc;
   disc.status = DiscoveryStatus::AmbiguousOled;
@@ -227,34 +262,64 @@ void testSerialCommandsAndStatusReporting() {
   formatStatusReport(tel, app, disc, stats, gamepad, 1000);
   FakePort port;
   tel.pump(port);
-  assert(port.out.find("mode=hello") != std::string::npos);
-  assert(port.out.find("version=0.2.0") != std::string::npos);
+  assert(port.out.find("slug=hello") != std::string::npos);
+  assert(port.out.find("version=0.3.0") != std::string::npos);
   assert(port.out.find("created=2026-12-01") != std::string::npos);
   assert(port.out.find("buildId") == std::string::npos);
-  assert(port.out.find("id=xiao-qwiic-oled-0.2.0") != std::string::npos);
+  assert(port.out.find("id=xiao-qwiic-oled-0.3.0") != std::string::npos);
   assert(port.out.find("SH1106 configured, not detected") != std::string::npos);
   assert(port.out.find("GAMEPAD status=unique_gamepad") != std::string::npos);
   assert(port.out.find("loc=0x70:ch2") != std::string::npos);
   assert(port.out.find("addr=0x50") != std::string::npos);
-  assert(port.out.find("product=5743") != std::string::npos);
-  assert(port.out.find("connected=1") != std::string::npos);
+  assert(port.out.find("prod=5743") != std::string::npos);
+  assert(port.out.find("conn=1") != std::string::npos);
   assert(port.out.find("valid=1") != std::string::npos);
   assert(port.out.find("axes=640,480") != std::string::npos);
-  assert(port.out.find("buttons=0x20") != std::string::npos);
-  assert(port.out.find("samples=42") != std::string::npos);
-  assert(port.out.find("errors=1") != std::string::npos);
-  assert(port.out.find("age_ms=50") != std::string::npos);
-  assert(port.out.find("GAMEPAD_EVIDENCE x_min=120 x_max=910 y_min=200 y_max=880 buttons_seen=0x10020") !=
-         std::string::npos);
-  assert(port.out.find("attempts=12") != std::string::npos);
-  assert(port.out.find("frames_ok=10") != std::string::npos);
-  assert(port.out.find("errors=2") != std::string::npos);
-  assert(port.out.find("0x70:ch0:0x3c") != std::string::npos);
-  assert(port.out.find("0x70:ch3:0x3d") != std::string::npos);
-  assert(port.out.find("0x70:ch5:0x3c") != std::string::npos);
-  assert(port.out.find("ERROR >2 OLED candidates (3)") != std::string::npos);
+  assert(port.out.find("btn=0x20") != std::string::npos);
+  assert(port.out.find("smp=42") != std::string::npos);
+  assert(port.out.find("err=1") != std::string::npos);
+  assert(port.out.find("age=50") != std::string::npos);
+  assert(port.out.find("IMU status=not_scanned") != std::string::npos);
+  assert(port.out.find("att=12") != std::string::npos);
+  assert(port.out.find("ok=10") != std::string::npos);
+  assert(port.out.find("err=2") != std::string::npos);
+  assert(port.out.find("ERROR >2 OLEDs (3)") != std::string::npos);
   assert(port.out.find("swap,rescan") != std::string::npos);
   assert(port.out.size() < 1024);
+
+  // Verify dedicated telemetry pages (imu, gamepad, apps, hw) each fit cleanly < 1024 bytes.
+  Lsm6ds3trcImuController imu;
+  imu.discovery.status = ImuDiscoveryStatus::UniqueImu;
+  imu.discovery.hasSelected = true;
+  imu.discovery.selected = {ImuLocation::MuxChannel, 0x70, 4, 0x6A, 0x6A};
+  imu.stats.connected = true;
+  imu.stats.samples = 15;
+  imu.stats.errors = 1;
+  imu.stats.staleTimeouts = 1;
+  imu.stats.hasObservedRanges = true;
+  imu.stats.axMin = -0.5f; imu.stats.axMax = 0.4f;
+  imu.stats.ayMin = -0.2f; imu.stats.ayMax = 1.0f;
+  imu.stats.azMin = 0.0f; imu.stats.azMax = 0.9f;
+  imu.sample.valid = true;
+  imu.sample.lastSampleMs = 960;
+  imu.sample.ax = 0.12f; imu.sample.ay = 0.98f; imu.sample.az = 0.05f;
+  imu.sample.gx = 12.5f; imu.sample.gy = -4.2f; imu.sample.gz = 1.1f;
+
+  auto checkPage = [](feather_water::Telemetry& t, const char* expected) {
+    FakePort p;
+    t.pump(p);
+    assert(p.out.size() > 20 && p.out.size() < 1024);
+    assert(p.out.find(expected) != std::string::npos);
+  };
+
+  formatImuReport(tel, imu, 1000);
+  checkPage(tel, "IMU_DETAIL status=unique_imu who=0x6a expected=0x6a loc=0x70:ch4 addr=0x6a");
+  formatGamepadReport(tel, gamepad, 1000);
+  checkPage(tel, "GAMEPAD_EVIDENCE x_min=120 x_max=910 y_min=200 y_max=880 buttons_seen=0x10020");
+  formatAppsReport(tel, app);
+  checkPage(tel, "UNAVAILABLE id=nearby-buddy reason=peer-radio");
+  formatHwReport(tel, makeDualControllerSafe(), gamepad, imu);
+  checkPage(tel, "CAPS bat_gauge=0 spk=0 mic=0 touch=0 camera=0 ble=0 wifi=0 pad=1 imu=1");
 
   // Dual-OLED status report with per-display counters + swap must also fit inside 1024 bytes.
   Sh1106MuxController dualCtrl;
@@ -284,7 +349,7 @@ void testSerialCommandsAndStatusReporting() {
   dualCtrl.stats.framesOk = 32;
   dualCtrl.stats.i2cErrors = 3;
 
-  formatStatusReport(tel, app, dualCtrl, gamepad, 1000);
+  formatStatusReport(tel, app, dualCtrl, gamepad, imu, 1000);
   FakePort dualPort;
   tel.pump(dualPort);
   assert(dualPort.out.size() < 1024);
@@ -293,6 +358,7 @@ void testSerialCommandsAndStatusReporting() {
          std::string::npos);
   assert(dualPort.out.find("DISP idx=1 side=left loc=0x70:ch5:0x3c init=0 att=10 ok=7 err=3 cerr=3") !=
          std::string::npos);
+  assert(dualPort.out.find("IMU status=unique_imu who=0x6a loc=0x70:ch4 addr=0x6a") != std::string::npos);
   assert(dualPort.out.find("XFER ") != std::string::npos);
 
   // Disconnected serial port must drop cleanly without blocking.
@@ -334,9 +400,11 @@ void testGamepadControlsNeutralIdleAndDisconnectResetInScene() {
   app.render(movedFrame, disc, stats, pad, 1100);
   assert(std::memcmp(neutralFrame, movedFrame, 1024) != 0);
 
-  // Select + Start -> close both eyes (only mid-row lid lines remain).
+  // Select + Start -> in Play, stationary Select+Start is withheld while disambiguating Menu vs Blink;
+  // Start + stick down closes both eyes directly without triggering Menu!
   pad.input.x = 512;
-  pad.input.buttons = feather_face::SELECT | feather_face::START;
+  pad.input.y = 1023;
+  pad.input.buttons = feather_face::START;
   pad.input.lastSampleMs = 1200;
   app.render(closedFrame, disc, stats, pad, 1200);
   int closedLit = 0;
@@ -346,6 +414,17 @@ void testGamepadControlsNeutralIdleAndDisconnectResetInScene() {
     }
   }
   assert(closedLit > 0 && closedLit < 120);
+
+  // Note: short Select+Start tap (< 800 ms) blinks cleanly on release; stationary >= 800 ms opens Menu.
+  pad.input.y = 512;
+  pad.input.buttons = feather_face::SELECT | feather_face::START;
+  pad.input.lastSampleMs = 1250;
+  app.render(closedFrame, disc, stats, pad, 1250);
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 1350;
+  app.render(closedFrame, disc, stats, pad, 1350);
+  assert(int32_t(app.menu.blinkPulseUntilMs - 1350) > 0);
+  assert(app.menu.playing());
 
   // Return stick to neutral within deadzone and release buttons -> idle activates after 0.9s.
   pad.input.x = 540;
@@ -630,6 +709,187 @@ void testDualOledOnePosePerFrameWinkPokePupilShiftOverlayAndSwap() {
   assert(leftHalfLit > 100 && rightHalfLit > 100);
 }
 
+void testHeldStickWaitsForReleaseAfterAppSwitch() {
+  Sh1106MuxController ctrl = makeDualController();
+  XiaoQwiicApp app(AppId::Eyes1, 1);
+  SeesawGamepadController pad;
+  pad.stats.connected = true;
+  pad.input.sampleOk = true;
+  pad.input.x = 512;
+  pad.input.y = 512;
+  uint8_t frames[kMaxDisplays][kMonoBytes] = {};
+  pad.input.lastSampleMs = 1000;
+  app.renderDisplays(frames, ctrl, pad, 1000);
+  app.setApp(AppId::Water);
+  pad.input.x = 100;
+  pad.input.lastSampleMs = 1050;
+  app.renderDisplays(frames, ctrl, pad, 1050);
+  const float initial = app.waterCursorX_;
+  pad.input.lastSampleMs = 1100;
+  app.renderDisplays(frames, ctrl, pad, 1100);
+  assert(app.waterCursorX_ == initial);
+  pad.input.x = 512;
+  pad.input.lastSampleMs = 1150;
+  app.renderDisplays(frames, ctrl, pad, 1150);
+  pad.input.x = 100;
+  pad.input.lastSampleMs = 1200;
+  app.renderDisplays(frames, ctrl, pad, 1200);
+  assert(app.waterCursorX_ > initial);
+}
+
+void testAllRunnableAppsMirroringWaterImuOrangeNessoAndNoLeak() {
+  Sh1106MuxController ctrl = makeDualController();
+  XiaoQwiicApp app(AppId::Eyes1, 1);
+  SeesawGamepadController pad;
+  pad.stats.connected = true;
+  pad.input.sampleOk = true;
+  pad.input.x = 512;
+  pad.input.y = 512;
+  pad.input.buttons = 0;
+
+  Lsm6ds3trcImuController imu;
+  imu.discovery.status = ImuDiscoveryStatus::UniqueImu;
+  imu.discovery.hasSelected = true;
+  imu.discovery.selected = {ImuLocation::MuxChannel, 0x70, 4, 0x6A, 0x6A};
+  imu.stats.connected = true;
+  imu.sample.valid = true;
+  imu.sample.ax = 0.0f;
+  imu.sample.ay = 1.0f;  // Upright -> screenDown = (0, +1.0)
+  imu.sample.az = 0.0f;
+
+  uint8_t dualBuf[kMaxDisplays][kMonoBytes] = {};
+
+  // 1. Eyes1 personalities: Curious (1), Dreamy (2), Cheeky (3) render distinct frames.
+  uint8_t eyesCurious[kMonoBytes] = {}, eyesDreamy[kMonoBytes] = {}, eyesCheeky[kMonoBytes] = {};
+  pad.input.lastSampleMs = 1000;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1000);
+  std::memcpy(eyesCurious, dualBuf[0], kMonoBytes);
+  app.menu.setPersona(2);
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1050);
+  std::memcpy(eyesDreamy, dualBuf[0], kMonoBytes);
+  app.menu.setPersona(3);
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1100);
+  std::memcpy(eyesCheeky, dualBuf[0], kMonoBytes);
+  assert(std::memcmp(eyesCurious, eyesDreamy, kMonoBytes) != 0);
+  assert(std::memcmp(eyesDreamy, eyesCheeky, kMonoBytes) != 0);
+
+  // 2. Animatronic Eyes 2: complete 128x64 doodle scene mirrored identically on both OLEDs,
+  //    stepped once per frame, responding to gamepad expressions + Performance overlay toggle.
+  app.setApp(AppId::Eyes2);
+  pad.input.buttons = feather_face::A;  // Held A right after app switch must wait for release!
+  pad.input.lastSampleMs = 1200;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1200);
+  assert(app.lastEyes2Face.expression == NEUTRAL);  // No held A leak!
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 1250;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1250);
+  pad.input.buttons = feather_face::X;  // Surprised
+  pad.input.lastSampleMs = 1300;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 1300);
+  assert(app.lastEyes2Face.expression == SURPRISED);
+  assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);  // Mirrored both OLEDs!
+
+  // 3. Gravity Water: IMU drives gravity even WITHOUT gamepad; offline IMU neutralizes gravity
+  //    (no fake acceleration), and Performance mode preserves physics bounds/steps!
+  app.setApp(AppId::Water);
+  pad.stats.connected = false;
+  pad.input.sampleOk = false;
+  imu.sample.ax = -1.0f;  // Tilt right -> down.x = +1.0, down.y = 0.0
+  imu.sample.ay = 0.0f;
+  for (uint32_t t = 1400; t <= 2400; t += 50) {
+    imu.sample.lastSampleMs = t;
+    app.renderDisplays(dualBuf, ctrl, pad, &imu, t);
+  }
+  assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);
+  long sumXRight = 0;
+  for (int i = 0; i < app.waterParticles.count(); ++i) sumXRight += app.waterParticles.particle(i).x;
+  assert(float(sumXRight) / app.waterParticles.count() / 256.0f > 75.0f);  // Sloshed to right side!
+
+  // Offline IMU: particles settle/neutralize (gravX=0, gravY=0) and do NOT drift left/right!
+  imu.stats.connected = false;
+  imu.sample.valid = false;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2450);
+  assert(!app.waterImuActive_);
+  const uint32_t stepsBeforePerf = app.waterSteps_;
+  app.togglePerformance();
+  assert(!app.headerVisible);
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2500);
+  assert(app.waterSteps_ > stepsBeforePerf);  // Physics keeps advancing in Performance mode!
+  app.togglePerformance();
+
+  // Gamepad Water cursor + A repel works even while IMU is offline!
+  pad.stats.connected = true;
+  pad.input.sampleOk = true;
+  pad.input.x = 512;
+  pad.input.y = 512;
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 2550;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2550);
+  const float cursorBefore = app.waterCursorX_;
+  pad.input.x = 100;
+  pad.input.lastSampleMs = 2600;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2600);
+  assert(app.waterCursorX_ > cursorBefore);
+  pad.input.buttons = feather_face::A;
+  pad.input.lastSampleMs = 2650;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2650);
+  assert(app.waterParticles.meanEnergy() > 0);
+
+  // 4. Orange Face: gamepad tickle buttons + IMU shake reaction + monochrome mirror.
+  app.setApp(AppId::Orange);
+  pad.input.x = 512;
+  pad.input.y = 512;
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 2700;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2700);
+  pad.input.buttons = feather_face::X;  // Left tickle -> Smile
+  pad.input.lastSampleMs = 2750;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2750);
+  assert(app.orangeReactions.mood(2750) == orange_face_canon::Mood::Smile);
+  assert(app.orangeReactions.tickle() == orange_face_canon::Tickle::Left);
+  assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);
+
+  // IMU shake right after touch triggers Giggle; shake after touch expires triggers Startled!
+  imu.stats.connected = true;
+  imu.sample.valid = true;
+  imu.sample.ax = 1.9f;
+  imu.sample.ay = 0.5f;
+  imu.sample.az = 0.5f;
+  imu.sample.spin = 260.0f;
+  imu.sample.lastSampleMs = 2800;
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 2800;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 2800);
+  assert(app.orangeReactions.mood(2800) == orange_face_canon::Mood::Giggle);
+
+  // After touch/giggle/shake windows expire (>= 1200ms), fresh shake produces Startled -> Dizzy.
+  imu.sample.lastSampleMs = 4200;
+  pad.input.lastSampleMs = 4200;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 4200);
+  assert(app.orangeReactions.mood(4200) == orange_face_canon::Mood::Startled);
+
+  // 5. Nesso Face: gamepad tickle + IMU shake + monochrome mirror.
+  app.setApp(AppId::Nesso);
+  imu.sample.ax = 0.0f; imu.sample.ay = 1.0f; imu.sample.az = 0.0f; imu.sample.spin = 0.0f;
+  imu.sample.lastSampleMs = 4300;
+  pad.input.buttons = 0;
+  pad.input.lastSampleMs = 4300;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 4300);
+  pad.input.buttons = feather_face::Y;  // Right tickle
+  pad.input.lastSampleMs = 4350;
+  imu.sample.lastSampleMs = 4350;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 4350);
+  assert(app.nessoReactions.mood(4350) == nesso_face_canon::Mood::Smile);
+  assert(app.nessoReactions.tickle() == nesso_face_canon::Tickle::Right);
+  assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);
+
+  // 6. Common Menu mirrored across both OLEDs when open.
+  app.menu.openMenu();
+  pad.input.lastSampleMs = 4400;
+  app.renderDisplays(dualBuf, ctrl, pad, &imu, 4400);
+  assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);
+}
+
 }  // namespace
 
 int main() {
@@ -639,6 +899,8 @@ int main() {
   testSerialCommandsAndStatusReporting();
   testGamepadControlsNeutralIdleAndDisconnectResetInScene();
   testDualOledOnePosePerFrameWinkPokePupilShiftOverlayAndSwap();
-  std::puts("PASS SH1106 page bit layout, 2-row haloed overlay, Performance toggle, Hello/Curious dual/single scenes, swap, gamepad controls, and serial diagnostics");
+  testHeldStickWaitsForReleaseAfterAppSwitch();
+  testAllRunnableAppsMirroringWaterImuOrangeNessoAndNoLeak();
+  std::puts("PASS SH1106 page bit layout, 2-row haloed overlay, Performance toggle, all runnable apps, IMU Water/Faces, dual/single scenes, swap, gamepad controls, and paged serial diagnostics");
   return 0;
 }

@@ -1,6 +1,66 @@
 # XIAO Qwiic OLED — verification
 
-## 0.2.0 — 2026-12-01, installed
+## 0.3.0 — 2026-12-01 (installed)
+
+Build ID: `xiao-qwiic-oled-0.3.0`, version `0.3.0`, created `2026-12-01`. Adds the checked LSM6DS3TR-C (`#4503`) 6-DoF IMU adapter, canonical 7-item Common Menu navigated by the seesaw `#5743` QT gamepad, and staged monochrome integrations of Animatronic Eyes 1 (Curious/Dreamy/Cheeky/Classic), Animatronic Eyes 2, Gravity Water, Orange Face, Nesso Face, and Hello Diagnostic, plus honest unavailable catalog details for Nearby Buddy, Battery Faces, Copy-Face, and Camera Eye. **Installed device firmware is `0.3.0`.**
+
+### Host tests & target builds (0.3.0)
+
+- **`python3 projects/xiao-qwiic-oled/tools/check.py` (ASan + UBSan, `-Wall -Wextra -Werror`):** all 5 suites PASS:
+  - `mux_discovery_test`: mux/display isolation, ambiguity rejection, per-display recovery.
+  - `gamepad_seesaw_test`: root deduplication, product `5743` check, no-latch reconnect.
+  - `imu_lsm6ds3trc_test`: `WHO_AM_I` `0x6A` qualification, zero-write rejection of `0x69` LSM6DS3 / `0x6C`, root deduplication, mux channel isolation, ambiguity/`BusError` rejection, bounded reset poll, register readback checks, `STATUS_REG` data-ready & `< 250 ms` stale/stuck-sensor timeout, coherent 12-byte burst units (`0.000122 g/LSB`, `0.0175 dps/LSB`), recovery, and `0/90/180/270` axis rotations.
+  - `app_menu_test`: 7-item menu order, stationary `Select+Start` `800 ms` hold vs `< 800 ms` release blink without blink leak, stick deadzone/delay/repeat/wrap, no Play focus drift, boot-held / disconnect / app-switch / transition input release, Performance enter & restore, `Swap Eyes` / `IMU Axis` toggles, and non-launchable unavailable catalog entries.
+  - `scene_overlay_test`: `128×64` SH1106 layout, 2-row haloed overlay, Performance toggle preserving physics/pose, dual-OLED one-eye Eyes 1 vs mirrored full scenes (`Eyes2`, `Water`, `Orange`, `Nesso`, `Hello`), IMU-driven and offline-IMU-neutralized `Water`, `Orange`/`Nesso` gamepad tickle substitutes & IMU shake, and `< 1024`-byte paginated telemetry (`status`, `imu`, `gamepad`, `apps`, `hw`).
+- **Affected canonical tests PASS:** `projects/animatronic-eyes/tools/check.py` (all 16 suites + unchanged upstream renderer/telemetry digests), `projects/gravity-water/tests/{particles,gravity,motion,feather_axes,feather_cursor}.cpp`, and `projects/nesso-n1/tests/controls.cpp`.
+- **Target builds (`esp32:esp32:XIAO_ESP32S3:USBMode=hwcdc,CDCOnBoot=default,PartitionScheme=default_8MB`, Arduino ESP32 core `3.3.10`, GNU C++17):**
+  - `hello`: `<external-build>/hello/XiaoQwiicOled.ino.bin` (`355,216` bytes; Arduino reports `355,067` bytes program, `31,556` bytes global RAM; SHA-256 `a6ad01d857ea9c526a2a60ac727b35e1b3fc638ba5ecc6a80f1e95e2f8d27099`).
+  - `curious` (App System default boot): `<external-build>/curious/XiaoQwiicOled.ino.bin` (`355,216` bytes; Arduino reports `355,063` bytes program, `31,556` bytes global RAM; SHA-256 `c5074d7ac1c29599b315a255a617ff0bddf99a2b1553e1df7db9c8d5e0e74a55`).
+- **Host-rendered dual-OLED visual previews (outside Git, for Codex review):**
+  - `<local-previews>/eyes1-curious.png`
+  - `<local-previews>/eyes2-doodle.png`
+  - `<local-previews>/gravity-water.png`
+  - `<local-previews>/orange-face.png`
+  - `<local-previews>/nesso-face.png`
+  - `<local-previews>/hello-diag.png`
+  - `<local-previews>/menu-root.png`
+  - `<local-previews>/menu-apps-catalog.png`
+  - `<local-previews>/menu-unavailable-detail.png`
+
+Review regression: a held joystick could bypass the menu release gate after an app switch. A scene-level Water cursor test reproduced the failure; the shared play-input gate now filters axes as well as buttons, and the regression passes.
+
+### App matrix (0.3.0)
+
+| App | Classification | Details |
+| --- | --- | --- |
+| Animatronic Eyes 1 (`EYES1`) | **Supported** | Curious / Dreamy / Cheeky / Classic; dual OLED 1-eye-per-screen + single OLED whole face |
+| Animatronic Eyes 2 (`EYES2`) | **Supported** | Canonical `Controls(2)` + `DoodleAnimator` + `drawDoodle`, mirrored on dual OLED |
+| Gravity Water (`WATER`) | **Adapted** | Monochrome `128×64` (`100` particles), fixed `60 Hz` step, IMU tilt/shake + gamepad cursor, neutral `0g` if IMU offline |
+| Orange Face (`ORANGE`) | **Adapted** | Monochrome `DoodlePixels` + canonical `Reactions`/`Orientation`; gamepad `X/A/Y/B` tickle substitutes + real IMU |
+| Nesso Face (`NESSO`) | **Adapted** | Monochrome `DoodlePixels` + canonical `Reactions`/`Orientation`; gamepad `X/A/Y/B` tickle substitutes + real IMU |
+| Hello / Hardware Diag (`HELLO`) | **Supported** | Border + bus/mux/OLED/gamepad/IMU readout |
+| Nearby Buddy / Battery Faces / Copy-Face / Camera Eye | **Unavailable** | Explicit non-launchable detail cards explaining missing BLE peer/radio, battery gauge, or camera/model |
+
+### User controls summary (0.3.0)
+
+- **Menu / Performance restore:** Hold stationary `Select + Start` for `0.8 s`; stick Up/Down navigates, `A` selects, `B` goes back.
+- **Short blink:** Tap `Select + Start` (`< 0.8 s`, release) or hold `Start + stick up/down` in `EYES1`.
+- **Serial:** `?`/`status`, `imu`, `gamepad`, `apps`, `hw`, `p`/`perf`, `swap`, `rescan`, `hello`/`eyes`/`eyes1`/`eyes2`/`water`/`orange`/`nesso`/`dreamy`/`cheeky`, `menu`/`up`/`down`/`ok`/`back`, `imu0`/`imu90`/`imu180`/`imu270`/`imurot`.
+
+### Installation and live checks (0.3.0)
+
+- The enrolled ESP32-S3 identity, selected app partition, and original backup were rechecked. The `355,216`-byte app was installed at `0x10000`, verified against hardware, and reset. MD5 checks confirmed flash outside the app-sector write range unchanged. Previous app sectors and original flash remain private. USB streaming backup reads stalled before any write; the successful attempt reconstructed recovery sectors from the exact recorded `0.2.0` image and original backup and required their checksum to match the chip before writing.
+- Live mux `0x70`: LEFT OLED `ch0`, RIGHT OLED `ch5` (`0x3C`); seesaw gamepad `ch3`, `0x50`, product `5743`; motion sensor `ch4`, `0x6A`, `WHO_AM_I=0x6A`. The sensor reports valid coherent accelerometer/gyro samples with zero errors/stale timeouts. At rest it measured approximately `(-0.185, -0.002, 0.990) g`, consistent with gravity on a nearly flat board; this is not axis-direction calibration.
+- Serial-driven menu open → Apps → Eyes 2 selection, all six runnable app switches, Performance hide/restore, eye swap both directions, IMU rotation `90→0`, and rescan pass. With serial output unconsumed for five seconds, aggregate acknowledged frames advanced `58→272` over the observation window. Both displays and peripherals report zero errors. Curious, original left/right mapping, default IMU rotation and headers were restored.
+- A monitoring-script expectation initially confused serial `p` restore (returns directly to Play) with the gamepad hold (opens Menu); the script was corrected to the documented behavior and the complete run passed. Host gamepad/menu tests are synthetic; serial-driven hardware checks do not establish physical button feel or visible screen quality.
+
+### Remaining acceptance
+
+Owner confirmation of menu visibility, gamepad navigation, both screens' appearance, and mounted sensor tilt direction remains open. Physical unplug/reconnect and USB-power-only visual tests remain unverified. No battery gauge, audio, camera, peer networking or color display is claimed. Opening native USB serial may reset the board.
+
+---
+
+## Historical: 0.2.0 — 2026-12-01, previous installation
 
 Adds the existing Animatronic Eyes 1 gamepad controls and one eye per OLED. Both eyes derive from one canonical Companion pose; the shared renderer and control mappings remain unchanged. A single OLED retains whole-face mode. Two endpoints map by ascending mux/channel/address, with a session-only `swap` override. More than two endpoints or an incomplete scan refuses arbitrary selection. Failure of one screen preserves the other screen's eye assignment.
 
