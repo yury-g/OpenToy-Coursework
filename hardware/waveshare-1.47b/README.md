@@ -1,5 +1,7 @@
 # Waveshare ESP32-S3-LCD-1.47B
 
+<img src="previews/product.jpg" width="320" alt="Waveshare ESP32-S3-LCD-1.47B product photograph">
+
 Target hardware for the [Waveshare 1.47B OpenToy app suite](../../projects/waveshare-1.47b/README.md). This is the **B variant** (`ESP32-S3-LCD-1.47B`) with onboard QMI8658 6-DoF IMU and no touchscreen — **not** the non-B `ESP32-S3-LCD-1.47`, **not** the `Touch-LCD-1.47`, and **not** the `Touch-LCD-1.69`.
 
 ## Manufacturer sources checked 2026-12-02
@@ -22,3 +24,7 @@ Target hardware for the [Waveshare 1.47B OpenToy app suite](../../projects/waves
 In landscape `rotation(1)` (`320 × 172`), `BoardAxes.h` defaults `0 DEG` to `screenDown = (ay, -ax)` and supports `90 / 180 / 270 DEG` rotation (`Display -> IMU Axis` or serial `imurot`), plus automatic 180° flip when switching to `rotation(3)`. Physical tilt-direction and panel-offset verification on hardware remains pending.
 
 Live checks on 2026-12-02 confirmed the enrolled board’s ESP32-S3 revision 0.2, 16 MiB flash, available OPI PSRAM, and QMI8658 at `0x6b` (`WHO_AM_I=0x05`) with fresh samples and zero reported errors. See the [installation and verification record](../../projects/waveshare-1.47b/RESULT.md).
+
+## Photograph source and reuse
+
+Unmodified manufacturer product photograph from [Waveshare’s board repository](https://github.com/waveshareteam/ESP32-S3-LCD-1.47B/blob/61051c7abe6c07e7559f4dcb481eee2c569871ac/docs/images/esp32-s3-lcd-1.47b.jpg), retrieved 2026-12-02. Copyright 2026 Waveshare; [Apache-2.0 notice](LICENSE-Waveshare.txt). The displayed demo belongs to the product photograph, not the installed OpenToy app.
