@@ -3,7 +3,7 @@
 **`v0.1.0` (unreleased) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
 
 > [!NOTE]
-> **Verification status:** Host unit/sanitizer tests (`ASan` + `UBSan`), simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation pass. Physical bench testing and flashing have **not** been performed; the Retro Mini remains untouched (`Harmonics Viz 2.1.1`).
+> **Verification status:** Host unit/sanitizer tests (`ASan` + `UBSan`), simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation pass. App-only installation of source `e33541d` passed flash readback, padding and surrounding-flash verification on December 2. USB confirms SketchToy 0.1.0, both tasks/display ready, SparkFun firmware 2.6 and Adafruit product 5743 online, advancing display transfers, cursor movement and drawing marks. Owner visual/control acceptance remains pending. The prior Harmonics Viz 2.1.1 app and full recovery backups are preserved privately.
 
 ![SketchToy mini controls and drawing demonstration](../../docs/images/sketchtoy-demo.gif)
 
@@ -56,3 +56,7 @@ python3 projects/waveshare-rlcd-4.2/tools/build_sketch.py --build-path ../build/
 
 - **Target FQBN:** `esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB`
 - **Dependencies:** Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`. See [`THIRD-PARTY.md`](THIRD-PARTY.md) and [`LICENSE.vendor`](LICENSE.vendor).
+
+## Device check — December 2, 2026
+
+A 22-second USB observation after installation showed a maximum input-poll gap of 10 ms, maximum render/transfer duration of 15 ms, maximum display-cycle gap of 47 ms, and maximum sampled-input-to-transfer latency of 57 ms. These are telemetry measurements from this short observation, not optical latency or a sustained active-drawing FPS benchmark. Completed-transfer gaps include intentional idle coalescing. Both controllers were online at every queried status; the gamepad error counter retained one earlier failed attempt, while the stick error count was zero. Physical shape/size/erase feel, stick direction and screen contrast remain for owner acceptance.
