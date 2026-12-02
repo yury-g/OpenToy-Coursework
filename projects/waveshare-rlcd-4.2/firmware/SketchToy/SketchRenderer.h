@@ -226,45 +226,41 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   const int r2W = opentoy_tiny_ui::textWidth3x5(row2Right, 2);
   drawHaloText(out, kWidth - 8 - r2W, 20, row2Right, 2);
 
-  // 2. Bottom-left: Miniature SparkFun Qwiic Joystick (0x20) diagram & raw axes/click.
-  drawHaloText(out, 8, 238, snap.stickOnline ? "STK:ON" : "STK:OFF", 1);
-  drawHaloRect(out, 8, 246, 36, 36);
-  // Subtle deadzone center mark inside arena (26, 264).
-  out.setWhite(26, 264, false);
-  out.setWhite(22, 264, false);
-  out.setWhite(30, 264, false);
-  out.setWhite(26, 260, false);
-  out.setWhite(26, 268, false);
+  constexpr int kHudPadX = 8;
+  constexpr int kHudTimingX = 154;
+  constexpr int kHudStickX = 302;
+  constexpr int kHudStickArenaCx = kHudStickX + 18;
+  constexpr int kHudStickArenaCy = 264;
+  constexpr int kHudStickTextX = kHudStickX + 40;
 
-  const int dx = int(std::lround((float(snap.stickRawX) - 512.0f) / 512.0f * 13.0f));
-  const int dy = int(std::lround((float(snap.stickRawY) - 512.0f) / 512.0f * 13.0f));
-  const int dotX = std::max(11, std::min(40, 26 + dx));
-  const int dotY = std::max(249, std::min(278, 264 - dy));
-  fillRectFrame(out, dotX - 2, dotY - 2, 5, 5, true);
-  fillRectFrame(out, dotX - 1, dotY - 1, 3, 3, false);
-  if (snap.stickButtonDown) {
-    drawHaloRect(out, dotX - 4, dotY - 4, 9, 9);
-  }
+  // 2. Bottom-left: Miniature Adafruit Seesaw Gamepad (0x50) diagram.
+  drawHaloText(out, kHudPadX, 238, snap.padOnline ? "PAD:ON 0X50" : "PAD:OFF 0X50", 1);
+  drawHaloText(out, kHudPadX + 94, 238, "Y:HUD", 1);
+  drawHaloRect(out, kHudPadX, 246, 130, 46);
 
-  char rawLine[20];
-  std::snprintf(rawLine, sizeof(rawLine), "X:%04u", unsigned(snap.stickRawX));
-  drawHaloText(out, 48, 247, rawLine, 1);
-  std::snprintf(rawLine, sizeof(rawLine), "Y:%04u", unsigned(snap.stickRawY));
-  drawHaloText(out, 48, 255, rawLine, 1);
-  if (snap.stickButtonDown) {
-    fillRectFrame(out, 47, 263, 40, 8, true);
-    fillRectFrame(out, 48, 264, 38, 7, false);
-    drawTextRaw(out, 49, 265, "CLK:ERASE", true, 1);
-  } else {
-    drawHaloText(out, 48, 264, "CLK:DRAW", 1);
-  }
-  std::snprintf(rawLine, sizeof(rawLine), "IGAP:%luMS",
-                static_cast<unsigned long>(snap.telemetry.inputMaxGapMs));
-  drawHaloText(out, 48, 274, rawLine, 1);
-  drawHaloText(out, 8, 286, "JOY 0X20", 1);
+  // Unused Adafruit onboard analog stick explicitly labeled UNUSED.
+  drawCircleOutline(out, kHudPadX + 17, 262, 7, true);
+  out.setWhite(kHudPadX + 17, 262, false);
+  drawHaloText(out, kHudPadX + 5, 275, "UNUSED", 1);
+
+  // SELECT / START center buttons.
+  drawMiniButton(out, kHudPadX + 35, 261, 20, 11, "SEL",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinSelect));
+  drawMiniButton(out, kHudPadX + 58, 261, 20, 11, "STR",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinStart));
+
+  // A / B / X / Y diamond (Adafruit #5743 SNES layout: X top, Y left, A right, B bottom).
+  drawMiniButton(out, kHudPadX + 98, 249, 13, 12, "X",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinX));
+  drawMiniButton(out, kHudPadX + 83, 263, 13, 12, "Y",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinY));
+  drawMiniButton(out, kHudPadX + 113, 263, 13, 12, "A",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinA));
+  drawMiniButton(out, kHudPadX + 98, 277, 13, 12, "B",
+                 buttonState(snap.padDownMask, snap.padRecentMask, kPinB));
 
   // 3. Bottom-center: Honest timing & sample-to-transfer latency readout.
-  drawHaloText(out, 118, 238, "XFER LAT O/N/MAX", 1);
+  drawHaloText(out, kHudTimingX, 238, "XFER LAT O/N/MAX", 1);
   char latBuf[24];
   if (snap.telemetry.hasLatency) {
     std::snprintf(latBuf, sizeof(latBuf), "%lu/%lu/%lu",
@@ -274,9 +270,9 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   } else {
     std::snprintf(latBuf, sizeof(latBuf), "--/--/--");
   }
-  drawHaloText(out, 118, 246, latBuf, 2);
+  drawHaloText(out, kHudTimingX, 246, latBuf, 2);
 
-  drawHaloText(out, 118, 260, "XGAP / RND MAX", 1);
+  drawHaloText(out, kHudTimingX, 260, "XGAP / RND MAX", 1);
   char gapBuf[24];
   if (snap.telemetry.hasTransferGap) {
     std::snprintf(gapBuf, sizeof(gapBuf), "%lu / %lu",
@@ -288,39 +284,51 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   } else {
     std::snprintf(gapBuf, sizeof(gapBuf), "-- / --");
   }
-  drawHaloText(out, 118, 268, gapBuf, 2);
+  drawHaloText(out, kHudTimingX, 268, gapBuf, 2);
 
   char subBuf[32];
   std::snprintf(subBuf, sizeof(subBuf), "CYC:%lu COAL:%lu",
                 static_cast<unsigned long>(snap.telemetry.displayMaxGapMs),
                 static_cast<unsigned long>(snap.telemetry.coalescedInputs));
-  drawHaloText(out, 118, 284, subBuf, 1);
+  drawHaloText(out, kHudTimingX, 284, subBuf, 1);
 
-  // 4. Bottom-right: Miniature Adafruit Seesaw Gamepad (0x50) diagram.
-  drawHaloText(out, 262, 238, snap.padOnline ? "PAD:ON 0X50" : "PAD:OFF 0X50", 1);
-  drawHaloText(out, 356, 238, "Y:HUD", 1);
-  drawHaloRect(out, 262, 246, 130, 46);
+  // 4. Bottom-right: Miniature SparkFun Qwiic Joystick (0x20) diagram & raw axes/click.
+  drawHaloText(out, kHudStickX, 238, snap.stickOnline ? "STK:ON" : "STK:OFF", 1);
+  drawHaloRect(out, kHudStickX, 246, 36, 36);
+  // Subtle deadzone center mark inside arena.
+  out.setWhite(kHudStickArenaCx, kHudStickArenaCy, false);
+  out.setWhite(kHudStickArenaCx - 4, kHudStickArenaCy, false);
+  out.setWhite(kHudStickArenaCx + 4, kHudStickArenaCy, false);
+  out.setWhite(kHudStickArenaCx, kHudStickArenaCy - 4, false);
+  out.setWhite(kHudStickArenaCx, kHudStickArenaCy + 4, false);
 
-  // Unused Adafruit onboard analog stick explicitly labeled UNUSED.
-  drawCircleOutline(out, 279, 262, 7, true);
-  out.setWhite(279, 262, false);
-  drawHaloText(out, 267, 275, "UNUSED", 1);
+  // Match 90 deg CCW stick rotation (raw X/Y readouts remain unrotated raw counts).
+  const int dx = -int(std::lround((float(snap.stickRawY) - 512.0f) / 512.0f * 13.0f));
+  const int dy = -int(std::lround((float(snap.stickRawX) - 512.0f) / 512.0f * 13.0f));
+  const int dotX = std::max(kHudStickX + 3, std::min(kHudStickX + 32, kHudStickArenaCx + dx));
+  const int dotY = std::max(249, std::min(278, kHudStickArenaCy + dy));
+  fillRectFrame(out, dotX - 2, dotY - 2, 5, 5, true);
+  fillRectFrame(out, dotX - 1, dotY - 1, 3, 3, false);
+  if (snap.stickButtonDown) {
+    drawHaloRect(out, dotX - 4, dotY - 4, 9, 9);
+  }
 
-  // SELECT / START center buttons.
-  drawMiniButton(out, 297, 261, 20, 11, "SEL",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinSelect));
-  drawMiniButton(out, 320, 261, 20, 11, "STR",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinStart));
-
-  // A / B / X / Y diamond (Adafruit #5743 SNES layout: X top, Y left, A right, B bottom).
-  drawMiniButton(out, 360, 249, 13, 12, "X",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinX));
-  drawMiniButton(out, 345, 263, 13, 12, "Y",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinY));
-  drawMiniButton(out, 375, 263, 13, 12, "A",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinA));
-  drawMiniButton(out, 360, 277, 13, 12, "B",
-                 buttonState(snap.padDownMask, snap.padRecentMask, kPinB));
+  char rawLine[20];
+  std::snprintf(rawLine, sizeof(rawLine), "X:%04u", unsigned(snap.stickRawX));
+  drawHaloText(out, kHudStickTextX, 247, rawLine, 1);
+  std::snprintf(rawLine, sizeof(rawLine), "Y:%04u", unsigned(snap.stickRawY));
+  drawHaloText(out, kHudStickTextX, 255, rawLine, 1);
+  if (snap.stickButtonDown) {
+    fillRectFrame(out, kHudStickTextX - 1, 263, 40, 8, true);
+    fillRectFrame(out, kHudStickTextX, 264, 38, 7, false);
+    drawTextRaw(out, kHudStickTextX + 1, 265, "CLK:ERASE", true, 1);
+  } else {
+    drawHaloText(out, kHudStickTextX, 264, "CLK:DRAW", 1);
+  }
+  std::snprintf(rawLine, sizeof(rawLine), "IGAP:%luMS",
+                static_cast<unsigned long>(snap.telemetry.inputMaxGapMs));
+  drawHaloText(out, kHudStickTextX, 274, rawLine, 1);
+  drawHaloText(out, kHudStickX, 286, "JOY 0X20", 1);
 }
 
 inline void drawBrushCursor(DisplayFrame& frame,

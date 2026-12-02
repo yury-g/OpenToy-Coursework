@@ -26,7 +26,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SketchToy v0.1.0 — Local Developer Preview (SIMULATED)</title>
+<title>SketchToy v0.1.1 — Local Developer Preview (SIMULATED)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
@@ -111,20 +111,21 @@ const keyStick = new Set();
 
 function recomputeStickFromKeys() {
   if (keyStick.size === 0) return;
-  let x = 512, y = 512;
-  if (keyStick.has('ArrowLeft') || keyStick.has('KeyA')) x -= 460;
-  if (keyStick.has('ArrowRight') || keyStick.has('KeyD')) x += 460;
-  if (keyStick.has('ArrowUp') || keyStick.has('KeyW')) y += 460;
-  if (keyStick.has('ArrowDown') || keyStick.has('KeyS')) y -= 460;
-  rawX = Math.max(0, Math.min(1023, x));
-  rawY = Math.max(0, Math.min(1023, y));
+  let sx = 0, sy = 0;
+  if (keyStick.has('ArrowLeft') || keyStick.has('KeyA')) sx -= 1;
+  if (keyStick.has('ArrowRight') || keyStick.has('KeyD')) sx += 1;
+  if (keyStick.has('ArrowUp') || keyStick.has('KeyW')) sy -= 1;
+  if (keyStick.has('ArrowDown') || keyStick.has('KeyS')) sy += 1;
+  // Map screen (sx, sy) to 90 deg CCW hardware raw axes: vx=-decodeAxis(rawY), vy=-decodeAxis(rawX).
+  rawX = Math.max(0, Math.min(1023, 512 - sy * 460));
+  rawY = Math.max(0, Math.min(1023, 512 - sx * 460));
   updateStickDot();
 }
 
 function updateStickDot() {
   const dot = document.getElementById('stickDot');
-  dot.style.left = Math.round((rawX / 1023) * 104) + 'px';
-  dot.style.top = Math.round(((1023 - rawY) / 1023) * 104) + 'px';
+  dot.style.left = Math.round(((1023 - rawY) / 1023) * 104) + 'px';
+  dot.style.top = Math.round(((1023 - rawX) / 1023) * 104) + 'px';
 }
 
 async function postJson(url, body) {
@@ -146,8 +147,8 @@ function handleStickPointer(e) {
   const r = stickPad.getBoundingClientRect();
   const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
   const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-  rawX = Math.round(nx * 1023);
-  rawY = Math.round((1 - ny) * 1023);
+  rawX = Math.round((1 - ny) * 1023);
+  rawY = Math.round((1 - nx) * 1023);
   updateStickDot();
   sendInput();
 }

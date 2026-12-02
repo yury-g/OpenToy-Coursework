@@ -436,14 +436,14 @@ void testJoystickProtocolAndFailedReadFreeze() {
   assert(stick.online && !stick.justConnected);
   assert(stick.vx == 0.0f && stick.vy == 0.0f);
 
-  // Register 0x07 active-low click (0x00 -> buttonDown=true) & full deflection
+  // Register 0x07 active-low click (0x00 -> buttonDown=true) & full diagonal deflection (90 deg CCW)
   bus.stickRawX = 1023;
   bus.stickRawY = 0;
   bus.stickBtnByte = 0x00;
   ctrl.poll(2050, bus, stick, pad);
   assert(stick.online && stick.buttonDown);
   assert(stick.vx > 0.99f);
-  assert(stick.vy > 0.99f);  // rawY=0 -> screen down (+y) or check documented convention!
+  assert(stick.vy < -0.99f);  // 90 deg CCW: vx=-decodeAxis(rawY), vy=-decodeAxis(rawX)
   assert(!bus.sawStickyReg08Read);
 
   // Short read (7 bytes instead of 8 -> missing byte 0x07) MUST freeze!
@@ -882,10 +882,10 @@ void testResponsiveSchedulingSlowTransferAndHud() {
   DisplayFrame heldFrame, recentFrame, hiddenFrame;
   renderDisplayFrame(heldSnap, heldFrame);
   renderDisplayFrame(recentSnap, recentFrame);
-  // Held A vs recent-press A must differ visually inside the mini gamepad A button area!
+  // Held A vs recent-press A must differ visually inside the mini gamepad A button area (bottom-left)!
   bool buttonVisDiffers = false;
   for (int y = 244; y < 296; ++y) {
-    for (int x = 260; x < 396; ++x) {
+    for (int x = 6; x < 142; ++x) {
       if (heldFrame.isWhite(x, y) != recentFrame.isWhite(x, y)) buttonVisDiffers = true;
     }
   }
@@ -1050,7 +1050,7 @@ void testTransferGapDeadzoneAndFullMetadataBitmap() {
 
   char expectedLeft[48];
   std::snprintf(expectedLeft, sizeof(expectedLeft), "%s V%s %s", appName, version, created);
-  assert(std::strcmp(expectedLeft, "SKETCHTOY V0.1.0 2026-12-02") == 0);
+  assert(std::strcmp(expectedLeft, "SKETCHTOY V0.1.1 2026-12-02") == 0);
   const int scale = 2;
   int curX = 8;
   for (size_t i = 0; expectedLeft[i] != '\0'; ++i) {
@@ -1094,6 +1094,161 @@ void testTransferGapDeadzoneAndFullMetadataBitmap() {
   puts("PASS transfer vs cycle gap, deadzone/neutral HUD latency, skip clearing, full date+BAT bitmap");
 }
 
+void testStick90DegCcwRotationAndHudDot() {
+  FakeI2cBus bus;
+  bus.stickPresent = true;
+  bus.padPresent = true;
+  SketchControllers ctrl;
+  SketchEngine eng;
+  eng.reset();
+  StickSample stick;
+  PadEvents pad;
+
+  auto hudHasDotAt = [](const DisplayFrame& f, int cx, int cy) {
+    // 3x3 black dot core at (cx, cy) inside the 36x36 stick arena.
+    for (int dy = -1; dy <= 1; ++dy) {
+      for (int dx = -1; dx <= 1; ++dx) {
+        if (f.isWhite(cx + dx, cy + dy)) return false;
+      }
+    }
+    return true;
+  };
+
+  auto renderWithStick = [&](const StickSample& s) {
+    SketchSnapshot snap;
+    snap.canvas = eng.canvas;
+    snap.cursorX = eng.cursorX();
+    snap.cursorY = eng.cursorY();
+    snap.brushSize = eng.brushSize;
+    snap.brushShape = eng.brushShape;
+    snap.mode = eng.mode;
+    snap.overlayVisible = true;
+    snap.stickFrozen = eng.stickFrozen;
+    snap.stickOnline = s.online;
+    snap.stickButtonDown = s.buttonDown;
+    snap.stickRawX = s.rawX;
+    snap.stickRawY = s.rawY;
+    DisplayFrame f;
+    renderDisplayFrame(snap, f);
+    return f;
+  };
+
+  // Connect at neutral (512, 512) and verify HUD group bounds + non-overlap:
+  // Gamepad at bottom-left (x=8..138), Timing at x=154..232, Joystick at bottom-right (x=302..381).
+  uint32_t t = 1000;
+  bus.stickRawX = 512;
+  bus.stickRawY = 512;
+  bus.stickBtnByte = 0x01;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx == 0.0f && stick.vy == 0.0f);
+  assert(!stick.buttonDown);
+  assert(eng.cursorX() == 200 && eng.cursorY() == 150);
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 320, 264));
+    for (int y = 236; y < 296; ++y) {
+      for (int x = 140; x <= 151; ++x) assert(f.isWhite(x, y));  // Gap: gamepad | timing
+      for (int x = 270; x <= 299; ++x) assert(f.isWhite(x, y));  // Gap: timing | joystick
+      for (int x = 385; x < kWidth; ++x) assert(f.isWhite(x, y));  // Right margin intact
+    }
+  }
+
+  // 1. Previous RIGHT (rawX=1023, rawY=512) -> NEW UP (vx=0, vy=-1).
+  t += 20;
+  bus.stickRawX = 1023;
+  bus.stickRawY = 512;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx == 0.0f && stick.vy < -0.99f);
+  assert(eng.cursorX() == 200 && eng.cursorY() < 150);
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 320, 251));  // Top of arena
+    assert(!hudHasDotAt(f, 333, 264));
+  }
+
+  // 2. Previous UP (rawX=512, rawY=1023) -> NEW LEFT (vx=-1, vy=0).
+  const int yAfterUp = eng.cursorY();
+  t += 20;
+  bus.stickRawX = 512;
+  bus.stickRawY = 1023;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx < -0.99f && stick.vy == 0.0f);
+  assert(eng.cursorX() < 200 && eng.cursorY() == yAfterUp);
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 307, 264));  // Left of arena
+    assert(!hudHasDotAt(f, 320, 251));
+  }
+
+  // 3. Previous LEFT (rawX=0, rawY=512) -> NEW DOWN (vx=0, vy=+1).
+  const int xAfterLeft = eng.cursorX();
+  t += 20;
+  bus.stickRawX = 0;
+  bus.stickRawY = 512;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx == 0.0f && stick.vy > 0.99f);
+  assert(eng.cursorX() == xAfterLeft && eng.cursorY() > yAfterUp);
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 320, 277));  // Bottom of arena
+    assert(!hudHasDotAt(f, 307, 264));
+  }
+
+  // 4. Previous DOWN (rawX=512, rawY=0) -> NEW RIGHT (vx=+1, vy=0) + active-low click erase!
+  const int yAfterDown = eng.cursorY();
+  // First seed a mark directly to the right along y=yAfterDown so click+move erases it.
+  eng.canvas.set(xAfterLeft + 4, yAfterDown, true);
+  assert(eng.canvas.get(xAfterLeft + 4, yAfterDown));
+
+  t += 20;
+  bus.stickRawX = 512;
+  bus.stickRawY = 0;
+  bus.stickBtnByte = 0x00;  // Active-low click held -> ERASE
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx > 0.99f && stick.vy == 0.0f);
+  assert(stick.buttonDown);
+  assert(eng.mode == ToolMode::Erase);
+  assert(eng.cursorX() > xAfterLeft && eng.cursorY() == yAfterDown);
+  assert(!eng.canvas.get(xAfterLeft + 4, yAfterDown));  // Erased along rotated RIGHT!
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 333, 264));  // Right of arena
+  }
+
+  // Release click at neutral: back to DRAW mode, dot centered.
+  t += 20;
+  bus.stickRawX = 512;
+  bus.stickRawY = 512;
+  bus.stickBtnByte = 0x01;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(stick.vx == 0.0f && stick.vy == 0.0f);
+  assert(!stick.buttonDown);
+  assert(eng.mode == ToolMode::Draw);
+  {
+    DisplayFrame f = renderWithStick(stick);
+    assert(hudHasDotAt(f, 320, 264));
+  }
+  puts("PASS 90-deg CCW stick rotation (cardinals, neutral, click erase, HUD dot)");
+}
+
 }  // namespace
 
 int main() {
@@ -1106,6 +1261,7 @@ int main() {
   testRolloverPauseClampOverlayAndNonPersistence();
   testResponsiveSchedulingSlowTransferAndHud();
   testTransferGapDeadzoneAndFullMetadataBitmap();
+  testStick90DegCcwRotationAndHudDot();
   puts("PASS all SketchToy host tests");
   return 0;
 }

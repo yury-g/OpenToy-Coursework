@@ -1,9 +1,9 @@
 # SketchToy — Waveshare ESP32-S3-RLCD-4.2
 
-**`v0.1.0` (unreleased) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
+**`v0.1.1` (unreleased candidate; `v0.1.0` from `e33541d` remains installed) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
 
 > [!NOTE]
-> **Verification status:** Host unit/sanitizer tests (`ASan` + `UBSan`), simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation pass. App-only installation of source `e33541d` passed flash readback, padding and surrounding-flash verification on December 2. USB confirms SketchToy 0.1.0, both tasks/display ready, SparkFun firmware 2.6 and Adafruit product 5743 online, advancing display transfers, cursor movement and drawing marks. Owner visual/control acceptance remains pending. The prior Harmonics Viz 2.1.1 app and full recovery backups are preserved privately.
+> **Verification status:** `0.1.1` candidate passes host unit/sanitizer tests (`ASan` + `UBSan`), 90° counterclockwise stick rotation tests, simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation; `0.1.1` is **not** installed yet. Installed hardware remains `0.1.0` (source `e33541d`), which passed app-only flash readback, padding/surrounding-flash verification, and live USB/display-task/controller checks on December 2; owner visual/control acceptance remains pending. The prior Harmonics Viz 2.1.1 app and full recovery backups are preserved privately.
 
 ![SketchToy mini controls and drawing demonstration](../../docs/images/sketchtoy-demo.gif)
 
@@ -13,7 +13,7 @@
 
 | Input | Action | Notes |
 | --- | --- | --- |
-| **SparkFun Qwiic Joystick (`0x20`)** | Move drawing point & draw continuous marks | Starts centered `(200, 150)`, deadzone `72` (`440..584`), bounded speed (`160 px/s`, `100 ms` pause cap), Bresenham stroke interpolation, clamped to `[0, 399] × [0, 299]` |
+| **SparkFun Qwiic Joystick (`0x20`)** | Move drawing point & draw continuous marks | Rotated `90°` counterclockwise (`vx = -decodeAxis(rawY)`, `vy = -decodeAxis(rawX)`; previous right→up, up→left, left→down, down→right). Starts centered `(200, 150)`, deadzone `72` (`440..584`), bounded speed (`160 px/s`, `100 ms` pause cap), Bresenham stroke interpolation, clamped to `[0, 399] × [0, 299]` |
 | **Hold stick click (`reg 0x07` active low)** | Erase under moving brush | Erases only existing marks under the brush; releasing immediately resumes `DRAW` mode on motion without re-painting while at rest |
 | **Gamepad `SELECT` (`GPIO 0`)** | Decrease brush size by `1 px` | Range `1..31 px`, default `3 px`, `>= 25 ms` debounce, no autorepeat |
 | **Gamepad `START` (`GPIO 16`)** | Increase brush size by `1 px` | Simultaneous `SELECT + START` produces no change |
@@ -29,10 +29,10 @@
 - **Independent dual-task scheduling:** `SketchToyMain.cpp` separates the `10 ms` FreeRTOS I2C input task (`Wire` owned exclusively; ordered `SketchEngine::step` updates even during slow SPI transfers) from the `40 ms` (`25 Hz` target) display task. A short mutex (`stateMutex`) protects engine updates, frame snapshots and diagnostic state, never `renderDisplayFrame` or `u8g2->sendBuffer()`. Display deadlines catch up without burst frames, and redundant transfers are skipped by frame hash.
 - **Separate persistent canvas:** `SketchCanvas` stores the `400 × 300` artwork (`15,000` bytes, 1 bit/pixel) completely separate from `DisplayFrame`, XOR cursor, and overlays.
 - **On-screen developer HUD (`docs/APP-STATUS-BAR.md`):** Drawn **after** artwork using `TinyFont3x5` with a 1-pixel halo (no big opaque bar):
-  - **Top rows:** `SKETCHTOY V0.1.0 2026-12-02`, right-aligned `BAT --` (unqualified), brush `SZ:<1..31> <SHAPE> <DRAW|ERASE>`, and live `<N>FPS R:<N>MS`.
-  - **Bottom-left (SparkFun `0x20`):** `STK:ON/OFF`, live stick arena dot, `X`/`Y` raw `0..1023` counts, `CLK:DRAW`/`CLK:ERASE` indicator, and `IGAP` (max input poll gap `ms`).
+  - **Top rows:** `SKETCHTOY V0.1.1 2026-12-02`, right-aligned `BAT --` (unqualified), brush `SZ:<1..31> <SHAPE> <DRAW|ERASE>`, and live `<N>FPS R:<N>MS`.
+  - **Bottom-left (Adafruit `0x50`):** `PAD:ON/OFF`, onboard pad stick labeled `UNUSED`, and all 6 mapped buttons (`SEL`, `STR`, `X`, `Y`, `A`, `B`) distinguishing **idle** (hollow single frame), **held** (solid black fill), and **recent press** (`< 350 ms`, double-ring outline).
   - **Bottom-center (Timing):** `XFER LAT O/N/MAX` (oldest sample since prior completed frame / newest sample / worst observed sample-to-transfer-completion latency `ms`), `XGAP / RND MAX` (worst completed transfer-to-transfer gap `ms`, which includes idle/coalesced-skip intervals when no frame changed / worst render+transfer `ms`), and `CYC:<N> COAL:<N>` (worst 40 ms display cycle gap `ms` and coalesced input samples). Firmware latency runs from the input poll start through display-transfer completion, including the intervening I2C read and scheduling time. Physical movement-to-sample delay and LCD optical response remain unmeasured. The preview advances in virtual 10 ms steps, so transfer completion is rounded up to the next step; its timing is simulated rather than host wall-clock performance.
-  - **Bottom-right (Adafruit `0x50`):** `PAD:ON/OFF`, onboard pad stick labeled `UNUSED`, and all 6 mapped buttons (`SEL`, `STR`, `X`, `Y`, `A`, `B`) distinguishing **idle** (hollow single frame), **held** (solid black fill), and **recent press** (`< 350 ms`, double-ring outline).
+  - **Bottom-right (SparkFun `0x20`):** `STK:ON/OFF`, live rotated stick arena dot (matching the `90°` counterclockwise cursor mapping), unrotated `X`/`Y` raw `0..1023` counts, `CLK:DRAW`/`CLK:ERASE` indicator, and `IGAP` (max input poll gap `ms`).
 - **Panel driver & I2C:** Reuses `ST7305_U8g2.{h,cpp}` unchanged (`U8G2_R1`, `15,200` bytes, `304`-byte stride); `GPIO 46` stays `LOW` (audio off). I2C (`GPIO 13`/`14`, `100 kHz`, `4 ms` timeout) uses `0x20` contiguous 8-byte `0..7` reads (active-low `0x07`, freeze on short/failed read) and `0x50` Seesaw product `5743` (`250 µs` delay, `>= 25 ms` debounce).
 
 ## Local Interactive Developer Preview (`127.0.0.1` only)
@@ -57,6 +57,6 @@ python3 projects/waveshare-rlcd-4.2/tools/build_sketch.py --build-path ../build/
 - **Target FQBN:** `esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB`
 - **Dependencies:** Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`. See [`THIRD-PARTY.md`](THIRD-PARTY.md) and [`LICENSE.vendor`](LICENSE.vendor).
 
-## Device check — December 2, 2026
+## Device check — December 2, 2026 (`0.1.0` installed from `e33541d`)
 
 A 22-second USB observation after installation showed a maximum input-poll gap of 10 ms, maximum render/transfer duration of 15 ms, maximum display-cycle gap of 47 ms, and maximum sampled-input-to-transfer latency of 57 ms. These are telemetry measurements from this short observation, not optical latency or a sustained active-drawing FPS benchmark. Completed-transfer gaps include intentional idle coalescing. Both controllers were online at every queried status; the gamepad error counter retained one earlier failed attempt, while the stick error count was zero. Physical shape/size/erase feel, stick direction and screen contrast remain for owner acceptance.

@@ -277,8 +277,9 @@ class SketchControllers {
     out.rawY = rawY;
     out.fwMajor = data[1];
     out.fwMinor = data[2];
-    out.vx = decodeAxis(rawX);
-    out.vy = -decodeAxis(rawY);  // Up (raw > 512) moves toward top y=0.
+    // Rotated 90 deg CCW from previous (vx=X, vy=-Y): right->up, up->left, left->down, down->right.
+    out.vx = -decodeAxis(rawY);
+    out.vy = -decodeAxis(rawX);
     lastStick_ = out;
   }
 };

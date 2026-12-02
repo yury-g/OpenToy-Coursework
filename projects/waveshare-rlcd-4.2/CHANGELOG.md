@@ -1,5 +1,11 @@
 # RLCD app changes
 
+## SketchToy 0.1.1 — 2026-12-02 (candidate built; 0.1.0 remains installed)
+
+- Rotate SparkFun Qwiic Joystick (`0x20`) screen-velocity mapping `90°` counterclockwise (`vx = -decodeAxis(rawY)`, `vy = -decodeAxis(rawX)`: previous right→up, up→left, left→down, down→right) and apply the same `90°` counterclockwise transform to the HUD stick arena dot while keeping raw `X`/`Y` readouts and active-low click-to-erase (`reg 0x07`) unchanged.
+- Swap the bottom HUD controller diagrams to match physical layout: miniature Adafruit Seesaw Gamepad (`0x50`) on bottom-left (`x=8`), timing readout shifted to bottom-center (`x=154`), and miniature SparkFun Qwiic Joystick (`0x20`) on bottom-right (`x=302`).
+- Align `SketchToy` metadata (`0.1.1`, `2026-12-02`), browser preview stick controls, and cardinal/neutral/click-erase regression coverage (`tests/sketchtoy_test.cpp`); host tests, preview self-test, and external target compilation pass. Hardware remains on `0.1.0` (`e33541d`) until coordinator verification.
+
 ## SketchToy 0.1.0 — 2026-12-02 (host-tested, compiled and installed)
 
 App-only installation from `e33541d` passed image/padding/outside-flash verification and live USB/display-task/controller checks; prior music image and original backups preserved. Owner visual/control acceptance remains pending.
