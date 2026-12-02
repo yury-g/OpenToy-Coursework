@@ -32,6 +32,8 @@ Model colors are for presentation. CAD images show source geometry; vendor photo
 | [Adafruit Reverse TFT Feather ESP32-S3](feather/README.md) | Native board sources and mechanical references; distinguish the Reverse TFT board from other Feather variants. |
 | [Arduino Nesso N1](nesso-n1/README.md) | Manufacturer mechanical and schematic references for Nesso N1. |
 | [Waveshare round 1.85C BOX](waveshare-round/README.md) | **OpenToy target: BOX V2.** Older board/enclosure references are not a verified V2 match. |
+| [Waveshare ESP32-S3-Touch-LCD-1.69](waveshare-1.69/README.md) | Rectangular `240 × 280` touch + QMI8658 board; distinct from non-touch 1.69, 1.47B, and round 1.85C. |
+| [Waveshare ESP32-S3-LCD-1.47B](waveshare-1.47b/README.md) | **B variant only:** `172 × 320` ST7789 + onboard QMI8658, no touchscreen, `BOOT` (`GPIO 0`) app-button owner exception; distinct from non-B `LCD-1.47`, `Touch-LCD-1.47`, and `1.69`. |
 | [Waveshare ESP32-S3-RLCD-4.2](waveshare-rlcd/README.md) | Reflective-display board and enclosure references. |
 | [Elecrow CrowPanel P4, 9-inch](crowpanel/README.md) | **OpenToy target: V1.0.** Assets for newer revisions must remain separately labeled. |
 | [M5Stack Tab5](tab5/README.md) | Original enclosure STL, real mesh renders, block diagram, all five B08 schematic sheets and dimension drawing. |
