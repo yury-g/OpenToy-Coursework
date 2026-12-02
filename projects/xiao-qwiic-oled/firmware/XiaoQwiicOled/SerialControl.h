@@ -167,23 +167,16 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
                                uint32_t nowMs) {
   const auto& disc = ctrl.discovery;
   const auto& stats = ctrl.stats;
-  tel.append("XIAO_QWIIC_OLED app=%s slug=%s version=%s created=%s board=%s overlay=%s bat=%s menu=%u:%u\n",
-             appShortName(app.activeApp()), appSlug(app.activeApp()), version, created, board,
+  tel.append("XIAO_QWIIC_OLED app=%s slug=%s version=%s created=%s overlay=%s bat=%s menu=%u:%u\n",
+             appShortName(app.activeApp()), appSlug(app.activeApp()), version, created,
              app.headerVisible ? "on" : "perf", batteryText,
              unsigned(app.menu.page), app.menu.focus);
-  tel.append("BUILD id=%s persona=%u imu_axis=%d\n",
+  tel.append("BUILD id=%s persona=%u third=2 imu_axis=%d\n",
              buildId, app.activePersona_, imuAxisRotationDegrees(imu.axisRotation));
 
-  if (disc.displayCount > 0) {
-    tel.append("I2C status=%s displays=%u swap=%d mux=0x%02x ch=%u oled=0x%02x controller=\"%s\"\n",
-               discoveryStatusName(disc.status), unsigned(disc.displayCount),
-               ctrl.swapped ? 1 : 0, disc.displays[0].muxAddr,
-               unsigned(disc.displays[0].channel), disc.displays[0].oledAddr,
-               controllerStatus);
-  } else {
-    tel.append("I2C status=%s displays=0 swap=%d mux=none ch=-1 oled=none controller=\"%s\"\n",
-               discoveryStatusName(disc.status), ctrl.swapped ? 1 : 0, controllerStatus);
-  }
+  tel.append("I2C status=%s displays=%u swap=%d controller=\"%s\"\n",
+             discoveryStatusName(disc.status), unsigned(disc.displayCount),
+             ctrl.swapped ? 1 : 0, controllerStatus);
 
   for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
     const auto& ep = disc.displays[i];
@@ -218,7 +211,7 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
       : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenAddr) : unsigned(kImuAddrPrimary));
   const unsigned imuWho = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.whoAmI)
       : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenWhoAmI) : 0u);
-  tel.append("IMU status=%s who=0x%02x loc=%s addr=0x%02x conn=%d valid=%d a=%.2f,%.2f,%.2f g=%.1f,%.1f,%.1f smp=%lu err=%lu stale=%lu age=%ld\n",
+  tel.append("IMU status=%s who=0x%02x loc=%s addr=0x%02x conn=%d valid=%d a=%.1f,%.1f,%.1f g=%.0f,%.0f,%.0f smp=%lu err=%lu stale=%lu age=%ld\n",
              imuStatusName(imu.discovery.status), imuWho, imuLoc, imuAddr,
              imu.stats.connected ? 1 : 0, imu.isMotionValid(nowMs) ? 1 : 0,
              imu.sample.ax, imu.sample.ay, imu.sample.az,
@@ -233,7 +226,7 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
   } else if (disc.status == DiscoveryStatus::NoOled) {
     tel.append("ERROR no OLED on mux ch 0..7\n");
   } else if (disc.status == DiscoveryStatus::AmbiguousOled) {
-    tel.append("ERROR >2 OLEDs (%u); refused\n", unsigned(disc.totalCandidates));
+    tel.append("ERROR >3 OLEDs (%u); refused\n", unsigned(disc.totalCandidates));
   }
 
   tel.append("XFER hz=%lu init=%d att=%lu ok=%lu err=%lu cmds=?:status,imu,gamepad,apps,hw,p,menu,swap,rescan\n",
@@ -322,8 +315,8 @@ inline void formatHwReport(feather_water::Telemetry& tel,
                            const SeesawGamepadController& gamepad,
                            const Lsm6ds3trcImuController& imu) {
   const auto& disc = ctrl.discovery;
-  tel.append("HW version=%s build=%s muxes=%u candidates=%u displays=%u swap=%d\n",
-             version, buildId, unsigned(disc.muxCount), unsigned(disc.totalCandidates),
+  tel.append("HW version=%s build=%s board=%s muxes=%u candidates=%u displays=%u swap=%d\n",
+             version, buildId, board, unsigned(disc.muxCount), unsigned(disc.totalCandidates),
              unsigned(disc.displayCount), ctrl.swapped ? 1 : 0);
   if (disc.muxCount > 0) {
     tel.append("MUXES");

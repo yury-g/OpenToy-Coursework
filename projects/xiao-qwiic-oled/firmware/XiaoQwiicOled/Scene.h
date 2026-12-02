@@ -40,6 +40,11 @@ struct XiaoQwiicApp {
   unsigned activePersona_ = 1;
   feather_face::CompanionPose lastPose_{};
 
+  // Independent autonomous third eye (Dreamy = personality 2); no gamepad control leakage.
+  feather_face::Companion thirdCompanion{2};
+  feather_face::CompanionPose lastThirdPose_{};
+  bool thirdInited_ = false;
+
   // Animatronic Eyes 2 (Doodle).
   feather_face::Controls controls2{2};
   DoodleAnimator eyes2Anim;
@@ -133,12 +138,23 @@ struct XiaoQwiicApp {
     }
   }
 
+  static const char* eyeSideOverlayLabel(EyeSide side) {
+    switch (side) {
+      case EyeSide::Left: return "LEFT";
+      case EyeSide::Right: return "RIGHT";
+      case EyeSide::Third: return "THIRD";
+      case EyeSide::WholeFace: return nullptr;
+    }
+    return nullptr;
+  }
+
   static void drawStatusOverlay(uint8_t* mono,
                                 AppMode activeMode,
                                 EyeSide side = EyeSide::WholeFace) {
     const char* note = activeMode == AppMode::Curious ? "CURIOUS" : "SH1106";
-    if (side == EyeSide::Left) note = "LEFT";
-    else if (side == EyeSide::Right) note = "RIGHT";
+    if (const char* sideNote = eyeSideOverlayLabel(side)) {
+      note = sideNote;
+    }
     drawStatusOverlay(mono, appIdFromMode(activeMode), note);
   }
 
@@ -155,17 +171,19 @@ struct XiaoQwiicApp {
     fillMonoRect(mono, kWidth - 5, kHeight - 5, 3, 3, true);
     fillMonoRect(mono, 2, kHeight - 5, 3, 3, true);
 
-    const bool dual = disc.displayCount == 2 && endpointIdx < disc.displayCount &&
-                      (side == EyeSide::Left || side == EyeSide::Right);
-    const char* headline = dual
-        ? (side == EyeSide::Left ? "LEFT EYE" : "RIGHT EYE")
+    const bool multi = disc.displayCount >= 2 && endpointIdx < disc.displayCount &&
+                       endpointIdx < kMaxDisplays && side != EyeSide::WholeFace;
+    const char* headline = multi
+        ? (side == EyeSide::Left ? "LEFT EYE"
+           : side == EyeSide::Right ? "RIGHT EYE"
+                                    : "THIRD EYE")
         : "HELLO OPENTOY";
     const int headY = 18;
     const int headX = (kWidth - opentoy_tiny_ui::textWidth3x5(headline, 2)) / 2;
     drawMonoText3x5(mono, headX, headY, headline, true, 2);
 
     char busLine[36];
-    if (dual) {
+    if (multi) {
       const auto& ep = disc.displays[endpointIdx];
       std::snprintf(busLine, sizeof(busLine), "D%u %02X CH%u OLED %02X",
                     unsigned(endpointIdx), ep.muxAddr, unsigned(ep.channel), ep.oledAddr);
@@ -305,21 +323,20 @@ struct XiaoQwiicApp {
       std::fill(monoOut[0], monoOut[0] + kMonoBytes, uint8_t(0));
       drawStatusOverlay(monoOut[0], menu.activeApp, "MENU");
       renderMonoMenuOverlay(monoOut[0], menu, ctx);
-      if (disc.displayCount == 2) {
-        std::memcpy(monoOut[1], monoOut[0], kMonoBytes);
+      for (uint8_t i = 1; i < disc.displayCount && i < kMaxDisplays; ++i) {
+        std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
       }
       return;
     }
 
     // Play state: step active app simulation ONCE per frame.
     if (menu.activeApp == AppId::Hello) {
-      if (disc.displayCount == 2) {
-        for (uint8_t i = 0; i < 2; ++i) {
+      if (disc.displayCount >= 2) {
+        for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
           const EyeSide side = ctrl.sideForDisplay(i);
           renderHelloWorld(monoOut[i], disc, i, side, nowMs, &gamepad, imu);
           if (menu.headerVisible) {
-            drawStatusOverlay(monoOut[i], AppId::Hello,
-                              side == EyeSide::Left ? "LEFT" : "RIGHT");
+            drawStatusOverlay(monoOut[i], AppId::Hello, eyeSideOverlayLabel(side));
           }
         }
       } else {
@@ -334,14 +351,22 @@ struct XiaoQwiicApp {
     if (menu.activeApp == AppId::Eyes1) {
       const auto pose = advanceEyes1WithButtons(
           playX, playY, playBtn, playPadValid, gamepad.input.disconnectGen, nowMs);
-      if (disc.displayCount == 2) {
-        for (uint8_t i = 0; i < 2; ++i) {
+      if (disc.displayCount >= 2) {
+        const auto thirdPose = (disc.displayCount >= 3) ? advanceThirdEye(nowMs) : lastThirdPose_;
+        for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
           const EyeSide side = ctrl.sideForDisplay(i);
-          const unsigned eyeIdx = (side == EyeSide::Right) ? 1u : 0u;
-          drawSingleEye(pose, eyeIdx, nowMs, monoOut[i]);
-          if (menu.headerVisible) {
-            drawStatusOverlay(monoOut[i], AppId::Eyes1,
-                              side == EyeSide::Left ? "LEFT" : "RIGHT");
+          if (side == EyeSide::Third) {
+            drawSingleEye(thirdPose, 0, nowMs, monoOut[i]);
+            if (menu.headerVisible) {
+              drawStatusOverlay(monoOut[i], AppId::Eyes1, "DREAMY");
+            }
+          } else {
+            const unsigned eyeIdx = (side == EyeSide::Right) ? 1u : 0u;
+            drawSingleEye(pose, eyeIdx, nowMs, monoOut[i]);
+            if (menu.headerVisible) {
+              drawStatusOverlay(monoOut[i], AppId::Eyes1,
+                                side == EyeSide::Left ? "LEFT" : "RIGHT");
+            }
           }
         }
       } else {
@@ -354,7 +379,7 @@ struct XiaoQwiicApp {
       return;
     }
 
-    // Complete 128x64 scenes (Eyes2, Water, Orange, Nesso): step & render once, mirror on dual OLEDs.
+    // Complete 128x64 scenes (Eyes2, Water, Orange, Nesso): step & render once, mirror across all OLEDs.
     const char* note = "";
     if (menu.activeApp == AppId::Eyes2) {
       stepAndDrawEyes2(playX, playY, playBtn, playPadValid, nowMs, monoOut[0]);
@@ -370,16 +395,13 @@ struct XiaoQwiicApp {
       note = "MONO";
     }
 
-    if (disc.displayCount == 2) {
-      std::memcpy(monoOut[1], monoOut[0], kMonoBytes);
-      for (uint8_t i = 0; i < 2; ++i) {
-        if (menu.headerVisible) {
-          drawStatusOverlay(monoOut[i], menu.activeApp, note);
-        }
-      }
-    } else {
+    const uint8_t drawCount = std::max<uint8_t>(1u, std::min<uint8_t>(disc.displayCount, kMaxDisplays));
+    for (uint8_t i = 1; i < drawCount; ++i) {
+      std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
+    }
+    for (uint8_t i = 0; i < drawCount; ++i) {
       if (menu.headerVisible) {
-        drawStatusOverlay(monoOut[0], menu.activeApp, note);
+        drawStatusOverlay(monoOut[i], menu.activeApp, note);
       }
     }
   }
@@ -460,6 +482,22 @@ struct XiaoQwiicApp {
       lastPose_.eye[1].left = lastPose_.eye[1].right = 100;
     }
     return lastPose_;
+  }
+
+  feather_face::CompanionPose advanceThirdEye(uint32_t nowMs) {
+    if (!thirdInited_) {
+      thirdInited_ = true;
+      // Deterministic rollover-safe phase lead so third Dreamy eye never locks in sync
+      // with the main pair (even when main pair also selects Dreamy).
+      constexpr uint32_t kStepMs = 50u;
+      constexpr uint32_t kSteps = 31u;  // 1550 ms lead
+      const uint32_t startMs = uint32_t(nowMs - kSteps * kStepMs);
+      for (uint32_t s = 0; s < kSteps; ++s) {
+        thirdCompanion.update(512, 512, 0, false, uint32_t(startMs + s * kStepMs));
+      }
+    }
+    lastThirdPose_ = thirdCompanion.update(512, 512, 0, false, nowMs);
+    return lastThirdPose_;
   }
 
   void stepAndDrawEyes2(int gx,

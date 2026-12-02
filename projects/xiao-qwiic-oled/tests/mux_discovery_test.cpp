@@ -282,38 +282,96 @@ void testDualEqualAddressDisplaysMapDeterministicLeftRightAndIsolateTransfers() 
   }
 }
 
-void testMoreThanTwoCandidatesRejectedVisibly() {
-  // Case A: Three channels on same mux -> AmbiguousOled, refuses arbitrary selection.
+void testTripleEqualAddressDisplaysAndSwapThirdStable() {
+  FakeI2cBus bus;
+  bus.muxPresent[0] = true;         // 0x70
+  bus.oledPresent[0][7][0] = true;  // ch7 0x3C (Third)
+  bus.oledPresent[0][0][0] = true;  // ch0 0x3C (Left)
+  bus.oledPresent[0][5][0] = true;  // ch5 0x3C (Right)
+
+  Sh1106MuxController ctrl;
+  assert(ctrl.ensureReady(bus, 10));
+  assert(ctrl.discovery.status == DiscoveryStatus::TripleOled);
+  assert(ctrl.discovery.totalCandidates == 3);
+  assert(ctrl.discovery.displayCount == 3);
+  assert(ctrl.discovery.displays[0].channel == 0);
+  assert(ctrl.discovery.displays[1].channel == 5);
+  assert(ctrl.discovery.displays[2].channel == 7);
+  assert(ctrl.sideForDisplay(0) == EyeSide::Left);
+  assert(ctrl.sideForDisplay(1) == EyeSide::Right);
+  assert(ctrl.sideForDisplay(2) == EyeSide::Third);
+  assert(ctrl.eyeIndexForDisplay(0) == 0);
+  assert(ctrl.eyeIndexForDisplay(1) == 1);
+  assert(ctrl.eyeIndexForDisplay(2) == 2);
+  assert(ctrl.readyCount() == 3);
+  assert(ctrl.readyMask() == 0x07);
+
+  // Swap exchanges Left/Right only; Third remains stable at index 2.
+  ctrl.toggleSwap();
+  assert(ctrl.sideForDisplay(0) == EyeSide::Right);
+  assert(ctrl.sideForDisplay(1) == EyeSide::Left);
+  assert(ctrl.sideForDisplay(2) == EyeSide::Third);
+  assert(ctrl.eyeIndexForDisplay(0) == 1);
+  assert(ctrl.eyeIndexForDisplay(1) == 0);
+  assert(ctrl.eyeIndexForDisplay(2) == 2);
+
+  uint8_t buf0[1024] = {};
+  uint8_t buf1[1024] = {};
+  uint8_t buf2[1024] = {};
+  std::fill(buf0, buf0 + 1024, uint8_t(0x11));
+  std::fill(buf1, buf1 + 1024, uint8_t(0x22));
+  std::fill(buf2, buf2 + 1024, uint8_t(0x33));
+
+  assert(ctrl.pushFrame(bus, 0, buf0));
+  assert(bus.muxMask[0] == (1u << 0));
+  assert(ctrl.pushFrame(bus, 1, buf1));
+  assert(bus.muxMask[0] == (1u << 5));
+  assert(ctrl.pushFrame(bus, 2, buf2));
+  assert(bus.muxMask[0] == (1u << 7));
+
+  assert(bus.lastFrame[0][0][0][0] == 0x11);
+  assert(bus.lastFrame[0][5][0][0] == 0x22);
+  assert(bus.lastFrame[0][7][0][0] == 0x33);
+  assert(ctrl.displayStats[0].framesOk == 1);
+  assert(ctrl.displayStats[1].framesOk == 1);
+  assert(ctrl.displayStats[2].framesOk == 1);
+}
+
+void testMoreThanThreeCandidatesRejectedVisibly() {
+  // Case A: Four channels on same mux -> AmbiguousOled, refuses arbitrary selection.
   {
     FakeI2cBus bus;
     bus.muxPresent[0] = true;         // 0x70
     bus.oledPresent[0][0][0] = true;  // ch0 0x3C
     bus.oledPresent[0][2][0] = true;  // ch2 0x3C
     bus.oledPresent[0][5][0] = true;  // ch5 0x3C
+    bus.oledPresent[0][7][0] = true;  // ch7 0x3C
     Sh1106MuxController ctrl;
     assert(!ctrl.ensureReady(bus, 10));
     assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
-    assert(ctrl.discovery.totalCandidates == 3);
+    assert(ctrl.discovery.totalCandidates == 4);
     assert(ctrl.discovery.displayCount == 0);
     assert(!ctrl.discovery.hasSelected);
     assert(!ctrl.stats.initialized);
     uint8_t mono[1024] = {};
     assert(!ctrl.pushFrame(bus, 0, mono));
     assert(!ctrl.pushFrame(bus, 1, mono));
+    assert(!ctrl.pushFrame(bus, 2, mono));
     assert(ctrl.stats.frameAttempts == 0);
   }
 
-  // Case B: Both 0x3C and 0x3D on ch2 plus another 0x3C on ch5 -> 3 candidates -> refused.
+  // Case B: Both 0x3C and 0x3D on ch2 plus ch5 and ch7 -> 4 candidates -> refused.
   {
     FakeI2cBus bus;
     bus.muxPresent[0] = true;
     bus.oledPresent[0][2][0] = true;
     bus.oledPresent[0][2][1] = true;
     bus.oledPresent[0][5][0] = true;
+    bus.oledPresent[0][7][0] = true;
     Sh1106MuxController ctrl;
     assert(!ctrl.ensureReady(bus, 10));
     assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
-    assert(ctrl.discovery.totalCandidates == 3);
+    assert(ctrl.discovery.totalCandidates == 4);
     assert(ctrl.discovery.displayCount == 0);
     assert(!ctrl.stats.initialized);
   }
@@ -432,14 +490,67 @@ void testDualOledSingleEndpointFailureDoesNotChangeSurvivingEyeAndRecovers() {
   assert(ctrl.displayStats[1].framesOk == 2);
 }
 
-void testFailedMuxIsolationRejectsTwoValidOleds() {
+void testTripleOledSingleEndpointFailurePreservesAllRolesAndRecovers() {
+  FakeI2cBus bus;
+  bus.muxPresent[0] = true;
+  bus.oledPresent[0][0][0] = true;  // Display 0 (Left)
+  bus.oledPresent[0][5][0] = true;  // Display 1 (Right)
+  bus.oledPresent[0][7][0] = true;  // Display 2 (Third)
+
+  Sh1106MuxController ctrl;
+  assert(ctrl.ensureReady(bus, 100));
+  assert(ctrl.discovery.status == DiscoveryStatus::TripleOled);
+  assert(ctrl.readyMask() == 0x07);
+
+  uint8_t frame[1024] = {};
+  assert(ctrl.pushFrame(bus, 0, frame));
+  assert(ctrl.pushFrame(bus, 1, frame));
+  assert(ctrl.pushFrame(bus, 2, frame));
+
+  // Unplug display 2 (ch7): displays 0 and 1 keep Left/Right, displayCount remains 3.
+  bus.oledPresent[0][7][0] = false;
+  for (int i = 0; i < kMaxConsecutiveFrameErrors; ++i) {
+    assert(!ctrl.pushFrame(bus, 2, frame));
+    assert(ctrl.pushFrame(bus, 0, frame));
+    assert(ctrl.pushFrame(bus, 1, frame));
+  }
+  assert(ctrl.discovery.displayCount == 3);
+  assert(ctrl.isDisplayReady(0) && ctrl.isDisplayReady(1) && !ctrl.isDisplayReady(2));
+  assert(ctrl.readyCount() == 2);
+  assert(ctrl.readyMask() == 0x03);
+  assert(ctrl.sideForDisplay(0) == EyeSide::Left);
+  assert(ctrl.sideForDisplay(1) == EyeSide::Right);
+  assert(ctrl.sideForDisplay(2) == EyeSide::Third);
+  assert(ctrl.displayStats[0].i2cErrors == 0);
+  assert(ctrl.displayStats[1].i2cErrors == 0);
+
+  // Reconnect display 2 and advance past retry interval -> recovers cleanly.
+  bus.oledPresent[0][7][0] = true;
+  assert(ctrl.ensureReady(bus, 100 + kDisplayRetryMs));
+  assert(ctrl.readyMask() == 0x07);
+  assert(ctrl.pushFrame(bus, 2, frame));
+  assert(ctrl.displayStats[2].framesOk == 2);
+
+  // Unplug display 0 (Left): displays 1 and 2 retain Right and Third roles.
+  bus.oledPresent[0][0][0] = false;
+  for (int i = 0; i < kMaxConsecutiveFrameErrors; ++i) {
+    assert(!ctrl.pushFrame(bus, 0, frame));
+  }
+  assert(!ctrl.isDisplayReady(0) && ctrl.isDisplayReady(1) && ctrl.isDisplayReady(2));
+  assert(ctrl.readyMask() == 0x06);
+  assert(ctrl.sideForDisplay(1) == EyeSide::Right);
+  assert(ctrl.sideForDisplay(2) == EyeSide::Third);
+}
+
+void testFailedMuxIsolationRejectsThreeValidOleds() {
   FakeI2cBus bus;
   bus.muxPresent[0] = true;
   bus.muxPresent[1] = true;
-  bus.oledPresent[0][2][0] = true;
+  bus.oledPresent[0][0][0] = true;
   bus.oledPresent[0][5][0] = true;
+  bus.oledPresent[0][7][0] = true;
   // A second acknowledged mux cannot be isolated or scanned reliably.
-  // Its missing responses must not turn an incomplete scan into DualOled or UniqueOled.
+  // Its missing responses must not turn an incomplete scan into TripleOled/DualOled/UniqueOled.
   bus.nackOnWriteToAddr[0x71] = true;
   const auto result = discoverMuxAndOled(bus);
   assert(result.probeErrors > 0);
@@ -451,15 +562,17 @@ void testFailedMuxIsolationRejectsTwoValidOleds() {
 }  // namespace
 
 int main() {
-  testFailedMuxIsolationRejectsTwoValidOleds();
+  testFailedMuxIsolationRejectsThreeValidOleds();
   testInvalidChannelCannotShiftUB();
   testNoMuxPresent();
   testChannelIsolationAndDirtyMuxReset();
   testMuxPresentNoOled();
   testDualEqualAddressDisplaysMapDeterministicLeftRightAndIsolateTransfers();
-  testMoreThanTwoCandidatesRejectedVisibly();
+  testTripleEqualAddressDisplaysAndSwapThirdStable();
+  testMoreThanThreeCandidatesRejectedVisibly();
   testMuxChannelSelectedBeforeInitAndTransferAndBoundedRecovery();
   testDualOledSingleEndpointFailureDoesNotChangeSurvivingEyeAndRecovers();
-  std::puts("PASS dual/single mux discovery, channel isolation, >2 ambiguity, error recovery, and UB shift guard");
+  testTripleOledSingleEndpointFailurePreservesAllRolesAndRecovers();
+  std::puts("PASS triple/dual/single mux discovery, channel isolation, >3 ambiguity, error recovery, and UB shift guard");
   return 0;
 }

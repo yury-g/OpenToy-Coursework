@@ -5,9 +5,9 @@
 
 namespace xiao_qwiic {
 
-constexpr const char* version = "0.3.0";
-constexpr const char* buildId = "xiao-qwiic-oled-0.3.0";
-constexpr const char* created = "2026-12-01";
+constexpr const char* version = "0.4.0";
+constexpr const char* buildId = "xiao-qwiic-oled-0.4.0";
+constexpr const char* created = "2026-12-02";
 constexpr const char* board = "xiao-esp32s3-qwiic-sh1106";
 constexpr const char* batteryText = "BAT --";
 constexpr const char* controllerStatus = "SH1106 configured, not detected";

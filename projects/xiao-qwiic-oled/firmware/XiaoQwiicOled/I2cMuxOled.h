@@ -14,7 +14,7 @@ constexpr uint8_t kOledAddrPrimary = 0x3C;
 constexpr uint8_t kOledAddrSecondary = 0x3D;
 constexpr uint8_t kSh1106ColOffset = 2;
 constexpr size_t kMaxCandidates = 16;
-constexpr uint8_t kMaxDisplays = 2;
+constexpr uint8_t kMaxDisplays = 3;
 constexpr size_t kSh1106ChunkBytes = 64;
 
 constexpr uint32_t kDiscoveryRetryMs = 1000;
@@ -42,6 +42,7 @@ enum class EyeSide : uint8_t {
   WholeFace = 0,
   Left = 1,
   Right = 2,
+  Third = 3,
 };
 
 inline const char* eyeSideName(EyeSide side) {
@@ -49,6 +50,7 @@ inline const char* eyeSideName(EyeSide side) {
     case EyeSide::WholeFace: return "whole";
     case EyeSide::Left: return "left";
     case EyeSide::Right: return "right";
+    case EyeSide::Third: return "third";
   }
   return "unknown";
 }
@@ -61,6 +63,7 @@ enum class DiscoveryStatus : uint8_t {
   DualOled = 4,
   AmbiguousOled = 5,
   BusError = 6,
+  TripleOled = 7,
 };
 
 inline const char* discoveryStatusName(DiscoveryStatus s) {
@@ -72,6 +75,7 @@ inline const char* discoveryStatusName(DiscoveryStatus s) {
     case DiscoveryStatus::DualOled: return "dual_oled";
     case DiscoveryStatus::AmbiguousOled: return "ambiguous_oled";
     case DiscoveryStatus::BusError: return "bus_error";
+    case DiscoveryStatus::TripleOled: return "triple_oled";
   }
   return "unknown";
 }
@@ -193,8 +197,16 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
     res.displays[1] = res.candidates[1];
     res.hasSelected = true;
     res.selected = res.candidates[0];
+  } else if (res.totalCandidates == 3) {
+    res.status = DiscoveryStatus::TripleOled;
+    res.displayCount = 3;
+    res.displays[0] = res.candidates[0];
+    res.displays[1] = res.candidates[1];
+    res.displays[2] = res.candidates[2];
+    res.hasSelected = true;
+    res.selected = res.candidates[0];
   } else {
-    // More than two OLED endpoints is ambiguous; refuse arbitrary selection.
+    // More than three OLED endpoints is ambiguous; refuse arbitrary selection.
     res.status = DiscoveryStatus::AmbiguousOled;
     res.displayCount = 0;
     res.hasSelected = false;
@@ -216,15 +228,21 @@ class Sh1106MuxController {
   void setSwapped(bool nextSwapped) { swapped = nextSwapped; }
 
   EyeSide sideForDisplay(uint8_t idx) const {
-    if (discovery.displayCount <= 1 || idx >= discovery.displayCount) {
+    if (discovery.displayCount <= 1 || idx >= discovery.displayCount || idx >= kMaxDisplays) {
       return EyeSide::WholeFace;
+    }
+    if (idx == 2) {
+      return EyeSide::Third;
     }
     const bool isLeft = (idx == 0) ? !swapped : swapped;
     return isLeft ? EyeSide::Left : EyeSide::Right;
   }
 
   unsigned eyeIndexForDisplay(uint8_t idx) const {
-    return sideForDisplay(idx) == EyeSide::Right ? 1u : 0u;
+    const EyeSide side = sideForDisplay(idx);
+    if (side == EyeSide::Right) return 1u;
+    if (side == EyeSide::Third) return 2u;
+    return 0u;
   }
 
   bool isDisplayReady(uint8_t idx) const {

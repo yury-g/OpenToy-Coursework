@@ -233,6 +233,46 @@ void testMonoMenuRenderBoundsAndContrast() {
   assert(!monoPixel(mono, 6, 28));
   // Unfocused row 1 at y=38..48 should have dark background at (3, 39).
   assert(!monoPixel(mono, 3, 39));
+
+  // Verify Triple OLED status and Swap Eyes menu consistency.
+  Sh1106MuxController tripleCtrl;
+  tripleCtrl.discovery.status = DiscoveryStatus::TripleOled;
+  tripleCtrl.discovery.displayCount = 3;
+  tripleCtrl.discovery.displays[0] = {0x70, 0, 0x3C};
+  tripleCtrl.discovery.displays[1] = {0x70, 5, 0x3C};
+  tripleCtrl.discovery.displays[2] = {0x70, 7, 0x3C};
+  tripleCtrl.displayStats[0].initialized = true;
+  tripleCtrl.displayStats[1].initialized = true;
+  tripleCtrl.displayStats[2].initialized = true;
+  ctx.displays = &tripleCtrl;
+
+  ui.page = MenuPage::Display;
+  ui.focus = 1;  // SWAP EYES
+  ui.scroll = 0;
+  std::memset(mono, 0, kMonoBytes);
+  renderMonoMenuOverlay(mono, ui, ctx);
+  uint8_t singleMono[kMonoBytes] = {};
+  Sh1106MuxController singleCtrl;
+  singleCtrl.discovery.status = DiscoveryStatus::UniqueOled;
+  singleCtrl.discovery.displayCount = 1;
+  singleCtrl.displayStats[0].initialized = true;
+  ctx.displays = &singleCtrl;
+  renderMonoMenuOverlay(singleMono, ui, ctx);
+  // Triple display Swap Eyes must differ from "SWAP EYES: 1 OLED".
+  assert(std::memcmp(mono, singleMono, kMonoBytes) != 0);
+
+  // About page OLED row (index 3) in Triple mode must differ from Dual mode ("TRIPLE" vs "DUAL").
+  ui.page = MenuPage::About;
+  ui.focus = 3;
+  ui.scroll = 2;
+  ctx.displays = &tripleCtrl;
+  renderMonoMenuOverlay(mono, ui, ctx);
+  Sh1106MuxController dualCtrl = tripleCtrl;
+  dualCtrl.discovery.status = DiscoveryStatus::DualOled;
+  dualCtrl.discovery.displayCount = 2;
+  ctx.displays = &dualCtrl;
+  renderMonoMenuOverlay(singleMono, ui, ctx);
+  assert(std::memcmp(mono, singleMono, kMonoBytes) != 0);
 }
 
 }  // namespace
