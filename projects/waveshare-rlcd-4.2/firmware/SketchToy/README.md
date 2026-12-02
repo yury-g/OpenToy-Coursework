@@ -1,9 +1,9 @@
 # SketchToy — Waveshare ESP32-S3-RLCD-4.2
 
-**`v0.1.1` (unreleased candidate; `v0.1.0` from `e33541d` remains installed) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
+**`v0.1.1` (installed; unreleased) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
 
 > [!NOTE]
-> **Verification status:** `0.1.1` candidate passes host unit/sanitizer tests (`ASan` + `UBSan`), 90° counterclockwise stick rotation tests, simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation; `0.1.1` is **not** installed yet. Installed hardware remains `0.1.0` (source `e33541d`), which passed app-only flash readback, padding/surrounding-flash verification, and live USB/display-task/controller checks on December 2; owner visual/control acceptance remains pending. The prior Harmonics Viz 2.1.1 app and full recovery backups are preserved privately.
+> **Verification status:** `0.1.1` passes host sanitizer, cardinal rotation/HUD, scheduling and preview tests, plus the RLCD target build. Source `ce8fd35` was installed app-only on December 2; image readback, sector padding and all surrounding flash were verified before reboot. Live USB confirms version/revision, both display/input tasks and both controllers online. Owner screen/direction acceptance remains pending. Previous SketchToy 0.1.0, Harmonics Viz 2.1.1 and original full backups remain preserved privately.
 
 ![SketchToy mini controls and drawing demonstration](../../docs/images/sketchtoy-demo.gif)
 
@@ -57,6 +57,10 @@ python3 projects/waveshare-rlcd-4.2/tools/build_sketch.py --build-path ../build/
 - **Target FQBN:** `esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB`
 - **Dependencies:** Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`. See [`THIRD-PARTY.md`](THIRD-PARTY.md) and [`LICENSE.vendor`](LICENSE.vendor).
 
-## Device check — December 2, 2026 (`0.1.0` installed from `e33541d`)
+## Historical device check — 0.1.0 — December 2, 2026 (`0.1.0` installed from `e33541d`)
 
 A 22-second USB observation after installation showed a maximum input-poll gap of 10 ms, maximum render/transfer duration of 15 ms, maximum display-cycle gap of 47 ms, and maximum sampled-input-to-transfer latency of 57 ms. These are telemetry measurements from this short observation, not optical latency or a sustained active-drawing FPS benchmark. Completed-transfer gaps include intentional idle coalescing. Both controllers were online at every queried status; the gamepad error counter retained one earlier failed attempt, while the stick error count was zero. Physical shape/size/erase feel, stick direction and screen contrast remain for owner acceptance.
+
+## Device check — 0.1.1 — December 2, 2026
+
+Installed source `ce8fd35` rotates the SparkFun mapping and mini-stick dot 90° counterclockwise, with the gamepad at bottom left and joystick at bottom right. A 20-second USB check confirmed `tasks_ok=1`, `ready=1`, both controllers online and advancing transfers. Maximum input-poll gap was 10 ms, render/transfer time 15 ms, display-cycle gap 47 ms and sampled-input-to-transfer latency 46 ms. This was a short idle observation, not an active drawing/optical latency test. The gamepad retained one earlier failed attempt; stick errors were zero.

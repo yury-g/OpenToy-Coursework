@@ -2,7 +2,7 @@
 
 ## December 2 — Waveshare ESP32-S3-RLCD-4.2 SketchToy
 
-[SketchToy](../projects/waveshare-rlcd-4.2/firmware/SketchToy/README.md) `0.1.1` candidate (`2026-12-02`, unreleased; `0.1.0` from `e33541d` remains installed) implements a standalone `400 × 300` monochrome drawing app for the assembled Retro Mini using `ST7305_U8g2` (`U8G2_R1`), independent `10 ms` input / `40 ms` display tasks with snapshot coalescing, SparkFun Qwiic Joystick (`0x20` with `90°` counterclockwise stick rotation in `0.1.1` and `0x07` active-low click-to-erase), Adafruit Mini I2C Gamepad (`0x50` product `5743`), a toggleable (`Y`) haloed developer control/latency HUD (`BAT --`), and a localhost native C++ preview server (`tools/preview_server.py`). Host ASan/UBSan checks, simulated `27 ms`/`100 ms` stall tests, preview self-test, and external `arduino-cli` target compilation pass for `0.1.1`; `0.1.0` app-only installation and USB/display-task/controller checks pass, and `0.1.1` awaits coordinator verification. Owner visual/control acceptance remains pending; prior music app and original backups are preserved.
+[SketchToy](../projects/waveshare-rlcd-4.2/firmware/SketchToy/README.md) `0.1.1` is installed on the Retro Mini: 90° counterclockwise SparkFun stick mapping, gamepad mini HUD at bottom left, joystick at bottom right, and independent input/display tasks. Host sanitizer/rotation/HUD checks, local native preview, target build, app-only flash verification and live USB/controller checks pass. Owner screen/control acceptance remains pending; previous app images and original recovery backups are preserved.
 
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
