@@ -1,6 +1,15 @@
-# RLCD Eyes changes
+# RLCD app changes
 
-## 0.2.1 — 2026-11-17 (source candidate; parked hardware remains 0.2.0)
+## SketchToy 0.1.0 — 2026-12-02 (host-tested and compiled; not flashed)
+
+Add separate [SketchToy](firmware/SketchToy/README.md) (`projects/waveshare-rlcd-4.2/firmware/SketchToy`) for the assembled OpenToy Retro Mini / Waveshare ESP32-S3-RLCD-4.2:
+- Portable C++ core (`SketchCanvas`, `SketchBrush`, `SketchControllers`, `SketchEngine`, `SketchScheduler`, `SketchRenderer`) with bit-packed persistent `400 × 300` canvas separated from display framebuffer, XOR cursor, and compact haloed developer HUD (`SKETCHTOY V0.1.0 2026-12-02`, `BAT --`, brush size/shape/mode, miniature SparkFun `0x20` stick + `UNUSED` Adafruit pad stick + 6 button held/recent states, `FPS`, `render ms`, `displayMaxGap`, `inputMaxGap`, and oldest/latest sample-to-transfer latency).
+- Independent `10 ms` FreeRTOS input task and `40 ms` display task synchronized by a snapshot-only mutex (`SketchSnapshot`) with deadline catch-up without burst and `<= 32` bytes/loop serial cap.
+- Unchanged `ST7305_U8g2` driver (`U8G2_R1`, `15,200` bytes, `304`-byte stride) with retained Apache-2.0 vendor license (`LICENSE.vendor` / `THIRD-PARTY.md`).
+- SparkFun Qwiic Joystick (`0x20`, contiguous `0..7` read, `0x07` active-low click-to-erase, freeze on failed read, reconnect suppression) and Adafruit Seesaw Gamepad (`0x50` product `5743`, `>= 25 ms` debounce, `SELECT`/`START` size `1..31`, `A`/`B`/`X` shapes, `Y` session-only HUD toggle).
+- Host ASan/UBSan suite (`tests/sketchtoy_test.cpp`), localhost C++ preview server (`tools/preview_server.py`), deterministic PNG/GIF capture, and external target build (`tools/build_sketch.py`). Physical device testing pending.
+
+## RLCD Eyes 0.2.1 — 2026-11-17 (source candidate; parked hardware remains 0.2.0)
 
 Replace the hollow empty-battery rectangle icon in `drawHeader()` with explicit neutral `BAT --` when unavailable/stale and `BAT X.XXV` when a fresh calibrated voltage sample is valid. Never invent SOC percentage or firmware charge state.
 

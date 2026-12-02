@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 2 — Waveshare ESP32-S3-RLCD-4.2 SketchToy
+
+[SketchToy](../projects/waveshare-rlcd-4.2/firmware/SketchToy/README.md) `0.1.0` (`2026-12-02`, unreleased) implements a standalone `400 × 300` monochrome drawing app for the assembled Retro Mini using `ST7305_U8g2` (`U8G2_R1`), independent `10 ms` input / `40 ms` display tasks with snapshot coalescing, SparkFun Qwiic Joystick (`0x20` with `0x07` active-low click-to-erase), Adafruit Mini I2C Gamepad (`0x50` product `5743`), a toggleable (`Y`) haloed developer control/latency HUD (`BAT --`), and a localhost native C++ preview server (`tools/preview_server.py`). Host ASan/UBSan checks, simulated `27 ms`/`100 ms` stall tests, PNG/GIF previews, and external `arduino-cli` target compilation pass; physical device testing and flashing remain pending (`Harmonics Viz 2.1.1` untouched).
+
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.

@@ -1,0 +1,58 @@
+# SketchToy — Waveshare ESP32-S3-RLCD-4.2
+
+**`v0.1.0` (unreleased) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
+
+> [!NOTE]
+> **Verification status:** Host unit/sanitizer tests (`ASan` + `UBSan`), simulated slow-transfer/stall scheduling tests, local C++ developer preview checks, and `arduino-cli` target compilation pass. Physical bench testing and flashing have **not** been performed; the Retro Mini remains untouched (`Harmonics Viz 2.1.1`).
+
+![SketchToy mini controls and drawing demonstration](../../docs/images/sketchtoy-demo.gif)
+
+*Native C++ simulator demonstration: drawing, erasing, brush changes and injected display stalls. This is not footage from the device.*
+
+## Controls
+
+| Input | Action | Notes |
+| --- | --- | --- |
+| **SparkFun Qwiic Joystick (`0x20`)** | Move drawing point & draw continuous marks | Starts centered `(200, 150)`, deadzone `72` (`440..584`), bounded speed (`160 px/s`, `100 ms` pause cap), Bresenham stroke interpolation, clamped to `[0, 399] × [0, 299]` |
+| **Hold stick click (`reg 0x07` active low)** | Erase under moving brush | Erases only existing marks under the brush; releasing immediately resumes `DRAW` mode on motion without re-painting while at rest |
+| **Gamepad `SELECT` (`GPIO 0`)** | Decrease brush size by `1 px` | Range `1..31 px`, default `3 px`, `>= 25 ms` debounce, no autorepeat |
+| **Gamepad `START` (`GPIO 16`)** | Increase brush size by `1 px` | Simultaneous `SELECT + START` produces no change |
+| **Gamepad `A` (`GPIO 5`)** | Round brush | Applies at current position with no spurious connecting stroke |
+| **Gamepad `B` (`GPIO 1`)** | Square brush | Exact `w × w` footprint (`w = 1..31`) |
+| **Gamepad `X` (`GPIO 6`)** | Diamond brush | Manhattan diamond footprint (`|rx| + |ry| <= w`) |
+| **Gamepad `Y` (`GPIO 2`)** | Toggle metadata & developer HUD (session only) | Hides/restores all top metadata and bottom mini controller HUD without reboot or canvas reset; brush cursor remains visible. Pressing `Y` while visible hides the HUD immediately; pressing `Y` again restores the HUD and shows `Y`'s recent-press highlight |
+| **Full-canvas clear** | None assigned | No button clears the canvas |
+| **USB Serial (`115200` baud)** | `?` / `status`, `H` / `overlay` | Bounded serial reads (`<= 32` bytes/loop), non-blocking status query and session overlay toggle; no audio or radio |
+
+## Architecture, Developer HUD, and Latency Telemetry
+
+- **Independent dual-task scheduling:** `SketchToyMain.cpp` separates the `10 ms` FreeRTOS I2C input task (`Wire` owned exclusively; ordered `SketchEngine::step` updates even during slow SPI transfers) from the `40 ms` (`25 Hz` target) display task. A short mutex (`stateMutex`) protects engine updates, frame snapshots and diagnostic state, never `renderDisplayFrame` or `u8g2->sendBuffer()`. Display deadlines catch up without burst frames, and redundant transfers are skipped by frame hash.
+- **Separate persistent canvas:** `SketchCanvas` stores the `400 × 300` artwork (`15,000` bytes, 1 bit/pixel) completely separate from `DisplayFrame`, XOR cursor, and overlays.
+- **On-screen developer HUD (`docs/APP-STATUS-BAR.md`):** Drawn **after** artwork using `TinyFont3x5` with a 1-pixel halo (no big opaque bar):
+  - **Top rows:** `SKETCHTOY V0.1.0 2026-12-02`, right-aligned `BAT --` (unqualified), brush `SZ:<1..31> <SHAPE> <DRAW|ERASE>`, and live `<N>FPS R:<N>MS`.
+  - **Bottom-left (SparkFun `0x20`):** `STK:ON/OFF`, live stick arena dot, `X`/`Y` raw `0..1023` counts, `CLK:DRAW`/`CLK:ERASE` indicator, and `IGAP` (max input poll gap `ms`).
+  - **Bottom-center (Timing):** `XFER LAT O/N/MAX` (oldest sample since prior completed frame / newest sample / worst observed sample-to-transfer-completion latency `ms`), `XGAP / RND MAX` (worst completed transfer-to-transfer gap `ms`, which includes idle/coalesced-skip intervals when no frame changed / worst render+transfer `ms`), and `CYC:<N> COAL:<N>` (worst 40 ms display cycle gap `ms` and coalesced input samples). Firmware latency runs from the input poll start through display-transfer completion, including the intervening I2C read and scheduling time. Physical movement-to-sample delay and LCD optical response remain unmeasured. The preview advances in virtual 10 ms steps, so transfer completion is rounded up to the next step; its timing is simulated rather than host wall-clock performance.
+  - **Bottom-right (Adafruit `0x50`):** `PAD:ON/OFF`, onboard pad stick labeled `UNUSED`, and all 6 mapped buttons (`SEL`, `STR`, `X`, `Y`, `A`, `B`) distinguishing **idle** (hollow single frame), **held** (solid black fill), and **recent press** (`< 350 ms`, double-ring outline).
+- **Panel driver & I2C:** Reuses `ST7305_U8g2.{h,cpp}` unchanged (`U8G2_R1`, `15,200` bytes, `304`-byte stride); `GPIO 46` stays `LOW` (audio off). I2C (`GPIO 13`/`14`, `100 kHz`, `4 ms` timeout) uses `0x20` contiguous 8-byte `0..7` reads (active-low `0x07`, freeze on short/failed read) and `0x50` Seesaw product `5743` (`250 µs` delay, `>= 25 ms` debounce).
+
+## Local Interactive Developer Preview (`127.0.0.1` only)
+
+Exercises the **compiled native C++ production core** (`SketchControllers`, `SketchEngine`, `SketchScheduler`, `SketchRenderer`) via a local shared library compiled outside Git:
+
+```sh
+python3 projects/waveshare-rlcd-4.2/tools/preview_server.py --port 8765 --build-dir ../build/preview
+# Prints: READY http://127.0.0.1:8765/
+```
+
+Includes pointer/touch stick, click-to-erase, gamepad buttons, keyboard equivalents (`Arrows`/`WASD` stick, `Space` erase, `1`/`2`/`3` for `A`/`B`/`X` shape, `Y`/`H` HUD toggle, `[`/`]` or `-`/`=` size), an automated demo button, and simulated transfer latency controls (`27 ms` base + `100 ms` periodic stall every 5th frame), all clearly labeled **SIMULATED**. The layout adapts down to narrow mobile viewports without horizontal overflow while keeping a `600 × 450` desktop canvas, releases virtual inputs on `blur`/`pointercancel`, and applies a `40 ms` simulated minimum press pulse on virtual gamepad taps so sub-25 ms clicks clear debounce while preserving held vs. recent state.
+
+## Host checks and external build
+
+```sh
+python3 projects/waveshare-rlcd-4.2/tools/check.py
+python3 projects/waveshare-rlcd-4.2/tools/preview_server.py --self-test --capture-media ../previews --build-dir ../build/preview
+python3 projects/waveshare-rlcd-4.2/tools/build_sketch.py --build-path ../build/sketchtoy --revision local
+```
+
+- **Target FQBN:** `esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB`
+- **Dependencies:** Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`. See [`THIRD-PARTY.md`](THIRD-PARTY.md) and [`LICENSE.vendor`](LICENSE.vendor).
