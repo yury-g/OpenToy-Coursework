@@ -1,8 +1,8 @@
 # OpenToy family roadmap
 
-## December 1 — XIAO Qwiic OLED family
+## December 1–2 — XIAO Qwiic OLED family
 
-[XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.3.0` is installed with the Common Menu, Eyes 1/2, Gravity Water, monochrome Orange/Nesso Face, and Hello Diagnostic. Live hardware: OLEDs on mux channels 0/5, gamepad on 3, LSM6DS3TR-C IMU on 4. Host checks and target builds pass; application-only installation preserves other flash. Next: owner visual/gamepad/tilt-direction acceptance and physical reconnect tests. USB power only; battery sensing/audio remain unqualified. Other parked devices remain untouched.
+[XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.4.0` is installed with three OLEDs on mux channels 0/5/7, gamepad on 3, and IMU on 4. Eyes 1 adds an independent Dreamy third eye; other scenes and Menu mirror all screens. Swap Eyes affects only the main pair. Host tests, target builds and app-only installation checks pass. Next: owner visual/gamepad/tilt-direction acceptance and physical reconnect checks. Other parked devices remain untouched.
 
 ## November 27 — full-screen apps
 

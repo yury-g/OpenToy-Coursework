@@ -32,7 +32,7 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [Waveshare 1.69 touch](waveshare-1.69/README.md) — Curious Face + Gravity Water (`0.2.2-dev`) on `ESP32-S3-Touch-LCD-1.69` (`240x280` edge-to-edge canvas under 2-row overlaid status and compact control overlays; QMI8658 IMU; physical recheck pending).
 
-[XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.3.0` installed (dual OLEDs ch0/5, QT gamepad ch3, IMU ch4), with Common Menu, LSM6DS3TR-C (`#4503`) IMU, Eyes 1/2, Gravity Water, Orange/Nesso Face (mono), and Hello Diagnostic (owner visual/control acceptance pending); historical XIAO class builds remain archived.
+[XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.4.0` installed: three OLEDs (`ch0/5/7`), gamepad (`ch3`), IMU (`ch4`), Common Menu and six apps. Eyes 1 has a gamepad-controlled pair plus an autonomous Dreamy third eye; other scenes mirror across all screens. Live hardware checks pass; owner visual/control acceptance remains open. Historical XIAO class builds remain archived.
 
 [Waveshare 4.2 RLCD](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/waveshare-rlcd-4.2) — historical Eyes 0.2.0 build with native contours and KEY-only menu; source remains on its device branch. The camera prototype below uses the RLCD with ditherCam firmware.
 
@@ -59,7 +59,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Battery Faces — base | Feathers and other documented boards | [Battery Faces `main`](https://github.com/yury-g/OpenToy-Coursework/tree/main/companions/battery-faces/main) |
 | Gravity Water — Nesso | Arduino Nesso N1 | [Saved v0.3.0 release](https://github.com/yury-g/OpenToy-Coursework/tree/gravity-water-v0.3.0); [current guide](https://github.com/yury-g/OpenToy-Coursework/blob/main/projects/gravity-water/README.md) |
 | Waveshare 1.69 touch (`Curious169`) | Waveshare ESP32-S3-Touch-LCD-1.69 | [Project guide & firmware in this repository](waveshare-1.69/README.md) |
-| XIAO + Qwiic SH1106 OLED (`XiaoQwiicOled`) | XIAO ESP32-S3 + TCA9548A Qwiic mux + 128×64 SH1106 I2C OLED | [Project guide & firmware in this repository](xiao-qwiic-oled/README.md) |
+[XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.4.0` installed: three OLEDs (`ch0/5/7`), gamepad (`ch3`), IMU (`ch4`), Common Menu and six apps. Eyes 1 has a gamepad-controlled pair plus an autonomous Dreamy third eye; other scenes mirror across all screens. Live hardware checks pass; owner visual/control acceptance remains open. Historical XIAO class builds remain archived.
 | Nesso Face | Arduino Nesso N1 | [OpenToy `feature/nesso-n1`](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/nesso-n1) |
 | Animatronic Eyes 1 — eye puppetry | Reverse TFT + QT gamepad; Nesso N1 touchscreen + motion + autonomous idle | [Feather controls](animatronic-eyes/README.md) · [Nesso touch](animatronic-eyes/NESSO.md) · [History](../docs/V1-EYES.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v1.0.0-eyes) |
 | Animatronic Eyes 1 — round touch/personality port | Waveshare ESP32-S3-Touch-LCD-1.85C-BOX-EN V2 | [Source + controls](animatronic-eyes/WAVESHARE.md) · [Compatibility / test matrix](waveshare-1.85c/README.md) |

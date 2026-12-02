@@ -506,7 +506,7 @@ inline void renderMonoMenuOverlay(uint8_t* mono,
       if (idx == 0u) {
         label = "PERFORMANCE MODE";
       } else if (idx == 1u) {
-        if (ctx.displays && ctx.displays->discovery.displayCount == 2) {
+        if (ctx.displays && ctx.displays->discovery.displayCount >= 2) {
           std::snprintf(lineBuf, sizeof(lineBuf), "SWAP EYES: %s",
                         ctx.displays->swapped ? "R/L" : "L/R");
         } else {
@@ -552,10 +552,12 @@ inline void renderMonoMenuOverlay(uint8_t* mono,
           break;
         case 3:
           if (ctx.displays) {
+            const char* modeTag =
+                ctx.displays->discovery.displayCount == 3 ? "TRIPLE" :
+                ctx.displays->discovery.displayCount == 2 ? "DUAL" :
+                ctx.displays->discovery.displayCount == 1 ? "SINGLE" : "NONE";
             std::snprintf(lineBuf, sizeof(lineBuf), "OLED:%u %s",
-                          unsigned(ctx.displays->readyCount()),
-                          ctx.displays->discovery.displayCount == 2 ? "DUAL" :
-                          ctx.displays->discovery.displayCount == 1 ? "SINGLE" : "NONE");
+                          unsigned(ctx.displays->readyCount()), modeTag);
           } else {
             std::snprintf(lineBuf, sizeof(lineBuf), "OLED: UNKNOWN");
           }

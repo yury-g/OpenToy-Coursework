@@ -1,8 +1,40 @@
 # XIAO Qwiic OLED — verification
 
-## 0.3.0 — 2026-12-01 (installed)
+## 0.4.0 — 2026-12-02 (installed)
 
-Build ID: `xiao-qwiic-oled-0.3.0`, version `0.3.0`, created `2026-12-01`. Adds the checked LSM6DS3TR-C (`#4503`) 6-DoF IMU adapter, canonical 7-item Common Menu navigated by the seesaw `#5743` QT gamepad, and staged monochrome integrations of Animatronic Eyes 1 (Curious/Dreamy/Cheeky/Classic), Animatronic Eyes 2, Gravity Water, Orange Face, Nesso Face, and Hello Diagnostic, plus honest unavailable catalog details for Nearby Buddy, Battery Faces, Copy-Face, and Camera Eye. **Installed device firmware is `0.3.0`.**
+Build ID: `xiao-qwiic-oled-0.4.0`, version `0.4.0`, created `2026-12-02`. Extends `XiaoQwiicOled` to up to 3 × `128×64` SH1106 OLEDs (`LEFT` ch0, `RIGHT` ch5, `THIRD` ch7) with an independent autonomous `Dreamy` (`personality 2`) third eye on `EYES1`, `Swap Eyes` exchanging only `LEFT`/`RIGHT` while keeping `THIRD` stable, full-scene mirroring across all 3 OLEDs for `EYES2`/`WATER`/`ORANGE`/`NESSO`/Common Menu, per-display `HELLO` endpoints, and compacted `< 1024`-byte status telemetry. **`0.4.0` is installed on the physical XIAO ESP32-S3.**
+
+### Host tests & target builds (0.4.0)
+
+- **`python3 projects/xiao-qwiic-oled/tools/check.py` (ASan + UBSan, `-Wall -Wextra -Werror`):** all 5 suites PASS:
+  - `mux_discovery_test`: `TripleOled` (`3` displays) deterministic ascending mapping (`ch0` LEFT, `ch5` RIGHT, `ch7` THIRD), `Swap` keeping `Third` stable, `>3` (`4` candidates) `AmbiguousOled` refusal, incomplete scan `BusError` rejection, per-display failure isolation across 3 endpoints and bounded recovery, `readyMask() == 0x07`, and preserved 1/2-OLED fallbacks.
+  - `gamepad_seesaw_test`: root deduplication, product `5743` check, no-latch reconnect.
+  - `imu_lsm6ds3trc_test`: `WHO_AM_I` `0x6A` qualification, zero-write `0x69`/`0x6C` rejection, root/mux discovery, readback, data-ready/`< 250 ms` stale timeout, recovery, and `0/90/180/270` axis rotations.
+  - `app_menu_test`: 7-item Common Menu, `Select+Start` `800 ms` hold vs `< 800 ms` blink, release gates, unavailable catalog honesty, and triple-OLED `Display -> Swap Eyes` + `About` (`OLED:3 TRIPLE`) menu consistency.
+  - `scene_overlay_test`: independent autonomous `Dreamy` (`personality 2`) third eye with `1550 ms` rollover-safe phase lead (`uint32_t` wraparound tested `0xFFFFF800 -> 0x00001000`), zero gamepad pupil/expression/poke/wink/short-blink leakage into third eye, distinct gaze/blinks even when main pair also selects `Dreamy`, overlay retention across Performance toggle, `Swap` stability on third screen, single-step mirroring across all 3 displays (`Eyes2`, `Water` step-count `27` over 9 frames, `Orange`, `Nesso`, Menu), distinct 3-screen `Hello`, preserved 1/2-OLED fallbacks, `>3 OLEDs (4)` error text, and `< 1024`-byte 3-display status telemetry with `4000000000+` / `UINT32_MAX` counters and all 9 lines intact (`0` dropped lines).
+- **Affected canonical tests PASS:** `projects/animatronic-eyes/tools/check.py` (all 16 suites + unchanged upstream renderer/telemetry digests; canonical files untouched).
+- **Target builds (`esp32:esp32:XIAO_ESP32S3:USBMode=hwcdc,CDCOnBoot=default,PartitionScheme=default_8MB`, Arduino ESP32 core `3.3.10`, GNU C++17):**
+  - `hello`: `<external-build>/hello/XiaoQwiicOled.ino.bin` (`355,520` bytes; Arduino reports `355,375` bytes program storage, `32,972` bytes global RAM; SHA-256 `44c967145c29084a0602de5dcefda1c11ce43c496580f9347733aec988a7822b`).
+  - `curious` (App System default boot): `<external-build>/curious/XiaoQwiicOled.ino.bin` (`355,520` bytes; Arduino reports `355,375` bytes program storage, `32,972` bytes global RAM; SHA-256 `8dfca723e3784009a4771f66eb64e2fc4acf6c21c95c4cbb2fc40ff7810e0764`).
+- **Host-rendered triple-OLED visual previews (outside Git, for Codex review):**
+  - `<local-previews>/eyes1-triple-contact.png` (6-frame contact sheet showing independent autonomous `Dreamy` blinks/gaze vs main-pair stick, Happy `A`, `SELECT+X` left poke, `START` right wink, and `Swap` keeping `DREAMY` stable on screen 2)
+  - `<local-previews>/eyes1-triple.png`
+  - `<local-previews>/menu-root-triple.png`
+  - `<local-previews>/hello-diag-triple.png`
+  - `<local-previews>/water-triple.png`
+
+### Installation and live checks (0.4.0)
+
+- Reverified the enrolled chip identity, original partition layout, backup, and selected app slot. Installed `355,520` bytes at `0x10000`; the hardware digest matches the image and flash outside the app-sector write range is unchanged. The previous `0.3.0` recovery copy was reconstructed from its exact recorded image plus original backup and matched against the chip checksum before writing. Backups, binaries and identity records remain private.
+- Live discovery reports `triple_oled`: LEFT `ch0`, RIGHT `ch5`, THIRD `ch7`, all `0x3C` behind mux `0x70`; gamepad `ch3` product `5743`, IMU `ch4` `WHO_AM_I=0x6A`. All three OLEDs initialize and acknowledge advancing frames with zero errors. Gamepad and IMU samples remain valid at approximately `104 ms` and `100 ms` age respectively, with zero errors or stale timeouts.
+- Serial-driven Common Menu → Apps → Eyes 2, all six app switches, Performance hide/restore, swap in both directions (third stays on `ch7`), IMU rotation `90→0`, and rescan pass. With serial output unconsumed for five seconds, aggregate acknowledged frames advance `60→282` over the observation window; the final report has `94` successful frames per screen. Status reports include all 3 display lines and the final XFER line. Curious main pair, autonomous Dreamy third eye, normal overlays, original mapping and default IMU rotation were restored.
+- Host-rendered triple-eye contact sheet and menu preview were inspected. This verifies rendering logic, not physical OLED appearance. No physical gamepad presses were observed during these checks (`buttons_seen=0`); controller feel, visible independent third-eye behavior and mounted tilt direction remain for owner confirmation. Physical unplug/reconnect and USB-power-only visual checks remain open.
+
+---
+
+## Historical: 0.3.0 — 2026-12-01 (previous installation)
+
+Build ID: `xiao-qwiic-oled-0.3.0`, version `0.3.0`, created `2026-12-01`. Adds the checked LSM6DS3TR-C (`#4503`) 6-DoF IMU adapter, canonical 7-item Common Menu navigated by the seesaw `#5743` QT gamepad, and staged monochrome integrations of Animatronic Eyes 1 (Curious/Dreamy/Cheeky/Classic), Animatronic Eyes 2, Gravity Water, Orange Face, Nesso Face, and Hello Diagnostic, plus honest unavailable catalog details for Nearby Buddy, Battery Faces, Copy-Face, and Camera Eye. **Previously installed firmware: `0.3.0`.**
 
 ### Host tests & target builds (0.3.0)
 

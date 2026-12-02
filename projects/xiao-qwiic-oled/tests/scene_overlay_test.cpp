@@ -211,17 +211,21 @@ void testSerialCommandsAndStatusReporting() {
   assert(feedCmd("imu270\n") == SerialCommand::ImuAxis270);
   assert(feedCmd("imurot\n") == SerialCommand::ImuAxisCycle);
 
-  // Format report for >2 ambiguous discovery + gamepad telemetry and verify all required fields + 1024-byte fit.
-  auto makeDualControllerSafe = []() {
+  // Format report for >3 ambiguous discovery + gamepad telemetry and verify all required fields + 1024-byte fit.
+  auto makeTripleControllerSafe = []() {
     Sh1106MuxController c;
-    c.discovery.status = DiscoveryStatus::DualOled;
+    c.discovery.status = DiscoveryStatus::TripleOled;
     c.discovery.muxCount = 1;
     c.discovery.muxAddrs[0] = 0x70;
-    c.discovery.displayCount = 2;
-    c.discovery.totalCandidates = 2;
-    c.discovery.candidateCount = 2;
+    c.discovery.displayCount = 3;
+    c.discovery.totalCandidates = 3;
+    c.discovery.candidateCount = 3;
     c.discovery.displays[0] = {0x70, 0, 0x3C};
     c.discovery.displays[1] = {0x70, 5, 0x3C};
+    c.discovery.displays[2] = {0x70, 7, 0x3C};
+    c.discovery.candidates[0] = c.discovery.displays[0];
+    c.discovery.candidates[1] = c.discovery.displays[1];
+    c.discovery.candidates[2] = c.discovery.displays[2];
     return c;
   };
   XiaoQwiicApp app(AppMode::Hello);
@@ -229,11 +233,12 @@ void testSerialCommandsAndStatusReporting() {
   disc.status = DiscoveryStatus::AmbiguousOled;
   disc.muxCount = 1;
   disc.muxAddrs[0] = 0x70;
-  disc.totalCandidates = 3;
-  disc.candidateCount = 3;
+  disc.totalCandidates = 4;
+  disc.candidateCount = 4;
   disc.candidates[0] = {0x70, 0, 0x3C};
   disc.candidates[1] = {0x70, 3, 0x3D};
   disc.candidates[2] = {0x70, 5, 0x3C};
+  disc.candidates[3] = {0x70, 7, 0x3C};
   TransferStats stats;
   stats.frameAttempts = 12;
   stats.framesOk = 10;
@@ -263,14 +268,13 @@ void testSerialCommandsAndStatusReporting() {
   FakePort port;
   tel.pump(port);
   assert(port.out.find("slug=hello") != std::string::npos);
-  assert(port.out.find("version=0.3.0") != std::string::npos);
-  assert(port.out.find("created=2026-12-01") != std::string::npos);
+  assert(port.out.find("version=0.4.0") != std::string::npos);
+  assert(port.out.find("created=2026-12-02") != std::string::npos);
   assert(port.out.find("buildId") == std::string::npos);
-  assert(port.out.find("id=xiao-qwiic-oled-0.3.0") != std::string::npos);
+  assert(port.out.find("id=xiao-qwiic-oled-0.4.0") != std::string::npos);
   assert(port.out.find("SH1106 configured, not detected") != std::string::npos);
   assert(port.out.find("GAMEPAD status=unique_gamepad") != std::string::npos);
   assert(port.out.find("loc=0x70:ch2") != std::string::npos);
-  assert(port.out.find("addr=0x50") != std::string::npos);
   assert(port.out.find("prod=5743") != std::string::npos);
   assert(port.out.find("conn=1") != std::string::npos);
   assert(port.out.find("valid=1") != std::string::npos);
@@ -283,7 +287,7 @@ void testSerialCommandsAndStatusReporting() {
   assert(port.out.find("att=12") != std::string::npos);
   assert(port.out.find("ok=10") != std::string::npos);
   assert(port.out.find("err=2") != std::string::npos);
-  assert(port.out.find("ERROR >2 OLEDs (3)") != std::string::npos);
+  assert(port.out.find("ERROR >3 OLEDs (4)") != std::string::npos);
   assert(port.out.find("swap,rescan") != std::string::npos);
   assert(port.out.size() < 1024);
 
@@ -318,48 +322,71 @@ void testSerialCommandsAndStatusReporting() {
   checkPage(tel, "GAMEPAD_EVIDENCE x_min=120 x_max=910 y_min=200 y_max=880 buttons_seen=0x10020");
   formatAppsReport(tel, app);
   checkPage(tel, "UNAVAILABLE id=nearby-buddy reason=peer-radio");
-  formatHwReport(tel, makeDualControllerSafe(), gamepad, imu);
+  formatHwReport(tel, makeTripleControllerSafe(), gamepad, imu);
   checkPage(tel, "CAPS bat_gauge=0 spk=0 mic=0 touch=0 camera=0 ble=0 wifi=0 pad=1 imu=1");
 
-  // Dual-OLED status report with per-display counters + swap must also fit inside 1024 bytes.
-  Sh1106MuxController dualCtrl;
-  dualCtrl.discovery.status = DiscoveryStatus::DualOled;
-  dualCtrl.discovery.muxCount = 1;
-  dualCtrl.discovery.muxAddrs[0] = 0x70;
-  dualCtrl.discovery.totalCandidates = 2;
-  dualCtrl.discovery.candidateCount = 2;
-  dualCtrl.discovery.displayCount = 2;
-  dualCtrl.discovery.displays[0] = {0x70, 2, 0x3C};
-  dualCtrl.discovery.displays[1] = {0x70, 5, 0x3C};
-  dualCtrl.discovery.candidates[0] = dualCtrl.discovery.displays[0];
-  dualCtrl.discovery.candidates[1] = dualCtrl.discovery.displays[1];
-  dualCtrl.discovery.hasSelected = true;
-  dualCtrl.discovery.selected = dualCtrl.discovery.displays[0];
-  dualCtrl.displayStats[0].initialized = true;
-  dualCtrl.displayStats[0].frameAttempts = 25;
-  dualCtrl.displayStats[0].framesOk = 25;
-  dualCtrl.displayStats[1].initialized = false;
-  dualCtrl.displayStats[1].frameAttempts = 10;
-  dualCtrl.displayStats[1].framesOk = 7;
-  dualCtrl.displayStats[1].i2cErrors = 3;
-  dualCtrl.displayStats[1].consecutiveErrors = 3;
-  dualCtrl.swapped = true;
-  dualCtrl.stats.initialized = true;
-  dualCtrl.stats.frameAttempts = 35;
-  dualCtrl.stats.framesOk = 32;
-  dualCtrl.stats.i2cErrors = 3;
+  // Triple-OLED status report with per-display counters + swap + huge counters must fit < 1024 bytes with zero dropped lines.
+  Sh1106MuxController tripleCtrl;
+  tripleCtrl.discovery.status = DiscoveryStatus::TripleOled;
+  tripleCtrl.discovery.muxCount = 1;
+  tripleCtrl.discovery.muxAddrs[0] = 0x70;
+  tripleCtrl.discovery.totalCandidates = 3;
+  tripleCtrl.discovery.candidateCount = 3;
+  tripleCtrl.discovery.displayCount = 3;
+  tripleCtrl.discovery.displays[0] = {0x70, 0, 0x3C};
+  tripleCtrl.discovery.displays[1] = {0x70, 5, 0x3C};
+  tripleCtrl.discovery.displays[2] = {0x70, 7, 0x3C};
+  tripleCtrl.discovery.candidates[0] = tripleCtrl.discovery.displays[0];
+  tripleCtrl.discovery.candidates[1] = tripleCtrl.discovery.displays[1];
+  tripleCtrl.discovery.candidates[2] = tripleCtrl.discovery.displays[2];
+  tripleCtrl.discovery.hasSelected = true;
+  tripleCtrl.discovery.selected = tripleCtrl.discovery.displays[0];
+  for (uint8_t i = 0; i < 3; ++i) {
+    tripleCtrl.displayStats[i].initialized = (i != 1);
+    tripleCtrl.displayStats[i].frameAttempts = 4000000000u + i;
+    tripleCtrl.displayStats[i].framesOk = 3999999000u + i;
+    tripleCtrl.displayStats[i].i2cErrors = 99999999u;
+    tripleCtrl.displayStats[i].consecutiveErrors = (i == 1) ? 255 : 0;
+  }
+  tripleCtrl.swapped = true;
+  tripleCtrl.stats.initialized = true;
+  tripleCtrl.stats.frameAttempts = 4294967295u;
+  tripleCtrl.stats.framesOk = 4294967290u;
+  tripleCtrl.stats.i2cErrors = 299999997u;
 
-  formatStatusReport(tel, app, dualCtrl, gamepad, imu, 1000);
-  FakePort dualPort;
-  tel.pump(dualPort);
-  assert(dualPort.out.size() < 1024);
-  assert(dualPort.out.find("I2C status=dual_oled displays=2 swap=1") != std::string::npos);
-  assert(dualPort.out.find("DISP idx=0 side=right loc=0x70:ch2:0x3c init=1 att=25 ok=25 err=0 cerr=0") !=
-         std::string::npos);
-  assert(dualPort.out.find("DISP idx=1 side=left loc=0x70:ch5:0x3c init=0 att=10 ok=7 err=3 cerr=3") !=
-         std::string::npos);
-  assert(dualPort.out.find("IMU status=unique_imu who=0x6a loc=0x70:ch4 addr=0x6a") != std::string::npos);
-  assert(dualPort.out.find("XFER ") != std::string::npos);
+  gamepad.input.x = 1023;
+  gamepad.input.y = 1023;
+  gamepad.input.buttons = 0xffffffffu;
+  gamepad.stats.samples = 4294967295u;
+  gamepad.stats.errors = 4294967295u;
+  gamepad.input.lastSampleMs = 0;
+  imu.sample.ax = -3.99f; imu.sample.ay = -3.99f; imu.sample.az = -3.99f;
+  imu.sample.gx = -500.0f; imu.sample.gy = -500.0f; imu.sample.gz = -500.0f;
+  imu.stats.samples = 4294967295u;
+  imu.stats.errors = 4294967295u;
+  imu.stats.staleTimeouts = 4294967295u;
+  imu.sample.lastSampleMs = 0;
+  app.menu.page = opentoy_tiny_ui::MenuPage::About;
+  app.menu.focus = 10;
+  app.headerVisible = false;
+
+  formatStatusReport(tel, app, tripleCtrl, gamepad, imu, 2000000000u);
+  FakePort triplePort;
+  tel.pump(triplePort);
+  assert(triplePort.out.size() < 1024);
+  assert(triplePort.out.find("I2C status=triple_oled displays=3 swap=1") != std::string::npos);
+  assert(triplePort.out.find("DISP idx=0 side=right loc=0x70:ch0:0x3c") != std::string::npos);
+  assert(triplePort.out.find("DISP idx=1 side=left loc=0x70:ch5:0x3c") != std::string::npos);
+  assert(triplePort.out.find("DISP idx=2 side=third loc=0x70:ch7:0x3c") != std::string::npos);
+  assert(triplePort.out.find("GAMEPAD status=unique_gamepad") != std::string::npos);
+  assert(triplePort.out.find("IMU status=unique_imu who=0x6a loc=0x70:ch4") != std::string::npos);
+  assert(triplePort.out.find("XFER ") != std::string::npos);
+  assert(triplePort.out.find("cmds=?:status,imu,gamepad,apps,hw,p,menu,swap,rescan") != std::string::npos);
+  size_t lineCount = 0;
+  for (char ch : triplePort.out) {
+    if (ch == '\n') ++lineCount;
+  }
+  assert(lineCount == 9);  // XIAO_QWIIC_OLED, BUILD, I2C, 3x DISP, GAMEPAD, IMU, XFER
 
   // Disconnected serial port must drop cleanly without blocking.
   formatStatusReport(tel, app, disc, stats, gamepad, 1000);
@@ -890,6 +917,218 @@ void testAllRunnableAppsMirroringWaterImuOrangeNessoAndNoLeak() {
   assert(std::memcmp(dualBuf[0], dualBuf[1], kMonoBytes) == 0);
 }
 
+Sh1106MuxController makeTripleController() {
+  Sh1106MuxController ctrl;
+  ctrl.discovery.status = DiscoveryStatus::TripleOled;
+  ctrl.discovery.muxCount = 1;
+  ctrl.discovery.muxAddrs[0] = 0x70;
+  ctrl.discovery.displayCount = 3;
+  ctrl.discovery.totalCandidates = 3;
+  ctrl.discovery.candidateCount = 3;
+  ctrl.discovery.displays[0] = {0x70, 0, 0x3C};
+  ctrl.discovery.displays[1] = {0x70, 5, 0x3C};
+  ctrl.discovery.displays[2] = {0x70, 7, 0x3C};
+  ctrl.discovery.candidates[0] = ctrl.discovery.displays[0];
+  ctrl.discovery.candidates[1] = ctrl.discovery.displays[1];
+  ctrl.discovery.candidates[2] = ctrl.discovery.displays[2];
+  ctrl.discovery.hasSelected = true;
+  ctrl.discovery.selected = ctrl.discovery.displays[0];
+  ctrl.displayStats[0].initialized = true;
+  ctrl.displayStats[1].initialized = true;
+  ctrl.displayStats[2].initialized = true;
+  ctrl.stats.initialized = true;
+  return ctrl;
+}
+
+void testTripleOledIndependentThirdDreamyEyeAndStability() {
+  Sh1106MuxController ctrl = makeTripleController();
+  XiaoQwiicApp activeApp(AppId::Eyes1, 1);
+  XiaoQwiicApp neutralApp(AppId::Eyes1, 1);
+
+  SeesawGamepadController activePad;
+  activePad.stats.connected = true;
+  activePad.input.sampleOk = true;
+  activePad.input.x = 512;
+  activePad.input.y = 512;
+  activePad.input.buttons = 0;
+
+  SeesawGamepadController offPad;
+
+  uint8_t activeBuf[kMaxDisplays][kMonoBytes] = {};
+  uint8_t neutralBuf[kMaxDisplays][kMonoBytes] = {};
+
+  // Step through multiple frames including stick moves, A/B/X/Y expressions, pokes, winks, and short blink tap:
+  // Third eye (buf[2]) must match neutralApp's buf[2] byte-for-byte on EVERY frame (zero gamepad leakage!).
+  for (uint32_t t = 1000; t <= 6000; t += 50) {
+    activePad.input.lastSampleMs = t;
+    if (t >= 1200 && t < 1600) {
+      activePad.input.x = 100;
+      activePad.input.y = 900;
+      activePad.input.buttons = feather_face::X;  // Surprised
+    } else if (t >= 1700 && t < 2100) {
+      activePad.input.x = 512;
+      activePad.input.y = 512;
+      activePad.input.buttons = feather_face::SELECT | feather_face::X;  // Poke left
+    } else if (t >= 2200 && t < 2600) {
+      activePad.input.x = 1023;
+      activePad.input.y = 512;
+      activePad.input.buttons = feather_face::START;  // Wink left
+    } else if (t == 2700) {
+      activePad.input.x = 512;
+      activePad.input.y = 512;
+      activePad.input.buttons = feather_face::SELECT | feather_face::START;
+    } else if (t == 2800) {
+      activePad.input.buttons = 0;  // Short tap release -> blink pulse on main pair only!
+    } else if (t >= 3000 && t < 3400) {
+      activePad.input.buttons = feather_face::B;  // Angry poke both
+    } else {
+      activePad.input.x = 512;
+      activePad.input.y = 512;
+      activePad.input.buttons = 0;
+    }
+
+    activeApp.renderDisplays(activeBuf, ctrl, activePad, t);
+    neutralApp.renderDisplays(neutralBuf, ctrl, offPad, t);
+    assert(std::memcmp(activeBuf[2], neutralBuf[2], kMonoBytes) == 0);
+  }
+  assert(activeApp.lastThirdPose_.personality == 2);
+  assert(activeApp.lastThirdPose_.idle.active);
+  assert(activeApp.thirdCompanion.idle.looks > 0);
+  assert(activeApp.thirdCompanion.idle.blinks[0] > 0);
+
+  // Verify third eye draws one centered enlarged eye + overlay retention across Performance toggle.
+  activeApp.togglePerformance();  // Hide overlays
+  assert(!activeApp.headerVisible);
+  uint8_t perfBuf[kMaxDisplays][kMonoBytes] = {};
+  activeApp.renderDisplays(perfBuf, ctrl, offPad, 6050);
+  int minX = 0, maxX = 0, minY = 0, maxY = 0, lit = 0;
+  bboxOfEye(perfBuf[2], 0, minX, maxX, minY, maxY, lit);
+  assert(maxX - minX + 1 >= 42 && maxX - minX + 1 <= 54);
+  assert(maxY - minY + 1 >= 34 && maxY - minY + 1 <= 56);
+  assert(std::abs((minX + maxX) - 127) <= 4);
+  assert(minY >= 4 && maxY <= 61 && maxY > 48);
+
+  activeApp.togglePerformance();  // Restore overlays at same timestamp
+  uint8_t headerBuf[kMaxDisplays][kMonoBytes] = {};
+  activeApp.renderDisplays(headerBuf, ctrl, offPad, 6050);
+  for (int p = 2; p < 8; ++p) {
+    assert(std::memcmp(perfBuf[2] + p * 128, headerBuf[2] + p * 128, 128) == 0);
+  }
+  assert(std::memcmp(perfBuf[2], headerBuf[2], 2 * 128) != 0);
+
+  // Swap in 3-display mode: swaps 0 and 1 ONLY; third (buf[2]) stays byte-identical!
+  activePad.input.x = 1023;
+  activePad.input.y = 512;
+  activePad.input.buttons = feather_face::START;
+  activePad.input.lastSampleMs = 6100;
+  uint8_t preSwap[kMaxDisplays][kMonoBytes] = {};
+  activeApp.renderDisplays(preSwap, ctrl, activePad, 6100);
+  ctrl.toggleSwap();
+  uint8_t postSwap[kMaxDisplays][kMonoBytes] = {};
+  activeApp.renderDisplays(postSwap, ctrl, activePad, 6100);
+  assert(std::memcmp(preSwap[0], postSwap[1], kMonoBytes) == 0);
+  assert(std::memcmp(preSwap[1], postSwap[0], kMonoBytes) == 0);
+  assert(std::memcmp(preSwap[2], postSwap[2], kMonoBytes) == 0);
+  ctrl.setSwapped(false);
+
+  // Even when main pair is ALSO switched to Dreamy (2), third eye remains asynchronous in gaze/blinks.
+  XiaoQwiicApp bothDreamy(AppId::Eyes1, 2);
+  bool sawDifferentMainVsThird = false;
+  uint8_t bothBuf[kMaxDisplays][kMonoBytes] = {};
+  for (uint32_t t = 1000; t <= 5000; t += 50) {
+    bothDreamy.renderDisplays(bothBuf, ctrl, offPad, t);
+    if (bothDreamy.lastPose_.eye[0].pupilX != bothDreamy.lastThirdPose_.eye[0].pupilX ||
+        bothDreamy.lastPose_.eye[0].left != bothDreamy.lastThirdPose_.eye[0].left) {
+      sawDifferentMainVsThird = true;
+    }
+  }
+  assert(sawDifferentMainVsThird);
+  assert(bothDreamy.lastThirdPose_.personality == 2);
+
+  // Rollover safety across uint32_t wraparound (0xFFFFF800 -> 0x00001000).
+  XiaoQwiicApp wrapApp(AppId::Eyes1, 1);
+  uint32_t wrapT = 0xFFFFF800u;
+  for (int step = 0; step < 120; ++step) {
+    wrapApp.renderDisplays(bothBuf, ctrl, offPad, wrapT);
+    wrapT += 50u;
+  }
+  assert(wrapApp.lastThirdPose_.idle.active);
+  assert(wrapApp.thirdCompanion.idle.looks > 0);
+  assert(wrapApp.thirdCompanion.idle.blinks[0] > 0);
+}
+
+void testTripleOledMirroredAppsMenuAndHello() {
+  Sh1106MuxController ctrl = makeTripleController();
+  XiaoQwiicApp app(AppId::Eyes2, 1);
+  SeesawGamepadController pad;
+  pad.stats.connected = true;
+  pad.input.sampleOk = true;
+  pad.input.x = 512;
+  pad.input.y = 512;
+
+  Lsm6ds3trcImuController imu;
+  imu.discovery.status = ImuDiscoveryStatus::UniqueImu;
+  imu.discovery.hasSelected = true;
+  imu.discovery.selected = {ImuLocation::MuxChannel, 0x70, 4, 0x6A, 0x6A};
+  imu.stats.connected = true;
+  imu.sample.valid = true;
+  imu.sample.ax = -0.35f;
+  imu.sample.ay = 0.92f;
+
+  uint8_t tripleBuf[kMaxDisplays][kMonoBytes] = {};
+
+  // Eyes2 mirrored identically across all 3 displays.
+  pad.input.lastSampleMs = 1000;
+  imu.sample.lastSampleMs = 1000;
+  app.renderDisplays(tripleBuf, ctrl, pad, &imu, 1000);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) == 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) == 0);
+
+  // Water steps once per frame and mirrors identically across all 3 displays.
+  app.setApp(AppId::Water);
+  for (uint32_t t = 1050; t <= 1500; t += 50) {
+    pad.input.lastSampleMs = t;
+    imu.sample.lastSampleMs = t;
+    app.renderDisplays(tripleBuf, ctrl, pad, &imu, t);
+  }
+  assert(app.waterSteps_ == 27);  // 9 frames * 50ms @ 60Hz = 27 steps (NOT 3x = 81).
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) == 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) == 0);
+
+  // Orange & Nesso mirrored across all 3 displays.
+  app.setApp(AppId::Orange);
+  pad.input.lastSampleMs = 1550;
+  imu.sample.lastSampleMs = 1550;
+  app.renderDisplays(tripleBuf, ctrl, pad, &imu, 1550);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) == 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) == 0);
+
+  app.setApp(AppId::Nesso);
+  pad.input.lastSampleMs = 1600;
+  imu.sample.lastSampleMs = 1600;
+  app.renderDisplays(tripleBuf, ctrl, pad, &imu, 1600);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) == 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) == 0);
+
+  // Common Menu mirrored across all 3 displays.
+  app.menu.openMenu();
+  pad.input.lastSampleMs = 1650;
+  app.renderDisplays(tripleBuf, ctrl, pad, &imu, 1650);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) == 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) == 0);
+
+  // Hello Diag renders distinct LEFT EYE / RIGHT EYE / THIRD EYE screens with full borders.
+  app.setApp(AppId::Hello);
+  pad.input.lastSampleMs = 1700;
+  app.renderDisplays(tripleBuf, ctrl, pad, &imu, 1700);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[1], kMonoBytes) != 0);
+  assert(std::memcmp(tripleBuf[1], tripleBuf[2], kMonoBytes) != 0);
+  assert(std::memcmp(tripleBuf[0], tripleBuf[2], kMonoBytes) != 0);
+  for (int i = 0; i < 3; ++i) {
+    assert(monoPixel(tripleBuf[i], 0, 0) && monoPixel(tripleBuf[i], 127, 63));
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -901,6 +1140,8 @@ int main() {
   testDualOledOnePosePerFrameWinkPokePupilShiftOverlayAndSwap();
   testHeldStickWaitsForReleaseAfterAppSwitch();
   testAllRunnableAppsMirroringWaterImuOrangeNessoAndNoLeak();
-  std::puts("PASS SH1106 page bit layout, 2-row haloed overlay, Performance toggle, all runnable apps, IMU Water/Faces, dual/single scenes, swap, gamepad controls, and paged serial diagnostics");
+  testTripleOledIndependentThirdDreamyEyeAndStability();
+  testTripleOledMirroredAppsMenuAndHello();
+  std::puts("PASS SH1106 page bit layout, 2-row haloed overlay, Performance toggle, all runnable apps, IMU Water/Faces, triple/dual/single scenes, swap, gamepad controls, and paged serial diagnostics");
   return 0;
 }
