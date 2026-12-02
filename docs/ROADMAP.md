@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 2 — Waveshare ESP32-S3-LCD-1.47B
+
+[Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.
+
 ## December 1–2 — XIAO Qwiic OLED family
 
 [XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.4.0` is installed with three OLEDs on mux channels 0/5/7, gamepad on 3, and IMU on 4. Eyes 1 adds an independent Dreamy third eye; other scenes and Menu mirror all screens. Swap Eyes affects only the main pair. Host tests, target builds and app-only installation checks pass. Next: owner visual/gamepad/tilt-direction acceptance and physical reconnect checks. Other parked devices remain untouched.
