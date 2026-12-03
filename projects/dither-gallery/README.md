@@ -2,7 +2,7 @@
 
 Installed experimental **Gallery 0.1.5 / Suite 0.2.9**, source `057a8a2-O3`, retains native rendering, joystick speed/zoom and the always-visible actual/30 FPS gauge. The unchanged engine's 72-combination USB gate is recorded in the [0.2.6 performance checkpoint](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md); the latest [sensor/tilt acceptance](../waveshare-rlcd-4.2/docs/ACCESSORIES.md) adds fresh device health and stationary-control checks. **Several modes still miss 12 FPS; optical acceptance remains pending.**
 
-[Offline rendering candidate](../waveshare-rlcd-4.2/docs/performance/OFFLINE-RENDER-030.md): host-tested and target-compiled, awaiting independent review and later device measurement. Installed evidence above remains unchanged.
+[Offline rendering candidate](../waveshare-rlcd-4.2/docs/performance/OFFLINE-RENDER-030.md): host-tested and target-compiled, independently reviewed and browser-tested; device measurement remains pending. Installed evidence above remains unchanged.
 
 [All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.9 installed experimental](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 

@@ -4,7 +4,7 @@
 
 ## December 3 — offline rendering candidate
 
-The [bounded offline study](../projects/waveshare-rlcd-4.2/docs/performance/OFFLINE-RENDER-030.md) addresses measured Plasma/Spiral and dithering costs at native resolution. Host checks and target compilation pass; independent fidelity/browser review is pending. Host speedups do not establish hardware FPS, optical stability or runtime memory headroom. No device access or installation occurred; Suite 0.2.9 remains installed.
+The [bounded offline study](../projects/waveshare-rlcd-4.2/docs/performance/OFFLINE-RENDER-030.md) addresses measured Plasma/Spiral and dithering costs at native resolution. Host checks and target compilation pass; independent core and browser checks passed. Host speedups do not establish hardware FPS, optical stability or runtime memory headroom. No device access or installation occurred; Suite 0.2.9 remains installed.
 
 ## December 3 — RLCD sensors, tilt and bounded haptics
 

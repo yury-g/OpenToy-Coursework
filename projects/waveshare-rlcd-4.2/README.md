@@ -11,7 +11,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **Current installed experimental suite:** [RlcdSuite 0.2.9](firmware/RlcdSuite/README.md), source `057a8a2-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. Joystick speed/zoom, readable menus, honest battery-node voltage and the persistent actual/30 FPS gauge remain. [Sensors, optional tilt and finite haptics](docs/ACCESSORIES.md) passed the documented electronic checks; physical/optical/tactile acceptance remains open. Several animation modes still miss 12 FPS.
 
-**Offline rendering candidate:** [source, host comparison and compiled-build record](docs/performance/OFFLINE-RENDER-030.md). Independent fidelity/browser review is pending; this does not replace the installed build or establish improved hardware FPS.
+**Offline rendering candidate:** [source, host comparison and compiled-build record](docs/performance/OFFLINE-RENDER-030.md). Independent core and browser checks passed; this does not replace the installed build or establish improved hardware FPS.
 
 ## Hardware and presentation
 
