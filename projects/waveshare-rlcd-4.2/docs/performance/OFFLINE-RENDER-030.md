@@ -1,6 +1,6 @@
 # Offline Rendering Optimization Report (`perf/rlcd-offline-render-030`)
 
-Relative offline host study targeting the six continuously animated configurations below 12 content updates/s in [the RLCD rendering performance record](../RENDER-PERFORMANCE.md), [the `34a19ea-O3` summary](34a19ea-o3-summary.json), and [`057a8a2-O3` phase medians](../accessories/057a8a2-o3-summary.json) (baseline `e91c7a7`, installed `057a8a2-O3` unchanged). **All numbers below are relative host simulation (`-O3`, no `-ffast-math`), not ESP32-S3 hardware measurements; the exact `f1ad40e-O3` candidate compiled for ESP32-S3, while live hardware qualification remains pending. Independent browser/fidelity acceptance is still in progress.**
+Relative offline host study targeting the six continuously animated configurations below 12 content updates/s in [the RLCD rendering performance record](../RENDER-PERFORMANCE.md), [the `34a19ea-O3` summary](34a19ea-o3-summary.json), and [`057a8a2-O3` phase medians](../accessories/057a8a2-o3-summary.json) (baseline `e91c7a7`, installed `057a8a2-O3` unchanged). **All numbers below are relative host simulation (`-O3`, no `-ffast-math`), not ESP32-S3 hardware measurements; the exact `f1ad40e-O3` candidate compiled for ESP32-S3, while live hardware qualification remains pending. Independent core review accepts the source as an experimental candidate; refreshed browser acceptance is still in progress.**
 
 ## Saved Target Stage Baseline (`34a19ea-O3` / `057a8a2-O3`)
 
@@ -53,12 +53,22 @@ An independent rerun of the six prioritized cases measured 1.17–3.23× relativ
 
 Measured with [`dither_fidelity_dump.cpp`](../../../dither-gallery/tools/dither_fidelity_dump.cpp) built separately against `e91c7a7` and current source:
 - **Exact (`0.000000` gray delta, `0` binary pixel diffs):** All `128×64` JS parity tests, `Ocean`, `Noise`, `Rain`, `Stars`, `Vibes Lissajous Floyd`, `Vibes Moire Bayer4`, `Vibes Wave Floyd`.
-- **`Plasma` & `Spiral` (`10.22` fixed-point vs `float` LUT phase):** Across default, `t = 0/400/5000 ms`, `1x/2.5x/4x` zoom, extreme `scale=1`/`40`, extreme `turns=10, width=1`, and `64×64`:
+- **`Plasma` & `Spiral` (`10.22` fixed-point vs `float` LUT phase):** In the selected short-phase snapshots: default, `t = 0/400/5000 ms`, `1x/2.5x/4x` zoom, extreme `scale=1`/`40`, extreme `turns=10, width=1`, and `64×64`:
   - Max grayscale difference: **`0.001328` / 255** (`Plasma t=5000`); **`0.000183` / 255** at `t=400`; `0` pixels `> 0.01`.
   - Binary diff under `Bayer4`: **`0/120,000` (`0.00%`)** across all tested `Plasma` and `Spiral` configurations.
   - Binary diff under `Floyd` (error-diffusion tie propagation): `14,995/120,000` (`12.50%`, mean tone delta `-0.000025`) on `Plasma 1x t=400`, `11,180/120,000` (`9.32%`, `+0.000017`) on `Plasma 2.5x scale=40`, `8,323/120,000` (`6.94%`, `+0.000042`) on `Spiral 1x t=400`, `0/120,000` on `Spiral ext turns=10,width=1`.
 
-The small global white-pixel fraction differences above do not establish local tone, geometry, temporal stability or optical equivalence. This is a candidate awaiting independent visual/core review; diffusion output is explicitly not bit-exact.
+The small global white-pixel fraction differences above do not establish local tone, geometry, temporal stability or optical equivalence. Independent core review accepts this as an experimental candidate; diffusion output is explicitly not bit-exact.
+
+## Independent extended core comparison
+
+Separate `-O3` ASan/UBSan executables match exactly for 6,552 algorithm inputs (all nine kernels, including Floyd boundary, fractional and out-of-range inputs) and 3,640 zoom cases across small, odd and native dimensions. These isolate kernel and sampling changes from scene-generation differences.
+
+Analytic phase jumps to 60 seconds and one hour broaden the Plasma differences; these are not elapsed-time soak tests. At the one-hour phase, the tested maximum-parameter / 2.5× case differs by up to 4.609 grayscale levels out of 255 and 0.4983% of Bayer pixels; the default case reaches 2.372 levels and 0.2858%. Floyd can redistribute 44–47% of dots in the extended cases. Similar local tone and adjacent-frame turnover do not establish identical optical appearance.
+
+Across 144 paired native frames (six scene/parameter cases, phase jumps to 0/60 seconds/one hour, then eight 40 ms steps), the inspected broad geometry and tone remain recognizable. Excluding the reproduced baseline sine-boundary outlier described below, the maximum 10×10-cell white-fraction difference was seven percentage points; the maximum difference in adjacent-frame Floyd turnover was under 0.72 percentage points. Cross-version pixels still differed by up to 47.25%. These are bounded digital comparisons, not perceptual or optical equivalence. Fresh-engine/cache comparisons passed 288 cases and six dimension reinitializations, along with static, ownership, counter and hidden-HUD gauge checks.
+
+An outlier in negative-speed Spiral is a pre-existing baseline defect: `fastSinCycWithLut(-1e-9f)` can round the fractional phase to one, wrap its table index to zero, but retain an interpolation fraction of 1024. It returns about 6.283 instead of a near-zero sine. The candidate's new fixed-point Spiral path avoids that helper, but other callers still use it. This is a documented follow-up, not a claim that the shared helper has been repaired. Broad numerical differences from that baseline defect must be distinguished from introduced regressions.
 
 ## Memory Effects & Host Verification
 
