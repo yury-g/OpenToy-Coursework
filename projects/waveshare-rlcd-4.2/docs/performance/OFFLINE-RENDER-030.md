@@ -1,0 +1,67 @@
+# Offline Rendering Optimization Report (`perf/rlcd-offline-render-030`)
+
+Relative offline host study targeting the six continuously animated configurations below 12 content updates/s in [the RLCD rendering performance record](../RENDER-PERFORMANCE.md), [the `34a19ea-O3` summary](34a19ea-o3-summary.json), and [`057a8a2-O3` phase medians](../accessories/057a8a2-o3-summary.json) (baseline `e91c7a7`, installed `057a8a2-O3` unchanged). **All numbers below are relative host simulation (`-O3`, no `-ffast-math`), not ESP32-S3 hardware measurements; target recompilation and live hardware qualification remain pending.**
+
+## Saved Target Stage Baseline (`34a19ea-O3` / `057a8a2-O3`)
+
+| Configuration | Saved hardware cadence | `gray_us` | `zoom_us` | `dith_us` | `pack_us` | `spi_us` | `ren_us` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `gallery-plasma-bayer4-1x` (`34a19ea-O3`) | 10.83 content/s | 59,691 | 0 | 16,226 | 8,602 | 6,378 | 84,020 |
+| `gallery-plasma-bayer4-1x` (`057a8a2-O3`) | 10.62 content/s | 60,747.5 | 0 | 16,355 | 8,863 | 6,454 | 85,312.5 |
+| `gallery-plasma-bayer4-4x` (`34a19ea-O3`) | 8.96 content/s | 59,785 | 19,151 | 15,806 | 8,623 | 6,389 | 102,718 |
+| `gallery-plasma-floyd-1x` (`34a19ea-O3`) | 9.30 content/s | 59,803 | 0 | 30,901 | 8,567 | 6,380 | 98,722 |
+| `vibes-plasma-bayer4` (`34a19ea-O3`) | 10.85 content/s | 59,840.5 | 0 | 16,190 | 8,301.5 | 6,384.5 | 83,717 |
+| `vibes-spiral-bayer4` (`34a19ea-O3`) | 11.49 content/s | 54,096.5 | 0 | 16,839.5 | 8,304.5 | 6,388.5 | 78,673.5 |
+| `vibes-lissajous-floyd` (`34a19ea-O3`) | 10.43 content/s | 49,054 | 0 | 31,547 | 8,158 | 6,398 | 88,123.5 |
+
+`gray_us` dominates `Plasma` and `Spiral` (~69–71% of render time), while `Floyd` doubles `dith_us` vs `Bayer4` (~31.5 ms vs ~16 ms, pulling `Vibes Lissajous Floyd` below 12 FPS despite meeting 12.40 FPS under `Bayer4`), and `4x` centered zoom adds `zoom_us = 19,151 us`.
+
+## Bounded Modifications (`dither-gallery/engine/` only)
+
+1. **`10.22` fixed-point phase caching & pre-diff interleaved LUT for native `Plasma` and `Spiral`** ([`DitherEffects.h`](../../../dither-gallery/engine/DitherEffects.h), [`DitherAlgorithms.h`](../../../dither-gallery/engine/DitherAlgorithms.h)):
+   - Eliminated per-pixel `fastSinCycWithLut` (`std::isfinite`, magnitude range branch, `int32_t` truncation + sign adjust, `floor`, `* 1024`, float-to-int wrap, difference subtraction) from the 120,000-pixel `Plasma` `v4` and `Spiral` loops.
+   - `ensurePlasmaPhaseCache(scaleParam)` and `ensureSpiralBaseCache(turnsParam, widthParam)` precompute `double`-precision wrapped `10.22` phases in existing `stateBuf_` (zero extra PSRAM bytes).
+   - `init()` appends 2,048 floats (`8,192` bytes) of interleaved `[sin(i), (sin(i+1) - sin(i)) / 2^22]` pairs inside the existing `sinLutBuf_` allocation (preserving exact allocation count: `7` small / `4` bulk), accessed via `fastSinFp10_22()`.
+   - Pre-scaled `vx`, `vy + 4`, `sax`, `cax` once per row/column in `Plasma` and folded final scaling into FMA. Preserves `128x64` JS parity path untouched.
+2. **Bit-exact native dither & zoom kernel tightening** ([`DitherAlgorithms.h`](../../../dither-gallery/engine/DitherAlgorithms.h), [`DitherEngine.h`](../../../dither-gallery/engine/DitherEngine.h)):
+   - Replaced native `Floyd` (`!atkinson && width >= 2`) 3-row SRAM copy + multi-load/store loop in `errDiffImplFast` with a single-row in-place buffer plus rolling registers (`curR0`, `r1Prev`, `r1Curr`) reading `gray` row `y + 1` once sequentially — preserving bit-identical FMA order (`0/120000` diffs vs baseline across test/adversarial floats and `Lissajous`).
+   - Unrolled `orderedDitherImplFast` by tile dimension (`2`, `4`, `8`) with threshold row values hoisted into FPU locals (tail loop preserved for non-multiple widths).
+   - Updated vertical interpolation in `sampleCenteredViewport` to `memcpy` exact rows (`fy == 0`) and `4x`-unrolled `std::fmaf`.
+
+## Reproducible Host Benchmark (`-O3`, no `-ffast-math`, 400×300, warmup 15, 15 trials × 40 frames)
+
+Generated with [`dither_perf_bench.cpp`](../../../dither-gallery/tools/dither_perf_bench.cpp) comparing pinned baseline `e91c7a7` against current source (`us/frame` medians):
+
+| Configuration | Baseline `gray` | Current `gray` | Baseline `dith` | Current `dith` | Baseline `total` | Current `total` | Speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `gallery-plasma-bayer4-1x` | 202.6 | 72.0 | 31.4 | 8.9 | 247.4 | 94.4 | 2.62× |
+| `gallery-plasma-bayer4-4x` | 204.4 | 70.2 | 31.6 | 8.7 | 265.2 | 108.4 | 2.45× |
+| `gallery-plasma-floyd-1x` | 196.0 | 68.2 | 389.2 | 271.6 | 597.8 | 354.4 | 1.69× |
+| `vibes-plasma-bayer4` | 202.1 | 71.2 | 31.0 | 8.8 | 246.9 | 93.9 | 2.63× |
+| `vibes-spiral-bayer4` | 175.9 | 46.0 | 31.3 | 8.6 | 221.0 | 67.5 | 3.27× |
+| `vibes-lissajous-floyd` | 304.6 | 303.6 | 389.1 | 267.9 | 704.4 | 583.6 | 1.21× |
+| `gallery-spiral-bayer4-2.5x` | 173.4 | 46.4 | 31.3 | 8.8 | 239.6 | 90.6 | 2.64× |
+| `gallery-plasma-bayer8-1x` | 205.2 | 71.0 | 31.9 | 18.0 | 250.5 | 102.3 | 2.45× |
+| `gallery-ocean-bayer4-1x` | 10.7 | 10.4 | 31.2 | 8.2 | 54.8 | 30.8 | 1.78× |
+| `gallery-noise-bayer4-1x` | 267.1 | 267.9 | 30.7 | 8.3 | 310.4 | 289.1 | 1.07× |
+
+*Note:* Host unified-memory CPU benchmarks do not measure ESP32-S3 Octal-SPI PSRAM cache latency (`zoom_us` write+readback of 480 KB, SPI transfer, or FreeRTOS scheduling); target `-O3` measurement remains required.
+
+## Output Fidelity (Separate-Binary Comparison vs `e91c7a7`)
+
+Measured with [`dither_fidelity_dump.cpp`](../../../dither-gallery/tools/dither_fidelity_dump.cpp) built separately against `e91c7a7` and current source:
+- **Exact (`0.000000` gray delta, `0` binary pixel diffs):** All `128×64` JS parity tests, `Ocean`, `Noise`, `Rain`, `Stars`, `Vibes Lissajous Floyd`, `Vibes Moire Bayer4`, `Vibes Wave Floyd`.
+- **`Plasma` & `Spiral` (`10.22` fixed-point vs `float` LUT phase):** Across default, `t = 0/400/5000 ms`, `1x/2.5x/4x` zoom, extreme `scale=1`/`40`, extreme `turns=10, width=1`, and `64×64`:
+  - Max grayscale difference: **`0.001328` / 255** (`Plasma t=5000`); **`0.000183` / 255** at `t=400`; `0` pixels `> 0.01`.
+  - Binary diff under `Bayer4`: **`0/120,000` (`0.00%`)** across all tested `Plasma` and `Spiral` configurations.
+  - Binary diff under `Floyd` (error-diffusion tie propagation): `14,995/120,000` (`12.50%`, mean tone delta `-0.000025`) on `Plasma 1x t=400`, `11,180/120,000` (`9.32%`, `+0.000017`) on `Plasma 2.5x scale=40`, `8,323/120,000` (`6.94%`, `+0.000042`) on `Spiral 1x t=400`, `0/120,000` on `Spiral ext turns=10,width=1`.
+
+The small global white-pixel fraction differences above do not establish local tone, geometry, temporal stability or optical equivalence. This is a candidate awaiting independent visual/core review; diffusion output is explicitly not bit-exact.
+
+## Memory Effects & Host Verification
+
+- **Memory footprint (`400×300`):** Bulk/PSRAM allocations unchanged (`4` allocations, `1,560,000` bytes). Small/internal SRAM allocations preserve count (`7` calls) and increase by `+8,192` bytes (`39,100` -> `47,292` bytes) for interleaved `sinStepLut_`. Zero per-frame heap allocations.
+- **Checks run after final edit:**
+  - Dither Gallery `check.py` (live `jsc` `128×64` golden check, `ASan/UBSan` `dither_engine_test`, `dither_parity_test`, `dither_ui_test`, self-test, manifest): **PASS**.
+  - Vibes C++ `vibes_engine_test`, `vibes_ui_test`, native WASM bridge under `ASan/UBSan`, browser clock/static bridge tests: **PASS** (WASM rebuild intentionally skipped per scope, flagged as expected stale WASM hash check).
+  - Waveshare RLCD `check.py` (Suite, Accessories, RoadChase, Animatronic Eyes, manifest): **PASS**.

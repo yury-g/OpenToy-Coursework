@@ -74,18 +74,27 @@ class DitherEffectEngine {
     rainDrops_ = static_cast<uint8_t*>(sAlloc(size_t(width_)));
     errScratch_ = static_cast<float*>(sAlloc(size_t(width_) * 3u * sizeof(float)));
     lineScratch_ = static_cast<float*>(sAlloc(lineScratchFloats * sizeof(float)));
-    sinLutBuf_ = static_cast<float*>(sAlloc(1025u * sizeof(float)));
+    sinLutBuf_ = static_cast<float*>(sAlloc((1025u + 2048u) * sizeof(float)));
 
     if (!gray_ || !stateBuf_ || !lifeCells_ || !lifeNext_ || !rainDrops_ || !errScratch_ ||
         !lineScratch_ || !sinLutBuf_) {
       release();
       return false;
     }
-    std::memcpy(sinLutBuf_, sinLut1024(), 1025u * sizeof(float));
+    const float* baseLut = sinLut1024();
+    std::memcpy(sinLutBuf_, baseLut, 1025u * sizeof(float));
+    float* stepDst = sinLutBuf_ + 1025u;
+    constexpr float kInv22 = 1.0f / 4194304.0f;
+    for (size_t i = 0; i < 1024u; ++i) {
+      stepDst[i * 2u + 0u] = baseLut[i];
+      stepDst[i * 2u + 1u] = (baseLut[i + 1u] - baseLut[i]) * kInv22;
+    }
     sinLut_ = sinLutBuf_;
+    sinStepLut_ = stepDst;
     valid_ = true;
     activeGray_ = gray_;
     plasmaRadiusValid_ = false;
+    cachedPlasmaScale_ = 0;
     spiralCacheValid_ = false;
     selectEffect(EffectId::Plasma, true);
     return true;
@@ -115,11 +124,13 @@ class DitherEffectEngine {
     lineScratch_ = nullptr;
     sinLutBuf_ = nullptr;
     sinLut_ = nullptr;
+    sinStepLut_ = nullptr;
     width_ = 0;
     height_ = 0;
     lifeW_ = 0;
     lifeH_ = 0;
     plasmaRadiusValid_ = false;
+    cachedPlasmaScale_ = 0;
     spiralCacheValid_ = false;
     valid_ = false;
   }
@@ -307,21 +318,27 @@ class DitherEffectEngine {
     }
   }
 
-  void ensurePlasmaRadiusCache() {
-    if (plasmaRadiusValid_) return;
+  void ensurePlasmaPhaseCache(int scaleParam) {
+    if (plasmaRadiusValid_ && cachedPlasmaScale_ == scaleParam) return;
     const int W = width_;
     const int H = height_;
-    const float s = 128.0f / float(W);
+    const double s = 128.0 / double(W);
+    constexpr double kInvTwoPiD = 0.1591549430918953358;
+    const double kCyc = (double(scaleParam) / 100.0) * kInvTwoPiD;
+    uint32_t* dst = reinterpret_cast<uint32_t*>(stateBuf_);
     for (int y = 0; y < H; ++y) {
-      const float ny = float(y) * s;
-      const float ny2 = ny * ny;
-      float* dstRow = stateBuf_ + size_t(y) * size_t(W);
+      const double ny = double(y) * s;
+      const double ny2 = ny * ny;
+      uint32_t* dstRow = dst + size_t(y) * size_t(W);
       for (int x = 0; x < W; ++x) {
-        const float nx = float(x) * s;
-        dstRow[x] = std::sqrt(nx * nx + ny2);
+        const double nx = double(x) * s;
+        const double cyc = std::sqrt(nx * nx + ny2) * kCyc;
+        const double frac = cyc - std::floor(cyc);
+        dstRow[x] = uint32_t(std::llround(frac * 4294967296.0));
       }
       maybeYieldRow(y);
     }
+    cachedPlasmaScale_ = scaleParam;
     plasmaRadiusValid_ = true;
     spiralCacheValid_ = false;
   }
@@ -335,17 +352,21 @@ class DitherEffectEngine {
     const float cx = float(W) * 0.5f;
     const float cy = float(H) * 0.5f;
     const float iso = 64.0f / float(H);
-    const float turns = float(turnsParam);
-    const float invWidth = (widthParam > 0) ? (1.0f / float(widthParam)) : 1.0f;
+    const double turns = double(turnsParam);
+    const double invWidth = (widthParam > 0) ? (1.0 / double(widthParam)) : 1.0;
+    constexpr double kInvTwoPiD = 0.1591549430918953358;
+    uint32_t* dst = reinterpret_cast<uint32_t*>(stateBuf_);
     for (int y = 0; y < H; ++y) {
       const float dy = (float(y) - cy) * iso;
       const float dy2 = dy * dy;
-      float* dstRow = stateBuf_ + size_t(y) * size_t(W);
+      uint32_t* dstRow = dst + size_t(y) * size_t(W);
       for (int x = 0; x < W; ++x) {
         const float dx = (float(x) - cx) * iso;
-        const float dist = std::sqrt(dx * dx + dy2);
-        const float a = fastAtan2f(dy, dx);
-        dstRow[x] = a * turns + dist * invWidth;
+        const double dist = double(std::sqrt(dx * dx + dy2));
+        const double a = double(fastAtan2f(dy, dx));
+        const double cyc = (a * turns + dist * invWidth) * kInvTwoPiD;
+        const double frac = cyc - std::floor(cyc);
+        dstRow[x] = uint32_t(std::llround(frac * 4294967296.0));
       }
       maybeYieldRow(y);
     }
@@ -429,14 +450,20 @@ class DitherEffectEngine {
             }
           }
         } else {
-          // Separable v1(x), v2(y), angle-addition v3(x,y), and PSRAM-cached r(x,y) with hoisted LUT ptr.
-          ensurePlasmaRadiusCache();
+          // Separable v1(x), v2(y), angle-addition v3(x,y), and 10.22 fixed-point radial phase cache.
+          ensurePlasmaPhaseCache(params_[1]);
           const float* lut = sinLut_ ? sinLut_ : sinLut1024();
+          const float* lutStep = sinStepLut_;
           const float s = 128.0f / float(W);
           const float kf = float(k);
           const float tf = float(t_);
+          constexpr double kInvTwoPiD = 0.1591549430918953358;
           constexpr float kInvTwoPi = 0.15915494309189535f;
-          const float tCyc = tf * kInvTwoPi;
+          constexpr float kOutScale = 255.0f / 8.0f;
+          const double tCycD = t_ * kInvTwoPiD;
+          const double tFracD = tCycD - std::floor(tCycD);
+          const float tCyc = float(tCycD);
+          const uint32_t t32 = uint32_t(std::llround(tFracD * 4294967296.0));
 
           float* vx = lineScratch_;
           float* sax = vx + W;
@@ -447,31 +474,30 @@ class DitherEffectEngine {
 
           for (int x = 0; x < W; ++x) {
             const float nkx = (float(x) * s) * kf;
-            vx[x] = fastSinCycWithLut(lut, nkx * kInvTwoPi + tCyc);
+            vx[x] = fastSinCycWithLut(lut, nkx * kInvTwoPi + tCyc) * kOutScale;
             const float axCyc = nkx * kInvTwoPi;
-            sax[x] = fastSinCycWithLut(lut, axCyc);
-            cax[x] = fastSinCycWithLut(lut, axCyc + 0.25f);
+            sax[x] = fastSinCycWithLut(lut, axCyc) * kOutScale;
+            cax[x] = fastSinCycWithLut(lut, axCyc + 0.25f) * kOutScale;
           }
           for (int y = 0; y < H; ++y) {
             const float ny = float(y) * s;
-            vy[y] = fastSinCycWithLut(lut, (ny * kf) * kInvTwoPi + tCyc);
+            vy[y] = (fastSinCycWithLut(lut, (ny * kf) * kInvTwoPi + tCyc) + 4.0f) * kOutScale;
             const float byCyc = ((ny + tf) * kf) * kInvTwoPi;
             sby[y] = fastSinCycWithLut(lut, byCyc);
             cby[y] = fastSinCycWithLut(lut, byCyc + 0.25f);
           }
 
-          constexpr float kOutScale = 255.0f / 8.0f;
-          const float kCyc = kf * kInvTwoPi;
+          const uint32_t* pBuf = reinterpret_cast<const uint32_t*>(stateBuf_);
           for (int y = 0; y < H; ++y) {
-            const float rowBase = vy[y] + 4.0f;
+            const float rowBase = vy[y];
             const float sb = sby[y];
             const float cb = cby[y];
-            const float* rRow = stateBuf_ + size_t(y) * size_t(W);
+            const uint32_t* pRow = pBuf + size_t(y) * size_t(W);
             float* dst = gray_ + size_t(y) * size_t(W);
             for (int x = 0; x < W; ++x) {
-              const float v3 = sax[x] * cb + cax[x] * sb;
-              const float v4 = fastSinCycWithLut(lut, rRow[x] * kCyc + tCyc);
-              dst[x] = (vx[x] + rowBase + v3 + v4) * kOutScale;
+              const float v3 = std::fmaf(sax[x], cb, cax[x] * sb);
+              const float v4 = fastSinFp10_22(lutStep, pRow[x] + t32);
+              dst[x] = std::fmaf(v4, kOutScale, (vx[x] + rowBase) + v3);
             }
             maybeYieldRow(y);
           }
@@ -640,19 +666,22 @@ class DitherEffectEngine {
             }
           }
         } else {
-          // Cache static polar phase a*turns + dist/width in stateBuf_; animated frames do 1 guard-free LUT lookup per px.
+          // Cache static 10.22 fixed-point polar phase in stateBuf_; animated frames do branch-free lookup.
           constexpr double kTwoPi = 6.28318530717958647692;
-          constexpr float kInvTwoPi = 0.15915494309189535f;
+          constexpr double kInvTwoPiD = 0.1591549430918953358;
           ang_ = std::fmod(ang_, kTwoPi);
           ensureSpiralBaseCache(params_[1], params_[2]);
-          const float* lut = sinLut_ ? sinLut_ : sinLut1024();
-          const float angCyc = float(ang_) * kInvTwoPi;
+          const float* lutStep = sinStepLut_;
+          const double angCyc = ang_ * kInvTwoPiD;
+          const double angFrac = angCyc - std::floor(angCyc);
+          const uint32_t ang32 = uint32_t(std::llround(angFrac * 4294967296.0));
+          const uint32_t* pBuf = reinterpret_cast<const uint32_t*>(stateBuf_);
           for (int y = 0; y < H; ++y) {
-            const float* pRow = stateBuf_ + size_t(y) * size_t(W);
+            const uint32_t* pRow = pBuf + size_t(y) * size_t(W);
             float* dst = gray_ + size_t(y) * size_t(W);
             for (int x = 0; x < W; ++x) {
-              const float val = fastSinCycWithLut(lut, pRow[x] * kInvTwoPi + angCyc);
-              dst[x] = (val + 1.0f) * 127.5f;
+              const float val = fastSinFp10_22(lutStep, pRow[x] + ang32);
+              dst[x] = std::fmaf(val, 127.5f, 127.5f);
             }
             maybeYieldRow(y);
           }
@@ -803,6 +832,7 @@ class DitherEffectEngine {
   float* lineScratch_ = nullptr;
   float* sinLutBuf_ = nullptr;
   const float* sinLut_ = nullptr;
+  const float* sinStepLut_ = nullptr;
 
   int width_ = 0;
   int height_ = 0;
@@ -811,6 +841,7 @@ class DitherEffectEngine {
   int lifeH_ = 0;
   bool valid_ = false;
   bool plasmaRadiusValid_ = false;
+  int cachedPlasmaScale_ = 0;
   bool spiralCacheValid_ = false;
   int cachedSpiralTurns_ = 0;
   int cachedSpiralWidth_ = 0;
