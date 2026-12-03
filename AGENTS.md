@@ -1,5 +1,11 @@
 # Working on OpenToy
 
+## Public development — December 3, 2026
+
+The owner reaffirmed working in public, including foundations, experiments and clearly labeled unfinished work. Publish new OpenToy work to this public repository as it develops; completion of the whole course or device family is not a publication prerequisite. Use task branches and reviewed PRs; keep `main` usable and distinguish proposed, browser-tested, compiled, installed and physically observed states. See [the public-development workflow](CONTRIBUTING.md#working-in-public).
+
+OpenToy's shared code, hardware guides and apps may support both Toy Hackery and teaching. Keep one implementation with links from the relevant resources rather than parallel repository copies. The Vibes Are People remains a separate teaching/reference website linked to the OpenToy techniques library and device app. High-level coordination belongs in the owner's OpenToy Highlevel Chat; task chats own implementation and explicit hardware handoffs. Public work does not include secrets, private device backups, private student records, or third-party assets lacking redistribution rights. The old private OpenToy repository remains historical; do not change its visibility as a substitute for publishing reviewed work here.
+
 ## Canonical repository — November 25, 2026
 
 The owner approved this repository for public access and ongoing work: `https://github.com/yury-g/OpenToy-Coursework`. Use its current `main` as the base for new task branches/worktrees and publish changes here. The old private `yury-g/OpenToy` is historical reference; do not maintain matching changes in both repositories. Follow [CONTRIBUTING.md](CONTRIBUTING.md#one-active-repository) for imports, review and website updates. Imported device/feature branches are snapshots, not automatic active development destinations. Never merge the old private history into this clean repository or repoint an old worktree and push. Review individual unfinished changes before porting them. GitHub READMEs are the project home. Use GitHub Pages only for interactive HTML viewers; do not create a separate courseware homepage. See `docs/INTERACTIVE-VIEWERS.md`. Existing hardware stops remain in force.

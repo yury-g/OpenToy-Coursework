@@ -1,5 +1,16 @@
 # Contributing to OpenToy
 
+## Working in public
+
+OpenToy is developed in public, including drafts and experiments. The owner reaffirmed this on December 3, 2026. Publish useful foundations as they become reviewable; the whole project does not need to be finished first.
+
+- **One source:** shared apps, code, hardware guides and build records live here. Teaching and Toy Hackery can link to the same work. The Vibes Are People keeps its separate reference site, with links to reusable OpenToy examples and device ports.
+- **Visible progress:** a project README shows what it does, a visual preview when available, how to run it, source/provenance, and what remains. Mark browser simulation, target compilation, installation and physical acceptance separately. Track unfinished work in the roadmap or a linked issue; do not present a draft as tested hardware.
+- **Small reviewed changes:** use a task branch and PR, run applicable checks, then merge coherent work. Incomplete implementations may remain public draft PRs. Keep known failures explicit and do not bypass required checks to publish.
+- **One device operator:** concurrent task chats use separate worktrees and an explicit hardware release/handoff. Repository publication alone does not authorize flashing or resume parked devices.
+
+Credentials, private backups/logs and private student information stay outside the public repository. Mirror third-party files only with appropriate reuse terms, and link to the original source. The historical private repository is not a second publishing destination.
+
 ## One active repository
 
 Use **[yury-g/OpenToy-Coursework](https://github.com/yury-g/OpenToy-Coursework)** for all new OpenToy code, CAD, guides, roadmap changes and issues. Its `main` branch is the shared source of truth. The earlier private `yury-g/OpenToy` repository is a historical reference. There is no two-way sync or routine double-publishing.
