@@ -74,6 +74,8 @@ Gallery preserves native grayscale-before-dither zoom. It precomputes horizontal
 
 The measured custom-scene approximations are not universally bit-exact. Selected moiré cases differ by less than 0.003 grayscale levels; wave cases by less than 0.012 on the 0–255 scale. Error diffusion can propagate these differences into many changed binary dots: tested extreme Floyd cases changed 8,824/120,000 moiré pixels and 36,780/120,000 wave pixels. Selected default Bayer4 cases changed zero and two pixels respectively. Visual comparison and target performance acceptance remain required; a small grayscale error alone is not an appearance guarantee.
 
+See the [reproducible temporal-dither comparison](../../vibes/docs/temporal-dither-evidence/README.md) for matched native host frames, changed-pixel distributions and paused stability. These fixtures pin the historical e60b53d source; they are not panel observations.
+
 ## Optical report still unresolved
 
 The owner reports that gradient scenes flicker more noticeably while flat two-color scenes appear smoother. An earlier light-versus-dark explanation was corrected: brightness alone is not consistent. This is direct user observation, not a measured refresh rate or established panel defect. Comparisons must hold motion, cadence and overlays constant, and distinguish changing spatial dither patterns from transfer artifacts. Paused deterministic framebuffer checks do not establish physical optical stability. No panel voltage or undocumented timing changes are justified by this observation alone.
