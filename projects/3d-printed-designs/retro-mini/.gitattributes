@@ -1,0 +1,4 @@
+# Preserve source and frozen-reference bytes, including upstream whitespace.
+reference/cad/*.step -whitespace
+proposals/accessories-v0.1/source/vendor/* -whitespace
+proposals/accessories-v0.1/licenses/* -whitespace

@@ -1,0 +1,905 @@
+{
+  "schema": "opentoy-retro-mini-modular-covers-validation-v0.1",
+  "recorded_date": "2026-12-03",
+  "status": "CAD-only / unprinted; all digital B-rep, watertightness, active-area, service-corridor, and path checks PASSED",
+  "verified_input_sha256": {
+    "07_unibody": "710243468fe371c17e774491d1e734467db921cebe1966710e5d382b2798022d",
+    "08_cover": "334da04cfbc19790767997a79c44666e2a634912a3cb0a2d77e0e552c1c5f006",
+    "rlcd_v2_zip": "ab85e39730fd467f23ade45df6c56eae9fdfca92faab0e0bbd3249d9280a4ccc",
+    "gamepad_5743_step": "c84550993d7740e57f057b335a8558e85cfa81d69e756fd3b18b01c47fdc7142"
+  },
+  "archived_slicer_profile_basis": {
+    "reference_3mf_basenames": [
+      "Retro-Mini-Original-Unibody-Rounded-A1-Mini.3mf",
+      "Retro-Mini-Rounded-Front-Cover-A1-Mini.3mf"
+    ],
+    "reference_3mf_sha256": [
+      "78531c3487e2a134148d44f2bc68f2719ba2b1f7b43a01ce806cb01dc4279697",
+      "c98e19b66f113248f5b12bdb031d6571a63fedb4160b29ff6dea3b8a4d67f875"
+    ],
+    "status": "Archived prior slicer settings from Prints 07/08; NOT fresh machine qualification",
+    "printer_model": "Bambu Lab A1 mini",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "outer_wall_line_width_mm": 0.42,
+    "inner_wall_line_width_mm": 0.45,
+    "wall_loops": 4,
+    "filament_type": "Generic PLA",
+    "min_two_wall_stroke_mm": 0.84,
+    "chosen_glyph_stroke_mm": 0.96,
+    "chosen_arrow_stroke_mm": 1.0,
+    "chosen_deboss_depth_mm": 0.6,
+    "chosen_deboss_layers": 3,
+    "chosen_plate_thickness_mm": 2.6,
+    "chosen_plate_layers": 13
+  },
+  "parts": {
+    "Retro-Mini-Screen-Cover-v0.1": {
+      "posed_step_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/cad/Retro-Mini-Screen-Cover-v0.1.step",
+      "posed_step_bytes": 170573,
+      "posed_step_sha256": "6757e72840213a6e4cddf7f870936769da551d2bb61b90018315f6550687c425",
+      "posed_bounds_mm": {
+        "min": [
+          -64.5,
+          62.689,
+          29.401
+        ],
+        "max": [
+          64.5,
+          121.92,
+          117.205
+        ],
+        "extent": [
+          129.0,
+          59.231,
+          87.804
+        ]
+      },
+      "print_stl_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/print/Retro-Mini-Screen-Cover-v0.1.stl",
+      "print_stl_bytes": 114484,
+      "print_stl_sha256": "984bfd1445196a2f85d76015c92c75f0e78c6e3775f27580fca8b2907ec96e29",
+      "print_bounds_mm": {
+        "min": [
+          -64.5,
+          -43.3,
+          0.0
+        ],
+        "max": [
+          64.5,
+          44.0,
+          24.4
+        ],
+        "extent": [
+          129.0,
+          87.3,
+          24.4
+        ]
+      },
+      "solids_count": 1,
+      "brep_valid": true,
+      "volume_mm3": 14306.59,
+      "mesh_watertight_solid": true,
+      "mesh_facets": 2288
+    },
+    "Retro-Mini-Lower-Control-Cover-v0.1": {
+      "posed_step_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/cad/Retro-Mini-Lower-Control-Cover-v0.1.step",
+      "posed_step_bytes": 643229,
+      "posed_step_sha256": "3f5f5940a74939ba467df842cbdb23a1dfcab20cc046ff364a0d8586f84e07e9",
+      "posed_bounds_mm": {
+        "min": [
+          -64.5,
+          2.022,
+          16.151
+        ],
+        "max": [
+          64.5,
+          59.882,
+          39.976
+        ],
+        "extent": [
+          129.0,
+          57.86,
+          23.825
+        ]
+      },
+      "print_stl_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/print/Retro-Mini-Lower-Control-Cover-v0.1.stl",
+      "print_stl_bytes": 1025484,
+      "print_stl_sha256": "f33b89950844384c1d74dfe0f03099cfdf4b6f71055ab1b9401626dc77b7c361",
+      "print_bounds_mm": {
+        "min": [
+          -64.5,
+          -29.3,
+          -0.0
+        ],
+        "max": [
+          64.5,
+          29.3,
+          18.6
+        ],
+        "extent": [
+          129.0,
+          58.6,
+          18.6
+        ]
+      },
+      "solids_count": 1,
+      "brep_valid": true,
+      "volume_mm3": 13989.68,
+      "mesh_watertight_solid": true,
+      "mesh_facets": 20508
+    },
+    "Retro-Mini-Lower-Control-Cover-Dev-Blank-v0.1": {
+      "posed_step_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/cad/Retro-Mini-Lower-Control-Cover-Dev-Blank-v0.1.step",
+      "posed_step_bytes": 133019,
+      "posed_step_sha256": "83b86801ce2d213901fc042143b250f30b572d02d83e749c4535aa2efc102ce0",
+      "posed_bounds_mm": {
+        "min": [
+          -64.5,
+          2.022,
+          16.151
+        ],
+        "max": [
+          64.5,
+          59.882,
+          39.976
+        ],
+        "extent": [
+          129.0,
+          57.86,
+          23.825
+        ]
+      },
+      "print_stl_path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/print/Retro-Mini-Lower-Control-Cover-Dev-Blank-v0.1.stl",
+      "print_stl_bytes": 137984,
+      "print_stl_sha256": "2869c211787078d344b6c6f9c5019a99ccf8f2075e3339dd02443e571e4d3bdd",
+      "print_bounds_mm": {
+        "min": [
+          -64.5,
+          -29.3,
+          -0.0
+        ],
+        "max": [
+          64.5,
+          29.3,
+          18.6
+        ],
+        "extent": [
+          129.0,
+          58.6,
+          18.6
+        ]
+      },
+      "solids_count": 1,
+      "brep_valid": true,
+      "volume_mm3": 14100.82,
+      "mesh_watertight_solid": true,
+      "mesh_facets": 2758
+    }
+  },
+  "preview_assembly_step": {
+    "path": "projects/3d-printed-designs/retro-mini/modular-covers-v0.1/cad/Retro-Mini-Modular-Covers-Assembly-v0.1.step",
+    "bytes": 1283527,
+    "sha256": "2ff5a639ab8203a4cbd359b06760b19f3a7899578d263c1a04f354ba298e8139"
+  },
+  "validation_scope": "Nine sampled rigid poses per cover, 19 of 854 RLCD solids, explicit service envelopes. Only designated nib solids may contact chassis; elastic deflection and continuous paths are not simulated.",
+  "retention": {
+    "screen": "Snap-hook candidate: 0.30 mm upper and 0.25 mm lower nominal engagement; physical qualification pending",
+    "lower": "Friction-fit candidate: 0.185 mm lateral interference, no under-lip hook; holding force and positive retention unresolved"
+  },
+  "digital_checks": {
+    "active_pixel_tolerance_sweeps": [
+      {
+        "dx_mm": -1.6,
+        "dy_mm": -0.65,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": -1.6,
+        "dy_mm": 0.0,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": -1.6,
+        "dy_mm": 0.65,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 0.0,
+        "dy_mm": -0.65,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 0.65,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 1.6,
+        "dy_mm": -0.65,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 1.6,
+        "dy_mm": 0.0,
+        "occluded_volume_mm3": 0.0
+      },
+      {
+        "dx_mm": 1.6,
+        "dy_mm": 0.65,
+        "occluded_volume_mm3": 0.0
+      }
+    ],
+    "inter_module_seam_min_3d_clearance_mm": 4.023,
+    "screen_cover_vs_07_unintended_overlap_mm3": 0.0,
+    "lower_cover_intentional_spring_contacts_vs_07": {
+      "labeled_v0.1": [
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        }
+      ],
+      "dev_blank_v0.1": [
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        },
+        {
+          "volume_mm3": 0.7382,
+          "x_depth_mm": 0.185
+        }
+      ]
+    },
+    "gamepad_5743_enlarged_cutout_deck_mm": {
+      "main_bay_x_mm": [
+        -58.0,
+        -5.2
+      ],
+      "main_bay_y_mm": [
+        18.8,
+        44.2
+      ],
+      "stemma_qt_conn3_alcove_x_mm": [
+        -39.6,
+        -23.6
+      ],
+      "stemma_qt_conn3_alcove_y_mm": [
+        37.4,
+        51.4
+      ],
+      "overlap_with_5743_and_mated_plug_mm3": 0.0
+    },
+    "sparkfun_joystick_aperture_deck_mm": {
+      "center_xy_mm": [
+        43.3,
+        32.7
+      ],
+      "bore_diameter_mm": 32.4,
+      "top_bevel_diameter_mm": 34.4,
+      "overlap_with_swept_stick_mm3": 0.0
+    },
+    "zone_r_rear_accessory_intrusion_mm3": 0.0,
+    "microsd_and_usbc_corridor_overlap_mm3": 0.0,
+    "screen_cover_independent_removal_samples": [
+      {
+        "t_mm": 0.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 0.5,
+        "permitted_nib_vs_07_mm3": 1.287143,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 1.0,
+        "permitted_nib_vs_07_mm3": 3.420476,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 2.0,
+        "permitted_nib_vs_07_mm3": 3.5,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 4.0,
+        "permitted_nib_vs_07_mm3": 3.5,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 8.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 15.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 25.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 40.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "lower_cover": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      }
+    ],
+    "lower_cover_independent_removal_samples": [
+      {
+        "t_mm": 0.0,
+        "permitted_nib_vs_07_mm3": 2.9526,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 0.5,
+        "permitted_nib_vs_07_mm3": 2.9526,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 1.0,
+        "permitted_nib_vs_07_mm3": 2.9526,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 2.0,
+        "permitted_nib_vs_07_mm3": 2.5308,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 4.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 8.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 15.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 25.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      },
+      {
+        "t_mm": 40.0,
+        "permitted_nib_vs_07_mm3": 0.0,
+        "outside_permitted_nibs_vs_07_mm3": 0.0,
+        "obstacle_overlaps_mm3": {
+          "screen_cover": 0.0,
+          "gamepad_and_plug": 0.0,
+          "joystick": 0.0,
+          "joystick_swept_cap": 0.0,
+          "rlcd_solid_0": 0.0,
+          "rlcd_solid_1": 0.0,
+          "rlcd_solid_2": 0.0,
+          "rlcd_solid_3": 0.0,
+          "rlcd_solid_4": 0.0,
+          "rlcd_solid_5": 0.0,
+          "rlcd_solid_15": 0.0,
+          "rlcd_solid_213": 0.0,
+          "rlcd_solid_214": 0.0,
+          "rlcd_solid_255": 0.0,
+          "rlcd_solid_480": 0.0,
+          "rlcd_solid_481": 0.0,
+          "rlcd_solid_502": 0.0,
+          "rlcd_solid_842": 0.0,
+          "rlcd_solid_843": 0.0,
+          "rlcd_solid_850": 0.0,
+          "rlcd_solid_851": 0.0,
+          "rlcd_solid_852": 0.0,
+          "rlcd_solid_853": 0.0,
+          "microsd_service": 0.0,
+          "usbc_service": 0.0,
+          "top_button_service": 0.0,
+          "zone_r": 0.0
+        }
+      }
+    ]
+  },
+  "pending_physical_acceptance": [
+    "Print seating of Screen-Cover-v0.1 and Lower-Control-Cover-v0.1 on owner's existing 07 unibody",
+    "Screen snap-hook and lower friction-fit holding force, release feel, creep and multi-cycle PLA life; lower positive retention design pending",
+    "Finger reach and full press/release travel on #5743 X/Y/A/B, Start, Select, mini-joystick, and SparkFun joystick click",
+    "Physical STEMMA QT plug insertion/removal and microSD card insertion/ejection with covers installed",
+    "Zero corner/edge active-pixel clipping on the physical RLCD unit"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "interface_id": "opentoy-retro-mini-modular-faceplate-interface",
+  "interface_version": "0.1",
+  "recorded_date": "2026-12-03",
+  "status": "CAD-verified, UNPRINTED \u2014 physical seating, clip retention force/fatigue, and control reach pending print test",
+  "base_compatibility": {
+    "compatible_unibody_part": "07 Retro-Mini-Original-Unibody-Rounded.step",
+    "compatible_unibody_sha256": "710243468fe371c17e774491d1e734467db921cebe1966710e5d382b2798022d",
+    "base_modification_required": false,
+    "historical_one_piece_baseline": "08 Retro-Mini-Rounded-Front-Cover.step (recoverable baseline; not combinable simultaneously with v0.1 modules)"
+  },
+  "shared_case_datum": {
+    "units": "mm",
+    "axes": "+X right, +Y rear, +Z up (desk bottom Z = 0.00 mm, Zone R floor top Z = 4.20 mm)",
+    "deck_frame": {
+      "origin_mm": [
+        0.0,
+        3.0,
+        28.0
+      ],
+      "tilt_x_deg": 12.0
+    },
+    "screen_frame": {
+      "origin_mm": [
+        0.0,
+        61.6889,
+        40.4747
+      ],
+      "tilt_x_deg": 60.0
+    },
+    "inter_module_seam_min_3d_clearance_mm": 4.023
+  },
+  "module_slots": {
+    "screen_faceplate_slot": {
+      "attachment_features_on_07": [
+        "Upper 60-deg screen rail outer edges |X|=53.50 mm, Z_scr in [-23.00, -17.60] mm at Y_scr in [74.20, 78.20] mm (above microSD)",
+        "Lower 60-deg screen crossbar Y_scr in [3.50, 15.50] mm, Z_scr in [-23.00, -17.60] mm at X_scr = +/-22.00 mm"
+      ],
+      "install_direction_case_unit_vec": [
+        0.0,
+        0.866025,
+        -0.5
+      ],
+      "remove_direction_case_unit_vec": [
+        0.0,
+        -0.866025,
+        0.5
+      ],
+      "preserved_service_corridors": [
+        "Active RLCD 84.8 x 63.6 mm (+/-1.6 mm X, +/-0.65 mm Y tolerance)",
+        "Right-edge (+X) microSD socket idx 255 card travel & thumb pinch (Y_scr = 55..74 mm)",
+        "Right-edge (+X) USB-C port idx 502 plug clearance (Y_scr = 38.5..52.5 mm)",
+        "Top-edge (+Y_scr) BOOT / PWR / KEY buttons (Y_scr = 76.2..79.9 mm)"
+      ]
+    },
+    "lower_control_faceplate_slot": {
+      "attachment_features_on_07": [
+        "Left control tray outer guide lips X_deck = -59.60/-59.70 mm, Z_deck = -7.10 mm at Y_deck = 23.0, 40.0 mm",
+        "Right control tray outer guide lips X_deck = +58.60/+58.70 mm, Z_deck = -15.60 mm at Y_deck = 23.0, 40.0 mm"
+      ],
+      "install_direction_case_unit_vec": [
+        0.0,
+        0.207912,
+        -0.978148
+      ],
+      "remove_direction_case_unit_vec": [
+        0.0,
+        -0.207912,
+        0.978148
+      ],
+      "underlying_pcb_support": "Unchanged 07 seats support #5743 at Z_deck = -7.10 mm and COM-15168 at Z_deck = -15.60 mm."
+    }
+  },
+  "mix_and_match_compatibility_matrix": [
+    {
+      "configuration": "Screen Cover v0.1 + Lower Control Cover v0.1 (Labeled)",
+      "cad_candidate_for_07": true,
+      "sampled_independent_cover_path_clear_except_designated_nib_contacts": true,
+      "use_case": "Standard play/teaching mode: conceals surrounding electronics while exposing full #5743 gamepad + labels"
+    },
+    {
+      "configuration": "Screen Cover v0.1 + Lower Control Cover Dev-Blank v0.1",
+      "cad_candidate_for_07": true,
+      "sampled_independent_cover_path_clear_except_designated_nib_contacts": true,
+      "use_case": "Unlabeled/custom-control development variant sharing exact v0.1 slot datum"
+    },
+    {
+      "configuration": "Screen Cover v0.1 ONLY (Lower Control Cover removed)",
+      "cad_candidate_for_07": true,
+      "sampled_independent_cover_path_clear_except_designated_nib_contacts": true,
+      "use_case": "Controller I2C probing, Qwiic cable swapping, and tray inspection while protecting RLCD bezel"
+    },
+    {
+      "configuration": "Lower Control Cover v0.1 ONLY (Screen Cover removed)",
+      "cad_candidate_for_07": true,
+      "sampled_independent_cover_path_clear_except_designated_nib_contacts": true,
+      "use_case": "RLCD slide-in/removal, corner mount inspection, and full display periphery access while keeping deck covered"
+    },
+    {
+      "configuration": "Historical 08 One-Piece Cover",
+      "compatible_with_07": "Historical baseline only (2026-12-03 owner report: incomplete seating & flush/tool-only #5743 buttons)",
+      "independent_install_remove_any_order": false,
+      "use_case": "Frozen reference STEP only; retained; modular v0.1 covers remain unprinted candidates"
+    }
+  ]
+}

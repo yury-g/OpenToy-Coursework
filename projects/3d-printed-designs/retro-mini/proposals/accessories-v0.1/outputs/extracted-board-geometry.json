@@ -1,0 +1,1746 @@
+{
+  "schema": "opentoy-eagle-geometry-extraction-v1",
+  "task_source_date": "2026-12-03",
+  "units": "mm",
+  "warning": "Extracted manufacturer PCB outlines and hole coordinates describe candidate reference SKUs only. Owner confirmed on 2026-12-03 that the SparkFun haptic motor is factory-attached (matching ROB-17590 integrated LRA), while exact physical PCB revisions, mount orientations, and pressure sensor SKU remain unverified.",
+  "boards": [
+    {
+      "id": "candidate_imu_adafruit_4503",
+      "role": "candidate_accessory_unverified_installed",
+      "label": "Candidate IMU: Adafruit LSM6DS3TR-C 6-DoF (#4503)",
+      "source_path_repo_relative": "hardware/qwiic-oled/source/4503-lsm6ds3tr-c.brd",
+      "source_sha256": "7a51838fd1cd4c5454fbd59fff928d67bd5fff31385b1db71daac461e2c5344d",
+      "source_bytes": 278981,
+      "upstream_commit": "9bf02b7214d35f2699bfd24737865511e4f9f114",
+      "license": "MIT / CC BY-SA 3.0",
+      "default_i2c_7bit": "0x6A (0x6B via AD0/DO)",
+      "units": "mm",
+      "outline_bbox_mm": {
+        "xmin_mm": 0.0,
+        "xmax_mm": 25.4,
+        "ymin_mm": 0.0,
+        "ymax_mm": 17.78,
+        "width_mm": 25.4,
+        "height_mm": 17.78
+      },
+      "layer20_wires_count": 8,
+      "layer20_wires": [
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 15.24,
+          "x2_mm": 0.0,
+          "y2_mm": 2.54,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 2.54,
+          "x2_mm": 2.54,
+          "y2_mm": 0.0,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 0.0,
+          "x2_mm": 22.86,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 22.86,
+          "y1_mm": 0.0,
+          "x2_mm": 25.4,
+          "y2_mm": 2.54,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 2.54,
+          "x2_mm": 25.4,
+          "y2_mm": 15.24,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 15.24,
+          "x2_mm": 22.86,
+          "y2_mm": 17.78,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 22.86,
+          "y1_mm": 17.78,
+          "x2_mm": 2.54,
+          "y2_mm": 17.78,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 17.78,
+          "x2_mm": 0.0,
+          "y2_mm": 15.24,
+          "curve_deg": 90.0
+        }
+      ],
+      "intended_mounting_holes_count": 2,
+      "intended_mounting_holes": [
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$1",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            15.24
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        },
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$17",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            15.24
+          ],
+          "rot": "R0",
+          "x_mm": 22.86,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        }
+      ],
+      "excluded_counts": {
+        "component_sub_holes": 0,
+        "signal_pth_pads": 14,
+        "signal_vias": 23
+      },
+      "excluded_component_holes": [],
+      "signal_pth_pads": [
+        {
+          "element": "JP1",
+          "pad": "1",
+          "package": "1X09_ROUND_70",
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "VCC"
+        },
+        {
+          "element": "JP1",
+          "pad": "2",
+          "package": "1X09_ROUND_70",
+          "x_mm": 5.08,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "3.3V"
+        },
+        {
+          "element": "JP1",
+          "pad": "3",
+          "package": "1X09_ROUND_70",
+          "x_mm": 7.62,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "GND"
+        },
+        {
+          "element": "JP1",
+          "pad": "4",
+          "package": "1X09_ROUND_70",
+          "x_mm": 10.16,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SCL"
+        },
+        {
+          "element": "JP1",
+          "pad": "5",
+          "package": "1X09_ROUND_70",
+          "x_mm": 12.7,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SDA"
+        },
+        {
+          "element": "JP1",
+          "pad": "6",
+          "package": "1X09_ROUND_70",
+          "x_mm": 15.24,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SDO"
+        },
+        {
+          "element": "JP1",
+          "pad": "7",
+          "package": "1X09_ROUND_70",
+          "x_mm": 17.78,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "CS_5V"
+        },
+        {
+          "element": "JP1",
+          "pad": "8",
+          "package": "1X09_ROUND_70",
+          "x_mm": 20.32,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "INT1"
+        },
+        {
+          "element": "JP1",
+          "pad": "9",
+          "package": "1X09_ROUND_70",
+          "x_mm": 22.86,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "INT2"
+        },
+        {
+          "element": "JP2",
+          "pad": "1",
+          "package": "1X05_ROUND_70",
+          "x_mm": 17.78,
+          "y_mm": 15.24,
+          "drill_mm": 1.0,
+          "net": "GND"
+        },
+        {
+          "element": "JP2",
+          "pad": "2",
+          "package": "1X05_ROUND_70",
+          "x_mm": 15.24,
+          "y_mm": 15.24,
+          "drill_mm": 1.0,
+          "net": null
+        },
+        {
+          "element": "JP2",
+          "pad": "3",
+          "package": "1X05_ROUND_70",
+          "x_mm": 12.7,
+          "y_mm": 15.24,
+          "drill_mm": 1.0,
+          "net": null
+        },
+        {
+          "element": "JP2",
+          "pad": "4",
+          "package": "1X05_ROUND_70",
+          "x_mm": 10.16,
+          "y_mm": 15.24,
+          "drill_mm": 1.0,
+          "net": "SDX"
+        },
+        {
+          "element": "JP2",
+          "pad": "5",
+          "package": "1X05_ROUND_70",
+          "x_mm": 7.62,
+          "y_mm": 15.24,
+          "drill_mm": 1.0,
+          "net": "SCX"
+        }
+      ],
+      "qwiic_stemma_connectors": [
+        {
+          "element": "CONN3",
+          "package": "JST_SH4",
+          "x_mm": 22.86,
+          "y_mm": 8.89,
+          "rot": "R90",
+          "side": "top"
+        },
+        {
+          "element": "CONN4",
+          "package": "JST_SH4",
+          "x_mm": 2.54,
+          "y_mm": 8.89,
+          "rot": "R270",
+          "side": "top"
+        }
+      ],
+      "bottom_layer_populated_elements": [
+        {
+          "element": "SJ1",
+          "value": "",
+          "package": "SOLDERJUMPER_ARROW_NOPASTE",
+          "x_mm": 6.5405,
+          "y_mm": 6.1976,
+          "rot": "MR0",
+          "smd_count": 2,
+          "pth_count": 0
+        }
+      ],
+      "primary_ic_or_actuator_elements": [
+        {
+          "element": "U1",
+          "value": "LSM6DS3",
+          "package": "LGA-14L",
+          "x_mm": 12.7,
+          "y_mm": 8.89,
+          "rot": "R0",
+          "side": "top"
+        }
+      ]
+    },
+    {
+      "id": "candidate_haptic_sparkfun_rob17590",
+      "role": "candidate_accessory_owner_confirmed_factory_attached_motor_revision_unverified",
+      "label": "Candidate Haptic Driver: SparkFun Qwiic DA7280 (ROB-17590; owner-confirmed factory-attached LRA, exact PCB revision/orientation unverified)",
+      "source_path_repo_relative": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Haptic_Driver_DA7280.brd",
+      "source_sha256": "2cc4ba91e3bab3a26fcf3ca7b49429ac64676053a21dd6a17140597b2c0c34b5",
+      "source_bytes": 239588,
+      "upstream_commit": "f80f04f1061224f3cf482133ea2c13ca03d3e08d",
+      "license": "CC BY-SA 4.0",
+      "default_i2c_7bit": "0x4A",
+      "units": "mm",
+      "outline_bbox_mm": {
+        "xmin_mm": 0.0,
+        "xmax_mm": 25.4,
+        "ymin_mm": 0.0,
+        "ymax_mm": 29.21,
+        "width_mm": 25.4,
+        "height_mm": 29.21
+      },
+      "layer20_wires_count": 12,
+      "layer20_wires": [
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 29.21,
+          "x2_mm": 0.0,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 0.0,
+          "x2_mm": 25.4,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 0.0,
+          "x2_mm": 25.4,
+          "y2_mm": 29.21,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 9.77,
+          "y1_mm": 16.0,
+          "x2_mm": 15.73,
+          "y2_mm": 16.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 15.73,
+          "y1_mm": 16.0,
+          "x2_mm": 17.0,
+          "y2_mm": 14.73,
+          "curve_deg": -90.0
+        },
+        {
+          "x1_mm": 9.77,
+          "y1_mm": 12.3308,
+          "x2_mm": 15.73,
+          "y2_mm": 12.3308,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 15.73,
+          "y1_mm": 12.3308,
+          "x2_mm": 17.0,
+          "y2_mm": 13.55,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 17.0,
+          "y1_mm": 13.55,
+          "x2_mm": 17.0,
+          "y2_mm": 14.73,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 9.77,
+          "y1_mm": 16.0,
+          "x2_mm": 8.5,
+          "y2_mm": 14.73,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 8.5,
+          "y1_mm": 14.73,
+          "x2_mm": 8.5,
+          "y2_mm": 13.55,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 8.5,
+          "y1_mm": 13.55,
+          "x2_mm": 9.77,
+          "y2_mm": 12.3308,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 29.21,
+          "x2_mm": 25.4,
+          "y2_mm": 29.21,
+          "curve_deg": 0.0
+        }
+      ],
+      "intended_mounting_holes_count": 3,
+      "intended_mounting_holes": [
+        {
+          "source": "package.hole",
+          "element": "H4",
+          "package": "STAND-OFF-TIGHT",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            2.54
+          ],
+          "rot": "R180",
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 3.048,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H2",
+          "package": "STAND-OFF-TIGHT",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            22.86
+          ],
+          "rot": "R180",
+          "x_mm": 2.54,
+          "y_mm": 22.86,
+          "drill_mm": 3.048,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H1",
+          "package": "STAND-OFF-TIGHT",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            22.86
+          ],
+          "rot": "R180",
+          "x_mm": 22.86,
+          "y_mm": 22.86,
+          "drill_mm": 3.048,
+          "plated": false,
+          "net": null
+        }
+      ],
+      "excluded_counts": {
+        "component_sub_holes": 0,
+        "signal_pth_pads": 11,
+        "signal_vias": 35
+      },
+      "excluded_component_holes": [],
+      "signal_pth_pads": [
+        {
+          "element": "J3",
+          "pad": "1",
+          "package": "1X04_NO_SILK",
+          "x_mm": 6.35,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "GND"
+        },
+        {
+          "element": "J3",
+          "pad": "2",
+          "package": "1X04_NO_SILK",
+          "x_mm": 8.89,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "VDD"
+        },
+        {
+          "element": "J3",
+          "pad": "3",
+          "package": "1X04_NO_SILK",
+          "x_mm": 11.43,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "SDA"
+        },
+        {
+          "element": "J3",
+          "pad": "4",
+          "package": "1X04_NO_SILK",
+          "x_mm": 13.97,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "SCL"
+        },
+        {
+          "element": "M1",
+          "pad": "P$1",
+          "package": "COIN_VIBRATION_MOTOR_CASTEL",
+          "x_mm": 14.01,
+          "y_mm": 16.22,
+          "drill_mm": 1.3,
+          "net": "N$5"
+        },
+        {
+          "element": "M1",
+          "pad": "P$2",
+          "package": "COIN_VIBRATION_MOTOR_CASTEL",
+          "x_mm": 11.41,
+          "y_mm": 16.22,
+          "drill_mm": 1.3,
+          "net": "N$6"
+        },
+        {
+          "element": "J4",
+          "pad": "1",
+          "package": "1X04_NO_SILK",
+          "x_mm": 24.13,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "GPI0/PWM"
+        },
+        {
+          "element": "J4",
+          "pad": "2",
+          "package": "1X04_NO_SILK",
+          "x_mm": 21.59,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "GPI1"
+        },
+        {
+          "element": "J4",
+          "pad": "3",
+          "package": "1X04_NO_SILK",
+          "x_mm": 19.05,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "GPI2"
+        },
+        {
+          "element": "J4",
+          "pad": "4",
+          "package": "1X04_NO_SILK",
+          "x_mm": 16.51,
+          "y_mm": 1.27,
+          "drill_mm": 1.016,
+          "net": "!INT!"
+        },
+        {
+          "element": "J5",
+          "pad": "1",
+          "package": "1X01_NO_SILK",
+          "x_mm": 1.397,
+          "y_mm": 6.858,
+          "drill_mm": 1.016,
+          "net": "VDDIO"
+        }
+      ],
+      "qwiic_stemma_connectors": [
+        {
+          "element": "J1",
+          "package": "JST04_1MM_RA",
+          "x_mm": 5.08,
+          "y_mm": 12.7,
+          "rot": "R270",
+          "side": "top"
+        },
+        {
+          "element": "J2",
+          "package": "JST04_1MM_RA",
+          "x_mm": 20.32,
+          "y_mm": 12.7,
+          "rot": "R90",
+          "side": "top"
+        }
+      ],
+      "bottom_layer_populated_elements": [
+        {
+          "element": "FD2",
+          "value": "FIDUCIALUFIDUCIAL",
+          "package": "FIDUCIAL-MICRO",
+          "x_mm": 1.016,
+          "y_mm": 0.635,
+          "rot": "MR180",
+          "smd_count": 1,
+          "pth_count": 0
+        },
+        {
+          "element": "FD4",
+          "value": "FIDUCIALUFIDUCIAL",
+          "package": "FIDUCIAL-MICRO",
+          "x_mm": 24.13,
+          "y_mm": 19.812,
+          "rot": "MR180",
+          "smd_count": 1,
+          "pth_count": 0
+        },
+        {
+          "element": "JP1",
+          "value": "LED",
+          "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+          "x_mm": 1.9177,
+          "y_mm": 18.669,
+          "rot": "MR0",
+          "smd_count": 2,
+          "pth_count": 0
+        },
+        {
+          "element": "JP3",
+          "value": "I2C_PU",
+          "package": "SMT-JUMPER_3_2-NC_TRACE_SILK",
+          "x_mm": 21.4376,
+          "y_mm": 18.542,
+          "rot": "MR180",
+          "smd_count": 3,
+          "pth_count": 0
+        },
+        {
+          "element": "JP2",
+          "value": "LED",
+          "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+          "x_mm": 8.6868,
+          "y_mm": 9.935,
+          "rot": "MR90",
+          "smd_count": 2,
+          "pth_count": 0
+        },
+        {
+          "element": "JP4",
+          "value": "LED",
+          "package": "SMT-JUMPER_2_NC_TRACE_SILK",
+          "x_mm": 23.0632,
+          "y_mm": 12.6746,
+          "rot": "MR180",
+          "smd_count": 2,
+          "pth_count": 0
+        }
+      ],
+      "primary_ic_or_actuator_elements": [
+        {
+          "element": "U1",
+          "value": "HAPTIC_DRIVER_DA7280",
+          "package": "QFN_DA7280",
+          "x_mm": 12.7,
+          "y_mm": 7.874,
+          "rot": "R135",
+          "side": "top"
+        },
+        {
+          "element": "M1",
+          "value": "G1040003D_LRA_CASTELLATED",
+          "package": "COIN_VIBRATION_MOTOR_CASTEL",
+          "x_mm": 12.7,
+          "y_mm": 23.09,
+          "rot": "R270",
+          "side": "top"
+        }
+      ]
+    },
+    {
+      "id": "candidate_pressure_hypothesis_adafruit_4816",
+      "role": "unverified_hypothesis_only_not_used_for_metric_cad_fit",
+      "label": "Pressure Hypothesis Only ('MP BPM 3090' / BMP390?): Adafruit BMP390 QT (#4816) \u2014 actual SKU unknown",
+      "source_path_repo_relative": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/4816-bmp390-qt.brd",
+      "source_sha256": "651c66ce7083f6c4aa6d04698f00e2795a9f414cd89e77779be4727de467cb8b",
+      "source_bytes": 344066,
+      "upstream_commit": "e99a964dda0d6deb42314f8d9a376e4dd714fe59",
+      "license": "CC BY-SA 3.0",
+      "default_i2c_7bit": "0x77 (0x76 via SDO/SJ1)",
+      "units": "mm",
+      "outline_bbox_mm": {
+        "xmin_mm": 0.0,
+        "xmax_mm": 25.4,
+        "ymin_mm": 0.0,
+        "ymax_mm": 17.78,
+        "width_mm": 25.4,
+        "height_mm": 17.78
+      },
+      "layer20_wires_count": 8,
+      "layer20_wires": [
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 15.24,
+          "x2_mm": 0.0,
+          "y2_mm": 2.54,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 2.54,
+          "x2_mm": 2.54,
+          "y2_mm": 0.0,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 0.0,
+          "x2_mm": 22.86,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 22.86,
+          "y1_mm": 0.0,
+          "x2_mm": 25.4,
+          "y2_mm": 2.54,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 2.54,
+          "x2_mm": 25.4,
+          "y2_mm": 15.24,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 15.24,
+          "x2_mm": 22.86,
+          "y2_mm": 17.78,
+          "curve_deg": 90.0
+        },
+        {
+          "x1_mm": 22.86,
+          "y1_mm": 17.78,
+          "x2_mm": 2.54,
+          "y2_mm": 17.78,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 17.78,
+          "x2_mm": 0.0,
+          "y2_mm": 15.24,
+          "curve_deg": 90.0
+        }
+      ],
+      "intended_mounting_holes_count": 2,
+      "intended_mounting_holes": [
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$40",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            15.24
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        },
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$41",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            15.24
+          ],
+          "rot": "R0",
+          "x_mm": 22.86,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        }
+      ],
+      "excluded_counts": {
+        "component_sub_holes": 0,
+        "signal_pth_pads": 8,
+        "signal_vias": 17
+      },
+      "excluded_component_holes": [],
+      "signal_pth_pads": [
+        {
+          "element": "JP1",
+          "pad": "1",
+          "package": "1X08_ROUND_70",
+          "x_mm": 3.81,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "VCC"
+        },
+        {
+          "element": "JP1",
+          "pad": "2",
+          "package": "1X08_ROUND_70",
+          "x_mm": 6.35,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "3.3V"
+        },
+        {
+          "element": "JP1",
+          "pad": "3",
+          "package": "1X08_ROUND_70",
+          "x_mm": 8.89,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "GND"
+        },
+        {
+          "element": "JP1",
+          "pad": "4",
+          "package": "1X08_ROUND_70",
+          "x_mm": 11.43,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SCK/SCL"
+        },
+        {
+          "element": "JP1",
+          "pad": "5",
+          "package": "1X08_ROUND_70",
+          "x_mm": 13.97,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SDO/ADR"
+        },
+        {
+          "element": "JP1",
+          "pad": "6",
+          "package": "1X08_ROUND_70",
+          "x_mm": 16.51,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "SDI/SDA"
+        },
+        {
+          "element": "JP1",
+          "pad": "7",
+          "package": "1X08_ROUND_70",
+          "x_mm": 19.05,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "CS"
+        },
+        {
+          "element": "JP1",
+          "pad": "8",
+          "package": "1X08_ROUND_70",
+          "x_mm": 21.59,
+          "y_mm": 2.54,
+          "drill_mm": 1.0,
+          "net": "INT"
+        }
+      ],
+      "qwiic_stemma_connectors": [
+        {
+          "element": "CONN3",
+          "package": "JST_SH4",
+          "x_mm": 22.733,
+          "y_mm": 8.89,
+          "rot": "R90",
+          "side": "top"
+        },
+        {
+          "element": "CONN4",
+          "package": "JST_SH4",
+          "x_mm": 2.667,
+          "y_mm": 8.89,
+          "rot": "R270",
+          "side": "top"
+        }
+      ],
+      "bottom_layer_populated_elements": [
+        {
+          "element": "SJ1",
+          "value": "",
+          "package": "SOLDERJUMPER_ARROW_NOPASTE",
+          "x_mm": 16.764,
+          "y_mm": 7.112,
+          "rot": "MR180",
+          "smd_count": 2,
+          "pth_count": 0
+        }
+      ],
+      "primary_ic_or_actuator_elements": [
+        {
+          "element": "IC1",
+          "value": "BMP388",
+          "package": "BMP388",
+          "x_mm": 12.7,
+          "y_mm": 8.89,
+          "rot": "R180",
+          "side": "top"
+        },
+        {
+          "element": "U1",
+          "value": "AP2112K-3.3",
+          "package": "SOT23-5",
+          "x_mm": 8.128,
+          "y_mm": 8.763,
+          "rot": "R0",
+          "side": "top"
+        }
+      ]
+    },
+    {
+      "id": "existing_deck_left_adafruit_5743",
+      "role": "existing_deck_control_reference_08_seating_and_button_access_faults_reported_2026_12_03",
+      "label": "Existing Deck Left Control Reference: Adafruit Mini I2C Gamepad (#5743; 2026-12-03 owner report: 08 cover fails full seating, X/Y/A/B flush, Start/Select require tool)",
+      "source_path_repo_relative": "hardware/qwiic-oled/source/5743-mini-gamepad-qt.brd",
+      "source_sha256": "b60d024c024bfc2539ddc95bb85c5691c1889035021dc144451ac6ef2adf6b03",
+      "source_bytes": 920516,
+      "upstream_commit": "f214e3c4c4cc4926375d8748b2b136e1991acdf8",
+      "license": "CC BY-SA 3.0",
+      "default_i2c_7bit": "0x50",
+      "units": "mm",
+      "outline_bbox_mm": {
+        "xmin_mm": 0.0,
+        "xmax_mm": 50.8,
+        "ymin_mm": 0.0,
+        "ymax_mm": 22.86,
+        "width_mm": 50.8,
+        "height_mm": 22.86
+      },
+      "layer20_wires_count": 8,
+      "layer20_wires": [
+        {
+          "x1_mm": 48.26,
+          "y1_mm": 0.0,
+          "x2_mm": 2.54,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 0.0,
+          "x2_mm": 0.0,
+          "y2_mm": 2.54,
+          "curve_deg": -90.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 2.54,
+          "x2_mm": 0.0,
+          "y2_mm": 20.32,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 20.32,
+          "x2_mm": 2.54,
+          "y2_mm": 22.86,
+          "curve_deg": -90.0
+        },
+        {
+          "x1_mm": 2.54,
+          "y1_mm": 22.86,
+          "x2_mm": 48.26,
+          "y2_mm": 22.86,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 48.26,
+          "y1_mm": 22.86,
+          "x2_mm": 50.8,
+          "y2_mm": 20.32,
+          "curve_deg": -90.0
+        },
+        {
+          "x1_mm": 50.8,
+          "y1_mm": 20.32,
+          "x2_mm": 50.8,
+          "y2_mm": 2.54,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 50.8,
+          "y1_mm": 2.54,
+          "x2_mm": 48.26,
+          "y2_mm": 0.0,
+          "curve_deg": -90.0
+        }
+      ],
+      "intended_mounting_holes_count": 4,
+      "intended_mounting_holes": [
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$2",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            2.54
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        },
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$4",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            48.26,
+            2.54
+          ],
+          "rot": "R0",
+          "x_mm": 48.26,
+          "y_mm": 2.54,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        },
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$1",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            20.32
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 20.32,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        },
+        {
+          "source": "adafruit.mountinghole_plated",
+          "element": "U$3",
+          "package": "MOUNTINGHOLE_2.5_PLATED",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            48.26,
+            20.32
+          ],
+          "rot": "R0",
+          "x_mm": 48.26,
+          "y_mm": 20.32,
+          "drill_mm": 2.5,
+          "plated": true,
+          "net": null
+        }
+      ],
+      "excluded_counts": {
+        "component_sub_holes": 2,
+        "signal_pth_pads": 12,
+        "signal_vias": 24
+      },
+      "excluded_component_holes": [
+        {
+          "source": "package.hole",
+          "element": "JOY2",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "pkg_local_mm": [
+            -6.0,
+            6.0
+          ],
+          "element_origin_mm": [
+            11.43,
+            11.43
+          ],
+          "rot": "R0",
+          "x_mm": 5.43,
+          "y_mm": 17.43,
+          "drill_mm": 1.6,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "JOY2",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "pkg_local_mm": [
+            6.0,
+            -6.0
+          ],
+          "element_origin_mm": [
+            11.43,
+            11.43
+          ],
+          "rot": "R0",
+          "x_mm": 17.43,
+          "y_mm": 5.43,
+          "drill_mm": 1.6,
+          "plated": false,
+          "net": null
+        }
+      ],
+      "signal_pth_pads": [
+        {
+          "element": "JP2",
+          "pad": "1",
+          "package": "1X06_ROUND",
+          "x_mm": 19.05,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "VCC"
+        },
+        {
+          "element": "JP2",
+          "pad": "2",
+          "package": "1X06_ROUND",
+          "x_mm": 21.59,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "GND"
+        },
+        {
+          "element": "JP2",
+          "pad": "3",
+          "package": "1X06_ROUND",
+          "x_mm": 24.13,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "SCL"
+        },
+        {
+          "element": "JP2",
+          "pad": "4",
+          "package": "1X06_ROUND",
+          "x_mm": 26.67,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "SDA"
+        },
+        {
+          "element": "JP2",
+          "pad": "5",
+          "package": "1X06_ROUND",
+          "x_mm": 29.21,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "IRQ"
+        },
+        {
+          "element": "JP2",
+          "pad": "6",
+          "package": "1X06_ROUND",
+          "x_mm": 31.75,
+          "y_mm": 1.905,
+          "drill_mm": 1.0,
+          "net": "UPDI"
+        },
+        {
+          "element": "JOY2",
+          "pad": "X",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 11.43,
+          "y_mm": 20.43,
+          "drill_mm": 0.9,
+          "net": "JOY_X"
+        },
+        {
+          "element": "JOY2",
+          "pad": "X+",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 13.43,
+          "y_mm": 20.43,
+          "drill_mm": 0.9,
+          "net": "VCC"
+        },
+        {
+          "element": "JOY2",
+          "pad": "X-",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 9.43,
+          "y_mm": 20.43,
+          "drill_mm": 0.9,
+          "net": "GND"
+        },
+        {
+          "element": "JOY2",
+          "pad": "Y",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 20.43,
+          "y_mm": 11.43,
+          "drill_mm": 0.9,
+          "net": "JOY_Y"
+        },
+        {
+          "element": "JOY2",
+          "pad": "Y+",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 20.43,
+          "y_mm": 13.43,
+          "drill_mm": 0.9,
+          "net": "VCC"
+        },
+        {
+          "element": "JOY2",
+          "pad": "Y-",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 20.43,
+          "y_mm": 9.43,
+          "drill_mm": 0.9,
+          "net": "GND"
+        }
+      ],
+      "qwiic_stemma_connectors": [
+        {
+          "element": "CONN3",
+          "package": "JST_SH4",
+          "x_mm": 25.4,
+          "y_mm": 19.812,
+          "rot": "R180",
+          "side": "top"
+        }
+      ],
+      "bottom_layer_populated_elements": [
+        {
+          "element": "SJ8",
+          "value": "",
+          "package": "SOLDERJUMPER_CLOSEDWIRE",
+          "x_mm": 31.623,
+          "y_mm": 13.6525,
+          "rot": "MR180",
+          "smd_count": 3,
+          "pth_count": 0
+        },
+        {
+          "element": "SJ9",
+          "value": "",
+          "package": "SOLDERJUMPER_CLOSEDWIRE",
+          "x_mm": 31.5595,
+          "y_mm": 11.3665,
+          "rot": "MR180",
+          "smd_count": 3,
+          "pth_count": 0
+        }
+      ],
+      "primary_ic_or_actuator_elements": [
+        {
+          "element": "JOY2",
+          "value": "JOYSTICK_ANALOG_XY",
+          "package": "JOYSTICK_ANALOG_MINITHM",
+          "x_mm": 11.43,
+          "y_mm": 11.43,
+          "rot": "R0",
+          "side": "top"
+        }
+      ]
+    },
+    {
+      "id": "existing_deck_right_sparkfun_15168",
+      "role": "existing_deck_control_reference_rz_plus90_verified",
+      "label": "Existing Deck Right Control Reference: SparkFun Qwiic Joystick (COM-15168; Rz(+90) tray pose verified)",
+      "source_path_repo_relative": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
+      "source_sha256": "a17846c831faea482de2bebfd5a4d39b4f0905b54de5b96ee6fe6fb053b44f38",
+      "source_bytes": 232036,
+      "upstream_commit": "872ce30c7db70375220e67d78398a19f7c60b9ab",
+      "license": "CC BY-SA 4.0",
+      "default_i2c_7bit": "0x20",
+      "units": "mm",
+      "outline_bbox_mm": {
+        "xmin_mm": 0.0,
+        "xmax_mm": 25.4,
+        "ymin_mm": 0.0,
+        "ymax_mm": 50.8,
+        "width_mm": 25.4,
+        "height_mm": 50.8
+      },
+      "layer20_wires_count": 4,
+      "layer20_wires": [
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 50.8,
+          "x2_mm": 0.0,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 0.0,
+          "y1_mm": 50.8,
+          "x2_mm": 25.4,
+          "y2_mm": 50.8,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 50.8,
+          "x2_mm": 25.4,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        },
+        {
+          "x1_mm": 25.4,
+          "y1_mm": 0.0,
+          "x2_mm": 0.0,
+          "y2_mm": 0.0,
+          "curve_deg": 0.0
+        }
+      ],
+      "intended_mounting_holes_count": 6,
+      "intended_mounting_holes": [
+        {
+          "source": "package.hole",
+          "element": "H5",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            2.54
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H6",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            2.54
+          ],
+          "rot": "R0",
+          "x_mm": 22.86,
+          "y_mm": 2.54,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H4",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            27.94
+          ],
+          "rot": "MR0",
+          "x_mm": 2.54,
+          "y_mm": 27.94,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H3",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            27.94
+          ],
+          "rot": "MR0",
+          "x_mm": 22.86,
+          "y_mm": 27.94,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H2",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            2.54,
+            48.26
+          ],
+          "rot": "R0",
+          "x_mm": 2.54,
+          "y_mm": 48.26,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        },
+        {
+          "source": "package.hole",
+          "element": "H1",
+          "package": "STAND-OFF",
+          "pkg_local_mm": [
+            0.0,
+            0.0
+          ],
+          "element_origin_mm": [
+            22.86,
+            48.26
+          ],
+          "rot": "R0",
+          "x_mm": 22.86,
+          "y_mm": 48.26,
+          "drill_mm": 3.302,
+          "plated": false,
+          "net": null
+        }
+      ],
+      "excluded_counts": {
+        "component_sub_holes": 0,
+        "signal_pth_pads": 24,
+        "signal_vias": 11
+      },
+      "excluded_component_holes": [],
+      "signal_pth_pads": [
+        {
+          "element": "J2",
+          "pad": "1",
+          "package": "1X04_NO_SILK",
+          "x_mm": 16.51,
+          "y_mm": 49.53,
+          "drill_mm": 1.016,
+          "net": "SCL"
+        },
+        {
+          "element": "J2",
+          "pad": "2",
+          "package": "1X04_NO_SILK",
+          "x_mm": 13.97,
+          "y_mm": 49.53,
+          "drill_mm": 1.016,
+          "net": "SDA"
+        },
+        {
+          "element": "J2",
+          "pad": "3",
+          "package": "1X04_NO_SILK",
+          "x_mm": 11.43,
+          "y_mm": 49.53,
+          "drill_mm": 1.016,
+          "net": "3.3V"
+        },
+        {
+          "element": "J2",
+          "pad": "4",
+          "package": "1X04_NO_SILK",
+          "x_mm": 8.89,
+          "y_mm": 49.53,
+          "drill_mm": 1.016,
+          "net": "GND"
+        },
+        {
+          "element": "J6",
+          "pad": "1",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 10.16,
+          "y_mm": 31.75,
+          "drill_mm": 0.508,
+          "net": "MISO/6/SELECT"
+        },
+        {
+          "element": "J6",
+          "pad": "2",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 10.16,
+          "y_mm": 29.21,
+          "drill_mm": 0.508,
+          "net": "3.3V"
+        },
+        {
+          "element": "J6",
+          "pad": "3",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 12.7,
+          "y_mm": 31.75,
+          "drill_mm": 0.508,
+          "net": "SCL"
+        },
+        {
+          "element": "J6",
+          "pad": "4",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 12.7,
+          "y_mm": 29.21,
+          "drill_mm": 0.508,
+          "net": "SDA"
+        },
+        {
+          "element": "J6",
+          "pad": "5",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 15.24,
+          "y_mm": 31.75,
+          "drill_mm": 0.508,
+          "net": "!RST"
+        },
+        {
+          "element": "J6",
+          "pad": "6",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 15.24,
+          "y_mm": 29.21,
+          "drill_mm": 0.508,
+          "net": "GND"
+        },
+        {
+          "element": "S1",
+          "pad": "MOUNT1",
+          "package": "JOYSTICK",
+          "x_mm": 5.08,
+          "y_mm": 19.3675,
+          "drill_mm": 1.397,
+          "net": null
+        },
+        {
+          "element": "S1",
+          "pad": "MOUNT4",
+          "package": "JOYSTICK",
+          "x_mm": 20.32,
+          "y_mm": 19.3675,
+          "drill_mm": 1.397,
+          "net": null
+        },
+        {
+          "element": "S1",
+          "pad": "MOUNT3",
+          "package": "JOYSTICK",
+          "x_mm": 20.32,
+          "y_mm": 6.0325,
+          "drill_mm": 1.397,
+          "net": null
+        },
+        {
+          "element": "S1",
+          "pad": "MOUNT2",
+          "package": "JOYSTICK",
+          "x_mm": 5.08,
+          "y_mm": 6.0325,
+          "drill_mm": 1.397,
+          "net": null
+        },
+        {
+          "element": "S1",
+          "pad": "H3",
+          "package": "JOYSTICK",
+          "x_mm": 15.24,
+          "y_mm": 2.54,
+          "drill_mm": 0.889,
+          "net": "GND"
+        },
+        {
+          "element": "S1",
+          "pad": "H2",
+          "package": "JOYSTICK",
+          "x_mm": 12.7,
+          "y_mm": 2.54,
+          "drill_mm": 0.889,
+          "net": "HORIZONTAL"
+        },
+        {
+          "element": "S1",
+          "pad": "H1",
+          "package": "JOYSTICK",
+          "x_mm": 10.16,
+          "y_mm": 2.54,
+          "drill_mm": 0.889,
+          "net": "3.3V"
+        },
+        {
+          "element": "S1",
+          "pad": "V2",
+          "package": "JOYSTICK",
+          "x_mm": 2.54,
+          "y_mm": 12.7,
+          "drill_mm": 0.889,
+          "net": "VERTICAL"
+        },
+        {
+          "element": "S1",
+          "pad": "V3",
+          "package": "JOYSTICK",
+          "x_mm": 2.54,
+          "y_mm": 10.16,
+          "drill_mm": 0.889,
+          "net": "GND"
+        },
+        {
+          "element": "S1",
+          "pad": "V1",
+          "package": "JOYSTICK",
+          "x_mm": 2.54,
+          "y_mm": 15.24,
+          "drill_mm": 0.889,
+          "net": "3.3V"
+        },
+        {
+          "element": "S1",
+          "pad": "B2B",
+          "package": "JOYSTICK",
+          "x_mm": 15.875,
+          "y_mm": 20.32,
+          "drill_mm": 0.9,
+          "net": null
+        },
+        {
+          "element": "S1",
+          "pad": "B2A",
+          "package": "JOYSTICK",
+          "x_mm": 9.525,
+          "y_mm": 20.32,
+          "drill_mm": 0.9,
+          "net": "GND"
+        },
+        {
+          "element": "S1",
+          "pad": "B1A",
+          "package": "JOYSTICK",
+          "x_mm": 9.525,
+          "y_mm": 25.4,
+          "drill_mm": 0.9,
+          "net": "MISO/6/SELECT"
+        },
+        {
+          "element": "S1",
+          "pad": "B1B",
+          "package": "JOYSTICK",
+          "x_mm": 15.875,
+          "y_mm": 25.4,
+          "drill_mm": 0.9,
+          "net": null
+        }
+      ],
+      "qwiic_stemma_connectors": [
+        {
+          "element": "J1",
+          "package": "1X04_1MM_RA",
+          "x_mm": 5.08,
+          "y_mm": 38.1,
+          "rot": "R270",
+          "side": "top"
+        },
+        {
+          "element": "J4",
+          "package": "1X04_1MM_RA",
+          "x_mm": 20.32,
+          "y_mm": 38.1,
+          "rot": "R90",
+          "side": "top"
+        }
+      ],
+      "bottom_layer_populated_elements": [
+        {
+          "element": "J6",
+          "value": "AVR_SPI_PROG_3X2TESTPOINTS",
+          "package": "2X3_TEST_POINTS",
+          "x_mm": 12.7,
+          "y_mm": 30.48,
+          "rot": "MR180",
+          "smd_count": 0,
+          "pth_count": 6
+        },
+        {
+          "element": "JP3",
+          "value": "FIDUCIALUFIDUCIAL",
+          "package": "MICRO-FIDUCIAL",
+          "x_mm": 1.27,
+          "y_mm": 5.08,
+          "rot": "MR270",
+          "smd_count": 1,
+          "pth_count": 0
+        },
+        {
+          "element": "JP6",
+          "value": "FIDUCIALUFIDUCIAL",
+          "package": "MICRO-FIDUCIAL",
+          "x_mm": 24.765,
+          "y_mm": 50.165,
+          "rot": "MR270",
+          "smd_count": 1,
+          "pth_count": 0
+        },
+        {
+          "element": "JP7",
+          "value": "JUMPER-SMT_3_2-NC_TRACE_NO-SILK",
+          "package": "SMT-JUMPER_3_2-NC_TRACE_NO-SILK",
+          "x_mm": 3.81,
+          "y_mm": 43.18,
+          "rot": "MR270",
+          "smd_count": 3,
+          "pth_count": 0
+        }
+      ],
+      "primary_ic_or_actuator_elements": [
+        {
+          "element": "S1",
+          "value": "JOYSTICK_THUMB",
+          "package": "JOYSTICK",
+          "x_mm": 12.7,
+          "y_mm": 12.7,
+          "rot": "R0",
+          "side": "top"
+        }
+      ]
+    }
+  ]
+}
