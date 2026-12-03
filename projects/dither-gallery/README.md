@@ -1,8 +1,8 @@
 # Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.5`)
 
-Installed experimental **Gallery 0.1.5 / Suite 0.2.6**, source `34a19ea-O3`, adds internal-SRAM small tables, cached zoom rows, corrected frame scheduling and an always-visible actual/30 FPS gauge. All 72 Gallery combinations and zoom/restore checks passed live USB testing. **The 12 FPS requirement remains unmet in several modes, and optical acceptance is pending.** See the [measured performance record](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md).
+Installed experimental **Gallery 0.1.5 / Suite 0.2.9**, source `057a8a2-O3`, retains native rendering, joystick speed/zoom and the always-visible actual/30 FPS gauge. The unchanged engine's 72-combination USB gate is recorded in the [0.2.6 performance checkpoint](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md); the latest [sensor/tilt acceptance](../waveshare-rlcd-4.2/docs/ACCESSORIES.md) adds fresh device health and stationary-control checks. **Several modes still miss 12 FPS; optical acceptance remains pending.**
 
-[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.6 installed experimental](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
+[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.9 installed experimental](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 
 Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser** (*V6 Dither Contact Sheet*, February 2026) with all 8 procedural effects, 9 native 1-px dithering pipelines, dual-I2C gamepad/joystick parameter controls, Common Menu, and a host-simulated browser preview.
 
@@ -18,7 +18,7 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 
 - **Version & Date:** `v0.1.5` (`2026-12-03`) — distinct from the original web source (**February 2026**) and prior installed `v0.1.2` (`d554f55`).
 - **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle), native `400 × 300` double-oracle (`max <= 0.08/255`), `std::nextafter` ordered cutoffs (`0/120,000` diffs), hardware `std::fmaf` Floyd/Atkinson checks, pre-dither `1.0x..4.0x` viewport zoom checks (`1.0x` byte-exactness + paused `Stochastic` freeze), Qwiic speed/Flicker/zoom/`START` advanced-mode UI checks, and standalone + 3-app preview `--self-test`.
-- **Target build / installed:** Four-app Suite `0.2.6` / Gallery `0.1.5`, ordinary `-O3`, `esp32:esp32 3.3.10`, `U8g2 2.35.30`, OPI PSRAM. Exact app-only readback and outside-flash verification passed. [Verification](VERIFICATION.md) separates current experimental evidence from the historical standalone and suite builds.
+- **Target build / installed:** Four-app Suite `0.2.9` / Gallery `0.1.5`, ordinary `-O3`, `esp32:esp32 3.3.10`, `U8g2 2.35.30`, OPI PSRAM. Exact app-only readback and outside-flash verification passed. [Verification](VERIFICATION.md) separates current experimental evidence from the historical standalone and suite builds.
 - **Prior installed / live USB:** **PASS** for **Gallery `0.1.2` in Suite `0.2.2`** (source `d554f55`); all 72 combinations and three-app switching verified. **Optical and physical-control acceptance pending.** See [verification](VERIFICATION.md).
 
 ---

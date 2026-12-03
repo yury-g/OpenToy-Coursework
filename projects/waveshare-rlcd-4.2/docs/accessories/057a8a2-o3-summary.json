@@ -1,0 +1,250 @@
+{
+  "schema": "opentoy.rlcd.accessory-acceptance/v1",
+  "date": "2026-12-03",
+  "firmware": {
+    "version": "0.2.9",
+    "gallery_version": "0.1.5",
+    "source_commit": "057a8a2eaa59d3dcc290d064d63e5d1e9d165dfb",
+    "runtime_revision": "057a8a2-O3",
+    "compiler_optimization": "-O3",
+    "app_bytes": 755424,
+    "sha256": "777cdff600ac9754f6347a06142c034523f74962bc64b7d4fe14fee115df48a9",
+    "verified_readback": true,
+    "verified_padding": true,
+    "verified_all_outside_bytes": true
+  },
+  "sensor_snapshot_count": 134,
+  "identity": {
+    "imu": {
+      "address": "0x6a",
+      "who_am_i": "0x6a",
+      "compatible_chip": "LSM6DS3TR-C",
+      "configured": true,
+      "breakout_revision_verified": false
+    },
+    "pressure": {
+      "address": "0x77",
+      "chip_id": "0x60",
+      "chip": "BMP390",
+      "configured": true,
+      "breakout_revision_verified": false
+    },
+    "haptic": {
+      "address": "0x4a",
+      "chip_id": "0xba",
+      "chip": "DA7280",
+      "factory_attached_motor_owner_confirmed": true
+    }
+  },
+  "sensor_ranges": {
+    "imu": {
+      "age": {
+        "min": 0.0,
+        "max": 20.0,
+        "unavailable_samples": 0
+      },
+      "t": {
+        "min": 21.9,
+        "max": 22.1,
+        "unavailable_samples": 4
+      },
+      "err": {
+        "min": 0.0,
+        "max": 0.0,
+        "unavailable_samples": 0
+      }
+    },
+    "baro": {
+      "age": {
+        "min": 10.0,
+        "max": 190.0,
+        "unavailable_samples": 0
+      },
+      "p": {
+        "min": 1018.3,
+        "max": 1018.4,
+        "unavailable_samples": 0
+      },
+      "t": {
+        "min": 24.6,
+        "max": 24.7,
+        "unavailable_samples": 0
+      },
+      "err": {
+        "min": 0.0,
+        "max": 0.0,
+        "unavailable_samples": 0
+      }
+    }
+  },
+  "stationary_tilt": {
+    "duration_seconds": 60,
+    "snapshots": 57,
+    "gallery_parameters_unchanged": true,
+    "unwanted_axis_activation_observed": false
+  },
+  "live_health": {
+    "four_apps": true,
+    "three_modal_pages_completed_transfers": true,
+    "controllers_online_zero_errors": true,
+    "audio_ready_no_new_short_writes": true,
+    "internal_render_tables_valid": true
+  },
+  "performance_windows": [
+    {
+      "name": "gallery-plasma",
+      "tilt_enabled": false,
+      "window_ms": 12337,
+      "content_fps": 10.618464780740862,
+      "transfer_fps": 10.618464780740862,
+      "sampled_phase_median_us": {
+        "gray_us": 60747.5,
+        "zoom_us": 0.0,
+        "dither_us": 16355.0,
+        "pack_us": 8863.0,
+        "spi_us": 6454.0,
+        "ren_us": 85312.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "playing"
+      ]
+    },
+    {
+      "name": "vibes-lissajous",
+      "tilt_enabled": false,
+      "window_ms": 12285,
+      "content_fps": 12.12861212861213,
+      "transfer_fps": 12.12861212861213,
+      "sampled_phase_median_us": {
+        "gray_us": 50615.0,
+        "zoom_us": 0.0,
+        "dither_us": 16214.5,
+        "pack_us": 8334.0,
+        "spi_us": 6429.5,
+        "ren_us": 74791.0
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "live"
+      ]
+    },
+    {
+      "name": "roadchase",
+      "tilt_enabled": false,
+      "window_ms": 12344,
+      "content_fps": 24.95139338950097,
+      "transfer_fps": 24.95139338950097,
+      "sampled_phase_median_us": {
+        "gray_us": 0.0,
+        "zoom_us": 0.0,
+        "dither_us": 0.0,
+        "pack_us": 22223.0,
+        "spi_us": 6425.5,
+        "ren_us": 21923.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "TITLE"
+      ]
+    },
+    {
+      "name": "gallery-plasma",
+      "tilt_enabled": true,
+      "window_ms": 12204,
+      "content_fps": 10.652245165519501,
+      "transfer_fps": 10.652245165519501,
+      "sampled_phase_median_us": {
+        "gray_us": 60688.0,
+        "zoom_us": 0.0,
+        "dither_us": 16387.0,
+        "pack_us": 8844.5,
+        "spi_us": 6479.5,
+        "ren_us": 85281.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "playing"
+      ]
+    },
+    {
+      "name": "vibes-lissajous",
+      "tilt_enabled": true,
+      "window_ms": 12268,
+      "content_fps": 12.14541897619824,
+      "transfer_fps": 12.14541897619824,
+      "sampled_phase_median_us": {
+        "gray_us": 50685.0,
+        "zoom_us": 0.0,
+        "dither_us": 16304.5,
+        "pack_us": 8385.5,
+        "spi_us": 6435.5,
+        "ren_us": 74668.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "live"
+      ]
+    },
+    {
+      "name": "roadchase",
+      "tilt_enabled": true,
+      "window_ms": 12217,
+      "content_fps": 25.047065564377508,
+      "transfer_fps": 25.047065564377508,
+      "sampled_phase_median_us": {
+        "gray_us": 0.0,
+        "zoom_us": 0.0,
+        "dither_us": 0.0,
+        "pack_us": 22890.5,
+        "spi_us": 6440.5,
+        "ren_us": 22568.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12,
+      "app_states": [
+        "TITLE"
+      ]
+    }
+  ],
+  "haptic_commissioning": {
+    "configuration_attempted": true,
+    "configuration_accepted": true,
+    "test_command_sent": true,
+    "requested_drive": 20,
+    "requested_duration_ms": 60,
+    "completed_pulses_observed": 1,
+    "output_active_after_test": false,
+    "stop_pending_after_test": false,
+    "reported_faults": 0,
+    "reported_errors": 0,
+    "no_retrigger_or_parameter_drift_observed": true,
+    "final_mode": "OFF",
+    "tactile_verified": false,
+    "electrical_waveform_measured": false,
+    "note": "Pulse counter and inactive/fault status verified by USB. Autonomous maximum duration is source/host-model evidence, not an oscilloscope measurement."
+  },
+  "limitations": {
+    "optical_verified": false,
+    "tactile_verified": false,
+    "physical_controls_verified": false,
+    "physical_disconnect_reconnect_verified": false,
+    "rail_voltage_measured": false,
+    "mount_orientation_verified": false,
+    "ambient_temperature_calibrated": false
+  },
+  "notes": [
+    "Completed changed-content submissions over approximately12-second low-query windows, not optical panel FPS.",
+    "TiltOFF still polls sensors; paired windows measure optional tilt processing, not polling-disabled comparison.",
+    "Plasma remains below12FPS. Lissajous only narrowly meets12 in these windows; no all-mode or24\u201330FPS qualification.",
+    "RoadChase route state is recorded; this window does not qualify all gameplay scenes.",
+    "Phase medians are sparse status samples, not all-frame percentiles. Input poll gap is scheduler telemetry, not input-to-photon latency.",
+    "0.2.8 configuration failure retained in ccc09e2-o3-summary.json. Configuration now passes after protocol alignment; the original failing register and single causal change remain unproven.",
+    "Physical deliberate tilt/stick handoff and disconnect/reconnect remain host-modeled, not physically exercised."
+  ]
+}

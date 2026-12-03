@@ -60,7 +60,11 @@ class SuiteWireI2cBus final : public I2cBus {
     if (txLen > 0 && tx) {
       Wire.write(tx, txLen);
     }
-    if (Wire.endTransmission() != 0) {
+    // Use I2C Repeated START (Sr, no intervening STOP) for zero-delay DA7280 register
+    // reads matching SparkFun Haptic_Driver::_readRegister() & DA7280 Rev 3.2 Fig 35;
+    // retain STOP for Seesaw timed reads (delayUsVal > 0) and other bus devices.
+    const bool sendStop = (delayUsVal > 0) || (addr != SuiteDa7280Haptic::kAddr);
+    if (Wire.endTransmission(sendStop) != 0) {
       return false;
     }
     if (delayUsVal > 0) {
@@ -147,6 +151,7 @@ ST7305_U8g2 lcd(kLcdSckPin, kLcdMosiPin, kLcdDcPin, kLcdCsPin, kLcdRstPin);
 U8G2* u8g2 = nullptr;
 SuiteWireI2cBus i2cBus;
 RoadChaseControllers controllers;
+AccessoryManager accessories;
 SuiteBatteryAdc batteryAdc;
 SuiteRouter router;
 RcldEs8311Port audioPort;
@@ -166,7 +171,7 @@ DisplayFrame frame{};
 SuiteRenderScratch renderScratch{};  // displayTask-only, never copied under stateMutex
 uint32_t displayFrameHash = 0;
 bool havePresented = false;
-BoundedTelemetry<2048> telemetry;
+BoundedTelemetry<SuiteRouter::kTelemetryCapacity> telemetry;
 
 // Protected by stateMutex for read-only serial telemetry.
 ControllerDiagnostics sharedDiag{};
@@ -236,6 +241,8 @@ void reportStatus(uint32_t nowMs) {
   const BatteryReading batSnap = router.batteryReading();
   char perfLineBuf[SuiteRouter::kReplyCapacity] = {};
   router.formatPerfLine(perfLineBuf, sizeof(perfLineBuf));
+  char sensorsLineBuf[SuiteRouter::kReplyCapacity] = {};
+  router.formatSensorsLine(sensorsLineBuf, sizeof(sensorsLineBuf));
   xSemaphoreGive(stateMutex);
 
   const unsigned long freeInt =
@@ -317,6 +324,7 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(dSnap.stickErrors),
       static_cast<unsigned long>(dSnap.padErrors), kSuiteKeyButtonPin);
   telemetry.append("%s", perfLineBuf);
+  telemetry.append("%s", sensorsLineBuf);
   telemetry.append(
       "MEM free_int=%lu min_int=%lu min_psram=%lu int_tbl=%d,%d,%d,%d stk_w=%lu,%lu,%lu\n",
       freeInt, minInt, minPsram,
@@ -379,24 +387,57 @@ void inputTask(void*) {
   TickType_t lastWake = xTaskGetTickCount();
   const TickType_t periodTicks = std::max<TickType_t>(1, pdMS_TO_TICKS(kInputPeriodMs));
   BatteryReading localBattery{};
+  uint32_t appliedRecenterSeq = 0u;
+  uint32_t appliedStopSeq = 0u;
   for (;;) {
     vTaskDelayUntil(&lastWake, periodTicks);
     const uint32_t nowMs = millis();
+
+    SuiteRouter::AccessoryDispatch preDispatch{};
+    if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
+      preDispatch = router.takeAccessoryDispatch();
+      xSemaphoreGive(stateMutex);
+    }
+
+    // All Wire activity runs strictly on Core 0 inputTask outside stateMutex.
+    SuiteRouter::applyAccessoryPrePoll(
+        preDispatch, nowMs, accessories, &i2cBus, appliedRecenterSeq, appliedStopSeq);
     StickSample stick;
     PadEvents pad;
     const bool polled = controllers.poll(nowMs, i2cBus, stick, pad);
+    accessories.poll(nowMs, i2cBus);
+    if (preDispatch.runTest) {
+      SuiteRouter::applyAccessoryPostPoll(preDispatch, nowMs, accessories, &i2cBus);
+    }
     const bool batUpdated = batteryAdc.pollIfDue(nowMs, localBattery);
     const bool keyDown = (digitalRead(kSuiteKeyButtonPin) == LOW);
     const ControllerDiagnostics diag = controllers.diagnostics();
+    const AccessorySnapshot preAccSnap = accessories.snapshot(nowMs);
+
+    SuiteRouter::AccessoryDispatch postDispatch{};
     if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
       sharedDiag = diag;
+      router.setAccessorySnapshot(preAccSnap);
       if (batUpdated) {
         router.setBatteryReading(localBattery);
       }
       if (polled) {
-        router.onInputPoll(nowMs, stick, pad, keyDown);
+        router.onInputPollWithAccessories(nowMs, stick, pad, keyDown, &accessories);
       }
+      postDispatch = router.takeAccessoryDispatch();
       xSemaphoreGive(stateMutex);
+    }
+
+    // Execute any sparse/transition haptic I2C actions strictly outside stateMutex, then sync state.
+    if (postDispatch.stopSeq != appliedStopSeq || postDispatch.runTest || postDispatch.runSparse) {
+      SuiteRouter::applyAccessoryPrePoll(
+          postDispatch, nowMs, accessories, &i2cBus, appliedRecenterSeq, appliedStopSeq);
+      SuiteRouter::applyAccessoryPostPoll(postDispatch, nowMs, accessories, &i2cBus);
+      const AccessorySnapshot postAccSnap = accessories.snapshot(nowMs);
+      if (xSemaphoreTake(stateMutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+        router.setAccessorySnapshot(postAccSnap);
+        xSemaphoreGive(stateMutex);
+      }
     }
   }
 }
@@ -578,6 +619,7 @@ void setup() {
     }
   }
 
+  accessories.reset();
   router.reset(millis(), seed ? seed : 0x1234567u);
   router.setAudioStats(audioStats);
 

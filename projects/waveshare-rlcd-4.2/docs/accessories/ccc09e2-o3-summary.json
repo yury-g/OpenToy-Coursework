@@ -1,0 +1,225 @@
+{
+  "schema": "opentoy.rlcd.accessory-acceptance/v1",
+  "date": "2026-12-03",
+  "firmware": {
+    "version": "0.2.8",
+    "gallery_version": "0.1.5",
+    "source_commit": "ccc09e2b2531c532bc223490658d5b4cf868da7e",
+    "runtime_revision": "ccc09e2-O3",
+    "compiler_optimization": "-O3",
+    "app_bytes": 756048,
+    "sha256": "3c2379e07570eff7a53e84d2f25559a47c05990ca901e251e7427c283f73f5bd",
+    "verified_readback": true,
+    "verified_padding": true,
+    "verified_all_outside_bytes": true
+  },
+  "sensor_snapshot_count": 134,
+  "identity": {
+    "imu": {
+      "address": "0x6a",
+      "who_am_i": "0x6a",
+      "compatible_chip": "LSM6DS3TR-C",
+      "configured": true,
+      "breakout_revision_verified": false
+    },
+    "pressure": {
+      "address": "0x77",
+      "chip_id": "0x60",
+      "chip": "BMP390",
+      "configured": true,
+      "breakout_revision_verified": false
+    },
+    "haptic": {
+      "address": "0x4a",
+      "chip_id": "0xba",
+      "chip": "DA7280",
+      "factory_attached_motor_owner_confirmed": true
+    }
+  },
+  "sensor_ranges": {
+    "imu": {
+      "age": {
+        "min": 0.0,
+        "max": 12.0,
+        "unavailable_samples": 0
+      },
+      "t": {
+        "min": 21.9,
+        "max": 22.0,
+        "unavailable_samples": 4
+      },
+      "err": {
+        "min": 0.0,
+        "max": 0.0,
+        "unavailable_samples": 0
+      }
+    },
+    "baro": {
+      "age": {
+        "min": 0.0,
+        "max": 190.0,
+        "unavailable_samples": 0
+      },
+      "p": {
+        "min": 1018.4,
+        "max": 1018.5,
+        "unavailable_samples": 0
+      },
+      "t": {
+        "min": 24.5,
+        "max": 24.6,
+        "unavailable_samples": 0
+      },
+      "err": {
+        "min": 0.0,
+        "max": 0.0,
+        "unavailable_samples": 0
+      }
+    }
+  },
+  "stationary_tilt": {
+    "duration_seconds": 60,
+    "snapshots": 57,
+    "gallery_parameters_unchanged": true,
+    "unwanted_axis_activation_observed": false
+  },
+  "live_health": {
+    "four_apps": true,
+    "three_modal_pages_completed_transfers": true,
+    "controllers_online_zero_errors": true,
+    "audio_ready_no_new_short_writes": true,
+    "internal_render_tables_valid": true
+  },
+  "performance_windows": [
+    {
+      "name": "gallery-plasma",
+      "tilt_enabled": false,
+      "window_ms": 12179,
+      "content_fps": 10.59200262747352,
+      "transfer_fps": 10.59200262747352,
+      "sampled_phase_median_us": {
+        "gray_us": 60871.0,
+        "zoom_us": 0.0,
+        "dither_us": 17153.5,
+        "pack_us": 8883.0,
+        "spi_us": 6419.0,
+        "ren_us": 86408.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    },
+    {
+      "name": "vibes-lissajous",
+      "tilt_enabled": false,
+      "window_ms": 12336,
+      "content_fps": 12.078469520103761,
+      "transfer_fps": 12.078469520103761,
+      "sampled_phase_median_us": {
+        "gray_us": 50469.5,
+        "zoom_us": 0.0,
+        "dither_us": 16409.0,
+        "pack_us": 8361.0,
+        "spi_us": 6465.0,
+        "ren_us": 74755.0
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    },
+    {
+      "name": "roadchase",
+      "tilt_enabled": false,
+      "window_ms": 12165,
+      "content_fps": 24.989724619810932,
+      "transfer_fps": 24.989724619810932,
+      "sampled_phase_median_us": {
+        "gray_us": 0.0,
+        "zoom_us": 0.0,
+        "dither_us": 0.0,
+        "pack_us": 22203.0,
+        "spi_us": 6488.0,
+        "ren_us": 21908.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    },
+    {
+      "name": "gallery-plasma",
+      "tilt_enabled": true,
+      "window_ms": 12284,
+      "content_fps": 10.50146532074243,
+      "transfer_fps": 10.50146532074243,
+      "sampled_phase_median_us": {
+        "gray_us": 60828.0,
+        "zoom_us": 0.0,
+        "dither_us": 17157.0,
+        "pack_us": 8890.5,
+        "spi_us": 6449.0,
+        "ren_us": 86236.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    },
+    {
+      "name": "vibes-lissajous",
+      "tilt_enabled": true,
+      "window_ms": 12183,
+      "content_fps": 11.983912008536485,
+      "transfer_fps": 11.983912008536485,
+      "sampled_phase_median_us": {
+        "gray_us": 51476.0,
+        "zoom_us": 0.0,
+        "dither_us": 16287.0,
+        "pack_us": 8350.5,
+        "spi_us": 6445.0,
+        "ren_us": 75539.0
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    },
+    {
+      "name": "roadchase",
+      "tilt_enabled": true,
+      "window_ms": 12308,
+      "content_fps": 24.943126421839455,
+      "transfer_fps": 24.943126421839455,
+      "sampled_phase_median_us": {
+        "gray_us": 0.0,
+        "zoom_us": 0.0,
+        "dither_us": 0.0,
+        "pack_us": 23217.5,
+        "spi_us": 6471.0,
+        "ren_us": 22929.5
+      },
+      "max_reported_input_poll_gap_ms": 19,
+      "phase_sample_count": 12
+    }
+  ],
+  "haptic_commissioning": {
+    "configuration_attempted": true,
+    "configuration_accepted": false,
+    "configuration_error_count": 1,
+    "test_command_sent": false,
+    "pulses": 0,
+    "output_active": false,
+    "stop_pending": false,
+    "reported_fault": false,
+    "final_mode_command": "OFF",
+    "failure": "Configuration/readback rejected; failing register unavailable in this revision."
+  },
+  "limitations": {
+    "optical_verified": false,
+    "tactile_verified": false,
+    "physical_controls_verified": false,
+    "physical_disconnect_reconnect_verified": false,
+    "rail_voltage_measured": false,
+    "mount_orientation_verified": false,
+    "ambient_temperature_calibrated": false
+  },
+  "notes": [
+    "Completed changed-content submissions measured over approximately12-second low-query windows, not optical panel FPS.",
+    "TiltOFF still polls sensors; paired windows measure optional tilt processing, not polling-disabled comparison.",
+    "Plasma remains below12FPS; Lissajous enabled window11.98 also misses strict12floor.",
+    "0.2.7 discovery-only evidence is historical;0.2.8 fixes same-poll selection leakage but haptic commissioning is blocked.",
+    "Phase medians are sparse status samples, not all-frame percentiles. Input poll gap is scheduler telemetry, not input-to-photon latency."
+  ]
+}

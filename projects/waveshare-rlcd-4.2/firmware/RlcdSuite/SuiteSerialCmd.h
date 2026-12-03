@@ -40,8 +40,16 @@ enum SerialCmdKind : uint8_t {
   CMD_PERF_RESET = 23,
   CMD_DIAG_MODE = 24,
   CMD_DIAG_RESEND = 25,
-  CMD_ERR_OVERFLOW = 26,
-  CMD_ERR_MALFORMED = 27,
+  CMD_SENSORS_STATUS = 26,
+  CMD_TILT_ENABLE = 27,
+  CMD_TILT_ORIENT = 28,
+  CMD_TILT_RECENTER = 29,
+  CMD_HAPTIC_MODE = 30,
+  CMD_HAPTIC_TEST = 31,
+  CMD_HAPTIC_STOP = 32,
+  CMD_MODAL_SENSORS = 33,
+  CMD_ERR_OVERFLOW = 34,
+  CMD_ERR_MALFORMED = 35,
 };
 
 enum DiagPatternMode : uint8_t {
@@ -477,6 +485,120 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
     }
     cmd.kind = CMD_ERR_MALFORMED;
     cmd.errCode = "bad_diag_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "sensors") == 0) {
+    if (nTok == 1 || (nTok == 2 && std::strcmp(toks[1], "status") == 0)) {
+      cmd.kind = CMD_SENSORS_STATUS;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_sensors_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "tilt") == 0 && nTok >= 2) {
+    const char* sub = toks[1];
+    if (nTok == 2 && (std::strcmp(sub, "on") == 0 || std::strcmp(sub, "1") == 0)) {
+      cmd.kind = CMD_TILT_ENABLE;
+      cmd.boolArg = true;
+      return cmd;
+    }
+    if (nTok == 2 && (std::strcmp(sub, "off") == 0 || std::strcmp(sub, "0") == 0)) {
+      cmd.kind = CMD_TILT_ENABLE;
+      cmd.boolArg = false;
+      return cmd;
+    }
+    if (nTok == 2 && std::strcmp(sub, "recenter") == 0) {
+      cmd.kind = CMD_TILT_RECENTER;
+      return cmd;
+    }
+    if (nTok == 3 && std::strcmp(sub, "orient") == 0) {
+      int deg = -1;
+      if (!parseStrictInt(toks[2], deg) ||
+          (deg != 0 && deg != 90 && deg != 180 && deg != 270)) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_tilt_orient";
+        return cmd;
+      }
+      cmd.kind = CMD_TILT_ORIENT;
+      cmd.intArg0 = deg / 90;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_tilt_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "haptic") == 0 && nTok >= 2) {
+    const char* sub = toks[1];
+    if (nTok == 2 && std::strcmp(sub, "off") == 0) {
+      cmd.kind = CMD_HAPTIC_MODE;
+      cmd.boolArg = false;
+      return cmd;
+    }
+    if (nTok == 2 && std::strcmp(sub, "low") == 0) {
+      cmd.kind = CMD_HAPTIC_MODE;
+      cmd.boolArg = true;
+      return cmd;
+    }
+    if (nTok == 3 && std::strcmp(sub, "mode") == 0) {
+      if (std::strcmp(toks[2], "off") == 0 || std::strcmp(toks[2], "0") == 0) {
+        cmd.kind = CMD_HAPTIC_MODE;
+        cmd.boolArg = false;
+        return cmd;
+      }
+      if (std::strcmp(toks[2], "low") == 0 || std::strcmp(toks[2], "1") == 0) {
+        cmd.kind = CMD_HAPTIC_MODE;
+        cmd.boolArg = true;
+        return cmd;
+      }
+      cmd.kind = CMD_ERR_MALFORMED;
+      cmd.errCode = "bad_haptic_mode";
+      return cmd;
+    }
+    if (nTok == 2 && std::strcmp(sub, "stop") == 0) {
+      cmd.kind = CMD_HAPTIC_STOP;
+      return cmd;
+    }
+    if (std::strcmp(sub, "test") == 0 && (nTok == 2 || nTok == 4)) {
+      int drv = 20;
+      int durMs = 120;
+      if (nTok == 4) {
+        if (!parseStrictInt(toks[2], drv) || !parseStrictInt(toks[3], durMs)) {
+          cmd.kind = CMD_ERR_MALFORMED;
+          cmd.errCode = "bad_haptic_args";
+          return cmd;
+        }
+      }
+      cmd.kind = CMD_HAPTIC_TEST;
+      cmd.intArg0 = drv;
+      cmd.intArg1 = durMs;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_haptic_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "modal") == 0 && nTok >= 2) {
+    if (std::strcmp(toks[1], "close") == 0 && nTok == 2) {
+      cmd.kind = CMD_MODAL_SENSORS;
+      cmd.boolArg = false;
+      cmd.intArg0 = 0;
+      return cmd;
+    }
+    if (std::strcmp(toks[1], "sensors") == 0 && (nTok == 2 || nTok == 3)) {
+      int pg = 0;
+      if (nTok == 3 && (!parseStrictInt(toks[2], pg) || pg < 0 || pg > 2)) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_modal_page";
+        return cmd;
+      }
+      cmd.kind = CMD_MODAL_SENSORS;
+      cmd.boolArg = true;
+      cmd.intArg0 = pg;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_modal_cmd";
     return cmd;
   }
 
