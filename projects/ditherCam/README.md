@@ -78,4 +78,4 @@ A monochrome point-and-shoot camera with a flip-over camera pod, a large reflect
 | **Hardware references** | [Waveshare ESP32-S3-RLCD-4.2](../../hardware/waveshare-rlcd/README.md) · [XIAO ESP32-S3 Sense](../../hardware/xiao/README.md) |
 | **Build, protocol & checks** | [Setup, pairing & partitions](docs/SETUP.md) · [USB & FMB1 protocol](docs/PROTOCOL.md) · [Verification & bench status](docs/VERIFICATION.md) · [Third-party licenses](docs/LICENSES.md) |
 
-*Note: the OpenToy GitHub repository is private (repository access required for source links); the standalone [assembly guide webpage](https://dithercam-assembly.narwhal2025.chatgpt.site) is public.*
+*Source, CAD and development records are public in [OpenToy-Coursework](https://github.com/yury-g/OpenToy-Coursework). The [assembly guide webpage](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) is also public.*
