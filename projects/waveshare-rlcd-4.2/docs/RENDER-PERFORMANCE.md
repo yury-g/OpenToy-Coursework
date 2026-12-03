@@ -1,6 +1,6 @@
 # RLCD rendering performance
 
-December 3, 2026 source candidate: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1. Installation and live acceptance of this candidate are pending. The prior installed source is [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), Suite 0.2.4.
+December 3, 2026 experimental target: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1, source [`e60b53d`](https://github.com/yury-g/OpenToy-Coursework/commit/e60b53d59dddd6660aed1e6ca72f64e68f8a17a6). App-only USB installation, payload/padding readback and all outside-flash checks pass. **Performance acceptance is not passed:** several scenes remain below 12 completed transfers/s. High-rate diagnostics also alter cadence; low-query comparison and a bounded correction are in progress. This is not a ready-to-test performance release. The preserved prior installed source is [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), Suite 0.2.4.
 
 The owner's animation floor is 12 completed visible frames per second, with a target of 24–30. Render calls, duplicate frames and requested scheduler rates do not establish visible cadence. Physical flicker is a separate acceptance check.
 
@@ -19,6 +19,26 @@ Each approximately ten-second window waited for the requested scene/state to com
 | Vibes Lenticular, mode 0 | 0.82 | 292.3 ms |
 
 Packing plus SPI transfer took about 7.8 ms for changed frames. Rendering dominates these cases. Lenticular mode 0 intentionally holds either view outside its blend region; mode 1 is static print preparation and mode 2 moves at discrete slit boundaries. Their intentional holds must not be counted as dropped animation or replaced with artificial changes.
+
+## Experimental target check (0.2.5, default size optimization)
+
+The exact `e60b53d` source was built with Arduino-ESP32's default `-Os`. All 19 configurations completed six-second low-query windows; these are transfer counters, not optical measurements. The new larger HUD is visible.
+
+| Configuration | Changed transfers/s |
+|---|---:|
+| gallery-plasma-bayer4-1x | 8.28 |
+| gallery-plasma-bayer4-4x | 6.17 |
+| gallery-plasma-floyd-1x | 6.21 |
+| vibes-moire-bayer4 | 12.53 |
+| vibes-wave-interference-bayer4 | 12.51 |
+| vibes-lissajous-bayer4 | 8.33 |
+| vibes-lenticular-bayer4 | 2.70 |
+
+Gallery remains approximately at its prior cadence. Rapid continuous status queries instead reduced Plasma to 6.34 transfers/s, crossing the scheduler's 40 ms timing boundaries; this diagnostic stress result must not be presented as normal-use performance. Separate 12-second, approximately 1 Hz query windows measured Plasma at 8.29 with the HUD and 8.33 with it hidden; 4× zoom measured 6.31 and 7.51 respectively. The larger readable HUD adds about 11 ms of raster work.
+
+Twenty paused zoom changes returned ACKs in median 8.41 ms, maximum 9.40 ms. Observing the corresponding completed transfer took median 87.06 ms, maximum 100.25 ms, including USB polling delay; this is not physical screen latency. Both controllers remained online with zero errors, audio reported zero short writes, and the calibrated battery node read about 4.12 V without ADC errors. Presence, charge state and percentage remain unknown.
+
+These gains do not satisfy the animation requirement across all modes. A distinctly revision-labelled `e60b53d-O2` build is being evaluated using ordinary speed optimization, without fast-math or source/algorithm changes. It has no accepted target-performance result yet.
 
 ## Candidate changes and fidelity
 
