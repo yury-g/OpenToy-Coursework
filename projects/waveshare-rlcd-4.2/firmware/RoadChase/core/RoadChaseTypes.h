@@ -7,7 +7,7 @@
 
 namespace road_chase {
 
-enum Deco : uint8_t { D_TREES = 0, D_NEON, D_BRIDGE, D_DESERT, D_SNOW, D_CITY };
+enum Deco : uint8_t { D_TREES = 0, D_LAKE, D_BRIDGE, D_DESERT, D_SNOW, D_CITY };
 
 enum EType : uint8_t {
   E_NONE = 0,
@@ -114,6 +114,7 @@ struct RoadChaseSnapshot {
   uint32_t autoBestDistM = 0;
   int lives = 3;
   int sceneIdx = 0;
+  uint32_t routeLaps = 0;
   int difficultyTier = 1;
   bool newHi = false;
   bool overlayVisible = true;

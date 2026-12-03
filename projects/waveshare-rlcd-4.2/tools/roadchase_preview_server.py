@@ -28,7 +28,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RoadChase v0.2.0 — Local Developer Preview (HOST / SYNTHETIC)</title>
+<title>RoadChase v0.2.1 — Local Developer Preview (HOST / SYNTHETIC)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
@@ -467,7 +467,7 @@ async function poll() {
     const audText = s.muted ? 'MUTE' : `${s.volume}/10`;
     document.getElementById('metrics').innerHTML = `
       <div><strong>State / Mode:</strong> ${s.state} / ${s.mode}</div>
-      <div><strong>Scene:</strong> ${s.scene} T${s.tier}</div>
+      <div><strong>Area / Route:</strong> ${s.scene} (${s.area}/6 L${s.routeLaps} T${s.tier})</div>
       <div><strong>Score / Idle&rarr;AUTO:</strong> ${s.score} / ${idleLeft}</div>
       <div><strong>Creative Best:</strong> ${s.creativeBestScore} (${s.creativeBestDistM}m)</div>
       <div><strong>Auto Best:</strong> ${s.autoBestScore} (${s.autoBestDistM}m)</div>
@@ -1037,25 +1037,33 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
     assert st['stats']['autoBestScore'] == 0
     saved_creative_best = st['stats']['creativeBestScore']
 
-    # Watch AUTO session: observe autonomous driving, low-fuel HUD warning, separate autoBestScore, and takeover.
+    # Watch AUTO tour: fast-forward real autonomous driving across ALL 6 terrains + ROUTE COMPLETE!
     post_json('/api/action', {'action': 6})
     auto_px = None
-    low_fuel_triggered = False
-    for a_idx in range(250):
-      st_a = get_json('/api/state?dt=40')
+    terrain_frames = {}
+    route_complete_px = None
+    for a_idx in range(360):
+      st_a = get_json('/api/state?dt=500')
       px_a = base64.b64decode(st_a['frame_b64'])
-      if a_idx % 8 == 0 and len(gif_frames) < 58:
+      assert st_a['stats']['state'] == 'PLAY'
+      assert st_a['stats']['mode'] == 'AUTO'
+      assert st_a['stats']['protectedPlay'] is True and st_a['stats']['unlimited'] is True
+      area_num = st_a['stats']['area']
+      if a_idx >= 3 and area_num not in terrain_frames:
+        terrain_frames[area_num] = px_a
+        if len(gif_frames) < 62:
+          gif_frames.append(px_a)
+      elif a_idx % 8 == 0 and len(gif_frames) < 62:
         gif_frames.append(px_a)
-      if a_idx >= 120 and st_a['stats']['state'] == 'PLAY' and st_a['stats']['mode'] == 'AUTO' and auto_px is None:
+      if area_num == 2 and auto_px is None:
         auto_px = px_a
-        post_json('/api/action', {'action': 8})  # Host-bridge test trigger: force AUTO fuel=18% to capture low-fuel HUD
-        low_fuel_triggered = True
-      if low_fuel_triggered and st_a['stats']['state'] == 'PLAY' and st_a['stats']['mode'] == 'AUTO' and st_a['stats']['fuel'] <= 25:
-        low_fuel_px = px_a
+      if st_a['stats']['routeLaps'] >= 1 and route_complete_px is None:
+        route_complete_px = px_a
+        gif_frames.append(px_a)
         break
+    assert len(terrain_frames) == 6
+    assert route_complete_px is not None
     assert auto_px is not None
-    assert low_fuel_px is not None
-    assert st_a['stats']['mode'] == 'AUTO'
     assert st_a['stats']['autoBestScore'] > 0
     assert st_a['stats']['creativeBestScore'] == saved_creative_best
     saved_auto_best = st_a['stats']['autoBestScore']
@@ -1077,7 +1085,7 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
     assert st_take['stats']['mode'] == 'CREATIVE'
     assert st_take['stats']['state'] == 'PLAY'
     assert st_take['stats']['score'] < 50
-    assert st_take['stats']['autoBestScore'] == saved_auto_best
+    assert st_take['stats']['autoBestScore'] >= saved_auto_best
 
     # Return stick to center & verify 30s idle from ST_TITLE enters MODE_AUTO automatically.
     post_json('/api/input', {
@@ -1097,6 +1105,12 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
       st_idle = get_json('/api/state?dt=40')
     assert st_idle['stats']['mode'] == 'AUTO'
     assert st_idle['stats']['state'] == 'PLAY'
+
+    # Verify MODE_NORMAL legacy low-fuel HUD badge regression via action=9.
+    post_json('/api/action', {'action': 9})
+    st_nf = get_json('/api/state?dt=40')
+    assert st_nf['stats']['mode'] == 'NORMAL' and st_nf['stats']['fuel'] <= 25
+    low_fuel_px = base64.b64decode(st_nf['frame_b64'])
 
     # Verify Pause audio card & session audio mute/volume/music controls.
     post_json('/api/action', {'action': 3})  # Enter Creative PLAY
@@ -1136,6 +1150,31 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
       write_gray_png(capture_dir / 'roadchase_auto.png', WIDTH, HEIGHT, auto_px)
       write_gray_png(capture_dir / 'roadchase_low_fuel.png', WIDTH, HEIGHT, low_fuel_px)
       write_gray_png(capture_dir / 'roadchase_hud_hidden.png', WIDTH, HEIGHT, hud_hidden_px)
+      area_names = ['highway', 'lakeside', 'river_bridge', 'canyon_pass', 'snow_pass', 'downtown']
+      for idx, slug in enumerate(area_names, start=1):
+        write_gray_png(capture_dir / f'roadchase_area{idx}_{slug}.png', WIDTH, HEIGHT, terrain_frames[idx])
+      write_gray_png(capture_dir / 'roadchase_route_complete.png', WIDTH, HEIGHT, route_complete_px)
+
+      # Build 3x2 contact sheet (1200x600) across all 6 distinct monochrome terrains!
+      cw, ch = WIDTH * 3, HEIGHT * 2
+      contact = bytearray(cw * ch)
+      for idx in range(6):
+        tile = terrain_frames[idx + 1]
+        ox = (idx % 3) * WIDTH
+        oy = (idx // 3) * HEIGHT
+        for y in range(HEIGHT):
+          row_dst = (oy + y) * cw + ox
+          row_src = y * WIDTH
+          contact[row_dst:row_dst + WIDTH] = tile[row_src:row_src + WIDTH]
+      for x in range(cw):
+        contact[HEIGHT * cw + x] = 24
+        contact[(HEIGHT - 1) * cw + x] = 24
+      for col in (WIDTH, WIDTH * 2):
+        for y in range(ch):
+          contact[y * cw + col] = 24
+          contact[y * cw + col - 1] = 24
+      write_gray_png(capture_dir / 'roadchase_terrains_contact.png', cw, ch, bytes(contact))
+
       write_bw_gif(capture_dir / 'roadchase_demo.gif', WIDTH, HEIGHT, gif_frames, delay_cs=8)
       (capture_dir / 'roadchase_audio_sample.wav').write_bytes(wav_bytes)
       (capture_dir / 'host_benchmark.json').write_text(

@@ -94,7 +94,8 @@ void reportStatus(uint32_t nowMs) {
   GState st = ST_TITLE;
   PlayMode md = MODE_CREATIVE;
   uint32_t sc = 0, distM = 0, cBest = 0, cDist = 0, aBest = 0, aDist = 0;
-  int lv = 3, hp = 3, ammo = 0, tier = 1, idleS = 0;
+  int lv = 3, hp = 3, ammo = 0, tier = 1, idleS = 0, area = 1;
+  uint32_t laps = 0;
   Special sp = SP_NONE;
   bool overlay = true;
   AudioSettings audCfg{};
@@ -122,6 +123,8 @@ void reportStatus(uint32_t nowMs) {
   sp = scheduler.game.pl.sp;
   ammo = scheduler.game.pl.ammo;
   tier = scheduler.game.difficultyTier();
+  area = (scheduler.game.sceneIdx % RoadChaseGame::kSceneCount) + 1;
+  laps = scheduler.game.routeLaps;
   overlay = scheduler.game.overlayVisible;
   audCfg = scheduler.game.audio;
   audStat = scheduler.audioStats();
@@ -148,11 +151,11 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(tSnap.skipped),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "GAME state=%s mode=%s score=%lu dist_m=%lu cbest=%lu cdist_m=%lu abest=%lu adist_m=%lu idle_s=%d lives=%d hull=%d special=%s ammo=%d tier=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu\n",
+      "GAME state=%s mode=%s score=%lu dist_m=%lu cbest=%lu cdist_m=%lu abest=%lu adist_m=%lu idle_s=%d area=%d/6 laps=%lu lives=%d hull=%d special=%s ammo=%d tier=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu\n",
       stateName(st), playModeName(md), static_cast<unsigned long>(sc), static_cast<unsigned long>(distM),
       static_cast<unsigned long>(cBest), static_cast<unsigned long>(cDist),
       static_cast<unsigned long>(aBest), static_cast<unsigned long>(aDist),
-      idleS, lv, hp, specialName(sp), ammo, tier,
+      idleS, area, static_cast<unsigned long>(laps), lv, hp, specialName(sp), ammo, tier,
       static_cast<unsigned long>(tSnap.inputMaxGapMs),
       static_cast<unsigned long>(tSnap.lastOldestLatencyMs),
       static_cast<unsigned long>(tSnap.lastLatestLatencyMs),

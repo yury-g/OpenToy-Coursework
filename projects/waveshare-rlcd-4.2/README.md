@@ -4,7 +4,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **Historical Eyes 1 v0.2.0**, created 2026-11-17, adds native contours and the requested black background; the installed revision and live results are in the verification record. Owner confirms the v0.2.0 label and cleaner appearance. Live checks pass; physical KEY/menu confirmation is tracked separately. See [verification](VERIFICATION.md) for the actual installed/tested boundary and the [per-app compatibility matrix](COMPATIBILITY.md). This does not include a universal app launcher.
 
-**[RoadChase v0.2.0](firmware/RoadChase/README.md)**, created December 3, is installed from source `1ca817e`. It adapts MIT AGENT RUN to the 400 × 300 monochrome screen and dual I2C controls, with invincible Creative play, unlimited selectable gadgets, 30-second idle AUTO, and speaker music/effects with volume controls. Previous RoadChase, SketchToy and music sources/backups are preserved. See [verification](VERIFICATION.md) for installation evidence and remaining physical acceptance checks.
+**[RoadChase v0.2.0](firmware/RoadChase/README.md)**, created December 3, is installed from source `1ca817e`. Candidate **`v0.2.1`** (`2026-12-03`, host-verified and built, pending install) upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media. It adapts MIT AGENT RUN to the 400 × 300 monochrome screen and dual I2C controls, with invincible Creative play, unlimited selectable gadgets, 30-second idle AUTO, and speaker music/effects with volume controls. Previous RoadChase, SketchToy and music sources/backups are preserved. See [verification](VERIFICATION.md) for installation evidence, candidate checks, and remaining physical acceptance checks.
 
 ## Hardware and presentation
 
@@ -51,14 +51,14 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 
 [Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md)
 
-## RoadChase (`v0.2.0` installed; source `1ca817e`)
+## RoadChase (`v0.2.0` installed `1ca817e`; `v0.2.1` candidate built)
 
-![RoadChase 1-bit top-down preview](docs/images/roadchase-preview.png)
+![RoadChase 1-bit top-down LAKESIDE preview](docs/images/roadchase-preview.png)
 
-*Native C++ core and 1-bit renderer preview (`400 × 300`, host/synthetic timing), not camera footage from the physical RLCD.*
+*Native C++ core and 1-bit renderer preview (`400 × 300`, `LAKESIDE` terrain, host/synthetic timing), not camera footage from the physical RLCD.*
 
 - **Source & license provenance:** [`firmware/RoadChase/`](firmware/RoadChase/README.md) · [Upstream survey & porting plan](docs/ROADCHASE-RESEARCH-AND-PLAN.md) · [RoadChase third-party licenses](firmware/RoadChase/THIRD-PARTY.md) (`AGENT RUN` MIT `Copyright (c) 2026 William Morgan` + Waveshare `ST7305_U8g2` Apache-2.0).
-- **Controls & display (`v0.2.0`):** `U8G2_R1` (`15,200` bytes, `304`-byte stride); ES8311 DAC (`0x18`) + `ESP_I2S` (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1`, `MCLK 16`, PA `GPIO 46` kept `LOW` on init failure) with quiet default volume `2/10` and Music ON; `100 kHz` I2C (`GPIO 13`/`14`, `4 ms` timeout) polling `0x20` SparkFun Joystick (`vx = -axis(rawY)`, `vy = +axis(rawX)`, active-low `reg 7` click) and `0x50` Adafruit Gamepad `#5743` (`ADC 14`/`15`, `vx = -axis(raw14)`, `vy = +axis(raw15)`, `A` fire, `B` brake / Pause Mute, `X` deploy unlimited gadget / Pause Music, `SELECT` cycle `SMOKE`/`OIL`/`MISSILE` in Creative Play or Help/Restart elsewhere, `START` play/pause [Pause stick Up/Down adjusts volume `0..10`], `Y` session-only `ROADCHASE V0.2.0 2026-12-03` / `BAT --` overlay toggle); after `30 s` idle, `MODE_AUTO` drives autonomously while human stick/button input starts a fresh Creative run.
+- **Controls & display (`v0.2.0` installed / `v0.2.1` candidate):** `U8G2_R1` (`15,200` bytes, `304`-byte stride); ES8311 DAC (`0x18`) + `ESP_I2S` (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1`, `MCLK 16`, PA `GPIO 46` kept `LOW` on init failure) with quiet default volume `2/10` and Music ON; `100 kHz` I2C (`GPIO 13`/`14`, `4 ms` timeout) polling `0x20` SparkFun Joystick (`vx = -axis(rawY)`, `vy = +axis(rawX)`, active-low `reg 7` click) and `0x50` Adafruit Gamepad `#5743` (`ADC 14`/`15`, `vx = -axis(raw14)`, `vy = +axis(raw15)`, `A` fire, `B` brake / Pause Mute, `X` deploy unlimited gadget / Pause Music, `SELECT` cycle `SMOKE`/`OIL`/`MISSILE` in Creative Play or Help/Restart elsewhere, `START` play/pause [Pause stick Up/Down adjusts volume `0..10`], `Y` session-only status overlay toggle); after `30 s` idle, `MODE_AUTO` drives autonomously (`0.2.1` candidate upgrades `AUTO` to invincible endless 6-terrain touring with `LAKESIDE` + `RIVER BRIDGE` + `ROUTE COMPLETE!` laps) while human stick/button input starts a fresh Creative run.
 - **Host checks, localhost preview (`8771`), and external target build** (Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`):
 
 ```sh

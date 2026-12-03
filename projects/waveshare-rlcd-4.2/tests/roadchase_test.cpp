@@ -691,10 +691,10 @@ void testRendererPolarityStatusOverlayAndU8g2Packing() {
   CHECK(frameOn.fnv1aHash() != 0u);
   CHECK(frameOn.fnv1aHash() != frameOff.fnv1aHash());
 
-  // Verify exact "ROADCHASE V0.2.0 2026-12-03" at (8, 6) scale=2 and right-aligned "BAT --".
+  // Verify exact "ROADCHASE V0.2.1 2026-12-03" at (8, 6) scale=2 and right-aligned "BAT --".
   char expectedLeft[48];
   std::snprintf(expectedLeft, sizeof(expectedLeft), "%s V%s %s", appName, version, created);
-  CHECK(std::strcmp(expectedLeft, "ROADCHASE V0.2.0 2026-12-03") == 0);
+  CHECK(std::strcmp(expectedLeft, "ROADCHASE V0.2.1 2026-12-03") == 0);
   const int scale = 2;
   int curX = 8;
   for (size_t i = 0; expectedLeft[i] != '\0'; ++i) {
@@ -1130,23 +1130,22 @@ void testIdleAutoplayTakeoverAndSeparateBests() {
   CHECK(ag.autoBestScore >= ag.score);
   CHECK(ag.creativeBestScore == 12345u && ag.hiScore == 12345u);  // Creative best untouched!
 
-  // Verify AUTO can die under normal rules -> brief ST_OVER -> auto-restarts MODE_AUTO while keeping autoBestScore!
-  ag.lives = 1;
-  ag.pl.hull = 1;
-  ag.pl.invuln = 0.0f;
+  // Verify AUTO is now protected sightseeing mode: immune to fuel exhaustion, rear rammer & shots,
+  // stays ST_PLAY advancing forward while keeping creativeBestScore untouched!
   ag.fuel = 0.01f;
-  bool sawOver = false;
-  bool restarted = false;
+  Ent* rearRam = ag.spawn(E_RAMMER, ag.pl.a - 0.5f, ag.pl.b);
+  if (rearRam) rearRam->va = ag.pl.speed + 2.0f;
+  Ent* rearShot = ag.spawn(E_EBULLET, ag.pl.a - 0.1f, ag.pl.b + 0.3f);
+  if (rearShot) rearShot->va = ag.pl.speed + 6.0f;
+  const uint32_t distBeforeDanger = ag.distanceMeters();
   const uint32_t savedAutoBest = ag.autoBestScore;
-  for (int i = 0; i < 600; ++i) {
+  for (int i = 0; i < 200; ++i) {
     ag.step(uint32_t(2000 + i * 10), {true}, {true});
-    if (ag.state == ST_OVER && ag.mode == MODE_AUTO) sawOver = true;
-    if (sawOver && ag.state == ST_PLAY && ag.mode == MODE_AUTO && ag.lives == 3) {
-      restarted = true;
-      break;
-    }
+    CHECK(ag.state == ST_PLAY && ag.mode == MODE_AUTO);
+    CHECK(ag.lives == 3 && ag.pl.hull == RoadChaseGame::kMaxHull);
+    CHECK(ag.fuel >= 99.9f && ag.pl.spin == 0.0f && ag.pl.dead == 0.0f);
   }
-  CHECK(sawOver && restarted);
+  CHECK(ag.distanceMeters() > distBeforeDanger + 25u);
   CHECK(ag.autoBestScore >= savedAutoBest);
   CHECK(ag.creativeBestScore == 12345u);
 
@@ -1257,24 +1256,26 @@ void testLongSessionsCreativeAndAutoBoundedAndSmooth() {
   CHECK(cr.creativeBestScore >= 10000u && cr.creativeBestDistM >= 1000u);
   CHECK(cr.autoBestScore == 0u && cr.autoBestDistM == 0u);
 
-  // 2. 30+ minutes (180,000 x 10 ms = 1800 s) pure idle/AUTO session starting from ST_TITLE.
+  // 2. 30+ minutes (180,000 x 10 ms = 1800 s) pure idle/AUTO tour session starting from ST_TITLE.
   RoadChaseGame au;
   au.reset(0x50000000u, 0xCAFE2026u);
   au.creativeBestScore = 4321u;
   au.creativeBestDistM = 654u;
   uint32_t maxEntsAu = 0;
-  uint32_t autoGameOvers = 0;
-  uint32_t autoRestarts = 0;
-  GState prevState = au.state;
+  uint32_t seenScenesAu = 0;
+  uint32_t prevDistAu = 0;
   const StickSample idleS{true, false, false, false, 512, 512, 0, 0, 0.0f, 0.0f};
   const PadEvents idleP{true};
   uint32_t ms = 0x50000000u;
   for (int i = 1; i <= 183500; ++i) {
     ms += 10u;
     au.step(ms, idleS, idleP);
-    if (prevState == ST_PLAY && au.state == ST_OVER) ++autoGameOvers;
-    if (prevState == ST_OVER && au.state == ST_PLAY) ++autoRestarts;
-    prevState = au.state;
+    if (au.mode == MODE_AUTO) {
+      CHECK(au.state == ST_PLAY);
+      CHECK(au.distanceMeters() >= prevDistAu);
+      prevDistAu = au.distanceMeters();
+      seenScenesAu |= (1u << uint32_t(au.sceneIdx));
+    }
     uint32_t cnt = 0;
     for (const auto& e : au.ents) {
       if (e.t != E_NONE) ++cnt;
@@ -1285,8 +1286,9 @@ void testLongSessionsCreativeAndAutoBoundedAndSmooth() {
   }
   CHECK(au.mode == MODE_AUTO);
   CHECK(maxEntsAu <= uint32_t(RoadChaseGame::MAX_ENT));
-  CHECK(autoGameOvers >= 1u && autoRestarts >= 1u);
-  CHECK(au.autoBestScore > 0u && au.autoBestDistM > 0u);
+  CHECK(seenScenesAu == 0x3Fu);
+  CHECK(au.routeLaps >= 10u);
+  CHECK(au.autoBestScore > 0u && au.autoBestDistM > 50000u);
 
   if (g_failures == f0) std::puts("PASS 30+ min CREATIVE & 30+ min AUTO deterministic long sessions");
 }
@@ -1294,32 +1296,46 @@ void testLongSessionsCreativeAndAutoBoundedAndSmooth() {
 void testReviewBugRegressions() {
   const int f0 = g_failures;
 
-  // 1. AUTO supply van docking: must smoothly close behind usable W van and actually refuel/reload.
-  RoadChaseGame vanAuto;
-  vanAuto.reset(0, 0x1234567u);
-  vanAuto.newGame(MODE_AUTO);
-  vanAuto.spawnT = vanAuto.vanT = 999.0f;
-  vanAuto.fuel = 50.0f;
-  vanAuto.pl.ammo = 0;
-  vanAuto.pl.sp = SP_NONE;
-  vanAuto.pl.b = 0.2f;
-  vanAuto.pl.invuln = 0.0f;
-  Ent* van = vanAuto.spawn(E_VAN, vanAuto.pl.a + 5.0f, 0.2f);
+  // 1. Supply van docking in normal challenge rules (AUTO uses computeAutoInput() against MODE_NORMAL):
+  RoadChaseGame vanNormal;
+  vanNormal.reset(0, 0x1234567u);
+  vanNormal.newGame(MODE_NORMAL);
+  vanNormal.spawnT = vanNormal.vanT = 999.0f;
+  vanNormal.fuel = 50.0f;
+  vanNormal.pl.ammo = 0;
+  vanNormal.pl.sp = SP_NONE;
+  vanNormal.pl.b = 0.2f;
+  vanNormal.pl.invuln = 0.0f;
+  Ent* van = vanNormal.spawn(E_VAN, vanNormal.pl.a + 5.0f, 0.2f);
   CHECK(van != nullptr);
   van->va = 3.5f;
   van->hp = 1;
   bool docked = false;
   for (int i = 0; i < 2000; ++i) {
-    vanAuto.stepInput(0.01f, InState{});
-    if (vanAuto.pl.ammo == 6 && vanAuto.fuel > 60.0f) {
+    const InState botIn = vanNormal.computeAutoInput();
+    vanNormal.stepInput(0.01f, botIn);
+    if (vanNormal.pl.ammo == 6 && vanNormal.fuel > 60.0f) {
       docked = true;
       break;
     }
   }
   CHECK(docked);
-  CHECK(vanAuto.fuel > 60.0f && vanAuto.pl.ammo == 6);
+  CHECK(vanNormal.fuel > 60.0f && vanNormal.pl.ammo == 6);
 
-  // Confirm AUTO still avoids unwanted civilian cars ahead when NOT a usable W van.
+  // Confirm protected AUTO avoids unwanted vans/cars cleanly without slowing down to dock.
+  RoadChaseGame autoSkipVan;
+  autoSkipVan.reset(0, 0x1234567u);
+  autoSkipVan.newGame(MODE_AUTO);
+  autoSkipVan.spawnT = autoSkipVan.vanT = 999.0f;
+  autoSkipVan.pl.b = 0.2f;
+  if (Ent* v2 = autoSkipVan.spawn(E_VAN, autoSkipVan.pl.a + 5.0f, 0.2f)) {
+    v2->va = 3.5f;
+    v2->hp = 1;
+  }
+  const InState skipVanIn = autoSkipVan.computeAutoInput();
+  CHECK(skipVanIn.sy > 0.0f || std::fabs(skipVanIn.sx) > 0.2f);
+
+  // Confirm AUTO still avoids unwanted civilian cars ahead.
   RoadChaseGame avoidAuto;
   avoidAuto.reset(0, 0x1234567u);
   avoidAuto.newGame(MODE_AUTO);
@@ -1332,7 +1348,8 @@ void testReviewBugRegressions() {
   const InState avoidIn = avoidAuto.computeAutoInput();
   CHECK(avoidIn.sy < 0.0f || std::fabs(avoidIn.sx) > 0.25f);
 
-  // 2. AUTO special spam: Rammer 3 units behind in same lane must NOT drain all 3 smokes in 30 ms.
+  // 2. AUTO special spam: Rammer 3 units behind in same lane deploys 1 smoke cleanly without spamming
+  //    adjacent ticks, preserves infinite charges (ammo >= 3), and can redeploy later after cooldown/cloud clear!
   RoadChaseGame spamAuto;
   spamAuto.reset(0, 0x1234567u);
   spamAuto.newGame(MODE_AUTO);
@@ -1345,18 +1362,26 @@ void testReviewBugRegressions() {
   for (int i = 0; i < 5; ++i) {
     spamAuto.stepInput(0.01f, InState{});
   }
-  CHECK(spamAuto.pl.ammo == 2);  // Exactly 1 smoke deployed over 50 ms, never all 3!
+  int smokeCountFirst = 0;
+  for (const auto& e : spamAuto.ents) {
+    if (e.t == E_SMOKE) ++smokeCountFirst;
+  }
+  CHECK(smokeCountFirst == 1 && spamAuto.pl.ammo == 3 && spamAuto.pl.specialCd > 0.5f);
 
-  // After cooldown + previous cloud clear, AUTO can reuse another charge on a fresh threat.
+  // After cooldown + previous cloud clear, AUTO can reuse gadget on a fresh threat.
   for (int i = 0; i < 360; ++i) {
     spamAuto.stepInput(0.01f, InState{});
   }
-  const int ammoBeforeSecond = spamAuto.pl.ammo;
+  CHECK(spamAuto.pl.specialCd == 0.0f);
   if (Ent* ram2 = spamAuto.spawn(E_RAMMER, spamAuto.pl.a - 2.6f, spamAuto.pl.b)) {
     ram2->va = spamAuto.pl.speed;
   }
   spamAuto.stepInput(0.01f, InState{});
-  CHECK(spamAuto.pl.ammo == ammoBeforeSecond - 1);
+  int smokeCountSecond = 0;
+  for (const auto& e : spamAuto.ents) {
+    if (e.t == E_SMOKE || e.t == E_OIL) ++smokeCountSecond;
+  }
+  CHECK(smokeCountSecond == 1 && spamAuto.pl.ammo == 3 && spamAuto.pl.specialCd > 0.5f);
 
   // 3. Long-running float precision: rebase extreme pl.a=2097152 and tGame=262144 cleanly.
   RoadChaseGame precA;
@@ -1946,6 +1971,185 @@ void testAudioDriverStartupAndFaultPolicy() {
   if (g_failures == f0) std::puts("PASS ES8311 startup silence gate, task-fail cleanup & short-write backoff/shutdown");
 }
 
+void testAutoTourAllTerrainsRouteLapsAndVisuals() {
+  const int f0 = g_failures;
+
+  // 1. Metadata version & SCENE_LEN=120 / route definitions.
+  CHECK(std::strcmp(version, "0.2.1") == 0);
+  CHECK(std::strcmp(created, "2026-12-03") == 0);
+  CHECK(RoadChaseGame::SCENE_LEN == 120.0f);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(0), "HIGHWAY") == 0);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(1), "LAKESIDE") == 0);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(2), "RIVER BRIDGE") == 0);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(3), "CANYON PASS") == 0);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(4), "SNOW PASS") == 0);
+  CHECK(std::strcmp(RoadChaseGame::sceneName(5), "DOWNTOWN") == 0);
+  CHECK(RoadChaseGame::sceneDeco(1) == D_LAKE);
+
+  // 2. 8+ fixed seeds real unprotected-spawning AUTO runs: every seed visits all 6 areas and
+  //    completes a full lap within <=180 s with zero ST_OVER, zero score reset, and monotonic distance.
+  static constexpr uint32_t kSeeds[8] = {
+      0x1u, 0x1234567u, 0xCAFE2026u, 0x9E3779B9u,
+      0x20261203u, 0x778899AAu, 0xDEADBEEFu, 0x31415926u,
+  };
+  for (uint32_t seed : kSeeds) {
+    RoadChaseGame g;
+    g.reset(0, seed);
+    g.creativeBestScore = 7777u;
+    g.creativeBestDistM = 888u;
+    g.audio.volume = 6;
+    g.audio.musicEnabled = false;
+    g.newGame(MODE_AUTO);
+    uint32_t seenMask = 0;
+    uint32_t prevDist = 0;
+    uint32_t prevScore = 0;
+    int lapStep = -1;
+    for (int step = 1; step <= 18000; ++step) {
+      g.stepInput(0.01f, InState{});
+      CHECK(g.state == ST_PLAY && g.mode == MODE_AUTO);
+      CHECK(g.lives == 3 && g.pl.hull == RoadChaseGame::kMaxHull);
+      CHECK(g.fuel >= 99.9f && g.pl.ammo >= 3);
+      CHECK(g.distanceMeters() >= prevDist);
+      CHECK(g.score >= prevScore);
+      prevDist = g.distanceMeters();
+      prevScore = g.score;
+      seenMask |= (1u << uint32_t(g.sceneIdx));
+      if (g.routeLaps >= 1u && lapStep < 0) {
+        lapStep = step;
+        CHECK(std::strcmp(g.bannerText, "ROUTE COMPLETE!") == 0);
+      }
+      CHECK(g.creativeBestScore == 7777u && g.creativeBestDistM == 888u);
+      CHECK(g.audio.volume == 6u && !g.audio.musicEnabled);
+    }
+    CHECK(seenMask == 0x3Fu);
+    CHECK(lapStep > 0 && lapStep <= 18000);
+    CHECK(g.routeLaps >= 1u);
+    CHECK(g.autoBestScore >= g.score && g.score > 1500u);
+    std::printf("  seed=0x%08x routeLap1=%.2fs laps180s=%lu dist=%lum score=%lu\n",
+                unsigned(seed), double(lapStep) * 0.01,
+                static_cast<unsigned long>(g.routeLaps),
+                static_cast<unsigned long>(g.distanceMeters()),
+                static_cast<unsigned long>(g.score));
+  }
+
+  // 3. Renderer visual distinction across all 6 areas + Lakeside vs River Bridge asymmetry & wave motion.
+  uint32_t hashes[6]{};
+  DisplayFrame frames[6];
+  for (int sc = 0; sc < 6; ++sc) {
+    RoadChaseScheduler rs;
+    rs.reset(0, 0x1234567u);
+    rs.game.newGame(MODE_AUTO);
+    rs.game.spawnT = rs.game.vanT = 999.0f;
+    rs.game.pl.a = float(sc) * RoadChaseGame::SCENE_LEN + 25.0f;
+    rs.game.camA = rs.game.pl.a + RoadChaseGame::kCamLeadA;
+    rs.game.sceneIdx = sc;
+    RoadChaseSnapshot snap;
+    rs.takeSnapshot(100, snap);
+    renderDisplayFrame(snap, frames[sc]);
+    hashes[sc] = frames[sc].fnv1aHash();
+    for (int prev = 0; prev < sc; ++prev) {
+      CHECK(hashes[sc] != hashes[prev]);  // Every terrain renders distinctly!
+    }
+  }
+
+  // Verify LAKESIDE (right-side open water/shore) differs strongly from RIVER BRIDGE (left+right river+piers)
+  // in off-road verges (left column x=0..65 vs right column x=335..399), keeping center road white/clear.
+  auto darkCountRect = [](const DisplayFrame& df, int x0, int x1, int y0, int y1) {
+    int n = 0;
+    for (int y = y0; y < y1; ++y) {
+      for (int x = x0; x < x1; ++x) {
+        if (!df.isWhite(x, y)) ++n;
+      }
+    }
+    return n;
+  };
+  const int lakeRightDark = darkCountRect(frames[1], 320, 395, 55, 275);
+  const int lakeLeftDark = darkCountRect(frames[1], 5, 80, 55, 275);
+  const int riverLeftDark = darkCountRect(frames[2], 5, 80, 55, 275);
+  const int riverRightDark = darkCountRect(frames[2], 320, 395, 55, 275);
+  CHECK(lakeRightDark > 50);
+  CHECK(riverLeftDark > 50 && riverRightDark > 50);
+  CHECK(riverLeftDark > lakeLeftDark || std::abs(riverLeftDark - lakeLeftDark) > 20);
+
+  // Water animation advances cleanly across time even in LAKESIDE.
+  RoadChaseScheduler wSched;
+  wSched.reset(0, 0x1234567u);
+  wSched.game.newGame(MODE_AUTO);
+  wSched.game.sceneIdx = 1;
+  wSched.game.pl.a = RoadChaseGame::SCENE_LEN + 30.0f;
+  wSched.game.camA = wSched.game.pl.a + RoadChaseGame::kCamLeadA;
+  wSched.game.tGame = 1.0f;
+  RoadChaseSnapshot ws1, ws2;
+  wSched.takeSnapshot(100, ws1);
+  wSched.game.tGame = 1.6f;
+  wSched.game.pl.a += 3.0f;
+  wSched.game.camA = wSched.game.pl.a + RoadChaseGame::kCamLeadA;
+  wSched.takeSnapshot(200, ws2);
+  DisplayFrame wf1, wf2;
+  renderDisplayFrame(ws1, wf1);
+  renderDisplayFrame(ws2, wf2);
+  CHECK(wf1.fnv1aHash() != wf2.fnv1aHash());
+
+  // Check HUD hides fake finite HP/LV/fuel in protected AUTO while showing AUTO/TOUR/INF even when metadata hidden!
+  RoadChaseScheduler ah;
+  ah.reset(0, 0x1234567u);
+  ah.game.newGame(MODE_AUTO);
+  ah.game.setOverlayVisible(false);
+  RoadChaseSnapshot as;
+  ah.takeSnapshot(50, as);
+  DisplayFrame af;
+  renderDisplayFrame(as, af);
+  const char* tourTag = "TOUR";
+  int tx = kWidth - 8 - opentoy_tiny_ui::textWidth3x5("TOUR 1/6 FUEL:INF", 2);
+  for (size_t i = 0; tourTag[i] != '\0'; ++i) {
+    const uint8_t* gl = opentoy_tiny_ui::glyph3x5(tourTag[i]);
+    for (int r = 0; r < 5; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        if ((gl[r] & (4u >> c)) != 0) CHECK(!af.isWhite(tx + c * 2, 20 + r * 2));
+      }
+    }
+    tx += 8;
+  }
+
+  if (g_failures == f0) std::puts("PASS protected AUTO tour, 8 seeds <=180s all 6 areas/ROUTE COMPLETE & terrain visuals");
+}
+
+
+void testRouteCompletionBannerPriority() {
+  const int f0 = g_failures;
+  RoadChaseGame g;
+  g.reset(); g.newGame(MODE_AUTO);
+  g.pl.a = RoadChaseGame::SCENE_LEN * RoadChaseGame::kSceneCount - 0.01f;
+  g.pl.b = 0.2f; g.pl.speed = 6.9f;
+  g.camA = g.pl.a + RoadChaseGame::kCamLeadA;
+  g.sceneIdx = 5; g.spawnT = 999.0f; g.vanT = 999.0f;
+  Ent* van = g.spawn(E_VAN, g.pl.a + 1.0f, g.pl.b);
+  CHECK(van != nullptr); van->va = 3.5f;
+  g.stepInput(0.01f, InState{});
+  CHECK(g.routeLaps == 1u);
+  CHECK(g.score >= 300u);  // Supply reward still applies at the finish.
+  CHECK(std::strcmp(g.bannerText, "ROUTE COMPLETE!") == 0);
+  CHECK(g.banner > 2.4f);
+  RoadChaseGame takeover = g;
+  takeover.newGame(MODE_CREATIVE);
+  CHECK(std::strcmp(takeover.bannerText, "CREATIVE PLAY") == 0);
+  CHECK(takeover.routeLaps == 0u);
+  g.nextLife = g.score + 1u;
+  g.stepInput(0.02f, InState{});
+  CHECK(std::strcmp(g.bannerText, "ROUTE COMPLETE!") == 0);
+  CHECK(g.banner > 2.4f);  // Extra-life announcement must not hide the finish.
+  for (int i = 0; i < 26; ++i) g.stepInput(0.1f, InState{});
+  CHECK(g.banner <= 0.0f);
+  std::memset(g.ents, 0, sizeof(g.ents));
+  van = g.spawn(E_VAN, g.pl.a + 1.0f, g.pl.b);
+  CHECK(van != nullptr); van->va = 3.5f;
+  const uint32_t before = g.score;
+  g.stepInput(0.01f, InState{});
+  CHECK(g.score >= before + 300u);
+  CHECK(std::strcmp(g.bannerText, "SUPPLY +300!") == 0);
+  if (g_failures == f0) std::puts("PASS route completion priority, pickup rewards, expiry and fresh takeover");
+}
+
 }  // namespace
 
 int main() {
@@ -1964,6 +2168,8 @@ int main() {
   testAudioSynthBoundsMuteDeterminismAndWav();
   testAudioMixHeadroomAndWrapSafety();
   testAudioDriverStartupAndFaultPolicy();
+  testAutoTourAllTerrainsRouteLapsAndVisuals();
+  testRouteCompletionBannerPriority();
   if (g_failures > 0) {
     std::printf("RED/FAIL: %d/%d checks failed\n", g_failures, g_checks);
     return 1;

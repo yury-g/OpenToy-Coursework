@@ -283,15 +283,17 @@ inline void drawRoadsideDeco(DisplayFrame& f, int cx, int cy, Deco deco) {
       fillRect(f, cx + 3, cy - 5, 2, 5, false);
       fillRect(f, cx + 1, cy - 1, 4, 2, false);
       break;
-    case D_NEON:
-      // Highway lamp standard
-      fillRect(f, cx - 1, cy - 6, 2, 12, false);
-      fillRect(f, cx - 4, cy - 7, 8, 3, false);
-      fillRect(f, cx - 2, cy - 6, 4, 1, true);
+    case D_LAKE:
+      // Lakeside reed clump & wooden pier bollard on left shore
+      fillRect(f, cx - 7, cy - 3, 14, 6, false);
+      fillRect(f, cx - 5, cy - 1, 10, 2, true);
+      fillRect(f, cx - 2, cy - 7, 2, 14, false);
+      fillRect(f, cx + 3, cy - 6, 2, 12, false);
       break;
     case D_BRIDGE:
-      // Bridge truss pylon
-      drawRectOutline(f, cx - 5, cy - 6, 10, 12, false, 2);
+      // Heavy bridge abutment / river pier protruding from deck
+      fillRect(f, cx - 7, cy - 5, 14, 10, false);
+      fillRect(f, cx - 4, cy - 2, 8, 4, true);
       break;
     case D_CITY:
       // Rooftop block with skylight windows

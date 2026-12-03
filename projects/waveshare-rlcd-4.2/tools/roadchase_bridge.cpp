@@ -437,9 +437,13 @@ void roadchase_sim_action(void* ptr, int actionId) {
       }
       break;
     case 8:
-      if (g.mode == MODE_AUTO && g.state == ST_PLAY) {
+      if (g.mode == MODE_NORMAL && g.state == ST_PLAY) {
         g.fuel = 18.0f;
       }
+      break;
+    case 9:
+      g.newGame(MODE_NORMAL);
+      g.fuel = 18.0f;
       break;
     default:
       break;
@@ -573,11 +577,11 @@ int roadchase_sim_get_stats(void* ptr, char* buf, int maxLen) {
       buf, size_t(maxLen),
       "{\"simTimeMs\":%lu,\"demoActive\":%s,\"state\":\"%s\",\"mode\":\"%s\",\"idleSec\":%.1f,"
       "\"score\":%lu,\"hiScore\":%lu,\"creativeBestScore\":%lu,\"creativeBestDistM\":%lu,"
-      "\"autoBestScore\":%lu,\"autoBestDistM\":%lu,\"unlimited\":%s,"
+      "\"autoBestScore\":%lu,\"autoBestDistM\":%lu,\"unlimited\":%s,\"protectedPlay\":%s,"
       "\"volume\":%u,\"muted\":%s,\"musicEnabled\":%s,\"musicPlaying\":%s,"
       "\"audioBlocks\":%lu,\"audioEvents\":%lu,\"audioPeak\":%d,"
       "\"distanceMeters\":%lu,\"lives\":%d,\"hull\":%d,\"fuel\":%d,\"special\":\"%s\",\"ammo\":%d,"
-      "\"scene\":\"%s\",\"tier\":%d,\"activeEntities\":%d,\"overlayVisible\":%s,"
+      "\"scene\":\"%s\",\"area\":%d,\"routeLaps\":%lu,\"tier\":%d,\"activeEntities\":%d,\"overlayVisible\":%s,"
       "\"fps\":%lu,\"lastRenderMs\":%lu,\"maxRenderMs\":%lu,"
       "\"displayLastGapMs\":%lu,\"displayMaxGapMs\":%lu,"
       "\"hasTransferGap\":%s,\"transferLastGapMs\":%lu,\"transferMaxGapMs\":%lu,"
@@ -598,7 +602,8 @@ int roadchase_sim_get_stats(void* ptr, char* buf, int maxLen) {
       static_cast<unsigned long>(ps.creativeBestDistM),
       static_cast<unsigned long>(ps.autoBestScore),
       static_cast<unsigned long>(ps.autoBestDistM),
-      (ps.mode == MODE_CREATIVE) ? "true" : "false",
+      (ps.mode == MODE_CREATIVE || ps.mode == MODE_AUTO) ? "true" : "false",
+      (ps.mode == MODE_CREATIVE || ps.mode == MODE_AUTO) ? "true" : "false",
       unsigned(ps.audio.volume),
       ps.audio.isEffectivelyMuted() ? "true" : "false",
       ps.audio.musicEnabled ? "true" : "false",
@@ -613,6 +618,8 @@ int roadchase_sim_get_stats(void* ptr, char* buf, int maxLen) {
       specialName(ps.pl.sp),
       ps.pl.ammo,
       RoadChaseGame::sceneName(ps.sceneIdx),
+      (ps.sceneIdx % RoadChaseGame::kSceneCount) + 1,
+      static_cast<unsigned long>(ps.routeLaps),
       ps.difficultyTier,
       activeEnts,
       ps.overlayVisible ? "true" : "false",

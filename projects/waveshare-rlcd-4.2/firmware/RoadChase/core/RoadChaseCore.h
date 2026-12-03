@@ -84,7 +84,7 @@ class RoadChaseGame {
  public:
   static constexpr int MAX_ENT = RoadChaseSnapshot::kMaxEnt;
   static constexpr int kSceneCount = 6;
-  static constexpr float SCENE_LEN = 420.0f;
+  static constexpr float SCENE_LEN = 120.0f;  // ~18-20s per terrain (~2 min full 6-area route)
   static constexpr float ROAD_L = -3.0f;
   static constexpr float ROAD_R = 4.0f;
   static constexpr float kRoadMidB = 0.5f;
@@ -136,6 +136,7 @@ class RoadChaseGame {
   uint32_t nextLife = 15000;
   int lives = 3;
   int sceneIdx = 0;
+  uint32_t routeLaps = 0;
   bool newHi = false;
   bool overlayVisible = true;
   char bannerText[32]{};
@@ -156,17 +157,19 @@ class RoadChaseGame {
 
   static const char* sceneName(int idx) {
     static const char* const kNames[kSceneCount] = {
-        "HIGHWAY", "NIGHT RUN", "RIVER BRIDGE", "CANYON PASS", "SNOW PASS", "DOWNTOWN",
+        "HIGHWAY", "LAKESIDE", "RIVER BRIDGE", "CANYON PASS", "SNOW PASS", "DOWNTOWN",
     };
     return kNames[((idx % kSceneCount) + kSceneCount) % kSceneCount];
   }
 
   static Deco sceneDeco(int idx) {
     static constexpr Deco kDecos[kSceneCount] = {
-        D_TREES, D_NEON, D_BRIDGE, D_DESERT, D_SNOW, D_CITY,
+        D_TREES, D_LAKE, D_BRIDGE, D_DESERT, D_SNOW, D_CITY,
     };
     return kDecos[((idx % kSceneCount) + kSceneCount) % kSceneCount];
   }
+
+  bool isProtectedPlay() const { return mode == MODE_CREATIVE || mode == MODE_AUTO; }
 
   // Smooth deterministic winding road centerline in screen X [148..252],
   // precision-safe across indefinite world/time rebases.
@@ -270,6 +273,7 @@ class RoadChaseGame {
     nextLife = 15000;
     lives = 3;
     sceneIdx = 0;
+    routeLaps = 0;
     newHi = false;
     overlayVisible = true;
     bannerText[0] = '\0';
@@ -373,6 +377,8 @@ class RoadChaseGame {
 
   void newGame(PlayMode startMode = MODE_CREATIVE) {
     mode = startMode;
+    banner = 0.0f;
+    bannerText[0] = '\0';
     std::memset(ents, 0, sizeof(ents));
     pl = Player{};
     pl.a = 0.0f;
@@ -385,6 +391,7 @@ class RoadChaseGame {
     lives = 3;
     nextLife = 15000;
     sceneIdx = 0;
+    routeLaps = 0;
     spawnT = 0.8f;
     vanT = 15.0f;
     noScoreT = 0.0f;
@@ -419,7 +426,8 @@ class RoadChaseGame {
     static constexpr int kNumCands = 7;
     static constexpr float kCands[kNumCands] = {-2.5f, -1.6f, -0.7f, 0.2f, 1.1f, 2.0f, 2.9f};
 
-    const bool seekVan = (fuel < 72.0f) || (pl.ammo == 0);
+    const bool protectedPlay = isProtectedPlay();
+    const bool seekVan = (!protectedPlay) && ((fuel < 72.0f) || (pl.ammo == 0));
     float bestB = kCands[3];
     float bestScore = -1e9f;
 
@@ -459,8 +467,8 @@ class RoadChaseGame {
         } else if (e.t == E_VAN && e.hp >= 0 && da > 0.2f && da < 12.0f) {
           if (seekVan) {
             candScore += std::max(0.0f, 1.5f - db) * 45.0f;
-          } else if (da < 3.5f && db < 1.15f) {
-            candScore -= (1.15f - db) * 25.0f;
+          } else if (da < 5.5f && db < 1.25f) {
+            candScore -= (1.25f - db) * 40.0f;
           }
         }
       }
@@ -473,7 +481,7 @@ class RoadChaseGame {
 
     ai.sx = clampf((bestB - pl.b) * 2.4f, -1.0f, 1.0f);
 
-    // Cruise smoothly, close gently onto desired usable W vans, avoid unwanted traffic, boost from rammer.
+    // Maintain ~6-7 u/s touring progress while braking only when tight ahead & avoiding vans when INF.
     bool blockNonVanAhead = false;
     float vanCloseSy = -10.0f;
     bool boostRammer = false;
@@ -486,7 +494,7 @@ class RoadChaseGame {
         vanCloseSy = clampf((wantSpeed - kCruiseSpeed) / 3.5f, -0.35f, 0.55f);
         continue;
       }
-      if (da > 0.0f && da < 3.2f && db < 1.0f) {
+      if (da > 0.0f && da < (protectedPlay ? 2.4f : 3.2f) && db < (protectedPlay ? 0.90f : 1.0f)) {
         blockNonVanAhead = true;
       }
       if (e.t == E_RAMMER && da < 0.0f && da > -3.5f && db < 1.15f) {
@@ -494,13 +502,13 @@ class RoadChaseGame {
       }
     }
     if (blockNonVanAhead) {
-      ai.sy = -0.65f;
+      ai.sy = protectedPlay ? -0.25f : -0.65f;
     } else if (vanCloseSy > -5.0f) {
       ai.sy = vanCloseSy;
     } else if (boostRammer) {
       ai.sy = 0.70f;
     } else {
-      ai.sy = 0.20f;
+      ai.sy = protectedPlay ? 0.40f : 0.20f;
     }
 
     // Fire only when an enemy is lined up ahead and no civilian or W-van is in the line of fire.
@@ -522,13 +530,14 @@ class RoadChaseGame {
       }
       if (!civInLine) {
         ai.fire = true;
-        if (pl.sp == SP_MISSILE && pl.ammo > 0 && pl.specialCd <= 0.0f && nearestEnemyA > pl.a + 2.0f) {
+        if (pl.sp == SP_MISSILE && (protectedPlay || pl.ammo > 0) &&
+            pl.specialCd <= 0.0f && nearestEnemyA > pl.a + 2.0f) {
           ai.specialEdge = true;
         }
       }
     }
 
-    if (!ai.specialEdge && pl.ammo > 0 && pl.specialCd <= 0.0f &&
+    if (!ai.specialEdge && (protectedPlay || pl.ammo > 0) && pl.specialCd <= 0.0f &&
         (pl.sp == SP_SMOKE || pl.sp == SP_OIL)) {
       bool alreadyCovered = false;
       for (const auto& cov : ents) {
@@ -772,6 +781,7 @@ class RoadChaseGame {
     detail::fnvMixBytes(h, &autoBestScore, sizeof(autoBestScore));
     detail::fnvMixBytes(h, &lives, sizeof(lives));
     detail::fnvMixBytes(h, &sceneIdx, sizeof(sceneIdx));
+    detail::fnvMixBytes(h, &routeLaps, sizeof(routeLaps));
     for (const auto& e : ents) {
       const uint8_t et = uint8_t(e.t);
       detail::fnvMixBytes(h, &et, 1);
@@ -804,6 +814,10 @@ class RoadChaseGame {
   }
 
   void setBanner(const char* s, float t = 2.2f) {
+    // Keep the tour finish readable despite simultaneous pickups or bonus lives.
+    // A fresh run clears this announcement before setting its own opening banner.
+    if (isProtectedPlay() && banner > 0.0f &&
+        std::strcmp(bannerText, "ROUTE COMPLETE!") == 0) return;
     std::snprintf(bannerText, sizeof(bannerText), "%s", s ? s : "");
     banner = t;
   }
@@ -836,7 +850,7 @@ class RoadChaseGame {
     pl.vb = 0.0f;
     pl.speed = 5.0f;
     pl.spin = 0.0f;
-    pl.invuln = (mode == MODE_CREATIVE) ? 0.0f : 2.5f;
+    pl.invuln = isProtectedPlay() ? 0.0f : 2.5f;
     pl.dead = 0.0f;
     pl.fireCd = 0.0f;
     pl.specialCd = 0.0f;
@@ -860,7 +874,7 @@ class RoadChaseGame {
   }
 
   void killPlayer(const char* why) {
-    if (mode == MODE_CREATIVE) return;
+    if (isProtectedPlay()) return;
     if (pl.dead > 0.0f || pl.invuln > 0.0f) return;
     pl.hull = 0;
     explode(pl.a + 0.8f, pl.b + 0.4f);
@@ -871,7 +885,7 @@ class RoadChaseGame {
   }
 
   void damagePlayer(int dmg, const char* why) {
-    if (mode == MODE_CREATIVE) return;
+    if (isProtectedPlay()) return;
     if (pl.dead > 0.0f || pl.invuln > 0.0f) return;
     const int nextHull = int(pl.hull) - dmg;
     if (nextHull <= 0) {
@@ -886,7 +900,7 @@ class RoadChaseGame {
   }
 
   void addScore(int pts) {
-    if (mode == MODE_CREATIVE || noScoreT <= 0.0f || pts < 0) {
+    if (isProtectedPlay() || noScoreT <= 0.0f || pts < 0) {
       if (pts < 0 && int(score) < -pts) {
         score = 0;
       } else {
@@ -923,7 +937,7 @@ class RoadChaseGame {
     emitSfx(SFX_EXPLOSION);
     if (byPlayer) {
       if (e.t == E_CIV) {
-        if (mode != MODE_CREATIVE) {
+        if (!isProtectedPlay()) {
           addScore(-500);
           noScoreT = 4.0f;
           setBanner("CIVILIAN HIT! -500", 1.5f);
@@ -973,19 +987,16 @@ class RoadChaseGame {
       emitSfx(SFX_CANNON);
     }
 
-    const bool creative = (mode == MODE_CREATIVE);
-    const bool canDeploy = creative
+    const bool protectedPlay = isProtectedPlay();
+    const bool canDeploy = protectedPlay
                                ? (pl.specialCd <= 0.0f)
                                : (pl.ammo > 0 && pl.sp != SP_NONE && pl.specialCd <= 0.0f);
     if (in.specialEdge && canDeploy) {
-      if (creative) {
+      if (protectedPlay) {
         if (pl.sp == SP_NONE) pl.sp = SP_SMOKE;
-        pl.specialCd = kCreativeSpecialCooldownSec;
+        pl.specialCd = (mode == MODE_AUTO) ? kAutoSpecialCooldownSec : kCreativeSpecialCooldownSec;
       } else {
         --pl.ammo;
-        if (mode == MODE_AUTO) {
-          pl.specialCd = kAutoSpecialCooldownSec;
-        }
       }
       switch (pl.sp) {
         case SP_OIL:
@@ -1011,7 +1022,7 @@ class RoadChaseGame {
         default:
           break;
       }
-      if (!creative && pl.ammo <= 0) {
+      if (!protectedPlay && pl.ammo <= 0) {
         pl.ammo = 0;
         pl.sp = SP_NONE;
       }
@@ -1020,10 +1031,11 @@ class RoadChaseGame {
 
   void updatePlay(float dt, const InState& in) {
     const bool creative = (mode == MODE_CREATIVE);
+    const bool protectedPlay = isProtectedPlay();
     rebasePrecisionIfNeeded();
     tGame += dt;
-    const bool penaltyActive = (!creative) && (noScoreT > 0.0f);
-    if (creative) {
+    const bool penaltyActive = (!protectedPlay) && (noScoreT > 0.0f);
+    if (protectedPlay) {
       noScoreT = 0.0f;
       pl.invuln = 0.0f;
       pl.dead = 0.0f;
@@ -1042,14 +1054,14 @@ class RoadChaseGame {
     }
 
     // --- Player update
-    if (!creative && pl.dead > 0.0f) {
+    if (!protectedPlay && pl.dead > 0.0f) {
       pl.dead -= dt;
       pl.speed = 0.0f;
       if (pl.dead <= 0.0f) {
         if (lives <= 0) {
           lives = 0;
           state = ST_OVER;
-          autoRestartTimer = (mode == MODE_AUTO) ? kAutoRestartSec : 0.0f;
+          autoRestartTimer = 0.0f;
           updateBestRecords();
           emitSfx(SFX_GAME_OVER);
           return;
@@ -1058,19 +1070,19 @@ class RoadChaseGame {
         resetPlayer();
       }
     } else {
-      if (!creative && pl.invuln > 0.0f) pl.invuln = std::max(0.0f, pl.invuln - dt);
+      if (!protectedPlay && pl.invuln > 0.0f) pl.invuln = std::max(0.0f, pl.invuln - dt);
       const float targetSpeed = clampf(kCruiseSpeed + in.sy * 3.5f, kMinSpeed, kMaxSpeed);
       const float accelRate = in.brake ? 4.5f : 2.6f;
       pl.speed = clampf(pl.speed + (targetSpeed - pl.speed) * clampf(dt * accelRate, 0.0f, 1.0f),
                         kMinSpeed, kMaxSpeed);
       float steer = in.sx * 4.4f;
-      if (!creative && pl.spin > 0.0f) {
+      if (!protectedPlay && pl.spin > 0.0f) {
         pl.spin = std::max(0.0f, pl.spin - dt);
         steer = detail::sinLut(tGame * 13.0f) * 5.0f;
       }
       pl.b += (steer + pl.vb) * dt;
-      if (creative) {
-        // Clamp cleanly inside road/shoulder bounds so human creative play never dies off-road.
+      if (protectedPlay) {
+        // Clamp cleanly inside road/shoulder bounds so protected Creative & AUTO runs never die off-road.
         pl.b = clampf(pl.b, ROAD_L - 0.55f, ROAD_R - 0.8f + 0.55f);
       } else {
         pl.b = clampf(pl.b, ROAD_L - 0.95f, ROAD_R - 0.8f + 0.95f);
@@ -1088,7 +1100,7 @@ class RoadChaseGame {
         }
       }
 
-      if (creative) {
+      if (protectedPlay) {
         fuel = 100.0f;
         fireWeapons(dt, in);
       } else {
@@ -1105,18 +1117,27 @@ class RoadChaseGame {
     }
 
     camA = pl.a + kCamLeadA;
-    if (!creative && score >= nextLife) {
+    if (!protectedPlay && score >= nextLife) {
       lives = std::min(lives + 1, 6);
       nextLife += 15000;
       setBanner("EXTRA LIFE!", 1.5f);
     }
 
-    // --- Highway scene progression (6 zones, +40 fuel bonus per zone)
-    const int sIdx = int(std::fmod(totalWorldA() / double(SCENE_LEN), double(kSceneCount)));
-    if (sIdx != sceneIdx) {
+    // --- Endless 6-area highway route progression & lap counter (rebase-safe)
+    const double totA = totalWorldA();
+    const uint64_t totalZones = (totA >= 0.0) ? uint64_t(totA / double(SCENE_LEN)) : 0ULL;
+    const int sIdx = int(totalZones % uint64_t(kSceneCount));
+    const uint32_t laps = uint32_t(totalZones / uint64_t(kSceneCount));
+    if (laps > routeLaps) {
+      routeLaps = laps;
+      sceneIdx = sIdx;
+      setBanner("ROUTE COMPLETE!", 2.5f);
+      if (!protectedPlay) fuel = std::min(100.0f, fuel + 40.0f);
+      emitSfx(SFX_SCENE_CHIME);
+    } else if (sIdx != sceneIdx) {
       sceneIdx = sIdx;
       setBanner(sceneName(sceneIdx), 2.2f);
-      fuel = std::min(100.0f, fuel + 40.0f);
+      if (!protectedPlay) fuel = std::min(100.0f, fuel + 40.0f);
       emitSfx(SFX_SCENE_CHIME);
     }
 
@@ -1234,13 +1255,13 @@ class RoadChaseGame {
     }
 
     // --- Pass 2: Enemy shots, Weapon Van docking & car-to-car collisions against player
-    if (!creative && pl.dead > 0.0f) return;
+    if (!protectedPlay && pl.dead > 0.0f) return;
     for (auto& e : ents) {
       if (e.t == E_NONE) continue;
       if (e.t == E_EBULLET &&
           overlap(e.a, e.b - 0.1f, 0.35f, 0.35f, pl.a, pl.b, 1.6f, 0.8f)) {
         e.t = E_NONE;
-        if (!creative) {
+        if (!protectedPlay) {
           damagePlayer(1, "SHOT DOWN!");
           if (pl.dead > 0.0f) return;
         }
@@ -1249,7 +1270,7 @@ class RoadChaseGame {
       if (isCar(e.t) && overlap(e.a, e.b, 1.6f, 0.8f, pl.a, pl.b, 1.6f, 0.8f)) {
         if (e.t == E_VAN) {
           if (e.hp >= 0 && e.a > pl.a + 0.35f) {
-            if (creative) {
+            if (protectedPlay) {
               setBanner("SUPPLY +300!", 1.5f);
               addScore(300);
             } else {
@@ -1272,7 +1293,7 @@ class RoadChaseGame {
         const float dir = (pl.b + 0.4f) < (e.b + 0.4f) ? -1.0f : 1.0f;
         e.vb = -dir * 6.0f;
         e.spin = (e.t == E_CIV) ? 0.6f : 0.35f;
-        if (creative) {
+        if (protectedPlay) {
           pl.vb = dir * 2.2f;
           if (e.t == E_RAMMER || e.t == E_GUNNER) addScore(50);
           if (e.a > pl.a) e.a += 0.35f;

@@ -115,6 +115,7 @@ class RoadChaseScheduler {
     out.autoBestDistM = game.autoBestDistM;
     out.lives = game.lives;
     out.sceneIdx = game.sceneIdx;
+    out.routeLaps = game.routeLaps;
     out.difficultyTier = game.difficultyTier();
     out.newHi = game.newHi;
     out.overlayVisible = game.overlayVisible;

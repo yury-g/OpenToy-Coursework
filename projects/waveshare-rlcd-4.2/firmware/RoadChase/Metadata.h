@@ -15,7 +15,7 @@ namespace road_chase {
 
 constexpr char appId[] = "road-chase";
 constexpr char appName[] = "ROADCHASE";
-constexpr char version[] = "0.2.0";
+constexpr char version[] = "0.2.1";
 constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
