@@ -60,7 +60,11 @@ class SuiteWireI2cBus final : public I2cBus {
     if (txLen > 0 && tx) {
       Wire.write(tx, txLen);
     }
-    if (Wire.endTransmission() != 0) {
+    // Use I2C Repeated START (Sr, no intervening STOP) for zero-delay DA7280 register
+    // reads matching SparkFun Haptic_Driver::_readRegister() & DA7280 Rev 3.2 Fig 35;
+    // retain STOP for Seesaw timed reads (delayUsVal > 0) and other bus devices.
+    const bool sendStop = (delayUsVal > 0) || (addr != SuiteDa7280Haptic::kAddr);
+    if (Wire.endTransmission(sendStop) != 0) {
       return false;
     }
     if (delayUsVal > 0) {

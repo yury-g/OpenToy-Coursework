@@ -1268,7 +1268,7 @@ class SuiteRouter {
 
     std::snprintf(
         buf, cap,
-        "SENSORS imu=%s@%02x(id=%02x,cfg=%d,v=%d,tv=%d,age=%ld,n=%lu,err=%lu,%s) baro=%s:%s@%02x(id=%02x,cfg=%d,v=%d,age=%ld,n=%lu,err=%lu,%s) hapt=%s@%02x(id=%02x,sv=%d,m=%s,cfg=%d,act=%d,sp=%d,flt=%d,%s,p=%lu,err=%lu) tilt=%d(ori=%s,ref=%d,vm=%d,v=%.2f,%.2f,own=%s/%s)\n",
+        "SENSORS imu=%s@%02x(id=%02x,cfg=%d,v=%d,tv=%d,age=%ld,n=%lu,err=%lu,%s) baro=%s:%s@%02x(id=%02x,cfg=%d,v=%d,age=%ld,n=%lu,err=%lu,%s) hapt=%s@%02x(id=%02x,sv=%d,m=%s,cfg=%d,act=%d,sp=%d,flt=%d,%s,p=%lu,err=%lu,fk=%s,fs=%s,fr=%02x,fe=%02x,fm=%02x,fa=%02x) tilt=%d(ori=%s,ref=%d,vm=%d,v=%.2f,%.2f,own=%s/%s)\n",
         accessoryStateLabel(s.imu.state), unsigned(s.imu.addr), unsigned(s.imu.seenId),
         s.imu.configured ? 1 : 0, s.imu.hasSample ? 1 : 0, imuTempOk ? 1 : 0,
         long(s.imuAgeMs),
@@ -1288,6 +1288,12 @@ class SuiteRouter {
         haptDiag,
         static_cast<unsigned long>(s.haptic.pulses),
         static_cast<unsigned long>(s.haptic.errors),
+        hapticFailKindLabel(s.haptic.failKind),
+        hapticFailStageLabel(s.haptic.failStage),
+        unsigned(s.haptic.failReg),
+        unsigned(s.haptic.failExpected),
+        unsigned(s.haptic.failMask),
+        unsigned(s.haptic.failActual),
         s.tiltEnabled ? 1 : 0, tiltOrientationLabel(s.tiltOrientation),
         s.tiltRefReady ? 1 : 0, s.tiltVibMasked ? 1 : 0,
         double(s.tiltX), double(s.tiltY),
@@ -1844,6 +1850,19 @@ inline void renderSensorsModalWithContentHash(const SuiteSnapshot& snap,
                   acc.tiltRefReady ? "REF" : "---",
                   axisOwnerLabel(acc.ownerX), axisOwnerLabel(acc.ownerY));
     drawHaloText(out, 12, 180, line, 3);
+    if (acc.haptic.failKind != HapticFailKind::None) {
+      std::snprintf(line, sizeof(line), "FAIL:%s %s R%02X %02X/%02X>%02X",
+                    hapticFailKindLabel(acc.haptic.failKind),
+                    hapticFailStageLabel(acc.haptic.failStage),
+                    unsigned(acc.haptic.failReg),
+                    unsigned(acc.haptic.failExpected),
+                    unsigned(acc.haptic.failMask),
+                    unsigned(acc.haptic.failActual));
+      for (char* p = line; *p; ++p) {
+        if (*p >= 'a' && *p <= 'z') *p = char(*p - 'a' + 'A');
+      }
+      drawHaloText(out, 12, 202, line, 3);
+    }
   } else if (pg == 1u) {
     char items[5][34];
     std::snprintf(items[0], sizeof(items[0]), "TILT: %s (%s)",

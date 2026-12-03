@@ -1,6 +1,6 @@
 # Retro Mini accessory integration
 
-December 3, 2026: Suite **0.2.8 candidate**, source/host-tested and target-compiled (superseding `0.2.7` `8e1ffab`, whose hardware scope was limited to tilt-OFF discovery only with tilt acceptance held due to a Vibes same-poll parameter-selection boundary bug). Coordinator records actual installed state separately; the verified performance baseline remains experimental Suite 0.2.6. This stage does not complete the [remaining animation performance work](RENDER-PERFORMANCE.md).
+December 3, 2026: Suite **0.2.9 candidate** (uninstalled source/host-tested/target-compiled candidate superseding `0.2.8` `ccc09e2-O3`, where live IMU/BMP390 discovery and 60 s stationary tilt passed while opt-in `DA7280` `haptic low` configuration rejected before output with `cfg=0 err=1`). Coordinator records actual installed state separately; the verified performance baseline remains experimental Suite 0.2.6. This stage does not complete the [remaining animation performance work](RENDER-PERFORMANCE.md).
 
 | Sensors page — host simulation | Controls page — host simulation |
 |---|---|

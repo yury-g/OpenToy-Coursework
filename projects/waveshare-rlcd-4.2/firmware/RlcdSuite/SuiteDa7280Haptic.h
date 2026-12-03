@@ -24,6 +24,68 @@ inline const char* hapticModeLabel(HapticMode m) {
   return (m == HapticMode::Low) ? "LOW" : "OFF";
 }
 
+enum class HapticFailKind : uint8_t {
+  None = 0,
+  InvalidState = 1,
+  BusWrite = 2,
+  BusRead = 3,
+  Mismatch = 4,
+  FaultFlag = 5,
+};
+
+inline const char* hapticFailKindLabel(HapticFailKind k) {
+  switch (k) {
+    case HapticFailKind::None: return "none";
+    case HapticFailKind::InvalidState: return "inv";
+    case HapticFailKind::BusWrite: return "wr";
+    case HapticFailKind::BusRead: return "rd";
+    case HapticFailKind::Mismatch: return "cmp";
+    case HapticFailKind::FaultFlag: return "flt";
+  }
+  return "unk";
+}
+
+enum class HapticFailStage : uint8_t {
+  None = 0,
+  Probe = 1,
+  ConfigCtl = 2,
+  ConfigAct = 3,
+  ConfigSeq = 4,
+  MemStandby = 5,
+  MemUnlock = 6,
+  MemBase = 7,
+  MemWrite = 8,
+  MemLock = 9,
+  MemIdle = 10,
+  ConfigStatus = 11,
+  PulsePreCheck = 12,
+  PulseArm = 13,
+  PulseRun = 14,
+  Stop = 15,
+};
+
+inline const char* hapticFailStageLabel(HapticFailStage st) {
+  switch (st) {
+    case HapticFailStage::None: return "none";
+    case HapticFailStage::Probe: return "probe";
+    case HapticFailStage::ConfigCtl: return "cfg_ctl";
+    case HapticFailStage::ConfigAct: return "cfg_act";
+    case HapticFailStage::ConfigSeq: return "cfg_seq";
+    case HapticFailStage::MemStandby: return "mem_stby";
+    case HapticFailStage::MemUnlock: return "mem_unl";
+    case HapticFailStage::MemBase: return "mem_base";
+    case HapticFailStage::MemWrite: return "mem_wr";
+    case HapticFailStage::MemLock: return "mem_lock";
+    case HapticFailStage::MemIdle: return "mem_idle";
+    case HapticFailStage::ConfigStatus: return "cfg_st";
+    case HapticFailStage::PulsePreCheck: return "pls_chk";
+    case HapticFailStage::PulseArm: return "pls_arm";
+    case HapticFailStage::PulseRun: return "pls_run";
+    case HapticFailStage::Stop: return "stop";
+  }
+  return "unk";
+}
+
 // Qualified opt-in driver for SparkFun ROB-17590 (Renesas/Dialog DA7280) with
 // factory-attached Jinlong G1040003D coin LRA (owner-confirmed 2026-12-03).
 //
@@ -91,10 +153,13 @@ class SuiteDa7280Haptic {
   static constexpr uint8_t kModeInactive = 0x00;
   static constexpr uint8_t kModeDro = 0x01;
   static constexpr uint8_t kModeRtwm = 0x03;
+  static constexpr uint8_t kStandbyEnBit = 0x08;
   static constexpr uint8_t kSeqStartBit = 0x10;
+  static constexpr uint8_t kTopCtl1CtrlMask = 0x1F;
   static constexpr uint8_t kIrqSeqDoneBit = 0x04;
   static constexpr uint8_t kStaPatDoneBit = 0x04;
   static constexpr uint8_t kMemUnlockVal = 0x80;
+  static constexpr uint32_t kStandbySettleUs = 1000;
 
   static constexpr uint8_t kCfgFrqPerH = 0x22;
   static constexpr uint8_t kCfgFrqPerL = 0x3C;
@@ -274,6 +339,12 @@ class SuiteDa7280Haptic {
     uint16_t encodedPctX10 = 0;
     uint32_t pulses = 0;
     uint32_t errors = 0;
+    HapticFailKind failKind = HapticFailKind::None;
+    HapticFailStage failStage = HapticFailStage::None;
+    uint8_t failReg = 0;
+    uint8_t failExpected = 0;
+    uint8_t failMask = 0;
+    uint8_t failActual = 0;
   };
 
   void reset() {
@@ -300,6 +371,7 @@ class SuiteDa7280Haptic {
     driveReadback_ = 0;
     pulses_ = 0;
     errors_ = 0;
+    clearFailure();
     lastProbeMs_ = 0;
     hasProbed_ = false;
     hasConfigAttempted_ = false;
@@ -363,7 +435,16 @@ class SuiteDa7280Haptic {
       }
       if (uint32_t(nowMs - lastFaultCheckMs_) >= kFaultCheckMs) {
         lastFaultCheckMs_ = nowMs;
-        if (!readStatus(bus) || faulted_ || driveReadback_ != 0u) {
+        if (!readStatus(bus, HapticFailStage::PulseRun) || faulted_ || driveReadback_ != 0u) {
+          if (failKind_ == HapticFailKind::None) {
+            if (faulted_) {
+              recordFailure(HapticFailKind::FaultFlag, HapticFailStage::PulseRun, kRegIrqEvent1,
+                            0x00u, 0xFFu, events_);
+            } else {
+              recordFailure(HapticFailKind::Mismatch, HapticFailStage::PulseRun, kRegTopCtl2,
+                            0x00u, 0xFFu, driveReadback_);
+            }
+          }
           ++errors_;
           configured_ = false;
           forceStop(nowMs, bus);
@@ -405,9 +486,14 @@ class SuiteDa7280Haptic {
     if (!hasProbed_ || uint32_t(nowMs - lastProbeMs_) >= kPassivePollMs) {
       hasProbed_ = true;
       lastProbeMs_ = nowMs;
-      if (!readStatus(bus)) {
+      if (!readStatus(bus, HapticFailStage::Probe)) {
         ++errors_;
         idVerified_ = false;
+        configured_ = false;
+        state_ = AccessoryState::Error;
+      } else if (faulted_) {
+        recordFailureIfEmpty(HapticFailKind::FaultFlag, HapticFailStage::Probe, kRegIrqEvent1,
+                             0x00u, 0xFFu, events_);
         configured_ = false;
         state_ = AccessoryState::Error;
       }
@@ -425,8 +511,21 @@ class SuiteDa7280Haptic {
     RtwmWaveformSpec spec{};
     if (!encodeOneShotWaveform(drive, durationMs, spec)) return false;
 
-    if (!readStatus(bus) || faulted_ ||
+    clearFailure();
+    if (!readStatus(bus, HapticFailStage::PulsePreCheck) || faulted_ ||
         (opMode_ & 0x07u) != kModeInactive || driveReadback_ != 0u) {
+      if (failKind_ == HapticFailKind::None) {
+        if (faulted_) {
+          recordFailure(HapticFailKind::FaultFlag, HapticFailStage::PulsePreCheck, kRegIrqEvent1,
+                        0x00u, 0xFFu, events_);
+        } else if (driveReadback_ != 0u) {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::PulsePreCheck, kRegTopCtl2,
+                        0x00u, 0xFFu, driveReadback_);
+        } else {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::PulsePreCheck, kRegTopCtl1,
+                        kModeInactive, 0x07u, opMode_);
+        }
+      }
       configured_ = false;
       return false;
     }
@@ -446,19 +545,33 @@ class SuiteDa7280Haptic {
 
     // Per DA7280 Rev 3.2 Section 5.6.5.4 (Fig 15, p.32): set OPERATION_MODE = 3 (RTWM),
     // verify PS_SEQ_ID = 0 & PS_SEQ_LOOP = 0 & TOP_CTL2 = 0, then trigger SEQ_START = 1.
-    if (!writeVerify(bus, kRegSeqCtl1, kCfgSeqCtl1, 0x07u) ||
-        !writeVerify(bus, kRegSeqCtl2, kCfgSeqCtl2, 0xFFu) ||
-        !writeReg(bus, kRegTopCtl2, 0x00u) ||
-        !writeReg(bus, kRegTopCtl1, kModeRtwm) ||
-        !writeReg(bus, kRegTopCtl1, uint8_t(kModeRtwm | kSeqStartBit)) ||
-        !readStatus(bus) || faulted_ || driveReadback_ != 0u ||
+    if (!updateBitsVerify(bus, kRegSeqCtl1, 0x07u, kCfgSeqCtl1, HapticFailStage::PulseArm) ||
+        !writeVerify(bus, kRegSeqCtl2, kCfgSeqCtl2, 0xFFu, HapticFailStage::PulseArm) ||
+        !writeRegChecked(bus, kRegTopCtl2, 0x00u, HapticFailStage::PulseArm) ||
+        !writeRegChecked(bus, kRegTopCtl1, kModeRtwm, HapticFailStage::PulseArm) ||
+        !writeRegChecked(bus, kRegTopCtl1, uint8_t(kModeRtwm | kSeqStartBit),
+                         HapticFailStage::PulseArm) ||
+        !readStatus(bus, HapticFailStage::PulseArm) || faulted_ || driveReadback_ != 0u ||
         (opMode_ & 0x07u) != kModeRtwm) {
+      if (failKind_ == HapticFailKind::None) {
+        if (faulted_) {
+          recordFailure(HapticFailKind::FaultFlag, HapticFailStage::PulseArm, kRegIrqEvent1,
+                        0x00u, 0xFFu, events_);
+        } else if (driveReadback_ != 0u) {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::PulseArm, kRegTopCtl2,
+                        0x00u, 0xFFu, driveReadback_);
+        } else {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::PulseArm, kRegTopCtl1,
+                        kModeRtwm, 0x07u, opMode_);
+        }
+      }
       ++errors_;
       configured_ = false;
       forceStop(nowMs, bus);
       return false;
     }
 
+    clearFailure();
     commandedDrive_ = drive;
     loadedSpec_ = spec;
     waveformLoaded_ = true;
@@ -505,6 +618,12 @@ class SuiteDa7280Haptic {
     s.encodedPctX10 = loadedSpec_.effectivePctX10;
     s.pulses = pulses_;
     s.errors = errors_;
+    s.failKind = failKind_;
+    s.failStage = failStage_;
+    s.failReg = failReg_;
+    s.failExpected = failExpected_;
+    s.failMask = failMask_;
+    s.failActual = failActual_;
     return s;
   }
 
@@ -541,6 +660,46 @@ class SuiteDa7280Haptic {
   uint32_t pulseDurationMs_ = 0;
   uint32_t lastStopTryMs_ = 0;
   uint32_t lastStoppedMs_ = 0;
+  HapticFailKind failKind_ = HapticFailKind::None;
+  HapticFailStage failStage_ = HapticFailStage::None;
+  uint8_t failReg_ = 0;
+  uint8_t failExpected_ = 0;
+  uint8_t failMask_ = 0;
+  uint8_t failActual_ = 0;
+
+  void clearFailure() {
+    failKind_ = HapticFailKind::None;
+    failStage_ = HapticFailStage::None;
+    failReg_ = 0;
+    failExpected_ = 0;
+    failMask_ = 0;
+    failActual_ = 0;
+  }
+
+  void recordFailure(HapticFailKind kind,
+                     HapticFailStage stage,
+                     uint8_t reg,
+                     uint8_t expected,
+                     uint8_t mask,
+                     uint8_t actual) {
+    failKind_ = kind;
+    failStage_ = stage;
+    failReg_ = reg;
+    failExpected_ = expected;
+    failMask_ = mask;
+    failActual_ = actual;
+  }
+
+  void recordFailureIfEmpty(HapticFailKind kind,
+                            HapticFailStage stage,
+                            uint8_t reg,
+                            uint8_t expected,
+                            uint8_t mask,
+                            uint8_t actual) {
+    if (failKind_ == HapticFailKind::None) {
+      recordFailure(kind, stage, reg, expected, mask, actual);
+    }
+  }
 
   static bool readReg(road_chase::I2cBus& bus, uint8_t reg, uint8_t& val) {
     return bus.writeRead(kAddr, &reg, 1, &val, 1, 0);
@@ -551,14 +710,60 @@ class SuiteDa7280Haptic {
     return bus.write(kAddr, buf, sizeof(buf));
   }
 
-  static bool writeVerify(road_chase::I2cBus& bus, uint8_t reg, uint8_t val, uint8_t mask = 0xFFu) {
-    if (!writeReg(bus, reg, val)) return false;
-    uint8_t rb = 0;
-    if (!readReg(bus, reg, rb)) return false;
-    return (rb & mask) == (val & mask);
+  bool readRegChecked(road_chase::I2cBus& bus, uint8_t reg, uint8_t& val, HapticFailStage stage) {
+    if (!readReg(bus, reg, val)) {
+      recordFailureIfEmpty(HapticFailKind::BusRead, stage, reg, 0x00u, 0xFFu, 0x00u);
+      return false;
+    }
+    return true;
   }
 
-  bool readStatus(road_chase::I2cBus& bus) {
+  bool writeRegChecked(road_chase::I2cBus& bus, uint8_t reg, uint8_t val, HapticFailStage stage) {
+    if (!writeReg(bus, reg, val)) {
+      recordFailureIfEmpty(HapticFailKind::BusWrite, stage, reg, val, 0xFFu, 0x00u);
+      return false;
+    }
+    return true;
+  }
+
+  bool writeVerify(road_chase::I2cBus& bus,
+                   uint8_t reg,
+                   uint8_t val,
+                   uint8_t mask,
+                   HapticFailStage stage) {
+    if (!writeReg(bus, reg, val)) {
+      recordFailureIfEmpty(HapticFailKind::BusWrite, stage, reg, uint8_t(val & mask), mask, 0x00u);
+      return false;
+    }
+    uint8_t rb = 0;
+    if (!readReg(bus, reg, rb)) {
+      recordFailureIfEmpty(HapticFailKind::BusRead, stage, reg, uint8_t(val & mask), mask, 0x00u);
+      return false;
+    }
+    if ((rb & mask) != (val & mask)) {
+      recordFailureIfEmpty(HapticFailKind::Mismatch, stage, reg, uint8_t(val & mask), mask, rb);
+      return false;
+    }
+    return true;
+  }
+
+  // Preserves reserved/unowned register bits (e.g. SEQ_CTL1 bit3 reset=1) while verifying
+  // the caller-owned bits against expected masked value.
+  bool updateBitsVerify(road_chase::I2cBus& bus,
+                        uint8_t reg,
+                        uint8_t mask,
+                        uint8_t val,
+                        HapticFailStage stage) {
+    uint8_t cur = 0;
+    if (!readReg(bus, reg, cur)) {
+      recordFailureIfEmpty(HapticFailKind::BusRead, stage, reg, uint8_t(val & mask), mask, 0x00u);
+      return false;
+    }
+    const uint8_t next = uint8_t((cur & uint8_t(~mask)) | (val & mask));
+    return writeVerify(bus, reg, next, mask, stage);
+  }
+
+  bool readStatus(road_chase::I2cBus& bus, HapticFailStage stage = HapticFailStage::Probe) {
     uint8_t chip = 0;
     uint8_t ev = 0;
     uint8_t wd = 0;
@@ -566,24 +771,25 @@ class SuiteDa7280Haptic {
     uint8_t st1 = 0;
     uint8_t ctl1 = 0;
     uint8_t ctl2 = 0;
-    if (!readReg(bus, kRegChipRev, chip)) {
+    if (!readRegChecked(bus, kRegChipRev, chip, stage)) {
       statusValid_ = false;
       return false;
     }
     seenId_ = chip;
     if (chip != kExpectedChipRev) {
+      recordFailureIfEmpty(HapticFailKind::Mismatch, stage, kRegChipRev, kExpectedChipRev, 0xFFu, chip);
       idVerified_ = false;
       statusValid_ = false;
       configured_ = false;
       state_ = AccessoryState::WrongChip;
       return false;
     }
-    if (!readReg(bus, kRegIrqEvent1, ev) ||
-        !readReg(bus, kRegIrqWarnDiag, wd) ||
-        !readReg(bus, kRegIrqSeqDiag, sd) ||
-        !readReg(bus, kRegIrqStatus1, st1) ||
-        !readReg(bus, kRegTopCtl1, ctl1) ||
-        !readReg(bus, kRegTopCtl2, ctl2)) {
+    if (!readRegChecked(bus, kRegIrqEvent1, ev, stage) ||
+        !readRegChecked(bus, kRegIrqWarnDiag, wd, stage) ||
+        !readRegChecked(bus, kRegIrqSeqDiag, sd, stage) ||
+        !readRegChecked(bus, kRegIrqStatus1, st1, stage) ||
+        !readRegChecked(bus, kRegTopCtl1, ctl1, stage) ||
+        !readRegChecked(bus, kRegTopCtl2, ctl2, stage)) {
       statusValid_ = false;
       return false;
     }
@@ -613,6 +819,8 @@ class SuiteDa7280Haptic {
     addr_ = kAddr;
     seenId_ = chip;
     if (chip != kExpectedChipRev) {
+      recordFailureIfEmpty(HapticFailKind::Mismatch, HapticFailStage::Probe, kRegChipRev,
+                           kExpectedChipRev, 0xFFu, chip);
       idVerified_ = false;
       statusValid_ = false;
       configured_ = false;
@@ -620,27 +828,12 @@ class SuiteDa7280Haptic {
       return;
     }
     idVerified_ = true;
-    uint8_t ev = 0, wd = 0, sd = 0, st1 = 0, ctl1 = 0, ctl2 = 0;
-    if (!readReg(bus, kRegIrqEvent1, ev) ||
-        !readReg(bus, kRegIrqWarnDiag, wd) ||
-        !readReg(bus, kRegIrqSeqDiag, sd) ||
-        !readReg(bus, kRegIrqStatus1, st1) ||
-        !readReg(bus, kRegTopCtl1, ctl1) ||
-        !readReg(bus, kRegTopCtl2, ctl2)) {
-      statusValid_ = false;
+    if (!readStatus(bus, HapticFailStage::Probe)) {
       ++errors_;
       configured_ = false;
       state_ = AccessoryState::Error;
       return;
     }
-    events_ = ev;
-    warnDiag_ = wd;
-    seqDiag_ = sd;
-    irqStatus_ = st1;
-    opMode_ = ctl1;
-    driveReadback_ = ctl2;
-    faulted_ = isCriticalFault(ev, wd, sd);
-    statusValid_ = true;
     state_ = faulted_ ? AccessoryState::Error
                       : (configured_ ? AccessoryState::Configured : AccessoryState::Discovered);
   }
@@ -651,51 +844,98 @@ class SuiteDa7280Haptic {
         std::equal(loadedSpec_.memBytes, loadedSpec_.memBytes + spec.byteLen, spec.memBytes)) {
       return true;
     }
-    if (spec.byteLen == 0u || spec.byteLen > kSnpMemCapacity) return false;
-    uint8_t baseAddr = 0u;
-    if (!readReg(bus, kRegMemCtl1, baseAddr) || baseAddr != kRegSnpMemBase) {
+    if (spec.byteLen == 0u || spec.byteLen > kSnpMemCapacity) {
+      recordFailureIfEmpty(HapticFailKind::InvalidState, HapticFailStage::MemBase, kRegMemCtl1,
+                           kRegSnpMemBase, 0xFFu, uint8_t(spec.byteLen));
       return false;
     }
-    if (!writeVerify(bus, kRegTopCtl1, kModeInactive, 0x17u) ||
-        !writeVerify(bus, kRegMemCtl2, kMemUnlockVal, 0x80u)) {
+    // Per Dialog da7280.c da7280_init (STANDBY_EN=1 while keeping OPERATION_MODE=0 Inactive,
+    // SEQ_START=0, OVERRIDE_VAL=0) + Datasheet Section 5.6.4 steps 1..5:
+    // Enter Inactive STANDBY -> unlock WAV_MEM_LOCK=1 -> read MEM_CTL1 -> upload & verify
+    // SNP_MEM -> lock WAV_MEM_LOCK=0 -> return to low-power Inactive IDLE (STANDBY_EN=0).
+    if (!updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kStandbyEnBit,
+                          HapticFailStage::MemStandby)) {
+      return false;
+    }
+    bus.delayUs(kStandbySettleUs);
+    if (!updateBitsVerify(bus, kRegMemCtl2, 0x80u, kMemUnlockVal, HapticFailStage::MemUnlock)) {
+      (void)updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kModeInactive,
+                             HapticFailStage::MemIdle);
+      return false;
+    }
+    uint8_t baseAddr = 0u;
+    if (!readRegChecked(bus, kRegMemCtl1, baseAddr, HapticFailStage::MemBase)) {
+      (void)updateBitsVerify(bus, kRegMemCtl2, 0x80u, 0x00u, HapticFailStage::MemLock);
+      (void)updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kModeInactive,
+                             HapticFailStage::MemIdle);
+      return false;
+    }
+    if (baseAddr != kRegSnpMemBase) {
+      recordFailureIfEmpty(HapticFailKind::Mismatch, HapticFailStage::MemBase, kRegMemCtl1,
+                           kRegSnpMemBase, 0xFFu, baseAddr);
+      (void)updateBitsVerify(bus, kRegMemCtl2, 0x80u, 0x00u, HapticFailStage::MemLock);
+      (void)updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kModeInactive,
+                             HapticFailStage::MemIdle);
       return false;
     }
     bool ok = true;
     for (size_t i = 0; i < spec.byteLen; ++i) {
-      if (!writeVerify(bus, uint8_t(baseAddr + i), spec.memBytes[i])) {
+      if (!writeVerify(bus, uint8_t(baseAddr + i), spec.memBytes[i], 0xFFu,
+                       HapticFailStage::MemWrite)) {
         ok = false;
         break;
       }
     }
-    // Always re-lock WAV_MEM_LOCK = 0 so stray writes cannot alter waveform memory.
-    if (!writeVerify(bus, kRegMemCtl2, 0x00u, 0x80u)) {
+    // Always re-lock WAV_MEM_LOCK = 0 and return to Inactive IDLE (STANDBY_EN = 0).
+    if (!updateBitsVerify(bus, kRegMemCtl2, 0x80u, 0x00u, HapticFailStage::MemLock)) {
+      ok = false;
+    }
+    if (!updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kModeInactive,
+                          HapticFailStage::MemIdle)) {
       ok = false;
     }
     return ok;
   }
 
   bool configureQualifiedLra(road_chase::I2cBus& bus) {
+    clearFailure();
     if (!idVerified_ || seenId_ != kExpectedChipRev || !validLraTopCfg1(kCfgTopCfg1Lra)) {
+      recordFailure(HapticFailKind::InvalidState, HapticFailStage::ConfigCtl, kRegChipRev,
+                    kExpectedChipRev, 0xFFu, seenId_);
       return false;
     }
     RtwmWaveformSpec defaultSpec{};
     if (!encodeOneShotWaveform(kFeedbackDriveLow, kDefaultFeedbackMs, defaultSpec)) {
+      recordFailure(HapticFailKind::InvalidState, HapticFailStage::ConfigSeq, kRegSeqCtl1, 0u,
+                    0u, 0u);
       return false;
     }
-    if (!writeVerify(bus, kRegTopCtl2, 0x00u) ||
-        !writeVerify(bus, kRegTopCtl1, kModeInactive, 0x17u) ||
-        !writeVerify(bus, kRegFrqLraPerH, kCfgFrqPerH) ||
-        !writeVerify(bus, kRegFrqLraPerL, kCfgFrqPerL, 0x7Fu) ||
-        !writeVerify(bus, kRegActuator1, kCfgNomVoltReg) ||
-        !writeVerify(bus, kRegActuator2, kCfgAbsVoltReg) ||
-        !writeVerify(bus, kRegActuator3, kCfgImaxReg, 0x1Fu) ||
-        !writeVerify(bus, kRegCalibV2iH, kCfgV2iH) ||
-        !writeVerify(bus, kRegCalibV2iL, kCfgV2iL) ||
-        !writeVerify(bus, kRegTopCfg1, kCfgTopCfg1Lra, 0x3Fu) ||
-        !writeVerify(bus, kRegTopCfg2, kCfgTopCfg2Unsigned, 0x1Fu) ||
-        !writeVerify(bus, kRegSeqCtl1, kCfgSeqCtl1, 0x07u) ||
-        !writeVerify(bus, kRegSeqCtl2, kCfgSeqCtl2, 0xFFu) ||
-        !ensureWaveformProgrammed(bus, defaultSpec)) {
+    const bool cfgOk =
+        writeVerify(bus, kRegTopCtl2, 0x00u, 0xFFu, HapticFailStage::ConfigCtl) &&
+        updateBitsVerify(bus, kRegTopCtl1, kTopCtl1CtrlMask, kStandbyEnBit,
+                         HapticFailStage::ConfigCtl) &&
+        ([&]() {
+          bus.delayUs(kStandbySettleUs);
+          return true;
+        }()) &&
+        writeVerify(bus, kRegFrqLraPerH, kCfgFrqPerH, 0xFFu, HapticFailStage::ConfigAct) &&
+        updateBitsVerify(bus, kRegFrqLraPerL, 0x7Fu, kCfgFrqPerL, HapticFailStage::ConfigAct) &&
+        writeVerify(bus, kRegActuator1, kCfgNomVoltReg, 0xFFu, HapticFailStage::ConfigAct) &&
+        writeVerify(bus, kRegActuator2, kCfgAbsVoltReg, 0xFFu, HapticFailStage::ConfigAct) &&
+        updateBitsVerify(bus, kRegActuator3, 0x1Fu, kCfgImaxReg, HapticFailStage::ConfigAct) &&
+        writeVerify(bus, kRegCalibV2iH, kCfgV2iH, 0xFFu, HapticFailStage::ConfigAct) &&
+        writeVerify(bus, kRegCalibV2iL, kCfgV2iL, 0xFFu, HapticFailStage::ConfigAct) &&
+        updateBitsVerify(bus, kRegTopCfg1, 0xBFu, kCfgTopCfg1Lra, HapticFailStage::ConfigAct) &&
+        updateBitsVerify(bus, kRegTopCfg2, 0x1Fu, kCfgTopCfg2Unsigned, HapticFailStage::ConfigSeq) &&
+        updateBitsVerify(bus, kRegSeqCtl1, 0x07u, kCfgSeqCtl1, HapticFailStage::ConfigSeq) &&
+        writeVerify(bus, kRegSeqCtl2, kCfgSeqCtl2, 0xFFu, HapticFailStage::ConfigSeq) &&
+        ensureWaveformProgrammed(bus, defaultSpec);
+    if (!cfgOk) {
+      // Safe non-driving cleanup without erasing first failure record.
+      (void)writeReg(bus, kRegTopCtl2, 0x00u);
+      (void)writeReg(bus, kRegTopCtl1, kModeInactive);
+      (void)readStatus(bus, failStage_ == HapticFailStage::None ? HapticFailStage::ConfigStatus
+                                                               : failStage_);
       ++errors_;
       configured_ = false;
       waveformLoaded_ = false;
@@ -710,13 +950,26 @@ class SuiteDa7280Haptic {
     commandedDrive_ = 0;
     loadedSpec_ = defaultSpec;
     waveformLoaded_ = true;
-    if (!readStatus(bus) || faulted_ || driveReadback_ != 0u ||
-        (opMode_ & 0x07u) != kModeInactive || (opMode_ & kSeqStartBit) != 0u) {
+    if (!readStatus(bus, HapticFailStage::ConfigStatus) || faulted_ || driveReadback_ != 0u ||
+        (opMode_ & kTopCtl1CtrlMask) != kModeInactive) {
+      if (failKind_ == HapticFailKind::None) {
+        if (faulted_) {
+          recordFailure(HapticFailKind::FaultFlag, HapticFailStage::ConfigStatus, kRegIrqEvent1,
+                        0x00u, 0xFFu, events_);
+        } else if (driveReadback_ != 0u) {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::ConfigStatus, kRegTopCtl2,
+                        0x00u, 0xFFu, driveReadback_);
+        } else {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::ConfigStatus, kRegTopCtl1,
+                        kModeInactive, kTopCtl1CtrlMask, opMode_);
+        }
+      }
       ++errors_;
       configured_ = false;
       state_ = faulted_ ? AccessoryState::Error : AccessoryState::Discovered;
       return false;
     }
+    clearFailure();
     configured_ = true;
     state_ = AccessoryState::Configured;
     return true;
@@ -725,9 +978,9 @@ class SuiteDa7280Haptic {
   void forceStop(uint32_t nowMs, road_chase::I2cBus& bus) {
     pulseActive_ = false;
     lastStopTryMs_ = nowMs;
-    const bool w1 = writeReg(bus, kRegTopCtl2, 0x00u);
-    const bool w2 = writeReg(bus, kRegTopCtl1, kModeInactive);  // Clears OPERATION_MODE and SEQ_START
-    const bool rs = readStatus(bus);
+    const bool w1 = writeRegChecked(bus, kRegTopCtl2, 0x00u, HapticFailStage::Stop);
+    const bool w2 = writeRegChecked(bus, kRegTopCtl1, kModeInactive, HapticFailStage::Stop);
+    const bool rs = readStatus(bus, HapticFailStage::Stop);
     if (rs && (events_ & kIrqSeqDoneBit) != 0u) {
       (void)writeReg(bus, kRegIrqEvent1, kIrqSeqDoneBit);
       events_ &= uint8_t(~kIrqSeqDoneBit);
@@ -741,12 +994,23 @@ class SuiteDa7280Haptic {
       hasStopped_ = true;
       lastStoppedMs_ = nowMs;
       if (faulted_) {
+        recordFailureIfEmpty(HapticFailKind::FaultFlag, HapticFailStage::Stop, kRegIrqEvent1,
+                             0x00u, 0xFFu, events_);
         configured_ = false;
         state_ = AccessoryState::Error;
       } else {
         state_ = configured_ ? AccessoryState::Configured : AccessoryState::Discovered;
       }
     } else {
+      if (failKind_ == HapticFailKind::None && rs) {
+        if (driveReadback_ != 0u) {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::Stop, kRegTopCtl2, 0x00u,
+                        0xFFu, driveReadback_);
+        } else {
+          recordFailure(HapticFailKind::Mismatch, HapticFailStage::Stop, kRegTopCtl1,
+                        kModeInactive, 0x17u, opMode_);
+        }
+      }
       ++errors_;
       stopPending_ = true;
       configured_ = false;

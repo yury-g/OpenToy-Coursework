@@ -65,8 +65,12 @@ class AccessoryMockBus final : public I2cBus {
   bool hapticCorruptCfg = false;
   bool hapticCorruptMem = false;
   bool hapticIgnoreStop = false;
+  bool hapticRequireStandbyForMem = true;
+  uint8_t hapticMemCtl1Val = SuiteDa7280Haptic::kRegSnpMemBase;
   uint32_t hapticWrites = 0;
+  uint32_t hapticDelayUsTotal = 0;
   uint8_t hapticRegs[256]{};
+  std::vector<std::pair<uint8_t, uint8_t>> hapticWriteLog{};
   bool hwPlaying = false;
   uint32_t hwStartMs = 0;
   uint32_t hwDurationMs = 0;
@@ -103,14 +107,51 @@ class AccessoryMockBus final : public I2cBus {
     std::memset(baroRegs, 0, sizeof(baroRegs));
     std::memset(hapticRegs, 0, sizeof(hapticRegs));
     // Reset defaults from DA7280 Rev 3.2 Table 19.
-    hapticRegs[SuiteDa7280Haptic::kRegMemCtl1] = SuiteDa7280Haptic::kRegSnpMemBase;
-    hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] = 0x80u;
+    hapticRegs[SuiteDa7280Haptic::kRegChipRev] = hapticChipRev;
+    hapticRegs[0x08u] = 0x40u;  // CIF_I2C1
+    hapticRegs[SuiteDa7280Haptic::kRegFrqLraPerH] = 0x21u;
+    hapticRegs[SuiteDa7280Haptic::kRegFrqLraPerL] = 0x4Fu;
+    hapticRegs[SuiteDa7280Haptic::kRegActuator1] = 0x5Au;
+    hapticRegs[SuiteDa7280Haptic::kRegActuator2] = 0x78u;
+    hapticRegs[SuiteDa7280Haptic::kRegActuator3] = 0x17u;
+    hapticRegs[SuiteDa7280Haptic::kRegCalibV2iH] = 0x01u;
+    hapticRegs[SuiteDa7280Haptic::kRegCalibV2iL] = 0x0Du;
     hapticRegs[SuiteDa7280Haptic::kRegTopCfg1] = 0x1Eu;
     hapticRegs[SuiteDa7280Haptic::kRegTopCfg2] = 0x01u;
-    hapticRegs[SuiteDa7280Haptic::kRegSeqCtl1] = 0x08u;
+    hapticRegs[SuiteDa7280Haptic::kRegSeqCtl1] = 0x08u;  // Reserved bit 3 = 1
+    hapticRegs[SuiteDa7280Haptic::kRegMemCtl1] = hapticMemCtl1Val;
+    hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] = 0x80u;
+    hapticWriteLog.clear();
+    hapticDelayUsTotal = 0;
     hwPlaying = false;
     hwStartMs = 0;
     hwDurationMs = 0;
+  }
+
+  static uint8_t da7280WriteMask(uint8_t reg) {
+    switch (reg) {
+      case SuiteDa7280Haptic::kRegChipRev:
+      case SuiteDa7280Haptic::kRegIrqStatus1:
+      case SuiteDa7280Haptic::kRegMemCtl1:
+        return 0x00u;  // Read-only!
+      case 0x08u:
+        return 0xC0u;
+      case SuiteDa7280Haptic::kRegFrqLraPerL:
+        return 0x7Fu;
+      case SuiteDa7280Haptic::kRegActuator3:
+        return 0x1Fu;
+      case SuiteDa7280Haptic::kRegTopCfg1:
+        return 0xBFu;  // Bit 6 is Reserved RO
+      case SuiteDa7280Haptic::kRegTopCfg2:
+      case SuiteDa7280Haptic::kRegTopCtl1:
+        return 0x1Fu;
+      case SuiteDa7280Haptic::kRegSeqCtl1:
+        return 0x07u;  // Bits [7:3] Reserved RO (bit 3 stays 1)
+      case SuiteDa7280Haptic::kRegMemCtl2:
+        return 0x80u;  // Only WAV_MEM_LOCK bit 7 is RW
+      default:
+        return 0xFFu;
+    }
   }
 
   void advanceClock(uint32_t nowMs) {
@@ -213,14 +254,19 @@ class AccessoryMockBus final : public I2cBus {
       ++hapticWrites;
       const uint8_t reg = data[0];
       const uint8_t val = data[1];
+      hapticWriteLog.push_back({reg, val});
       if (reg == SuiteDa7280Haptic::kRegTopCtl1 && val == SuiteDa7280Haptic::kModeInactive &&
           hapticIgnoreStop) {
         return false;
       }
       if (reg >= SuiteDa7280Haptic::kRegSnpMemBase &&
           reg < uint8_t(SuiteDa7280Haptic::kRegSnpMemBase + SuiteDa7280Haptic::kSnpMemCapacity)) {
-        if ((hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] & 0x80u) == 0u) {
-          return true;  // Hardware ignores writes while WAV_MEM_LOCK == 0 (locked)
+        const bool unlocked = (hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] & 0x80u) != 0u;
+        const bool standbyOk =
+            !hapticRequireStandbyForMem ||
+            ((hapticRegs[SuiteDa7280Haptic::kRegTopCtl1] & SuiteDa7280Haptic::kStandbyEnBit) != 0u);
+        if (!unlocked || !standbyOk) {
+          return true;  // Hardware ignores writes while WAV_MEM_LOCK==0 or IDLE gates mem block
         }
         hapticRegs[reg] = hapticCorruptMem ? uint8_t(val ^ 0x5Au) : val;
         return true;
@@ -228,10 +274,19 @@ class AccessoryMockBus final : public I2cBus {
       if (reg == SuiteDa7280Haptic::kRegIrqEvent1 || reg == SuiteDa7280Haptic::kRegIrqWarnDiag ||
           reg == SuiteDa7280Haptic::kRegIrqSeqDiag) {
         hapticRegs[reg] &= uint8_t(~val);
+        if (reg == SuiteDa7280Haptic::kRegIrqEvent1 && (val & 0x20u) != 0u) {
+          hapticRegs[SuiteDa7280Haptic::kRegIrqWarnDiag] = 0u;
+        }
+        if (reg == SuiteDa7280Haptic::kRegIrqEvent1 && (val & 0x10u) != 0u) {
+          hapticRegs[SuiteDa7280Haptic::kRegIrqSeqDiag] = 0u;
+        }
       } else {
-        hapticRegs[reg] = (hapticCorruptCfg && reg == SuiteDa7280Haptic::kRegTopCfg1)
-                              ? uint8_t(val ^ 0x08u)
-                              : val;
+        const uint8_t wmask = da7280WriteMask(reg);
+        const uint8_t effective =
+            (hapticCorruptCfg && reg == SuiteDa7280Haptic::kRegTopCfg1) ? uint8_t(val ^ 0x08u)
+                                                                        : val;
+        hapticRegs[reg] =
+            uint8_t((hapticRegs[reg] & uint8_t(~wmask)) | (effective & wmask));
         if (reg == SuiteDa7280Haptic::kRegTopCtl1) {
           if ((val & 0x07u) == SuiteDa7280Haptic::kModeRtwm &&
               (val & SuiteDa7280Haptic::kSeqStartBit) != 0u) {
@@ -367,6 +422,17 @@ class AccessoryMockBus final : public I2cBus {
       if (hapticPartialReadFail) {
         return false;
       }
+      if (reg >= SuiteDa7280Haptic::kRegSnpMemBase &&
+          reg < uint8_t(SuiteDa7280Haptic::kRegSnpMemBase + SuiteDa7280Haptic::kSnpMemCapacity) &&
+          hapticRequireStandbyForMem &&
+          (hapticRegs[SuiteDa7280Haptic::kRegTopCtl1] & SuiteDa7280Haptic::kStandbyEnBit) == 0u) {
+        rx[0] = 0x00u;  // IDLE powers down SRAM readback unless STANDBY_EN=1!
+        return true;
+      }
+      if (reg == SuiteDa7280Haptic::kRegMemCtl1) {
+        rx[0] = hapticMemCtl1Val;
+        return true;
+      }
       rx[0] = hapticRegs[reg];
       return true;
     }
@@ -374,7 +440,7 @@ class AccessoryMockBus final : public I2cBus {
     return false;
   }
 
-  void delayUs(uint32_t) override {}
+  void delayUs(uint32_t us) override { hapticDelayUsTotal += us; }
 };
 
 void feedRestFrames(SuiteRouter& router,
@@ -864,7 +930,7 @@ void testDa7280RequirementAndAutonomousRtwmPulse() {
   bus.imuPresent = true;
   bus.hapticPresent = true;
 
-  // Config readback corruption on TOP_CFG1 -> fails config honestly!
+  // Config readback corruption on TOP_CFG1 -> fails config honestly & retains exact first-fail diag!
   {
     SuiteDa7280Haptic h;
     h.reset();
@@ -872,12 +938,24 @@ void testDa7280RequirementAndAutonomousRtwmPulse() {
     h.setMode(HapticMode::Low, 1000u, &bus);
     h.poll(1010u, bus);
     assert(!h.isConfigured());
+    assert(!bus.hwPlaying);
     assert(h.status().errors > 0u);
     assert(h.status().state == AccessoryState::Error);
+    assert(h.status().failKind == HapticFailKind::Mismatch);
+    assert(h.status().failStage == HapticFailStage::ConfigAct);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegTopCfg1);
+    assert(h.status().failExpected == 0x1Eu);
+    assert(h.status().failMask == 0xBFu);
+    assert(h.status().failActual == 0x16u);
+    // Cleanup restore to Off MUST retain first-failure diag until next successful config/reset!
+    h.setMode(HapticMode::Off, 1020u, &bus);
+    h.poll(1600u, bus);
+    assert(h.status().failKind == HapticFailKind::Mismatch);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegTopCfg1);
     bus.hapticCorruptCfg = false;
   }
 
-  // Waveform memory readback mismatch -> fails config cleanly without enabling output!
+  // Waveform memory readback mismatch -> fails config cleanly, preserves exact reg 0x84 diag across Off!
   {
     SuiteDa7280Haptic h;
     h.reset();
@@ -886,8 +964,92 @@ void testDa7280RequirementAndAutonomousRtwmPulse() {
     h.poll(1010u, bus);
     assert(!h.isConfigured());
     assert(!h.isWaveformVerified());
+    assert(!bus.hwPlaying);
+    assert((bus.hapticRegs[SuiteDa7280Haptic::kRegTopCtl1] & 0x1Fu) == 0u);
     assert(h.status().errors > 0u);
+    assert(h.status().failKind == HapticFailKind::Mismatch);
+    assert(h.status().failStage == HapticFailStage::MemWrite);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegSnpMemBase);
+    assert(h.status().failExpected == 0x01u);
+    assert(h.status().failActual == uint8_t(0x01u ^ 0x5Au));
+    h.setMode(HapticMode::Off, 1020u, &bus);
+    assert(h.status().failStage == HapticFailStage::MemWrite);
     bus.hapticCorruptMem = false;
+  }
+
+  // Wrong MEM_CTL1 base address -> MemBase mismatch recorded distinctly from bus read/write!
+  {
+    SuiteDa7280Haptic h;
+    h.reset();
+    bus.hapticMemCtl1Val = 0x90u;
+    h.setMode(HapticMode::Low, 1000u, &bus);
+    h.poll(1010u, bus);
+    assert(!h.isConfigured());
+    assert(h.status().failKind == HapticFailKind::Mismatch);
+    assert(h.status().failStage == HapticFailStage::MemBase);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegMemCtl1);
+    assert(h.status().failExpected == SuiteDa7280Haptic::kRegSnpMemBase);
+    assert(h.status().failActual == 0x90u);
+    bus.hapticMemCtl1Val = SuiteDa7280Haptic::kRegSnpMemBase;
+  }
+
+  // BusRead vs BusWrite distinction on I2C partial failure / NACK after ID probe:
+  {
+    SuiteDa7280Haptic h;
+    h.reset();
+    bus.resetHardwareRegs();
+    h.poll(1000u, bus);  // Passive probe succeeds
+    assert(h.isIdVerified() && h.isStatusValid());
+    bus.hapticPartialReadFail = true;
+    h.setMode(HapticMode::Low, 1010u, &bus);
+    h.poll(1020u, bus);
+    assert(!h.isConfigured());
+    assert(h.status().failKind == HapticFailKind::BusRead);
+    assert(h.status().failStage == HapticFailStage::ConfigCtl);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegTopCtl2);
+    bus.hapticPartialReadFail = false;
+    bus.hapticNack = true;
+    h.setMode(HapticMode::Low, 2100u, &bus);
+    h.poll(2110u, bus);
+    assert(h.status().failKind == HapticFailKind::BusWrite);
+    assert(h.status().failStage == HapticFailStage::ConfigCtl);
+    assert(h.status().failReg == SuiteDa7280Haptic::kRegTopCtl2);
+    bus.hapticNack = false;
+  }
+
+  // Realistic STANDBY_EN-required SRAM mock: old IDLE-only write would read back 0x00 at 0x84,
+  // whereas 0.2.9 enters STANDBY_EN=1 (0x08) with settle delay, uploads/verifies SNP_MEM,
+  // locks WAV_MEM_LOCK=0, preserves SEQ_CTL1 reserved bit3 (0x0C), returns to IDLE (0x00),
+  // and NEVER writes nonzero TOP_CTL2 or nonzero OPERATION_MODE/SEQ_START during config!
+  {
+    bus.resetHardwareRegs();
+    SuiteDa7280Haptic h;
+    h.reset();
+    h.poll(1000u, bus);
+    bus.hapticWriteLog.clear();
+    bus.hapticDelayUsTotal = 0;
+    h.setMode(HapticMode::Low, 1010u, &bus);
+    h.poll(1020u, bus);
+    assert(h.isConfigured());
+    assert(h.status().failKind == HapticFailKind::None);
+    assert(bus.hapticDelayUsTotal >= SuiteDa7280Haptic::kStandbySettleUs);
+    bool sawStandbyDuringConfig = false;
+    for (const auto& wr : bus.hapticWriteLog) {
+      if (wr.first == SuiteDa7280Haptic::kRegTopCtl2) {
+        assert(wr.second == 0x00u);
+      }
+      if (wr.first == SuiteDa7280Haptic::kRegTopCtl1) {
+        assert((wr.second & 0x17u) == 0x00u);  // NEVER non-Inactive / SEQ_START during config!
+        if ((wr.second & SuiteDa7280Haptic::kStandbyEnBit) != 0u) {
+          sawStandbyDuringConfig = true;
+        }
+      }
+    }
+    assert(sawStandbyDuringConfig);
+    assert(bus.hapticRegs[SuiteDa7280Haptic::kRegTopCtl1] == 0x00u);  // Returned to IDLE
+    assert(bus.hapticRegs[SuiteDa7280Haptic::kRegSeqCtl1] == 0x0Cu);  // Reserved bit 3 preserved!
+    assert((bus.hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] & 0x80u) == 0x00u);
+    assert(!bus.hwPlaying);
   }
 
   bus.resetHardwareRegs();
@@ -924,7 +1086,7 @@ void testDa7280RequirementAndAutonomousRtwmPulse() {
   assert(bus.hapticRegs[SuiteDa7280Haptic::kRegTopCfg1] == 0x1Eu);
   assert(bus.hapticRegs[SuiteDa7280Haptic::kRegTopCfg2] == 0x01u);
   assert((bus.hapticRegs[SuiteDa7280Haptic::kRegMemCtl2] & 0x80u) == 0x00u);  // Locked!
-  assert((bus.hapticRegs[SuiteDa7280Haptic::kRegSeqCtl1] & 0x01u) == 0x00u);  // SEQ_CONTINUE=0
+  assert(bus.hapticRegs[SuiteDa7280Haptic::kRegSeqCtl1] == 0x0Cu);           // Reserved bit 3=1, SEQ_CONTINUE=0
   assert(bus.hapticRegs[SuiteDa7280Haptic::kRegSeqCtl2] == 0x00u);           // PS_SEQ_LOOP=0
 
   // Trigger RTWM pulse + verify DRO register TOP_CTL2 stays 0 and hardware starts bounded sequence:
@@ -1028,9 +1190,10 @@ void testSensorsTelemetryWorstCaseAndCapacity() {
   assert(ls.find("p=na,t=na") != std::string::npos);
   assert(ls.find("sv=0") != std::string::npos);
   assert(ls.find("ev=na,wd=na,sd=na") != std::string::npos);
+  assert(ls.find("fk=none,fs=none,fr=00") != std::string::npos);
   assert(ls.back() == '\n');
 
-  // 2. Worst-case huge UINT32_MAX counters, negative ages, negative extreme floats:
+  // 2. Worst-case huge UINT32_MAX counters, negative ages, negative extreme floats + fail diag:
   AccessorySnapshot worst{};
   worst.imu.state = AccessoryState::WrongChip;
   worst.imu.addr = 0x6B;
@@ -1075,6 +1238,12 @@ void testSensorsTelemetryWorstCaseAndCapacity() {
   worst.haptic.seqDiag = 0xFF;
   worst.haptic.pulses = 0xFFFFFFFFu;
   worst.haptic.errors = 0xFFFFFFFFu;
+  worst.haptic.failKind = HapticFailKind::BusWrite;
+  worst.haptic.failStage = HapticFailStage::MemUnlock;
+  worst.haptic.failReg = 0xFFu;
+  worst.haptic.failExpected = 0xFFu;
+  worst.haptic.failMask = 0xFFu;
+  worst.haptic.failActual = 0xFFu;
 
   worst.tiltEnabled = true;
   worst.tiltRefReady = true;
@@ -1091,6 +1260,8 @@ void testSensorsTelemetryWorstCaseAndCapacity() {
   const size_t sensorsLen = std::strlen(worstSensors);
   assert(sensorsLen < SuiteRouter::kReplyCapacity - 1u);
   assert(worstSensors[sensorsLen - 1u] == '\n');
+  assert(std::string(worstSensors).find("fk=wr,fs=mem_unl,fr=ff,fe=ff,fm=ff,fa=ff") !=
+         std::string::npos);
 
   // Render Page 0 Sensors modal with worst-case negative temp + errors + pressure age -> no crash/clip.
   bool modalWantStatus = false;

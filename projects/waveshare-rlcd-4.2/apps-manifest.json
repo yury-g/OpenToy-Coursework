@@ -12,7 +12,7 @@
   "suite": {
     "app_id": "rlcd-suite",
     "display_name_short": "RLCD SUITE",
-    "version": "0.2.8",
+    "version": "0.2.9",
     "created": "2026-12-03",
     "battery_text": "BAT --",
     "status": "candidate_host_verified_0_2_6_installed",
