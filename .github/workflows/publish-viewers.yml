@@ -16,7 +16,11 @@ on:
       - 'projects/orange-face/firmware/**'
       - 'projects/nesso-n1/firmware/**'
       - 'projects/waveshare-1.69/firmware/Curious169/Qmi8658.h'
+      - 'projects/vibes/**'
+      - 'projects/dither-gallery/engine/**'
+      - 'library/visual-techniques/**'
       - 'tests/device_viewer_test.py'
+      - 'tests/vibes_viewer_test.py'
       - 'LICENSE'
   pull_request:
     paths:
@@ -33,7 +37,11 @@ on:
       - 'projects/orange-face/firmware/**'
       - 'projects/nesso-n1/firmware/**'
       - 'projects/waveshare-1.69/firmware/Curious169/Qmi8658.h'
+      - 'projects/vibes/**'
+      - 'projects/dither-gallery/engine/**'
+      - 'library/visual-techniques/**'
       - 'tests/device_viewer_test.py'
+      - 'tests/vibes_viewer_test.py'
       - 'LICENSE'
   workflow_dispatch:
 permissions:
@@ -49,7 +57,9 @@ jobs:
       - name: Check device renderer provenance and host bridge
         env:
           CXX: clang++
-        run: python3 -m unittest discover -s tests -p device_viewer_test.py
+        run: |
+          python3 -m unittest discover -s tests -p device_viewer_test.py
+          python3 -m unittest discover -s tests -p vibes_viewer_test.py
       - name: Export original interactive viewers and check local links
         run: python3 tools/build_interactive_viewers.py --output _site
       - uses: actions/upload-pages-artifact@v4

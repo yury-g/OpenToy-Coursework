@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Vibes Are People — OpenToy Live Technique Engine</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-wrap">
+      <p class="eyebrow">OPENTOY VISUAL TECHNIQUES</p>
+      <h1>The Vibes Are People <span class="badge">VIBES</span></h1>
+      <p class="subline">
+        Interactive 1-bit monochrome visual technique explorer for reflective 400×300 displays.
+        <span class="port-pill">Browser tested</span>
+        <span class="port-pill">Waveshare RLCD 4.2": build ready, physical test pending</span>
+      </p>
+    </div>
+    <nav class="top-links" aria-label="Related resources">
+      <a href="https://thevibesarepeople.com/notes/ingredients/techniques.html" target="_blank" rel="noopener noreferrer">Vibes Reference Index ↗</a>
+      <a href="https://thevibesarepeople.com/notes/lenticular/" target="_blank" rel="noopener noreferrer">Lenticular Study ↗</a>
+      <a href="../../../projects/vibes/README.md">OpenToy Guide</a>
+      <a href="../../../library/visual-techniques/CLASS.md">Class Outline</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage-column" aria-label="Live RLCD 400x300 simulation">
+      <div class="canvas-frame">
+        <canvas id="rlcd-canvas" width="400" height="300" tabindex="0"
+          aria-label="400 by 300 1-bit monochrome technique simulation canvas. Focus to use Arrow keys, Space, I, H, M."></canvas>
+      </div>
+
+      <div class="mode-strip" role="group" aria-label="App flow controls">
+        <button id="btn-browse" type="button" data-mode="browse">Browse</button>
+        <button id="btn-live" type="button" data-mode="live">Live</button>
+        <button id="btn-param" type="button" data-mode="parameter">Parameter</button>
+        <button id="btn-info" type="button">Info / Credits</button>
+        <button id="btn-menu" type="button">Common Menu</button>
+        <button id="btn-return" type="button">Return</button>
+      </div>
+
+      <div class="transport-strip">
+        <button id="btn-play" type="button" aria-pressed="true">Pause</button>
+        <button id="btn-overlays" type="button" aria-pressed="true">Hide Overlays (Perf)</button>
+        <button id="btn-random" type="button">Randomize</button>
+        <button id="btn-key-short" type="button">KEY Short</button>
+        <button id="btn-key-hold" type="button">KEY 0.8s Menu</button>
+      </div>
+
+      <p class="kbd-hint">
+        Canvas keyboard shortcuts (when canvas/page focused; never overrides focused form controls):
+        <code>←/→</code> Scene · <code>↑/↓</code> Dither · <code>Space</code> Play/Pause · <code>I</code> Info/Credits · <code>H</code> Hide Overlays · <code>M</code> Common Menu · <code>Esc</code> Return
+      </p>
+    </section>
+
+    <aside class="controls-column" aria-label="Technique and parameter controls">
+      <div class="card">
+        <h2>Technique &amp; Dither</h2>
+        <div class="field">
+          <label for="scene-select">Technique (12 studies)</label>
+          <select id="scene-select"></select>
+        </div>
+        <div class="field">
+          <label for="algo-select">Dither / Tone</label>
+          <select id="algo-select"></select>
+        </div>
+        <div class="step-row">
+          <button id="btn-prev-scene" type="button">← Prev Scene</button>
+          <button id="btn-next-scene" type="button">Next Scene →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Parameters</h2>
+        <div id="params-container" class="params-list"></div>
+      </div>
+
+      <div class="card" id="inline-credit-summary">
+        <h2 id="summary-title">Technique</h2>
+        <p id="summary-family" class="eyebrow"></p>
+        <p id="summary-mech"></p>
+        <p id="summary-note" class="caveat"></p>
+        <p id="summary-credit" class="credit-line"></p>
+        <div class="summary-actions">
+          <button id="btn-open-credits" type="button">Open Paginated Credits &amp; Sources</button>
+          <a id="summary-vibes-link" href="https://thevibesarepeople.com/" target="_blank" rel="noopener noreferrer">Open on Vibes ↗</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="contact-section" aria-label="Generated visual contact sheet">
+    <div class="contact-head">
+      <div>
+        <h2>Technique Contact Sheet</h2>
+        <p>Each tile shows the selected 400×300 study rendered with the active dither mode. Select any tile to open it live.</p>
+      </div>
+      <button id="btn-refresh-sheet" type="button">Refresh Contact Sheet</button>
+    </div>
+    <div id="contact-grid" class="contact-grid"></div>
+  </section>
+
+  <details class="tech-details">
+    <summary>Technical &amp; build details</summary>
+    <div class="tech-details-body">
+      <p>
+        This static browser edition compiles the portable C++ engine (<code>VibesApp</code>, <code>VibesEngine</code>, and shared <code>DitherEngine</code>) to WebAssembly so frame logic, controls, parameters, and paginated offline credits match the Waveshare ESP32-S3 RLCD 4.2&quot; firmware target (built; physical hardware testing pending).
+      </p>
+      <p>
+        Other OpenToy boards (such as Feather #5691 and Waveshare 1.47&quot; B) remain on separate firmware and are tracked as proposed/future ports in the porting roadmap.
+      </p>
+      <p>
+        <a href="wasm/RUNTIME-LICENSES.txt">Runtime licensing notices</a> ·
+        <a href="../../../projects/vibes/README.md">OpenToy Vibes guide</a> ·
+        <a href="../../../library/visual-techniques/PORTING-ROADMAP.md">Device porting roadmap</a>
+      </p>
+    </div>
+  </details>
+
+  <footer class="footer">
+    <span>No blanket Vibes license asserted; see per-item credits · OpenToy engine MIT · ST7305 reference Apache-2.0</span>
+    <span><a href="../../../LICENSE">LICENSE</a></span>
+  </footer>
+
+  <dialog id="info-dialog" aria-labelledby="info-dialog-title">
+    <div class="dialog-head">
+      <span id="info-page-badge">PAGE 1 / 1</span>
+      <button id="btn-info-close" type="button">Close / Return ×</button>
+    </div>
+    <div class="dialog-body">
+      <p id="info-family" class="eyebrow"></p>
+      <h2 id="info-dialog-title">Technique Attribution &amp; Sources</h2>
+      <div class="info-paging">
+        <button id="btn-info-prev" type="button">← Prev Page</button>
+        <button id="btn-info-next" type="button">Next Page →</button>
+      </div>
+      <pre id="info-firmware-page" class="firmware-page" aria-label="On-device paginated text view"></pre>
+      <div id="info-rich-details" class="rich-details"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

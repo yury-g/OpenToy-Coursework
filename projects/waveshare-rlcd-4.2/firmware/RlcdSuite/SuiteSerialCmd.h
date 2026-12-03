@@ -26,8 +26,16 @@ enum SerialCmdKind : uint8_t {
   CMD_DITHER_RANDOMIZE = 10,
   CMD_DITHER_AUTOPLAY = 11,
   CMD_DITHER_STATUS = 12,
-  CMD_ERR_OVERFLOW = 13,
-  CMD_ERR_MALFORMED = 14,
+  CMD_VIBES_SCENE = 13,
+  CMD_VIBES_ALGO = 14,
+  CMD_VIBES_PARAM = 15,
+  CMD_VIBES_PLAY = 16,
+  CMD_VIBES_MODE = 17,
+  CMD_VIBES_INFO_PAGE = 18,
+  CMD_VIBES_RETURN = 19,
+  CMD_VIBES_STATUS = 20,
+  CMD_ERR_OVERFLOW = 21,
+  CMD_ERR_MALFORMED = 22,
 };
 
 struct SuiteSerialCommand {
@@ -74,6 +82,20 @@ inline int matchAlgoToken(const char* tok) {
   }
   for (int i = 0; i < int(dither_gallery::AlgorithmId::Count); ++i) {
     if (std::strcmp(tok, dither_gallery::algorithmDescriptors()[i].idStr) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+inline int matchVibesSceneToken(const char* tok) {
+  if (!tok || tok[0] == '\0') return -1;
+  int idx = -1;
+  if (parseStrictInt(tok, idx)) {
+    return (idx >= 0 && idx < int(vibes_app::catalog::kSceneCount)) ? idx : -1;
+  }
+  for (int i = 0; i < int(vibes_app::catalog::kSceneCount); ++i) {
+    if (std::strcmp(tok, vibes_app::catalog::sceneMeta(size_t(i)).id) == 0) {
       return i;
     }
   }
@@ -167,6 +189,11 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
       cmd.appSlot = APP_DITHER;
       return cmd;
     }
+    if (std::strcmp(a, "vibes") == 0 || std::strcmp(a, "vibes-app") == 0) {
+      cmd.kind = CMD_APP;
+      cmd.appSlot = APP_VIBES;
+      return cmd;
+    }
     cmd.kind = CMD_ERR_MALFORMED;
     cmd.errCode = "bad_app";
     return cmd;
@@ -243,6 +270,95 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
     }
     cmd.kind = CMD_ERR_MALFORMED;
     cmd.errCode = "bad_dither_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "vibes") == 0 && nTok >= 2) {
+    const char* sub = toks[1];
+    if (std::strcmp(sub, "scene") == 0 && nTok == 3) {
+      const int idx = matchVibesSceneToken(toks[2]);
+      if (idx < 0) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_scene";
+        return cmd;
+      }
+      cmd.kind = CMD_VIBES_SCENE;
+      cmd.intArg0 = idx;
+      return cmd;
+    }
+    if (std::strcmp(sub, "algo") == 0 && nTok == 3) {
+      const int idx = matchAlgoToken(toks[2]);
+      if (idx < 0) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_algo";
+        return cmd;
+      }
+      cmd.kind = CMD_VIBES_ALGO;
+      cmd.intArg0 = idx;
+      return cmd;
+    }
+    if (std::strcmp(sub, "param") == 0 && nTok == 4) {
+      int pIdx = 0;
+      int pVal = 0;
+      if (!parseStrictInt(toks[2], pIdx) || !parseStrictInt(toks[3], pVal)) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_param";
+        return cmd;
+      }
+      cmd.kind = CMD_VIBES_PARAM;
+      cmd.intArg0 = pIdx;
+      cmd.intArg1 = pVal;
+      return cmd;
+    }
+    if (std::strcmp(sub, "play") == 0 && nTok == 2) {
+      cmd.kind = CMD_VIBES_PLAY;
+      cmd.boolArg = true;
+      return cmd;
+    }
+    if (std::strcmp(sub, "pause") == 0 && nTok == 2) {
+      cmd.kind = CMD_VIBES_PLAY;
+      cmd.boolArg = false;
+      return cmd;
+    }
+    if (nTok == 2 && (std::strcmp(sub, "browse") == 0 || std::strcmp(sub, "live") == 0 ||
+                      std::strcmp(sub, "param") == 0 || std::strcmp(sub, "info") == 0)) {
+      cmd.kind = CMD_VIBES_MODE;
+      cmd.intArg0 = (std::strcmp(sub, "browse") == 0) ? 0
+                    : ((std::strcmp(sub, "live") == 0) ? 1
+                       : ((std::strcmp(sub, "param") == 0) ? 2 : 3));
+      return cmd;
+    }
+    if (std::strcmp(sub, "infopage") == 0 && nTok == 3) {
+      if (std::strcmp(toks[2], "next") == 0) {
+        cmd.kind = CMD_VIBES_INFO_PAGE;
+        cmd.intArg0 = 1;
+        return cmd;
+      }
+      if (std::strcmp(toks[2], "prev") == 0) {
+        cmd.kind = CMD_VIBES_INFO_PAGE;
+        cmd.intArg0 = -1;
+        return cmd;
+      }
+      int pg = 0;
+      if (!parseStrictInt(toks[2], pg) || pg < 0) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_infopage";
+        return cmd;
+      }
+      cmd.kind = CMD_VIBES_INFO_PAGE;
+      cmd.intArg0 = 0;
+      cmd.intArg1 = pg;
+      return cmd;
+    }
+    if (std::strcmp(sub, "return") == 0 && nTok == 2) {
+      cmd.kind = CMD_VIBES_RETURN;
+      return cmd;
+    }
+    if (std::strcmp(sub, "status") == 0 && nTok == 2) {
+      cmd.kind = CMD_VIBES_STATUS;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_vibes_cmd";
     return cmd;
   }
 

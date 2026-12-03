@@ -12,7 +12,11 @@ def main():
     parser.add_argument('--output', required=True, type=Path, help='Empty output directory')
     args = parser.parse_args()
     # Refuse to publish cached browser renderers after their canonical sources change.
-    for provenance in (ROOT / 'devices').glob('*/wasm/provenance.json'):
+    prov_paths = list((ROOT / 'devices').glob('*/wasm/provenance.json'))
+    vibes_prov = ROOT / 'projects/vibes/viewer/wasm/provenance.json'
+    if vibes_prov.is_file():
+        prov_paths.append(vibes_prov)
+    for provenance in prov_paths:
         metadata = json.loads(provenance.read_text())
         if not metadata.get('sourceSha256'):
             raise SystemExit(f'Missing source hashes: {provenance.relative_to(ROOT)}')
@@ -71,6 +75,23 @@ def main():
                     write(p.relative_to(ROOT), dev_html)
                 else:
                     copy(p.relative_to(ROOT), p.relative_to(ROOT))
+    vibes_viewer = ROOT / 'projects/vibes/viewer'
+    if (vibes_viewer / 'index.html').is_file():
+        for p in sorted(vibes_viewer.rglob('*')):
+            if not p.is_file() or p.name.startswith('.') or p.suffix not in runtime_extensions:
+                continue
+            rel_in_vibes = p.relative_to(vibes_viewer)
+            if p.name == 'index.html':
+                vhtml = p.read_text()
+                vhtml = re.sub(
+                    r'href="\.\./\.\./\.\./((?:projects|hardware|docs|library)/[^"]+)"',
+                    lambda m: f'href="{REPO}/blob/main/{m.group(1)}"',
+                    vhtml,
+                )
+                vhtml = vhtml.replace('href="../../../LICENSE"', 'href="../LICENSE.txt"')
+                write(Path('vibes') / rel_in_vibes, vhtml)
+            else:
+                copy(p.relative_to(ROOT), Path('vibes') / rel_in_vibes)
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

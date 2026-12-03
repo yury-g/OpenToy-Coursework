@@ -116,16 +116,19 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.2");
+  assert(std::string(suiteVersion) == "0.2.3");
   assert(std::string(dither_gallery::version) == "0.1.2");
+  assert(std::string(vibes_app::version) == "0.1.0");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
-  assert(kAppCount == 3);
+  assert(kAppCount == 4);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
   assert(std::string(kAppRegistry[0].version) == road_chase::version);
   assert(std::string(kAppRegistry[1].appId) == "animatronic-eyes-1");
   assert(std::string(kAppRegistry[1].version) == rlcd_eyes::version);
   assert(std::string(kAppRegistry[2].appId) == "dither-gallery");
   assert(std::string(kAppRegistry[2].version) == dither_gallery::version);
+  assert(std::string(kAppRegistry[3].appId) == "vibes-app");
+  assert(std::string(kAppRegistry[3].version) == vibes_app::version);
   for (const auto& entry : kAppRegistry) {
     const std::string id(entry.appId);
     assert(id.find("sketch") == std::string::npos);
@@ -747,6 +750,123 @@ void testDitherGallerySuiteIntegration() {
   std::puts("PASS DitherGallery suite integration, Y/chord suppression, Apps transition, KEY fallback & no catchup");
 }
 
+void testVibesSuiteIntegration() {
+  SuiteMockI2c bus;
+  RoadChaseControllers ctrl;
+  SuiteRouter router;
+  uint32_t nowMs = 3000;
+  router.reset(nowMs, 0x561B3501u);
+  stepTick(router, ctrl, bus, nowMs);
+
+  // Navigate Down 3 times -> VIBES (index 3), launch with A.
+  for (int step = 0; step < 3; ++step) {
+    bus.padRawY = 100;
+    for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+    bus.padRawY = 512;
+    nowMs += 30;
+    stepTick(router, ctrl, bus, nowMs);
+  }
+  assert(router.selectedIndex() == 3);
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(router.route() == ROUTE_VIBES);
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Browse);
+
+  // Audio remains muted while running Vibes in RlcdSuite.
+  RoadChaseSynth synth;
+  SuiteAudioGate audioGate;
+  synth.reset(0x9E3779B9u);
+  uint32_t lastSeq = 0;
+  AudioSyncSnapshot audSyn{};
+  int16_t pcm[kAudioBlockFrames * 2]{};
+  router.fillAudioSync(lastSeq, audSyn);
+  audioGate.prepare(synth, router.audioGeneration(), audSyn);
+  assert(audSyn.settings.muted);
+  synth.applySync(audSyn);
+  synth.renderBlock(audSyn, pcm, kAudioBlockFrames);
+  assert(synth.lastPeakAbs() == 0);
+
+  // Browse -> Live (A) -> select Lenticular -> Info (X) -> Page -> Return -> Y Performance HUD toggle.
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Live);
+  assert(router.vibes().app().selectSceneIndex(11));  // Lenticular
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinX));
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Info);
+  assert(router.vibes().app().infoPageCount() >= 3);
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(router.vibes().app().infoPage() == 1);
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinB));
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Live);
+
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinY));
+  assert(!router.overlayVisible());
+  assert(!router.vibes().app().overlayVisible());
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinY));
+  assert(router.overlayVisible());
+
+  // Shared DitherEngine memory verification: one DitherEngine shared cleanly across DITHER & VIBES!
+  SuiteRenderScratch scratch;
+  assert(scratch.ensureVibesInitialized());
+  assert(scratch.vibesEngine.usingExternalGallery());
+  assert(&scratch.vibesEngine.galleryEngine() == &scratch.ditherEngine);
+  DisplayFrame df1{}, df2{};
+  SuiteSnapshot snapV{}, snapD{};
+  router.takeSnapshot(nowMs, snapV);
+  renderSuiteFrame(snapV, df1, scratch);
+  router.completeDisplayFrame(nowMs, 2u, true, snapV);
+  assert(router.completedRoute() == ROUTE_VIBES);
+  assert(router.completedVibesScene() == 11);
+
+  // Switch via Vibes Common Menu Apps -> DITHER -> render -> return to VIBES without corrupting state!
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinSelect), 40);
+  for (int i = 0; i < 16; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.vibes().app().menuOpen());
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512;
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Enter Apps submenu
+  for (int step = 0; step < 2; ++step) {
+    bus.padRawY = 100;
+    for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+    bus.padRawY = 512;
+    nowMs += 30;
+    stepTick(router, ctrl, bus, nowMs);
+  }
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Launch DITHER (slot 2)
+  assert(router.route() == ROUTE_DITHER);
+  assert(router.vibes().isSuspended());
+  assert(router.dither().app().effect() == dither_gallery::EffectId::Plasma);
+  nowMs += 40;
+  router.takeSnapshot(nowMs, snapD);
+  renderSuiteFrame(snapD, df2, scratch);
+  assert(scratch.lastActiveRenderer == 1u);
+  assert(df1.fnv1aHash() != df2.fnv1aHash());
+
+  // Switch back to VIBES via Dither Common Menu (solo SELECT -> Down to Apps -> A -> Down 3 -> A)!
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinSelect), 40);
+  for (int i = 0; i < 16; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.dither().app().menuOpen());
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512;
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Enter Apps submenu
+  for (int step = 0; step < 3; ++step) {
+    bus.padRawY = 100;
+    for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+    bus.padRawY = 512;
+    nowMs += 30;
+    stepTick(router, ctrl, bus, nowMs);
+  }
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Launch VIBES (slot 3)
+  assert(router.route() == ROUTE_VIBES);
+  assert(router.vibes().app().sceneIndex() == 11);
+  nowMs += 40;
+  router.takeSnapshot(nowMs, snapV);
+  renderSuiteFrame(snapV, df1, scratch);
+  assert(scratch.lastActiveRenderer == 2u);
+
+  std::puts("PASS Vibes 4th app integration, shared DitherEngine handoff, audio quiet, & navigation");
+}
+
 void testSerialDeveloperProtocol() {
   SuiteRouter router;
   uint32_t nowMs = 100;
@@ -800,6 +920,21 @@ void testSerialDeveloperProtocol() {
       "dither autoplay 2\n",
       "overlay 2\n",
       "memread 0x1000\n",
+      "app vibes extra\n",
+      "vibes scene -1\n",
+      "vibes scene 12\n",
+      "vibes scene 99999999999999999999\n",
+      "vibes scene unknown\n",
+      "vibes algo -1\n",
+      "vibes algo 9\n",
+      "vibes param -1 1\n",
+      "vibes param 3 10\n",
+      "vibes param 0 9999\n",
+      "vibes param 0 2147483648\n",
+      "vibes param 0 abc\n",
+      "vibes infopage -1\n",
+      "vibes infopage 99\n",
+      "vibes bogus\n",
   };
   for (const char* bad : badCmds) {
     assert(feedLine(bad, reply, sizeof(reply), wantStatus));
@@ -834,13 +969,42 @@ void testSerialDeveloperProtocol() {
   assert(router.route() == ROUTE_EYES1);
   assert(feedLine("menu\n", reply, sizeof(reply), wantStatus));
   assert(router.route() == ROUTE_MENU);
+  assert(feedLine("app vibes\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK app=vibes-app route=VIBES\n");
+  assert(router.route() == ROUTE_VIBES);
+  assert(feedLine("vibes live\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK vibes_mode=live\n");
+  assert(feedLine("vibes scene lenticular\n", reply, sizeof(reply), wantStatus));
+  assert(router.vibes().app().sceneIndex() == 11);
+  assert(feedLine("vibes algo floyd\n", reply, sizeof(reply), wantStatus));
+  assert(router.vibes().app().algorithmIndex() == size_t(dither_gallery::AlgorithmId::Floyd));
+  assert(feedLine("vibes param 0 18\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK vibes_param=0 val=18\n");
+  // Error atomicity: invalid Vibes commands leave scene=11, algo=Floyd, p0=18 untouched!
+  assert(feedLine("vibes param 0 999\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ERR range\n");
+  vibes_app::VibesSnapshot atomCheck{};
+  uint32_t atomVms = 0;
+  router.vibes().takeSnapshot(nowMs, router.overlayVisible(), atomCheck, atomVms);
+  assert(atomCheck.sceneIndex == 11 && atomCheck.algoIndex == size_t(dither_gallery::AlgorithmId::Floyd));
+  assert(atomCheck.params[0] == 18);
+  assert(feedLine("vibes pause\n", reply, sizeof(reply), wantStatus));
+  assert(!router.vibes().app().isPlaying());
+  assert(feedLine("vibes info\n", reply, sizeof(reply), wantStatus));
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Info);
+  assert(feedLine("vibes infopage next\n", reply, sizeof(reply), wantStatus));
+  assert(router.vibes().app().infoPage() == 1);
+  assert(feedLine("vibes status\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply).find("VIBES scene=lenticular algo=floyd mode=info page=2/") == 0);
+  assert(feedLine("vibes return\n", reply, sizeof(reply), wantStatus));
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Live);
   assert(feedLine("app dither\n", reply, sizeof(reply), wantStatus));
   assert(feedLine("dither play\n", reply, sizeof(reply), wantStatus));
   assert(router.route() == ROUTE_DITHER && router.dither().app().isPlaying());
 
   // Verify completed-frame snapshot distinguishes command ACK from actual completed display render.
   SuiteRenderScratch scratch;
-  assert(scratch.ensureDitherInitialized());
+  assert(scratch.ensureVibesInitialized());
   DisplayFrame df;
   assert(feedLine("dither effect ocean\n", reply, sizeof(reply), wantStatus));
   assert(feedLine("dither algo bayer2\n", reply, sizeof(reply), wantStatus));
@@ -906,9 +1070,10 @@ void testSerialDeveloperProtocol() {
       4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
       0x12345678UL));
   assert(tel.append(
-      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d v_scene=%s v_alg=%s v_mode=%s v_ok=%d free_psram=%lu\n",
       "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
-      4294967295UL, 4294967295UL, 1, 1, 255, 100, 50, 1, 4294967295UL));
+      4294967295UL, 4294967295UL, 1, 1, 255, 100, 50, 1, "wave-interference", "stochastic",
+      "browse", 1, 4294967295UL));
   assert(tel.append(
       "CONTROLS stick_on=%d pad_on=%d stick_raw=%u,%u stick_n=%.2f,%.2f pad_raw=%u,%u pad_n=%.2f,%.2f stick_err=%lu pad_err=%lu key=%d boot=res\n",
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
@@ -939,6 +1104,7 @@ int main() {
   testRoadChaseSuspendResumeAndAudioIsolation();
   testEyes1BehaviorRendererAndPacking();
   testDitherGallerySuiteIntegration();
+  testVibesSuiteIntegration();
   testSerialDeveloperProtocol();
   std::puts("PASS all RlcdSuite checks");
   return 0;

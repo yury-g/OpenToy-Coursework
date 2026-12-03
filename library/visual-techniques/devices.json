@@ -1,0 +1,207 @@
+{
+  "schema": "opentoy.visual-techniques.devices/v1",
+  "updated": "2026-12-03",
+  "promotion_stages": [
+    "proposed",
+    "host_tested",
+    "target_built",
+    "physically_observed"
+  ],
+  "devices": [
+    {
+      "id": "waveshare-rlcd-4.2",
+      "name": "Waveshare ESP32-S3-RLCD-4.2",
+      "guide": "projects/waveshare-rlcd-4.2/README.md",
+      "hardware_ref": "hardware/waveshare-rlcd/README.md",
+      "display": {
+        "width": 400,
+        "height": 300,
+        "pixel_format": "1-bit-monochrome",
+        "driver": "ST7305_U8g2 (U8G2_R1)",
+        "backlight": false,
+        "dimensions_verified": true
+      },
+      "inputs": [
+        "Exposed KEY button (GPIO 18)",
+        "Adafruit Mini I2C Gamepad #5743 (I2C 0x50)",
+        "SparkFun Qwiic Joystick (I2C 0x20)"
+      ],
+      "excluded_controls": ["BOOT (GPIO 0)", "RESET", "PWR"],
+      "battery": "BAT -- (unqualified voltage node)",
+      "vibes_app_status": "target_built",
+      "vibes_build_tool": "projects/vibes/tools/build_rlcd.py",
+      "notes": "Initial RLCD 400x300 adapter built over DitherEngine + VibesApp; hardware install and optical checks pending sole RLCD operator."
+    },
+    {
+      "id": "feather",
+      "name": "Adafruit Reverse TFT Feather ESP32-S3 (#5691)",
+      "guide": "projects/feather/README.md",
+      "hardware_ref": "hardware/feather/README.md",
+      "display": {
+        "width": 240,
+        "height": 135,
+        "pixel_format": "RGB565 color ST7789",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": [
+        "D1 / D2 exposed user buttons",
+        "Optional QT I2C Gamepad #5743 (0x50)"
+      ],
+      "excluded_controls": ["D0 / BOOT", "RESET"],
+      "battery": "MAX17048 gauge when fitted/working (BAT XX% / BAT --)",
+      "vibes_app_status": "proposed",
+      "notes": "Secondary target; see library/visual-techniques/PORTING-ROADMAP.md for D1/D2 button mapping and 240x135 paginated info layout."
+    },
+    {
+      "id": "nesso-n1",
+      "name": "Arduino Nesso N1 (TPX00227 / M5Stack DK001)",
+      "guide": "projects/nesso/README.md",
+      "hardware_ref": "hardware/nesso-n1/README.md",
+      "display": {
+        "width": 135,
+        "height": 240,
+        "pixel_format": "RGB565 color touch (FT6336U)",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Capacitive touchscreen (FT6336U)", "BMI270 IMU"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "Local AW32001/BQ27220 reading in maintained ports (BAT -- if unqualified)",
+      "vibes_app_status": "proposed",
+      "notes": "Requires touch browse/parameter controls and paginated portrait info card within 135px width."
+    },
+    {
+      "id": "waveshare-1.47b",
+      "name": "Waveshare ESP32-S3-LCD-1.47B",
+      "guide": "projects/waveshare-1.47b/README.md",
+      "hardware_ref": "hardware/waveshare-1.47b/README.md",
+      "display": {
+        "width": 320,
+        "height": 172,
+        "native_portrait_width": 172,
+        "native_portrait_height": 320,
+        "pixel_format": "RGB565 color ST7789",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": [
+        "BOOT (GPIO 0, owner-specific single-board exception)",
+        "Onboard QMI8658 IMU"
+      ],
+      "excluded_controls": ["RESET"],
+      "battery": "BAT -- (ADC GPIO 1 unqualified)",
+      "vibes_app_status": "proposed",
+      "notes": "Single-button tap/hold navigation can browse techniques and page info, with limited direct parameter editing."
+    },
+    {
+      "id": "waveshare-1.69",
+      "name": "Waveshare ESP32-S3-Touch-LCD-1.69",
+      "guide": "projects/waveshare-1.69/README.md",
+      "hardware_ref": "hardware/waveshare-1.69/README.md",
+      "display": {
+        "width": 240,
+        "height": 280,
+        "pixel_format": "RGB565 color ST7789V2 + capacitive touch",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Capacitive touchscreen", "QMI8658 IMU"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "BAT -- (ADC unqualified)",
+      "vibes_app_status": "proposed",
+      "notes": "240x280 touch target allows direct parameter sliders and swiped info pages."
+    },
+    {
+      "id": "waveshare-1.85c",
+      "name": "Waveshare ESP32-S3-Touch-LCD-1.85C-BOX-EN V2",
+      "guide": "projects/waveshare-1.85c/README.md",
+      "hardware_ref": "hardware/waveshare-round/README.md",
+      "display": {
+        "width": 360,
+        "height": 360,
+        "shape": "round",
+        "pixel_format": "RGB565 round capacitive touch (CST816S)",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Round capacitive touchscreen (CST816S)"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "Measured volts or BAT --",
+      "vibes_app_status": "proposed",
+      "notes": "Requires circular safe-arc inset for header and paginated credits inside inscribed 254x254 square."
+    },
+    {
+      "id": "xiao-qwiic-oled",
+      "name": "Seeed XIAO ESP32-S3 + Qwiic SH1106 OLED",
+      "guide": "projects/xiao-qwiic-oled/README.md",
+      "hardware_ref": "hardware/xiao/README.md",
+      "display": {
+        "width": 128,
+        "height": 64,
+        "pixel_format": "1-bit-monochrome I2C OLED (1-3x via TCA9548A)",
+        "backlight": false,
+        "dimensions_verified": true
+      },
+      "inputs": ["Adafruit Mini I2C Gamepad #5743 (0x50 on mux ch3)", "Optional LSM6DS3TR-C IMU"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "BAT -- (USB power, no gauge)",
+      "vibes_app_status": "proposed",
+      "notes": "128x64 parity mode fits ~80 KB SRAM; requires compact 4-line paginated credit viewer so names and source IDs are never truncated."
+    },
+    {
+      "id": "tab5",
+      "name": "M5Stack Tab5 (C145 / K145)",
+      "guide": "projects/tab5/README.md",
+      "hardware_ref": "hardware/tab5/README.md",
+      "display": {
+        "width": 720,
+        "height": 1280,
+        "pixel_format": "RGB565/color ST7123 MIPI-DSI + 0x55 touch",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Capacitive touchscreen (0x55)", "BMI270 IMU"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "INA226 (BAT -- on USB, BAT X.XXV on 2S)",
+      "vibes_app_status": "proposed",
+      "notes": "Parked at 0.2.0 display checkpoint; large 720x1280 canvas requires pixel-budget benchmarking before port."
+    },
+    {
+      "id": "uno-q",
+      "name": "Arduino UNO Q (ABX00162) + 2.8-inch TFT shield",
+      "guide": "projects/uno-q/README.md",
+      "hardware_ref": "hardware/uno-q/README.md",
+      "display": {
+        "width": 320,
+        "height": 240,
+        "pixel_format": "Write-only ILI9341-compatible parallel TFT",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Unqualified shield touch/buttons; serial test only"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "BAT -- (no qualified battery sensor)",
+      "vibes_app_status": "unsupported",
+      "notes": "Blocked on qualified user input (write-only TFT shield lacks verified buttons/touch for technique browsing)."
+    },
+    {
+      "id": "crowpanel",
+      "name": "Elecrow CrowPanel P4 9-inch V1.0",
+      "guide": "projects/crowpanel/README.md",
+      "hardware_ref": "hardware/crowpanel/README.md",
+      "display": {
+        "width": 1024,
+        "height": 600,
+        "pixel_format": "RGB565/color IPS capacitive touch",
+        "backlight": true,
+        "dimensions_verified": true
+      },
+      "inputs": ["Capacitive touchscreen"],
+      "excluded_controls": ["BOOT", "RESET"],
+      "battery": "BAT -- (unverified charging/percentage)",
+      "vibes_app_status": "proposed",
+      "notes": "1024x600 panel requires region-scaled evaluation or 2x/native shader path to stay within frame budget."
+    }
+  ]
+}

@@ -12,12 +12,12 @@
   "suite": {
     "app_id": "rlcd-suite",
     "display_name_short": "RLCD SUITE",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "created": "2026-12-03",
     "battery_text": "BAT --",
-    "status": "installed_usb_verified_optical_pending",
-    "installed": true,
-    "live_verified": true,
+    "status": "four_app_host_verified_target_compiled_install_pending",
+    "installed": false,
+    "live_verified": false,
     "host_verified": true,
     "target_compiled": true,
     "unavailable_entries_excluded": [
@@ -34,7 +34,7 @@
         "width": 400,
         "height": 300,
         "provenance": "HOST_SIMULATED",
-        "note": "Native C++ SuiteRouter + TinyFont3x5 1-bit host render (3-app picker), not a device photo."
+        "note": "Native C++ four-app suite picker; host simulation, not a device photo."
       },
       {
         "kind": "png",
@@ -62,8 +62,9 @@
       }
     ],
     "optical_verified": false,
-    "installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
-    "verification_record": "projects/dither-gallery/VERIFICATION.md"
+    "verification_record": "projects/dither-gallery/VERIFICATION.md",
+    "last_verified_installed_version": "0.2.2",
+    "last_verified_installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38"
   },
   "apps": [
     {
@@ -187,7 +188,7 @@
         "last_verified_installed_source": null,
         "note": "Standalone v0.1.2 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "installed_in_rlcd_suite_0_2_2_usb_verified_optical_pending",
+      "suite_status": "installed_in_0_2_2_usb_verified; hosted_in_0_2_3_candidate",
       "previews": [
         {
           "kind": "png",
@@ -199,6 +200,53 @@
         {
           "kind": "gif",
           "path": "projects/dither-gallery/docs/images/dither-gallery-demo.gif",
+          "width": 400,
+          "height": 300,
+          "provenance": "HOST_SIMULATED"
+        }
+      ]
+    },
+    {
+      "app_id": "vibes-app",
+      "display_name": "The Vibes Are People",
+      "display_name_short": "VIBES",
+      "firmware_version": "0.1.0",
+      "version_created": "2026-12-03",
+      "target_canvas": "400x300-monochrome",
+      "controllers": [
+        "Adafruit Mini I2C Gamepad #5743 (I2C 0x50)",
+        "SparkFun Qwiic Joystick (I2C 0x20)",
+        "Exposed KEY (GPIO 18)"
+      ],
+      "audio": {
+        "required": false,
+        "supported": false,
+        "hardware": "none (PA off / muted in RlcdSuite)",
+        "microphone_used": false,
+        "notes": "Quiet in both standalone VibesRlcd and RlcdSuite Vibes route."
+      },
+      "license": "No blanket Vibes license; per-technique/kernel credits & URLs bundled offline; OpenToy engine MIT; ST7305 reference Apache-2.0",
+      "provenance": "12 moving visual technique studies (8 Dither Gallery effects + Moire, Wave Interference, Lissajous, Lenticular) x 9 1-bit kernels mapped to https://thevibesarepeople.com/notes/ingredients/techniques.html.",
+      "guide": "projects/vibes/README.md",
+      "source_dir": "projects/vibes/firmware/VibesRlcd",
+      "build_tool": "projects/vibes/tools/build_rlcd.py",
+      "standalone_status": {
+        "last_verified_installed_version": null,
+        "last_verified_installed_source": null,
+        "note": "Standalone v0.1.0 host-verified and target-compiled; installation and physical verification pending."
+      },
+      "suite_status": "hosted_in_rlcd_suite_0_2_3_not_installed",
+      "previews": [
+        {
+          "kind": "png",
+          "path": "projects/vibes/docs/images/vibes-hero.png",
+          "width": 400,
+          "height": 300,
+          "provenance": "HOST_SIMULATED"
+        },
+        {
+          "kind": "gif",
+          "path": "projects/vibes/docs/images/vibes-demo.gif",
           "width": 400,
           "height": 300,
           "provenance": "HOST_SIMULATED"

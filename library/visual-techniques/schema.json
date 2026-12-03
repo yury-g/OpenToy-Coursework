@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yury-g/OpenToy-Coursework/blob/main/library/visual-techniques/schema.json",
+  "title": "OpenToy Visual Techniques Catalog v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "updated",
+    "source_inventory",
+    "techniques"
+  ],
+  "properties": {
+    "schema": {
+      "const": "opentoy.visual-techniques/v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "source_inventory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "author", "url", "license_scope"],
+        "properties": {
+          "id": { "type": "string", "minLength": 2 },
+          "title": { "type": "string", "minLength": 2 },
+          "author": { "type": "string", "minLength": 2 },
+          "revision_or_date": { "type": "string" },
+          "local_path": { "type": "string" },
+          "sha256": { "type": "string" },
+          "url": { "type": "string", "pattern": "^https?://" },
+          "license_scope": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "techniques": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "kind",
+          "family",
+          "mechanism",
+          "teaching_approximation",
+          "parameters",
+          "vibes_deep_link",
+          "runnable_example_paths",
+          "visual_example_paths",
+          "provenance_roles",
+          "primary_sources",
+          "exercises",
+          "observable_outcomes",
+          "browser_status",
+          "device_status"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 2 },
+          "short_name": { "type": "string", "minLength": 2, "maxLength": 14 },
+          "kind": { "enum": ["scene", "kernel"] },
+          "family": { "type": "string", "minLength": 2 },
+          "mechanism": { "type": "string", "minLength": 10 },
+          "teaching_approximation": { "type": "string", "minLength": 10 },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "type", "min", "max", "default"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "label": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "type": { "enum": ["int"] },
+                "min": { "type": "integer" },
+                "max": { "type": "integer" },
+                "default": { "type": "integer" }
+              }
+            }
+          },
+          "vibes_deep_link": { "type": "string", "pattern": "^https://thevibesarepeople\\.com/" },
+          "runnable_example_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 3 }
+          },
+          "visual_example_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 3 }
+          },
+          "provenance_roles": {
+            "type": "object",
+            "required": [
+              "historical_contribution",
+              "algorithm_reference",
+              "implementation_author_license"
+            ],
+            "properties": {
+              "historical_contribution": { "type": "string", "minLength": 5 },
+              "algorithm_reference": { "type": "string", "minLength": 5 },
+              "implementation_author_license": { "type": "string", "minLength": 5 }
+            }
+          },
+          "primary_sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["short_id", "title", "url", "role"],
+              "properties": {
+                "short_id": { "type": "string", "minLength": 2, "maxLength": 18 },
+                "title": { "type": "string", "minLength": 2 },
+                "url": { "type": "string", "pattern": "^https?://" },
+                "role": { "type": "string", "minLength": 2 }
+              }
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 10 }
+          },
+          "observable_outcomes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 10 }
+          },
+          "browser_status": {
+            "type": "string",
+            "enum": ["wasm_exact_core", "wasm_conceptual_model"]
+          },
+          "device_status": {
+            "type": "object",
+            "required": ["waveshare-rlcd-4.2", "feather"],
+            "additionalProperties": {
+              "enum": ["proposed", "host_tested", "target_built", "physically_observed", "unsupported"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

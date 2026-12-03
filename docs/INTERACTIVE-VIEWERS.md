@@ -9,6 +9,7 @@ The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the 
 | Animatronic Eyes 2 | [Doodle face controls](https://yury-g.github.io/OpenToy-Coursework/face-v2/) |
 | Nearby Buddy | [Enclosure viewer](https://yury-g.github.io/OpenToy-Coursework/nearby-buddy/) |
 | Waveshare ESP32-S3-LCD-1.47B | [3D board & 6-app viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) ([source guide](../devices/README.md)) |
+| The Vibes Are People | [Live technique library & 400×300 WASM app](https://yury-g.github.io/OpenToy-Coursework/vibes/) ([app guide](../projects/vibes/README.md) · [catalog](../library/visual-techniques/README.md)) |
 
 These are browser simulations and CAD views. Physical test results remain in each project guide. The original HTML files still work offline.
 
