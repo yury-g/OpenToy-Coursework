@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Metadata.h"
+#include "../audio/RoadChaseAudio.h"
 #include <cstdint>
 
 namespace road_chase {
@@ -24,11 +25,14 @@ enum EType : uint8_t {
 
 enum Special : uint8_t { SP_NONE = 0, SP_OIL, SP_SMOKE, SP_MISSILE };
 
+enum PlayMode : uint8_t { MODE_CREATIVE = 0, MODE_AUTO = 1, MODE_NORMAL = 2 };
+
 enum GState : uint8_t { ST_TITLE = 0, ST_HELP, ST_PLAY, ST_PAUSE, ST_OVER };
 
 struct InState {
   float sx = 0.0f;
   float sy = 0.0f;
+  float rawSy = 0.0f;  // Pure stick vertical axis without B-button override (for Pause volume).
   bool fire = false;
   bool brake = false;
   bool fireEdge = false;
@@ -60,6 +64,7 @@ struct Player {
   float invuln = 0.0f;
   float dead = 0.0f;
   float fireCd = 0.0f;
+  float specialCd = 0.0f;
   float hitCd = 0.0f;
   Special sp = SP_SMOKE;
   int ammo = 3;
@@ -89,22 +94,35 @@ struct TelemetrySnapshot {
 struct RoadChaseSnapshot {
   static constexpr int kMaxEnt = 40;
   GState state = ST_TITLE;
+  PlayMode mode = MODE_CREATIVE;
   Player pl{};
   Ent ents[kMaxEnt]{};
   float camA = 0.0f;
+  double baseWorldA = 0.0;
+  double baseTimeSec = 0.0;
   float fuel = 100.0f;
   float banner = 0.0f;
   float noScoreT = 0.0f;
+  float idleSec = 0.0f;
   float tGame = 0.0f;
   uint32_t score = 0;
   uint32_t hiScore = 0;
   uint32_t distanceMeters = 0;
+  uint32_t creativeBestScore = 0;
+  uint32_t creativeBestDistM = 0;
+  uint32_t autoBestScore = 0;
+  uint32_t autoBestDistM = 0;
   int lives = 3;
   int sceneIdx = 0;
   int difficultyTier = 1;
   bool newHi = false;
   bool overlayVisible = true;
   char bannerText[32]{};
+  AudioSettings audio{};
+  AudioStats audioStats{};
+  bool musicShouldPlay = true;
+  bool engineShouldPlay = false;
+  float engineSpeedNorm = 0.0f;
 
   bool stickOnline = false;
   bool stickButtonDown = false;
@@ -125,6 +143,15 @@ struct RoadChaseSnapshot {
 inline const char* specialName(Special sp) {
   static const char* const kNames[] = {"MG", "OIL", "SMOKE", "MISSILE"};
   return (uint8_t(sp) < 4u) ? kNames[uint8_t(sp)] : "MG";
+}
+
+inline const char* playModeName(PlayMode m) {
+  switch (m) {
+    case MODE_CREATIVE: return "CREATIVE";
+    case MODE_AUTO: return "AUTO";
+    case MODE_NORMAL: return "NORMAL";
+  }
+  return "CREATIVE";
 }
 
 inline const char* stateName(GState st) {

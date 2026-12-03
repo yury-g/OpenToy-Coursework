@@ -9,6 +9,8 @@
 #include "Metadata.h"
 #include "ST7305_U8g2.h"
 #include "Telemetry.h"
+#include "audio/RcldEs8311Audio.h"
+#include "audio/RoadChaseAudio.h"
 #include "controls/RoadChaseControllers.h"
 #include "core/RoadChaseScheduler.h"
 #include "panel/PanelPacking.h"
@@ -66,6 +68,12 @@ U8G2* u8g2 = nullptr;
 WireI2cBus i2cBus;
 RoadChaseControllers controllers;
 RoadChaseScheduler scheduler;
+RcldEs8311Port audioPort;
+AudioSessionManager audioSession;
+RoadChaseSynth synth;
+AudioStats audioStats{};
+int16_t audioPcm[kAudioBlockFrames * 2]{};
+TaskHandle_t audioTaskHandle = nullptr;
 SemaphoreHandle_t stateMutex = nullptr;
 
 // Display-task-owned buffers (never touched by inputTask or loop).
@@ -84,10 +92,13 @@ bool tasksReady = false;
 void reportStatus(uint32_t nowMs) {
   if (telemetry.pending()) return;
   GState st = ST_TITLE;
-  uint32_t sc = 0, distM = 0;
-  int lv = 3, hp = 3, ammo = 0, tier = 1;
+  PlayMode md = MODE_CREATIVE;
+  uint32_t sc = 0, distM = 0, cBest = 0, cDist = 0, aBest = 0, aDist = 0;
+  int lv = 3, hp = 3, ammo = 0, tier = 1, idleS = 0;
   Special sp = SP_NONE;
   bool overlay = true;
+  AudioSettings audCfg{};
+  AudioStats audStat{};
   TelemetrySnapshot tSnap{};
   ControllerDiagnostics dSnap{};
   uint32_t hashSnap = 0;
@@ -98,14 +109,22 @@ void reportStatus(uint32_t nowMs) {
     return;
   }
   st = scheduler.game.state;
+  md = scheduler.game.mode;
   sc = scheduler.game.score;
   distM = scheduler.game.distanceMeters();
+  cBest = scheduler.game.creativeBestScore;
+  cDist = scheduler.game.creativeBestDistM;
+  aBest = scheduler.game.autoBestScore;
+  aDist = scheduler.game.autoBestDistM;
+  idleS = int(scheduler.game.idleSec);
   lv = scheduler.game.lives;
   hp = int(scheduler.game.pl.hull);
   sp = scheduler.game.pl.sp;
   ammo = scheduler.game.pl.ammo;
   tier = scheduler.game.difficultyTier();
   overlay = scheduler.game.overlayVisible;
+  audCfg = scheduler.game.audio;
+  audStat = scheduler.audioStats();
   tSnap = scheduler.telemetry();
   dSnap = sharedDiag;
   hashSnap = sharedFrameHash;
@@ -129,9 +148,11 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(tSnap.skipped),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "GAME state=%s score=%lu dist_m=%lu lives=%d hull=%d special=%s ammo=%d tier=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu\n",
-      stateName(st), static_cast<unsigned long>(sc), static_cast<unsigned long>(distM),
-      lv, hp, specialName(sp), ammo, tier,
+      "GAME state=%s mode=%s score=%lu dist_m=%lu cbest=%lu cdist_m=%lu abest=%lu adist_m=%lu idle_s=%d lives=%d hull=%d special=%s ammo=%d tier=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu\n",
+      stateName(st), playModeName(md), static_cast<unsigned long>(sc), static_cast<unsigned long>(distM),
+      static_cast<unsigned long>(cBest), static_cast<unsigned long>(cDist),
+      static_cast<unsigned long>(aBest), static_cast<unsigned long>(aDist),
+      idleS, lv, hp, specialName(sp), ammo, tier,
       static_cast<unsigned long>(tSnap.inputMaxGapMs),
       static_cast<unsigned long>(tSnap.lastOldestLatencyMs),
       static_cast<unsigned long>(tSnap.lastLatestLatencyMs),
@@ -144,6 +165,14 @@ void reportStatus(uint32_t nowMs) {
       dSnap.padOnline ? 1 : 0, unsigned(dSnap.padProduct),
       unsigned(dSnap.padRawX), unsigned(dSnap.padRawY),
       static_cast<unsigned long>(dSnap.padErrors));
+  telemetry.append(
+      "AUDIO ready=%d pa=%d sr=%d vol=%u mute=%d music=%d blocks=%lu short=%lu gap_max_us=%lu ev=%lu\n",
+      audStat.ready ? 1 : 0, audStat.paEnabled ? 1 : 0, kAudioSampleRate,
+      unsigned(audCfg.volume), audCfg.isEffectivelyMuted() ? 1 : 0, audCfg.musicEnabled ? 1 : 0,
+      static_cast<unsigned long>(audStat.blocks),
+      static_cast<unsigned long>(audStat.shortWrites),
+      static_cast<unsigned long>(audStat.maxGapUs),
+      static_cast<unsigned long>(audStat.eventsPlayed));
 }
 
 void handleSerial(uint32_t nowMs) {
@@ -245,9 +274,39 @@ void displayTask(void*) {
       waitMs = (rem > 1) ? uint32_t(std::min<int32_t>(rem, int32_t(kDisplayPeriodMs))) : 1u;
       xSemaphoreGive(stateMutex);
     }
-    lastWake = xTaskGetTickCount();
-    const TickType_t waitTicks = std::max<TickType_t>(1, pdMS_TO_TICKS(waitMs));
-    vTaskDelayUntil(&lastWake, waitTicks);
+  lastWake = xTaskGetTickCount();
+  const TickType_t waitTicks = std::max<TickType_t>(1, pdMS_TO_TICKS(waitMs));
+  vTaskDelayUntil(&lastWake, waitTicks);
+  }
+}
+
+void audioTask(void*) {
+  // Wait until setup() finishes enabling PA and publishing initial ready state.
+  ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+
+  uint32_t lastSeq = 0;
+  for (;;) {
+    AudioSyncSnapshot sync{};
+    if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
+      scheduler.fillAudioSync(lastSeq, sync);
+      xSemaphoreGive(stateMutex);
+    }
+
+    const bool keepRunning = audioSession.runOneBlock(
+        audioPort, synth, sync, audioPcm, size_t(kAudioBlockFrames), audioStats);
+
+    if (xSemaphoreTake(stateMutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+      scheduler.setAudioStats(audioStats);
+      xSemaphoreGive(stateMutex);
+    }
+
+    if (!keepRunning) {
+      telemetry.append("AUDIO shutdown short=%lu\n",
+                       static_cast<unsigned long>(audioStats.shortWrites));
+      audioTaskHandle = nullptr;
+      vTaskDelete(nullptr);
+      return;
+    }
   }
 }
 
@@ -258,7 +317,7 @@ void setup() {
   Serial.setTxTimeoutMs(0);
   Serial.begin(115200);
 
-  // Keep onboard speaker amplifier disabled (no audio in RoadChase).
+  // Keep speaker amplifier LOW until ES8311 DAC + output-only I2S succeed.
   pinMode(kSpeakerPaPin, OUTPUT);
   digitalWrite(kSpeakerPaPin, LOW);
 
@@ -273,21 +332,43 @@ void setup() {
   }
 
   i2cBus.begin();
+  synth.reset(0x9E3779B9u);
+  const bool audioPrimed = audioSession.initAndPrime(i2cBus, audioPort, audioStats);
+
   const uint32_t seed = esp_random() ^ 0x1234567u;
   scheduler.reset(millis(), seed ? seed : 0x1234567u);
+  scheduler.setAudioStats(audioStats);
+
   stateMutex = xSemaphoreCreateMutex();
   bool inputTaskOk = false;
   bool displayTaskOk = false;
+  bool audioTaskOk = true;
   if (stateMutex) {
     inputTaskOk = xTaskCreatePinnedToCore(
                       inputTask, "road_in", 4096, nullptr, 3, nullptr, 0) == pdPASS;
     displayTaskOk = xTaskCreatePinnedToCore(
                         displayTask, "road_disp", 8192, nullptr, 2, nullptr, 1) == pdPASS;
+    if (audioPrimed) {
+      audioTaskOk = xTaskCreatePinnedToCore(
+                        audioTask, "road_aud", 4096, nullptr, 2, &audioTaskHandle, 0) == pdPASS;
+      if (audioTaskOk && audioTaskHandle) {
+        audioSession.activateOutput(audioPort, audioStats);
+        scheduler.setAudioStats(audioStats);
+        xTaskNotifyGive(audioTaskHandle);
+      } else {
+        audioSession.shutdownOutput(audioPort, audioStats);
+        scheduler.setAudioStats(audioStats);
+      }
+    }
+  } else if (audioPrimed) {
+    audioSession.shutdownOutput(audioPort, audioStats);
+    scheduler.setAudioStats(audioStats);
   }
   tasksReady = (stateMutex != nullptr) && inputTaskOk && displayTaskOk;
-  if (!tasksReady) {
-    telemetry.append("ERROR roadchase_init mutex=%d in_task=%d disp_task=%d\n",
-                     stateMutex ? 1 : 0, inputTaskOk ? 1 : 0, displayTaskOk ? 1 : 0);
+  if (!tasksReady || (audioPrimed && !audioTaskOk)) {
+    telemetry.append("ERROR roadchase_init mutex=%d in_task=%d disp_task=%d aud_prime=%d aud_task=%d\n",
+                     stateMutex ? 1 : 0, inputTaskOk ? 1 : 0, displayTaskOk ? 1 : 0,
+                     audioPrimed ? 1 : 0, audioTaskOk ? 1 : 0);
   }
 }
 

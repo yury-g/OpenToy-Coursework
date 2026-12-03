@@ -95,22 +95,38 @@ class RoadChaseScheduler {
 
   void takeSnapshot(uint32_t snapNowMs, RoadChaseSnapshot& out) {
     out.state = game.state;
+    out.mode = game.mode;
     out.pl = game.pl;
     std::memcpy(out.ents, game.ents, sizeof(out.ents));
     out.camA = game.camA;
+    out.baseWorldA = game.baseWorldA;
+    out.baseTimeSec = game.baseTimeSec;
     out.fuel = game.fuel;
     out.banner = game.banner;
     out.noScoreT = game.noScoreT;
+    out.idleSec = game.idleSec;
     out.tGame = game.tGame;
     out.score = game.score;
     out.hiScore = game.hiScore;
     out.distanceMeters = game.distanceMeters();
+    out.creativeBestScore = game.creativeBestScore;
+    out.creativeBestDistM = game.creativeBestDistM;
+    out.autoBestScore = game.autoBestScore;
+    out.autoBestDistM = game.autoBestDistM;
     out.lives = game.lives;
     out.sceneIdx = game.sceneIdx;
     out.difficultyTier = game.difficultyTier();
     out.newHi = game.newHi;
     out.overlayVisible = game.overlayVisible;
     std::memcpy(out.bannerText, game.bannerText, sizeof(out.bannerText));
+    out.audio = game.audio;
+    out.audioStats = audioStats_;
+    out.musicShouldPlay = game.musicShouldPlayNow();
+    out.engineShouldPlay = (game.state == ST_PLAY) && (game.pl.dead <= 0.0f);
+    out.engineSpeedNorm =
+        RoadChaseGame::clampf((game.pl.speed - RoadChaseGame::kMinSpeed) /
+                                  (RoadChaseGame::kMaxSpeed - RoadChaseGame::kMinSpeed),
+                              0.0f, 1.0f);
 
     out.stickOnline = stickOnline_;
     out.stickButtonDown = stickButtonDown_;
@@ -207,9 +223,16 @@ class RoadChaseScheduler {
     }
   }
 
+  void fillAudioSync(uint32_t& lastSeq, AudioSyncSnapshot& out) const {
+    game.fillAudioSync(lastSeq, out);
+  }
+
+  void setAudioStats(const AudioStats& s) { audioStats_ = s; }
+  const AudioStats& audioStats() const { return audioStats_; }
   const TelemetrySnapshot& telemetry() const { return telemetry_; }
 
  private:
+  AudioStats audioStats_{};
   uint32_t lastInputPollMs_ = 0;
   bool hasInputPoll_ = false;
   uint32_t nextDisplayDeadlineMs_ = 0;

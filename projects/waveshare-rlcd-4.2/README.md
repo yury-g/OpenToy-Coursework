@@ -4,7 +4,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **Historical Eyes 1 v0.2.0**, created 2026-11-17, adds native contours and the requested black background; the installed revision and live results are in the verification record. Owner confirms the v0.2.0 label and cleaner appearance. Live checks pass; physical KEY/menu confirmation is tracked separately. See [verification](VERIFICATION.md) for the actual installed/tested boundary and the [per-app compatibility matrix](COMPATIBILITY.md). This does not include a universal app launcher.
 
-**[RoadChase v0.1.0](firmware/RoadChase/README.md)**, created 2026-12-02, adds a built and host-verified `400 × 300` 1-bit top-down road action game adapted from MIT [`AGENT RUN`](https://github.com/williammorgansgrokbot/agent-run) (`13a8ee1011f7`) for the dual-I2C RLCD controller pair (`0x20` SparkFun Qwiic Joystick + `0x50` Adafruit Seesaw Gamepad `#5743`). Installed from source `16c9a0a` at the owner’s request on December 2. App readback and live display/controller checks pass; prior SketchToy and music sources/recovery copies are preserved. Physical gameplay acceptance remains pending.
+**[RoadChase v0.1.0](firmware/RoadChase/README.md)**, created 2026-12-02, was installed from source `16c9a0a` on December 2 (`400 × 300` 1-bit top-down road action game adapted from MIT [`AGENT RUN`](https://github.com/williammorgansgrokbot/agent-run) (`13a8ee1011f7`) for the dual-I2C RLCD pair `0x20` + `0x50`; SketchToy `0.1.2` and music sources/backups preserved). **Candidate `RoadChase v0.2.0` (`2026-12-03`)** adds default invincible Creative play (`SELECT` gadget cycling, unlimited weapons/fuel) and `30 s` idle `MODE_AUTO` autonomous driver; host/sanitizer/preview tests and target build pass, pending physical installation and gameplay acceptance.
 
 ## Hardware and presentation
 
@@ -51,14 +51,14 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 
 [Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md)
 
-## RoadChase (`v0.1.0` — built & host-verified; not installed)
+## RoadChase (`v0.2.0` candidate — built & host-verified; installed firmware remains `v0.1.0` at `16c9a0a`)
 
 ![RoadChase 1-bit top-down preview](docs/images/roadchase-preview.png)
 
 *Native C++ core and 1-bit renderer preview (`400 × 300`, host/synthetic timing), not camera footage from the physical RLCD.*
 
 - **Source & license provenance:** [`firmware/RoadChase/`](firmware/RoadChase/README.md) · [Upstream survey & porting plan](docs/ROADCHASE-RESEARCH-AND-PLAN.md) · [RoadChase third-party licenses](firmware/RoadChase/THIRD-PARTY.md) (`AGENT RUN` MIT `Copyright (c) 2026 William Morgan` + Waveshare `ST7305_U8g2` Apache-2.0).
-- **Controls & display:** `U8G2_R1` (`15,200` bytes, `304`-byte stride; speaker PA `GPIO 46` `LOW`); `100 kHz` I2C (`GPIO 13`/`14`, `4 ms` timeout) polling `0x20` SparkFun Joystick (`vx = -axis(rawY)`, `vy = +axis(rawX)`, active-low `reg 7` click) and `0x50` Adafruit Gamepad `#5743` (`ADC 14`/`15`, `vx = -axis(raw14)`, `vy = +axis(raw15)`, `A` fire, `B` brake, `X` smoke/gadget, `START` play/pause, `SELECT` help/restart, `Y` session-only `ROADCHASE V0.1.0 2026-12-02` / `BAT --` overlay toggle).
+- **Controls & display (`v0.2.0`):** `U8G2_R1` (`15,200` bytes, `304`-byte stride); ES8311 DAC (`0x18`) + `ESP_I2S` (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1`, `MCLK 16`, PA `GPIO 46` kept `LOW` on init failure) with quiet default volume `2/10` and Music ON; `100 kHz` I2C (`GPIO 13`/`14`, `4 ms` timeout) polling `0x20` SparkFun Joystick (`vx = -axis(rawY)`, `vy = +axis(rawX)`, active-low `reg 7` click) and `0x50` Adafruit Gamepad `#5743` (`ADC 14`/`15`, `vx = -axis(raw14)`, `vy = +axis(raw15)`, `A` fire, `B` brake / Pause Mute, `X` deploy unlimited gadget / Pause Music, `SELECT` cycle `SMOKE`/`OIL`/`MISSILE` in Creative Play or Help/Restart elsewhere, `START` play/pause [Pause stick Up/Down adjusts volume `0..10`], `Y` session-only `ROADCHASE V0.2.0 2026-12-03` / `BAT --` overlay toggle); after `30 s` idle, `MODE_AUTO` drives autonomously while human stick/button input starts a fresh Creative run.
 - **Host checks, localhost preview (`8771`), and external target build** (Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`):
 
 ```sh

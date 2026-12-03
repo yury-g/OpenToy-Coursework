@@ -36,7 +36,7 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.4.0` installed: three OLEDs (`ch0/5/7`), gamepad (`ch3`), IMU (`ch4`), Common Menu and six apps. Eyes 1 has a gamepad-controlled pair plus an autonomous Dreamy third eye; other scenes mirror across all screens. Live hardware checks pass; owner visual/control acceptance remains open. Historical XIAO class builds remain archived.
 
-[Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — historical Eyes `0.2.0` build with native contours and KEY-only menu, plus built/host-verified **[RoadChase `0.1.0`](waveshare-rlcd-4.2/firmware/RoadChase/README.md)** (`400 × 300` 1-bit top-down road action game adapted from MIT `AGENT RUN` for `0x20` Qwiic Joystick + `0x50` QT Gamepad; installed from `16c9a0a`, physical gameplay acceptance pending). The camera prototype below uses the RLCD with ditherCam firmware.
+[Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — historical Eyes `0.2.0` build with native contours and KEY-only menu, **[RoadChase `0.1.0`](waveshare-rlcd-4.2/firmware/RoadChase/README.md)** installed (`16c9a0a`, physical gameplay acceptance pending), and built/host-verified **candidate `0.2.0`** adding invincible Creative play, `30 s` idle autonomous driving (`MODE_AUTO`), and ES8311 DAC speaker audio with Pause volume/mute/music controls. The camera prototype below uses the RLCD with ditherCam firmware.
 
 **[ditherCam](ditherCam/README.md)** — active two-board wireless photos-only camera (Waveshare RLCD 4.2 + XIAO ESP32-S3 Sense on Expansion Base), with [captive flip enclosure](3d-printed-designs/ditherCam/README.md).
 

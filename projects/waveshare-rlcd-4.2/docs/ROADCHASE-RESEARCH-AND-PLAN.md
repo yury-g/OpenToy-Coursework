@@ -1,6 +1,6 @@
 # RoadChase — Upstream Survey and Porting Plan
 
-Created: `2026-12-02`. Target: Waveshare `ESP32-S3-RLCD-4.2` (`400 × 300` 1-bit reflective `ST7305` LCD + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).
+Created: `2026-12-02` (updated `2026-12-03` for `v0.2.0`). Target: Waveshare `ESP32-S3-RLCD-4.2` (`400 × 300` 1-bit reflective `ST7305` LCD + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).
 
 ## 1. Primary-source survey of existing implementations
 
@@ -19,7 +19,7 @@ Each candidate repository below was inspected at its pinned commit and root lice
 
 ### Engineering decision: Top-down 1-bit OpenToy adaptation of `AGENT RUN`
 
-**`RoadChase`** (`appId = "road-chase"`, display name `ROADCHASE`, `v0.1.0`, created `2026-12-02`) is built by **reusing and adapting the MIT-licensed C++ gameplay core of `AGENT RUN`** (`williammorgansgrokbot/agent-run`, `cyd/main/game_core.h` lines `20–288` and state loop in `cyd/main/sketch.cpp` lines `221–232` at commit `13a8ee1011f79fd86026bbe8818a5b3eee9a68ae`, `Copyright (c) 2026 William Morgan`). RoadChase is a 1-bit top-down adaptation of `AGENT RUN` for OpenToy, not a port of *Spy Hunter* or any proprietary arcade ROM.
+**`RoadChase`** (`appId = "road-chase"`, display name `ROADCHASE`, candidate `v0.2.0`, created `2026-12-03`; installed baseline `v0.1.0` at `16c9a0a`) is built by **reusing and adapting the MIT-licensed C++ gameplay core of `AGENT RUN`** (`williammorgansgrokbot/agent-run`, `cyd/main/game_core.h` lines `20–288` and state loop in `cyd/main/sketch.cpp` lines `221–232` at commit `13a8ee1011f79fd86026bbe8818a5b3eee9a68ae`, `Copyright (c) 2026 William Morgan`). RoadChase is a 1-bit top-down adaptation of `AGENT RUN` for OpenToy, not a port of *Spy Hunter* or any proprietary arcade ROM.
 
 #### Retained, modified, and omitted upstream components
 
@@ -27,13 +27,20 @@ Each candidate repository below was inspected at its pinned commit and root lice
   - Bounded `MAX_ENT = 40` entity array (`Ent`, `EType`: `E_CIV`, `E_RAMMER`, `E_GUNNER`, `E_VAN`, `E_OIL`, `E_SMOKE`, `E_BULLET`, `E_EBULLET`, `E_MISSILE`, `E_EXPL`), `Special` weapon/gadget slots (`SP_NONE`, `SP_OIL`, `SP_SMOKE`, `SP_MISSILE`), `Player` state (`a, b, speed, vb, spin, invuln, dead, fireCd, sp, ammo`), `GState`, and `rnd()`/`frand()`/`hash2()`/`clampf()` helpers.
   - Road-space coordinate model (`a` longitudinal travel, `b` lateral offset across `ROAD_L = -3.0f .. ROAD_R = 4.0f`, 4 lanes via `laneB(0..3)`), `SCENE_LEN = 420.0f` highway stage progression with `+40` fuel bonus and zone banners (`HIGHWAY`, `NIGHT RUN`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`), `fuel` drain, `15,000`-point extra-life awards, and `noScoreT` civilian-destruction penalty (`-500` score + `4 s` score freeze).
   - `spawnTraffic()` time-ramped traffic/enemy mix (`E_CIV` ahead, `E_RAMMER` overtaking from behind, `E_GUNNER` ahead), `E_VAN` `"W"` supply/weapon van rear-approach handoff (`+30` fuel, `+300` pts, `6` gadget ammo, accelerates away once used), `E_RAMMER` lateral pursuit AI, `E_GUNNER` standoff pacing + rear `E_EBULLET` shots when aligned, `E_SMOKE`/`E_OIL` spinout defense (`+100` pts), `overlap()` AABB hit detection, and car-to-car sideswipe bump physics (`vb` lateral impulse + off-road enemy takedowns).
-- **Modified for RLCD (`RoadChase` `v0.1.0`):**
-  - Wrapped file-scope `static` state into an instantiable, zero-heap-allocation C++14 `RoadChaseGame` struct (`core/RoadChaseCore.h`) stepped deterministically at `10 ms` (`100 Hz`, `100 ms` stall cap, `uint32_t` rollover-safe), with small POD snapshots (`RoadChaseSnapshot`) decoupling simulation from `40 ms` (`25 Hz`) SPI transfers.
-  - Added `ST_HELP` (`Instructions` view), `hull` armor (`3` hull points per life so collisions/hits register visible progressive damage before losing a life), initial `SP_SMOKE` (`ammo = 3`) on start/respawn so defensive smoke is immediately available before the first `"W"` van, smoke neutralization of overlapping `E_EBULLET` shots, `distanceMeters` readout derived from `pl.a`, subtle deterministic LUT road curvature (`roadCenterScreenX(a)`), and explicit brake (`B`) input.
-  - Replaced `TFT_eSPI` `480 × 320` RGB565 isometric strip drawing (`game_gfx.h` + opaque `26 px` HUD bar) with a full-bleed `400 × 300` 1-bit top-down renderer (`renderer/RoadChaseRenderer.h` + `RoadChaseSprites.h`) using chunky non-flicker silhouettes and post-scene `1 px`-haloed `TinyFont3x5` overlays (`ROADCHASE V0.1.0 2026-12-02` + `BAT --`, reversible session-only `Y` toggle) per `docs/APP-STATUS-BAR.md`.
-  - Replaced `Bluepad32`, NVS `Preferences`, RGB LEDs, and I2S audio (`audio.h`) with wired `100 kHz` I2C `RoadChaseControllers` (`0x20` SparkFun Joystick + `0x50` Adafruit Seesaw Gamepad `#5743`), unchanged `ST7305_U8g2` (`U8G2_R1`, Apache-2.0), and `GPIO 46` speaker PA held `LOW`.
+- **Modified for RLCD (`RoadChase` `v0.1.0` -> `v0.2.0`):**
+  - Wrapped file-scope `static` state into an instantiable, zero-heap-allocation C++14 `RoadChaseGame` struct (`core/RoadChaseCore.h`) stepped deterministically at `10 ms` (`100 Hz`, `100 ms` stall cap, `uint32_t` rollover-safe, fractional `scoreCarry` travel-score accumulator), with small POD snapshots (`RoadChaseSnapshot`) decoupling simulation from `40 ms` (`25 Hz`) SPI transfers.
+  - Added casual-first default invincible `MODE_CREATIVE` human play (`FUEL:INF`, unlimited weapons, `0.35 s` gadget cooldown, `SELECT` gadget cycling `SMOKE`/`OIL`/`MISSILE`, no `-500`/`4 s` civilian score freeze, normal zone advancement) alongside `30 s` idle entry into real `MODE_AUTO` autonomous driving under classic fuel/hull/life/penalty rules, automatic `2.5 s` Game Over restart, separate `creativeBest` / `autoBest` tracking, and fresh-run human takeover on deliberate input.
+  - Added `ST_HELP` (`Instructions` view), `hull` armor (`3` hull points per life in `MODE_AUTO`/`MODE_NORMAL`), initial `SP_SMOKE` (`×3` in classic rules; infinite cycleable gadgets in `MODE_CREATIVE`), smoke neutralization of overlapping `E_EBULLET` shots, `distanceMeters` readout derived from `pl.a`, subtle deterministic LUT road curvature (`roadCenterScreenX(a)`), and explicit brake (`B`) input.
+  - Replaced `TFT_eSPI` `480 × 320` RGB565 isometric strip drawing (`game_gfx.h` + opaque `26 px` HUD bar) with a full-bleed `400 × 300` 1-bit top-down renderer (`renderer/RoadChaseRenderer.h` + `RoadChaseSprites.h`) using chunky non-flicker silhouettes and post-scene `1 px`-haloed `TinyFont3x5` overlays (`ROADCHASE V0.2.0 2026-12-03` + `BAT --`, persistent `AUTO` tag when active, reversible session-only `Y` toggle) per `docs/APP-STATUS-BAR.md`.
+  - Replaced `Bluepad32`, NVS `Preferences`, RGB LEDs, and `AGENT RUN` audio (`audio.h`) with wired `100 kHz` I2C `RoadChaseControllers` (`0x20` SparkFun Joystick + `0x50` Adafruit Seesaw Gamepad `#5743`), unchanged `ST7305_U8g2` (`U8G2_R1`, Apache-2.0), and an original `16 kHz` stereo synthesizer (`audio/RoadChaseAudio.h`) feeding the onboard ES8311 speaker DAC (`audio/RcldEs8311Audio.h`: I2S `BCLK=9`, `LRCLK=45`, `DOUT=8`, `MCLK=16`, output-only `DIN=-1`, `0x18` DAC init sequence, `GPIO 46` PA kept `LOW` if init fails) without initializing ES7210 microphones.
 - **Omitted from `AGENT RUN`:**
   - Coast `boat` stage (`D_COAST`, `E_EBOAT`, `E_TORPEDO`, `SP_TORPEDO`), 3D altitude `E_HELI` / `E_BOMB` mechanics, I2S synth music/SFX (`audio_synth.cpp`, `audio_esp32.cpp`), `Bluepad32` Bluetooth stack, CYD RGB LED hooks, and Nintendo DS (`ds/`) files.
+
+### Audio Design Addendum (`v0.2.0` Speaker & Synth)
+
+- **Hardware reference:** Onboard ES8311 DAC (`0x18`) + mono/stereo amplifier (`GPIO 46`) over ESP32-S3 I2S (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1` output-only, `MCLK 16`), verified from [Waveshare ESP32-S3-RLCD-4.2 Arduino docs](https://docs.waveshare.com/ESP32-S3-RLCD-4.2/Arduino), [Waveshare RLCD Voice example](https://docs.waveshare.com/ESP32-ESPHome-Tutorials/Example-RLCD-Voice), and OpenToy's `HarmonicsViz v2.1.1` DAC speaker register sequence (`0x44`..`0x32`). No ES7210 mic init or audio capture runs.
+- **Original synth & isolation:** Portable header-only `RoadChaseSynth` (`audio/RoadChaseAudio.h`) composes an original 64-step A-Dorian arcade chiptune loop (`135 BPM`) plus 10 distinct event SFX (no *Spy Hunter* / *Peter Gunn* melody or external samples) with smooth gain slewing, strict mix headroom, and exact-zero mute. Dedicated Core-0 `audioTask` reads a bounded `16`-slot event ring under a microsecond mutex snapshot and writes `256`-frame blocks to `ESP_I2S` without touching I2C or blocking physics/render tasks. If DAC init fails, `GPIO 46` stays `LOW` and gameplay continues silently.
+- **Controls & persistence:** Session-only settings start quiet (`2/10`, Music ON) and persist across `newGame()`, `MODE_AUTO` transitions, and restarts. Pausing (`START`) opens Pause audio controls: stick `UP`/`DOWN` steps volume `0..10`, `B` toggles Mute / restores last non-zero volume, `X` toggles Music ON/OFF, while preventing braking/firing/gadget deploy and resetting idle countdown.
 
 ---
 
@@ -43,7 +50,8 @@ Each candidate repository below was inspected at its pinned commit and root lice
 
 - `firmware/RoadChase/RoadChase.ino` — minimal sketch file; entry points live in `RoadChaseMain.cpp`.
 - `firmware/RoadChase/LICENSE.vendor`, `firmware/RoadChase/LICENSE.agent-run`, `firmware/RoadChase/THIRD-PARTY.md` — exact Apache-2.0 (`ST7305_U8g2`) and MIT (`AGENT RUN` `Copyright (c) 2026 William Morgan` + OpenToy) license texts and provenance.
-- `firmware/RoadChase/Metadata.h` — canonical identity (`ROADCHASE`, `0.1.0`, `2026-12-02`, `BAT --`), hardware pins/timings, and `AppSuiteDescriptor` seam.
+- `firmware/RoadChase/Metadata.h` — canonical identity (`ROADCHASE`, `0.2.0`, `2026-12-03`, `BAT --`), hardware pins/timings, and `AppSuiteDescriptor` seam.
+- `firmware/RoadChase/audio/RoadChaseAudio.h`, `audio/RcldEs8311Audio.h` — deterministic `16 kHz` stereo synth/music/event ring (`2/10` default volume, Music ON) and output-only ES8311 DAC (`0x18`) + `ESP_I2S` driver.
 - `firmware/RoadChase/controls/RoadChaseControllers.h` — `I2cBus` + `0x20` SparkFun Joystick + `0x50` Adafruit `#5743` Seesaw Gamepad (`250 µs` GPIO, `500 µs` ADC14/15, `>= 25 ms` debounce, boot/reconnect held-button latch suppression, `1000 ms` offline backoff).
 - `firmware/RoadChase/core/RoadChaseTypes.h`, `core/RoadChaseCore.h`, `core/RoadChaseScheduler.h` — adapted `AGENT RUN` gameplay engine, `10 ms` / `40 ms` scheduler, and POD snapshot/telemetry structs.
 - `firmware/RoadChase/renderer/RoadChaseSprites.h`, `renderer/RoadChaseRenderer.h`, `panel/PanelPacking.h` — original 1-bit top-down silhouettes, full-canvas road/entity renderer, haloed `TinyFont3x5` overlays, and `U8G2_R1` (`15,200` bytes, `304`-byte stride) packer.
@@ -54,11 +62,11 @@ Each candidate repository below was inspected at its pinned commit and root lice
 
 | Input | Gameplay (`ST_PLAY`) | Title / Help / Pause / Game Over |
 | --- | --- | --- |
-| **Left Gamepad Stick (`0x50`)** | Analog Steer (`vx`) + Speed (`-vy`); primary Steer when both sticks deflect | — |
-| **Right SparkFun Stick (`0x20`)** | Analog Steer (`vx`) + Speed (`-vy`); primary Speed when both sticks deflect | — |
-| **Gamepad `A` (`GPIO 5`) / Right Stick Click (`0x20`)** | Hold: Forward machine-gun fire (`0.14 s` cadence) | Fresh press on Title / Help / Game Over: Start / Retry |
-| **Gamepad `B` (`GPIO 1`)** | Hold: Hard brake | Press on Help: Back to Title |
-| **Gamepad `X` (`GPIO 6`)** | Press: Deploy active special gadget (`SMOKE` initial `×3`, or `OIL`/`MISSILE` from `"W"` van) | — |
-| **Gamepad `Y` (`GPIO 2`)** | Press: Reversible session-only status/diagnostic overlay toggle (simulation unchanged) | Same in all states |
-| **Gamepad `START` (`GPIO 16`)** | Press: Pause (`ST_PAUSE`) | Start (`ST_TITLE`/`ST_HELP`), Resume (`ST_PAUSE`), Retry (`ST_OVER`) |
-| **Gamepad `SELECT` (`GPIO 0`)** | — (no mid-run reset; `SELECT+START` chord ignored / reserved) | `ST_TITLE` ↔ `ST_HELP`; Restart from `ST_PAUSE`; `ST_TITLE` from `ST_OVER` |
+| **Left Gamepad Stick (`0x50`)** | Analog Steer (`vx`) + Speed (`-vy`); primary Steer when both sticks deflect | In Pause: Up/Down adjusts volume (`0..10`) |
+| **Right SparkFun Stick (`0x20`)** | Analog Steer (`vx`) + Speed (`-vy`); primary Speed when both sticks deflect | In Pause: Up/Down adjusts volume (`0..10`) |
+| **Gamepad `A` (`GPIO 5`) / Right Stick Click (`0x20`)** | Hold: Forward machine-gun fire (`0.14 s` cadence) | Fresh press on Title / Help / Game Over: Start / Retry (ignored in Pause) |
+| **Gamepad `B` (`GPIO 1`)** | Hold: Hard brake | Pause: Toggle Mute / restore last non-zero; Help: Back to Title |
+| **Gamepad `X` (`GPIO 6`)** | Press: Deploy active special gadget (unlimited `SMOKE` / `OIL` / `MISSILE` in `MODE_CREATIVE`, `0.35 s` cooldown) | Pause: Toggle Music ON/OFF; in `AUTO`: starts fresh Creative run |
+| **Gamepad `Y` (`GPIO 2`)** | Press: Reversible session-only status/diagnostic overlay toggle (simulation & idle timer unchanged; `AUTO` badge remains visible during idle autoplay) | Same in all states |
+| **Gamepad `START` (`GPIO 16`)** | Press: Pause (`ST_PAUSE`) in human mode, or take over from `AUTO` into fresh Creative run | Start (`ST_TITLE`/`ST_HELP`), Resume (`ST_PAUSE`), Retry (`ST_OVER`) |
+| **Gamepad `SELECT` (`GPIO 0`)** | Creative `ST_PLAY`: cycle gadget `SMOKE → OIL → MISSILE` (`SELECT+START` chord ignored / reserved); `AUTO`: take over into fresh Creative run | `ST_TITLE` ↔ `ST_HELP`; Restart from `ST_PAUSE`; `ST_TITLE` from `ST_OVER` |

@@ -15,8 +15,8 @@ namespace road_chase {
 
 constexpr char appId[] = "road-chase";
 constexpr char appName[] = "ROADCHASE";
-constexpr char version[] = "0.1.0";
-constexpr char created[] = "2026-12-02";
+constexpr char version[] = "0.2.0";
+constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
 constexpr char batterySource[] = "unqualified";
@@ -39,7 +39,7 @@ constexpr int kLcdMosiPin = 12;
 constexpr int kLcdDcPin = 5;
 constexpr int kLcdCsPin = 40;
 constexpr int kLcdRstPin = 41;
-constexpr int kSpeakerPaPin = 46;  // Kept LOW (audio off).
+constexpr int kSpeakerPaPin = 46;  // LOW until ES8311 DAC + I2S init succeeds.
 
 constexpr int kI2cSdaPin = 13;
 constexpr int kI2cSclPin = 14;

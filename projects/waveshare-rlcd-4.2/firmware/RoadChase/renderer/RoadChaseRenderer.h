@@ -114,8 +114,11 @@ inline int worldToScreenY(float worldA, float camA) {
   return RoadChaseGame::kCamScreenY - int(std::lround(ra * RoadChaseGame::kPxPerUnitA));
 }
 
-inline int worldToScreenCenterX(float worldA, float centerB, float tGame) {
-  const int roadCx = RoadChaseGame::roadCenterScreenX(worldA, tGame);
+inline int worldToScreenCenterX(float worldA,
+                                float centerB,
+                                double totalElapsedSec,
+                                double baseWorldA = 0.0) {
+  const int roadCx = RoadChaseGame::roadCenterScreenX(worldA, totalElapsedSec, baseWorldA);
   const float relB = centerB - RoadChaseGame::kRoadMidB;
   return roadCx + int(std::lround(relB * RoadChaseGame::kPxPerUnitB));
 }
@@ -125,11 +128,12 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   constexpr int kRoadHalfPx = int(3.5f * RoadChaseGame::kPxPerUnitB);  // 98 px -> 196 px road
   constexpr int kCurbW = 6;
   const Deco deco = RoadChaseGame::sceneDeco(snap.sceneIdx);
+  const double totalSec = snap.baseTimeSec + double(snap.tGame);
 
   for (int y = 0; y < kHeight; ++y) {
     const float worldA =
         snap.camA + float(RoadChaseGame::kCamScreenY - y) / RoadChaseGame::kPxPerUnitA;
-    const int cx = RoadChaseGame::roadCenterScreenX(worldA, snap.tGame);
+    const int cx = RoadChaseGame::roadCenterScreenX(worldA, totalSec, snap.baseWorldA);
     const int roadL = cx - kRoadHalfPx;
     const int roadR = cx + kRoadHalfPx;
 
@@ -169,12 +173,13 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
     if ((ai & 1) != 0) continue;
     const int sy = worldToScreenY(float(ai), snap.camA);
     if (sy < -12 || sy >= kHeight + 12) continue;
-    const int cx = RoadChaseGame::roadCenterScreenX(float(ai), snap.tGame);
-    if (RoadChaseGame::hash2(ai, -1, seed) % 100u < 42u) {
+    const int cx = RoadChaseGame::roadCenterScreenX(float(ai), totalSec, snap.baseWorldA);
+    const int hashA = ai + int(std::llround(snap.baseWorldA));
+    if (RoadChaseGame::hash2(hashA, -1, seed) % 100u < 42u) {
       const int lx = cx - kRoadHalfPx - 24;
       if (lx >= 12) sprites::drawRoadsideDeco(out, lx, sy, deco);
     }
-    if (RoadChaseGame::hash2(ai, 1, seed) % 100u < 42u) {
+    if (RoadChaseGame::hash2(hashA, 1, seed) % 100u < 42u) {
       const int rx = cx + kRoadHalfPx + 24;
       if (rx <= kWidth - 12) sprites::drawRoadsideDeco(out, rx, sy, deco);
     }
@@ -183,7 +188,7 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   // Pass 1: Ground-level hazards (Oil & Smoke)
   for (const auto& e : snap.ents) {
     if (e.t != E_OIL && e.t != E_SMOKE) continue;
-    const int cx = worldToScreenCenterX(e.a + 0.6f, e.b + 0.55f, snap.tGame);
+    const int cx = worldToScreenCenterX(e.a + 0.6f, e.b + 0.55f, totalSec, snap.baseWorldA);
     const int cy = worldToScreenY(e.a + 0.6f, snap.camA);
     if (cy < -24 || cy > kHeight + 24) continue;
     if (e.t == E_OIL) {
@@ -198,7 +203,7 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
     if (e.t != E_CIV && e.t != E_RAMMER && e.t != E_GUNNER && e.t != E_VAN) continue;
     const float halfW = (e.t == E_VAN) ? 0.55f : 0.4f;
     const float lenA = (e.t == E_VAN) ? 2.55f : 1.6f;
-    const int cx = worldToScreenCenterX(e.a + lenA * 0.5f, e.b + halfW, snap.tGame);
+    const int cx = worldToScreenCenterX(e.a + lenA * 0.5f, e.b + halfW, totalSec, snap.baseWorldA);
     const int yTop = worldToScreenY(e.a + lenA, snap.camA);
     if (yTop < -50 || yTop > kHeight + 10) continue;
     switch (e.t) {
@@ -214,7 +219,7 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   if (snap.state != ST_OVER && snap.pl.dead <= 0.0f) {
     const bool blinkHide = (snap.pl.invuln > 0.0f) && ((int(snap.pl.invuln * 10.0f) & 1) != 0);
     if (!blinkHide) {
-      const int px = worldToScreenCenterX(snap.pl.a + 0.8f, snap.pl.b + 0.4f, snap.tGame);
+      const int px = worldToScreenCenterX(snap.pl.a + 0.8f, snap.pl.b + 0.4f, totalSec, snap.baseWorldA);
       const int pyTop = worldToScreenY(snap.pl.a + 1.6f, snap.camA);
       sprites::drawPlayerCar(out, px, pyTop);
     }
@@ -223,15 +228,15 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   // Pass 4: Projectiles & Explosions
   for (const auto& e : snap.ents) {
     if (e.t == E_BULLET || e.t == E_MISSILE) {
-      const int cx = worldToScreenCenterX(e.a, e.b, snap.tGame);
+      const int cx = worldToScreenCenterX(e.a, e.b, totalSec, snap.baseWorldA);
       const int cy = worldToScreenY(e.a, snap.camA);
       sprites::drawPlayerBullet(out, cx, cy, e.t == E_MISSILE);
     } else if (e.t == E_EBULLET) {
-      const int cx = worldToScreenCenterX(e.a, e.b, snap.tGame);
+      const int cx = worldToScreenCenterX(e.a, e.b, totalSec, snap.baseWorldA);
       const int cy = worldToScreenY(e.a, snap.camA);
       sprites::drawEnemyBullet(out, cx, cy);
     } else if (e.t == E_EXPL) {
-      const int cx = worldToScreenCenterX(e.a, e.b, snap.tGame);
+      const int cx = worldToScreenCenterX(e.a, e.b, totalSec, snap.baseWorldA);
       const int cy = worldToScreenY(e.a, snap.camA);
       sprites::drawExplosion(out, cx, cy, e.timer);
     }
@@ -241,42 +246,72 @@ inline void drawHighwayWorld(const RoadChaseSnapshot& snap, DisplayFrame& out) {
 inline void drawGameplayHud(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   if (snap.state == ST_TITLE || snap.state == ST_HELP) return;
 
+  const bool creative = (snap.mode == MODE_CREATIVE);
+  const bool autoMode = (snap.mode == MODE_AUTO);
+
   char leftRow[40];
-  std::snprintf(leftRow, sizeof(leftRow), "SCR:%06lu %lu.%luKM",
-                static_cast<unsigned long>(snap.score),
-                static_cast<unsigned long>(snap.distanceMeters / 1000u),
-                static_cast<unsigned long>((snap.distanceMeters % 1000u) / 100u));
+  if (autoMode) {
+    std::snprintf(leftRow, sizeof(leftRow), "AUTO %06lu %lu.%luKM",
+                  static_cast<unsigned long>(snap.score),
+                  static_cast<unsigned long>(snap.distanceMeters / 1000u),
+                  static_cast<unsigned long>((snap.distanceMeters % 1000u) / 100u));
+  } else {
+    std::snprintf(leftRow, sizeof(leftRow), "SCR:%06lu %lu.%luKM",
+                  static_cast<unsigned long>(snap.score),
+                  static_cast<unsigned long>(snap.distanceMeters / 1000u),
+                  static_cast<unsigned long>((snap.distanceMeters % 1000u) / 100u));
+  }
   drawHaloText(out, 8, 20, leftRow, 2);
 
-  // Fuel is always readable alongside lives/hull even when gadget ammo is active.
-  const int fuelPct =
-      (snap.fuel <= 0.0f) ? 0 : std::min(100, std::max(1, int(snap.fuel + 0.5f)));
-  const bool lowFuel = (snap.fuel <= 25.0f);
+  if (creative) {
+    drawHaloText(out, kWidth - 8 - textWidth("CREATIVE FUEL:INF", 2), 20, "CREATIVE FUEL:INF", 2);
 
-  char rightRow[40];
-  std::snprintf(rightRow, sizeof(rightRow),
-                lowFuel ? "LV:%d HP:%d !FUEL:%d%%" : "LV:%d HP:%d FUEL:%d%%",
-                snap.lives, int(snap.pl.hull), fuelPct);
-  const int rw = textWidth(rightRow, 2);
-  drawHaloText(out, kWidth - 8 - rw, 20, rightRow, 2);
+    char bestRow[32];
+    std::snprintf(bestRow, sizeof(bestRow), "BEST:%06lu",
+                  static_cast<unsigned long>(snap.creativeBestScore));
+    drawHaloText(out, 8, 34, bestRow, 1);
 
-  // Compact third HUD row: weapon/gadget readout on right + non-color inverted low-fuel badge on left.
-  char wpnRow[32];
-  if (snap.pl.sp != SP_NONE && snap.pl.ammo > 0) {
-    std::snprintf(wpnRow, sizeof(wpnRow), "%s:%d", specialName(snap.pl.sp), snap.pl.ammo);
+    char wpnRow[32];
+    std::snprintf(wpnRow, sizeof(wpnRow), "%s:INF SEL:NEXT",
+                  specialName(snap.pl.sp == SP_NONE ? SP_SMOKE : snap.pl.sp));
+    drawHaloText(out, kWidth - 8 - textWidth(wpnRow, 2), 34, wpnRow, 2);
   } else {
-    std::snprintf(wpnRow, sizeof(wpnRow), "WPN:MG");
-  }
-  const int ww = textWidth(wpnRow, 2);
-  drawHaloText(out, kWidth - 8 - ww, 34, wpnRow, 2);
+    const int fuelPct =
+        (snap.fuel <= 0.0f) ? 0 : std::min(100, std::max(1, int(snap.fuel + 0.5f)));
+    const bool lowFuel = (snap.fuel <= 25.0f);
 
-  if (lowFuel) {
-    // High-contrast 1-bit inverted badge (does not rely on color or blink phase).
-    sprites::fillRect(out, 6, 32, 92, 15, true);
-    sprites::fillRect(out, 8, 34, 88, 11, false);
-    sprites::drawRectOutline(out, 9, 35, 86, 9, true, 1);
-    sprites::fillRect(out, 11, 36, 82, 7, false);
-    drawTextRaw(out, 14, 37, "! LOW FUEL !", true, 1);
+    char rightRow[40];
+    std::snprintf(rightRow, sizeof(rightRow),
+                  lowFuel ? "LV:%d HP:%d !FUEL:%d%%" : "LV:%d HP:%d FUEL:%d%%",
+                  snap.lives, int(snap.pl.hull), fuelPct);
+    const int rw = textWidth(rightRow, 2);
+    drawHaloText(out, kWidth - 8 - rw, 20, rightRow, 2);
+
+    if (autoMode) {
+      char bestRow[40];
+      std::snprintf(bestRow, sizeof(bestRow), "ABEST:%06lu CBEST:%06lu",
+                    static_cast<unsigned long>(snap.autoBestScore),
+                    static_cast<unsigned long>(snap.creativeBestScore));
+      drawHaloText(out, 114, 36, bestRow, 1);
+    }
+
+    char wpnRow[32];
+    if (snap.pl.sp != SP_NONE && snap.pl.ammo > 0) {
+      std::snprintf(wpnRow, sizeof(wpnRow), "%s:%d", specialName(snap.pl.sp), snap.pl.ammo);
+    } else {
+      std::snprintf(wpnRow, sizeof(wpnRow), "WPN:MG");
+    }
+    const int ww = textWidth(wpnRow, 2);
+    drawHaloText(out, kWidth - 8 - ww, 34, wpnRow, 2);
+
+    if (lowFuel) {
+      // High-contrast 1-bit inverted badge (does not rely on color or blink phase).
+      sprites::fillRect(out, 6, 32, 92, 15, true);
+      sprites::fillRect(out, 8, 34, 88, 11, false);
+      sprites::drawRectOutline(out, 9, 35, 86, 9, true, 1);
+      sprites::fillRect(out, 11, 36, 82, 7, false);
+      drawTextRaw(out, 14, 37, "! LOW FUEL !", true, 1);
+    }
   }
 
   if (snap.state == ST_PLAY && snap.banner > 0.0f && snap.bannerText[0] != '\0') {
@@ -286,53 +321,79 @@ inline void drawGameplayHud(const RoadChaseSnapshot& snap, DisplayFrame& out) {
 
 inline void drawStateModal(const RoadChaseSnapshot& snap, DisplayFrame& out) {
   if (snap.state == ST_TITLE) {
-    drawCardBox(out, 46, 56, 308, 188);
-    drawCenteredHaloText(out, 68, "ROADCHASE", 4);
-    drawCenteredHaloText(out, 98, "1-BIT ADAPTATION OF AGENT RUN", 1);
+    drawCardBox(out, 36, 52, 328, 196);
+    drawCenteredHaloText(out, 62, "ROADCHASE", 4);
+    drawCenteredHaloText(out, 92, "CREATIVE PLAY + AUTO DRIVER", 1);
 
-    char hiBuf[32];
-    std::snprintf(hiBuf, sizeof(hiBuf), "BEST SCORE: %06lu", static_cast<unsigned long>(snap.hiScore));
-    drawCenteredHaloText(out, 118, hiBuf, 2);
+    char hiBuf[48];
+    std::snprintf(hiBuf, sizeof(hiBuf), "CREATIVE:%06lu  AUTO:%06lu",
+                  static_cast<unsigned long>(snap.creativeBestScore),
+                  static_cast<unsigned long>(snap.autoBestScore));
+    drawCenteredHaloText(out, 112, hiBuf, 2);
 
-    drawCenteredHaloText(out, 144, "STICKS: STEER + THROTTLE/BRAKE", 1);
-    drawCenteredHaloText(out, 156, "A / R-CLICK: FIRE   X: SMOKE   B: BRAKE", 1);
-    drawCenteredHaloText(out, 178, "> START / A: PLAY <", 2);
-    drawCenteredHaloText(out, 202, "SELECT: INSTRUCTIONS   Y: HUD", 1);
-    drawCenteredHaloText(out, 218, "AVOID WHITE TRAFFIC - BLAST BLACK FOES", 1);
+    drawCenteredHaloText(out, 138, "STICKS: STEER/SPEED  A/CLK: FIRE", 1);
+    drawCenteredHaloText(out, 150, "X: USE GADGET  SELECT: CYCLE WPN", 1);
+    drawCenteredHaloText(out, 172, "> START / A: CREATIVE PLAY <", 2);
+    drawCenteredHaloText(out, 196, "SELECT: INSTRUCTIONS   Y: HUD", 1);
+    const int autoIn = std::max(0, int(RoadChaseGame::kIdleToAutoSec - snap.idleSec + 0.99f));
+    std::snprintf(hiBuf, sizeof(hiBuf), "INVINCIBLE HUMAN PLAY - AUTO IN %dS", autoIn);
+    drawCenteredHaloText(out, 214, hiBuf, 1);
   } else if (snap.state == ST_HELP) {
-    drawCardBox(out, 30, 48, 340, 206);
-    drawCenteredHaloText(out, 58, "HOW TO PLAY", 3);
-    drawHaloText(out, 46, 86, "LEFT/RIGHT STICKS: STEER + SPEED", 1);
-    drawHaloText(out, 46, 100, "A OR RIGHT CLICK: FORWARD CANNONS", 1);
-    drawHaloText(out, 46, 114, "X BUTTON: DEPLOY SMOKE / OIL / MISSILE", 1);
-    drawHaloText(out, 46, 128, "B BUTTON: HARD BRAKE   START: PAUSE", 1);
-    drawHaloText(out, 46, 142, "Y BUTTON: HIDE/RESTORE STATUS OVERLAY", 1);
-    drawHaloText(out, 46, 162, "WHITE CARS: CIVILIANS - DO NOT SHOOT!", 1);
-    drawHaloText(out, 46, 176, "BLACK CARS: RAMMERS + GUNNERS - BLAST!", 1);
-    drawHaloText(out, 46, 190, "W CARGO VAN: DOCK REAR FOR AMMO + FUEL", 1);
-    drawCenteredHaloText(out, 214, "START / A: PLAY", 2);
-    drawCenteredHaloText(out, 234, "SELECT / B: BACK TO TITLE", 1);
+    drawCardBox(out, 22, 42, 356, 218);
+    drawCenteredHaloText(out, 50, "HOW TO PLAY", 3);
+    drawHaloText(out, 36, 78, "LEFT/RIGHT STICKS: STEER + SPEED", 1);
+    drawHaloText(out, 36, 92, "A OR RIGHT CLICK: FORWARD CANNONS", 1);
+    drawHaloText(out, 36, 106, "X: DEPLOY GADGET (UNLIMITED IN CREATIVE)", 1);
+    drawHaloText(out, 36, 120, "SELECT (IN PLAY): CYCLE SMOKE/OIL/MISSILE", 1);
+    drawHaloText(out, 36, 134, "START: PAUSE / VOL + MUTE + MUSIC CONTROLS", 1);
+    drawHaloText(out, 36, 148, "B: BRAKE   Y: TOGGLE HUD", 1);
+    drawHaloText(out, 36, 166, "CREATIVE MODE: INVINCIBLE + UNLIMITED FUEL", 1);
+    drawHaloText(out, 36, 180, "WHITE CARS: CIVILIANS  BLACK: ENEMIES", 1);
+    drawHaloText(out, 36, 194, "IDLE 30S STARTS AUTO; MOVE/PRESS TO PLAY", 1);
+    drawCenteredHaloText(out, 218, "START / A: CREATIVE PLAY", 2);
+    drawCenteredHaloText(out, 238, "SELECT / B: BACK TO TITLE", 1);
   } else if (snap.state == ST_PAUSE) {
-    drawCardBox(out, 84, 92, 232, 118);
-    drawCenteredHaloText(out, 106, "PAUSED", 3);
-    drawCenteredHaloText(out, 140, "START: RESUME CHASE", 2);
-    drawCenteredHaloText(out, 164, "SELECT: RESTART RUN", 2);
-    drawCenteredHaloText(out, 188, "Y: TOGGLE STATUS OVERLAY", 1);
-  } else if (snap.state == ST_OVER) {
-    drawCardBox(out, 58, 66, 284, 170);
-    drawCenteredHaloText(out, 78, "GAME OVER", 3);
-    char line[40];
-    std::snprintf(line, sizeof(line), "SCORE: %06lu", static_cast<unsigned long>(snap.score));
-    drawCenteredHaloText(out, 112, line, 2);
-    std::snprintf(line, sizeof(line), "BEST:  %06lu  DST: %luM",
-                  static_cast<unsigned long>(std::max(snap.score, snap.hiScore)),
-                  static_cast<unsigned long>(snap.distanceMeters));
-    drawCenteredHaloText(out, 132, line, 2);
-    if (snap.newHi) {
-      drawCenteredHaloText(out, 154, "NEW HIGH SCORE!", 2);
+    drawCardBox(out, 48, 66, 304, 174);
+    drawCenteredHaloText(out, 78, "PAUSED", 3);
+    char audioRow[40];
+    if (snap.audio.isEffectivelyMuted()) {
+      std::snprintf(audioRow, sizeof(audioRow), "VOL:MUTE   MUS:%s",
+                    snap.audio.musicEnabled ? "ON" : "OFF");
+    } else {
+      std::snprintf(audioRow, sizeof(audioRow), "VOL:%02u/10  MUS:%s",
+                    unsigned(snap.audio.volume),
+                    snap.audio.musicEnabled ? "ON" : "OFF");
     }
-    drawCenteredHaloText(out, 182, "START / A: PLAY AGAIN", 2);
-    drawCenteredHaloText(out, 206, "SELECT: TITLE   Y: HUD", 1);
+    drawCenteredHaloText(out, 112, audioRow, 2);
+    drawCenteredHaloText(out, 136, "STK UP/DN:VOL  B:MUTE  X:MUSIC", 1);
+    drawCenteredHaloText(out, 158, "START: RESUME CHASE", 2);
+    drawCenteredHaloText(out, 182, "SELECT: RESTART RUN", 2);
+    drawCenteredHaloText(out, 210, "Y: HUD   IDLE 30S: AUTO", 1);
+  } else if (snap.state == ST_OVER) {
+    drawCardBox(out, 52, 64, 296, 174);
+    drawCenteredHaloText(out, 76, snap.mode == MODE_AUTO ? "AUTO RUN OVER" : "GAME OVER", 3);
+    char line[48];
+    std::snprintf(line, sizeof(line), "SCORE: %06lu  DST: %luM",
+                  static_cast<unsigned long>(snap.score),
+                  static_cast<unsigned long>(snap.distanceMeters));
+    drawCenteredHaloText(out, 110, line, 2);
+    if (snap.mode == MODE_AUTO) {
+      std::snprintf(line, sizeof(line), "AUTO BEST: %06lu  HUMAN: %06lu",
+                    static_cast<unsigned long>(snap.autoBestScore),
+                    static_cast<unsigned long>(snap.creativeBestScore));
+      drawCenteredHaloText(out, 132, line, 1);
+      drawCenteredHaloText(out, 162, "AUTO RESTARTING...", 2);
+      drawCenteredHaloText(out, 192, "ANY STICK / BUTTON: CREATIVE PLAY", 1);
+    } else {
+      std::snprintf(line, sizeof(line), "BEST:  %06lu",
+                    static_cast<unsigned long>(std::max(snap.score, snap.hiScore)));
+      drawCenteredHaloText(out, 132, line, 2);
+      if (snap.newHi) {
+        drawCenteredHaloText(out, 154, "NEW HIGH SCORE!", 2);
+      }
+      drawCenteredHaloText(out, 182, "START / A: PLAY AGAIN", 2);
+      drawCenteredHaloText(out, 206, "SELECT: TITLE   Y: HUD", 1);
+    }
   }
 }
 
@@ -346,9 +407,10 @@ inline void drawAppStatusOverlay(const RoadChaseSnapshot& snap, DisplayFrame& ou
   drawHaloText(out, kWidth - 8 - batW, 6, batteryText, 2);
 
   char bottomLeft[48];
-  std::snprintf(bottomLeft, sizeof(bottomLeft), "PAD:%s STK:%s T%d Y:HUD",
+  std::snprintf(bottomLeft, sizeof(bottomLeft), "PAD:%s STK:%s %s T%d Y:HUD",
                 snap.padOnline ? "ON" : "OFF",
                 snap.stickOnline ? "ON" : "OFF",
+                playModeName(snap.mode),
                 snap.difficultyTier);
   drawHaloText(out, 8, 289, bottomLeft, 1);
 

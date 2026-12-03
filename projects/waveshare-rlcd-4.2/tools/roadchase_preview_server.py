@@ -14,6 +14,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -27,7 +28,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RoadChase v0.1.0 — Local Developer Preview (HOST / SYNTHETIC)</title>
+<title>RoadChase v0.2.0 — Local Developer Preview (HOST / SYNTHETIC)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
@@ -61,21 +62,22 @@ HTML_PAGE = """<!doctype html>
   <div class="screen-wrap">
     <canvas id="lcd" width="400" height="300"></canvas>
     <div class="row" style="margin-top:8px;">
-      <button class="primary" id="startBtn">Start / Resume (Enter)</button>
+      <button class="primary" id="startBtn">Start / Play (Enter)</button>
       <button id="pauseBtn">Pause (P)</button>
-      <button id="restartBtn">Restart Run (R)</button>
-      <button id="helpBtn">Instructions (Tab)</button>
+      <button id="restartBtn">Restart Creative (R)</button>
+      <button id="helpBtn">Help (I)</button>
+      <button id="autoBtn">Watch AUTO (G)</button>
       <button id="hudBtn">Toggle HUD (Y)</button>
       <button id="demoBtn">Run Demo Trace</button>
     </div>
   </div>
   <div class="panel">
     <div class="kbd-card">
-      <strong>Immediate Keyboard Controls</strong><br>
+      <strong>Immediate Keyboard Controls (Default: Invincible Creative)</strong><br>
       &bull; <strong>Arrows</strong> (Right Stick) or <strong>WASD</strong> (Left Stick): Steer + Throttle / Brake<br>
-      &bull; <strong>Space / Z</strong>: Hold Forward Cannons (or Start) &nbsp;|&nbsp; <strong>X</strong>: Smoke / Gadget<br>
-      &bull; <strong>Shift / C</strong>: Hard Brake (B) &nbsp;|&nbsp; <strong>Enter / P</strong>: Start / Pause &nbsp;|&nbsp; <strong>R</strong>: Restart<br>
-      &bull; <strong>Tab / I</strong>: Instructions (SELECT) &nbsp;|&nbsp; <strong>Y / H</strong>: Toggle Status Overlay
+      &bull; <strong>Space / Z</strong>: Fire Twin Cannons &nbsp;|&nbsp; <strong>X</strong>: Deploy Selected Gadget (&infin;)<br>
+      &bull; <strong>Tab</strong> (SELECT): Cycle Gadget (Smoke/Oil/Missile) in Play, or Help on Title<br>
+      &bull; <strong>Shift / C</strong>: Brake (B) &nbsp;|&nbsp; <strong>Enter / P</strong>: Play / Pause &nbsp;|&nbsp; <strong>R</strong>: Restart &nbsp;|&nbsp; <strong>G</strong>: Watch AUTO &nbsp;|&nbsp; <strong>Y / H</strong>: HUD
     </div>
     <div class="row">
       <div>
@@ -96,12 +98,21 @@ HTML_PAGE = """<!doctype html>
       <strong>Adafruit Seesaw Gamepad (0x50) Buttons</strong>
     </div>
     <div class="row">
-      <button data-bit="0" id="btnSel">SELECT (Help/Rst)</button>
+      <button data-bit="0" id="btnSel">SELECT (Gadget/Help/Rst)</button>
       <button data-bit="16" id="btnStr">START (Play/Pause)</button>
       <button data-bit="5" id="btnA">A Fire</button>
       <button data-bit="1" id="btnB">B Brake</button>
-      <button data-bit="6" id="btnX">X Smoke</button>
+      <button data-bit="6" id="btnX">X Gadget</button>
       <button data-bit="2" id="btnY">Y HUD</button>
+    </div>
+    <div style="margin:8px 0;">
+      <strong>Session Audio Controls (Host Synth Preview Only — Not Physical DAC)</strong>
+      <div class="row">
+        <label>Vol: <input type="range" id="volRange" min="0" max="10" value="2" style="width:90px;"> <span id="volVal">2/10</span></label>
+        <button id="muteBtn">Mute</button>
+        <button id="musicBtn">Music: ON</button>
+        <button id="playWavBtn">Play Host Sample</button>
+      </div>
     </div>
     <div style="margin:8px 0;">
       <strong>Simulated Transfer Timing (Synthetic)</strong>
@@ -365,6 +376,9 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'KeyR') {
     e.preventDefault();
     if (!e.repeat) postJson('/api/action', { action: 3 });
+  } else if (e.code === 'KeyG') {
+    e.preventDefault();
+    if (!e.repeat) postJson('/api/action', { action: 6 });
   } else if (e.code in keyBitMap) {
     e.preventDefault();
     if (!e.repeat) { padMask |= (1 << keyBitMap[e.code]); sendInput(); }
@@ -387,6 +401,7 @@ document.getElementById('startBtn').onclick = () => postJson('/api/action', { ac
 document.getElementById('pauseBtn').onclick = () => postJson('/api/action', { action: 2 });
 document.getElementById('restartBtn').onclick = () => postJson('/api/action', { action: 3 });
 document.getElementById('helpBtn').onclick = () => postJson('/api/action', { action: 4 });
+document.getElementById('autoBtn').onclick = () => postJson('/api/action', { action: 6 });
 document.getElementById('hudBtn').onclick = () => postJson('/api/action', { action: 5 });
 document.getElementById('demoBtn').onclick = () => postJson('/api/demo', {});
 
@@ -400,6 +415,35 @@ document.getElementById('stallPresetBtn').onclick = () => {
   document.getElementById('stallMs').value = 100;
   document.getElementById('stallN').value = 5;
   document.getElementById('applyTiming').click();
+};
+
+const volRange = document.getElementById('volRange');
+const volVal = document.getElementById('volVal');
+const muteBtn = document.getElementById('muteBtn');
+const musicBtn = document.getElementById('musicBtn');
+const playWavBtn = document.getElementById('playWavBtn');
+let uiMuted = false;
+let uiMusic = true;
+function syncAudioUi() {
+  volVal.textContent = uiMuted ? 'MUTE' : (volRange.value + '/10');
+  muteBtn.classList.toggle('active', uiMuted);
+  musicBtn.textContent = uiMusic ? 'Music: ON' : 'Music: OFF';
+  postJson('/api/audio', { volume: Number(volRange.value), muted: uiMuted, musicEnabled: uiMusic });
+}
+volRange.onchange = syncAudioUi;
+muteBtn.onclick = () => {
+  uiMuted = !uiMuted;
+  if (!uiMuted && Number(volRange.value) === 0) volRange.value = 2;
+  syncAudioUi();
+};
+musicBtn.onclick = () => {
+  uiMusic = !uiMusic;
+  syncAudioUi();
+};
+playWavBtn.onclick = () => {
+  // User-gesture-only host WAV playback (16 kHz stereo C++ synth; does not test ESP32-S3 hardware DAC).
+  const a = new Audio('/api/audio.wav?t=' + Date.now() + '&vol=' + Number(volRange.value));
+  a.play().catch(() => {});
 };
 
 async function poll() {
@@ -416,12 +460,21 @@ async function poll() {
     }
     ctx.putImageData(img, 0, 0);
     const s = data.stats;
+    const fuelText = s.unlimited ? 'INF' : (s.fuel + '%');
+    const ammoText = s.unlimited ? 'INF' : s.ammo;
+    const armorText = s.unlimited ? 'INVINCIBLE' : `${s.lives} / ${s.hull}`;
+    const idleLeft = s.mode === 'AUTO' ? 'AUTO ACTIVE' : `${Math.max(0, 30 - s.idleSec).toFixed(0)}s`;
+    const audText = s.muted ? 'MUTE' : `${s.volume}/10`;
     document.getElementById('metrics').innerHTML = `
-      <div><strong>State:</strong> ${s.state} (${s.scene} T${s.tier})</div>
-      <div><strong>Score / Best:</strong> ${s.score} / ${s.hiScore}</div>
+      <div><strong>State / Mode:</strong> ${s.state} / ${s.mode}</div>
+      <div><strong>Scene:</strong> ${s.scene} T${s.tier}</div>
+      <div><strong>Score / Idle&rarr;AUTO:</strong> ${s.score} / ${idleLeft}</div>
+      <div><strong>Creative Best:</strong> ${s.creativeBestScore} (${s.creativeBestDistM}m)</div>
+      <div><strong>Auto Best:</strong> ${s.autoBestScore} (${s.autoBestDistM}m)</div>
       <div><strong>Distance:</strong> ${s.distanceMeters} m</div>
-      <div><strong>Lives / Hull:</strong> ${s.lives} / ${s.hull}</div>
-      <div><strong>Fuel / Gadget:</strong> ${s.fuel}% / ${s.special}:${s.ammo}</div>
+      <div><strong>Lives / Armor:</strong> ${armorText}</div>
+      <div><strong>Fuel / Gadget:</strong> ${fuelText} / ${s.special}:${ammoText}</div>
+      <div><strong>Audio / Music:</strong> ${audText} / ${s.musicEnabled ? (s.musicPlaying ? 'PLAY' : 'PAUSE') : 'OFF'} (pk ${s.audioPeak})</div>
       <div><strong>FPS (sim):</strong> ${s.fps}</div>
       <div><strong>Xfer Gap:</strong> ${s.hasTransferGap ? s.transferLastGapMs + ' (max ' + s.transferMaxGapMs + ') ms' : '--'}</div>
       <div><strong>Lat O/N/Max:</strong> ${s.hasLatency ? s.lastOldestLatencyMs + '/' + s.lastLatestLatencyMs + '/' + s.maxInputLatencyMs + ' ms' : '--'}</div>
@@ -546,6 +599,11 @@ class SimBridge:
     self.lib.roadchase_sim_destroy.argtypes = [ctypes.c_void_p]
     self.lib.roadchase_sim_reset.argtypes = [ctypes.c_void_p]
     self.lib.roadchase_sim_action.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    self.lib.roadchase_sim_set_audio.argtypes = [
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    self.lib.roadchase_sim_render_wav.argtypes = [
+        ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    self.lib.roadchase_sim_render_wav.restype = ctypes.c_int
     self.lib.roadchase_sim_set_stick.argtypes = [
         ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
     self.lib.roadchase_sim_set_pad.argtypes = [
@@ -603,6 +661,29 @@ class SimBridge:
   def action(self, action_id: int) -> None:
     with self.lock:
       self.lib.roadchase_sim_action(self.handle, int(action_id))
+
+  def set_audio(self, data: dict) -> None:
+    with self.lock:
+      self.lib.roadchase_sim_set_audio(
+          self.handle,
+          int(data.get('volume', 2)),
+          1 if data.get('muted', False) else 0,
+          1 if data.get('musicEnabled', True) else 0,
+      )
+
+  def render_wav_bytes(self, volume: int = -1) -> bytes:
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tf:
+      tmp_path = Path(tf.name)
+    try:
+      with self.lock:
+        ok = self.lib.roadchase_sim_render_wav(
+            self.handle, str(tmp_path).encode('utf-8'), int(volume)
+        )
+      if ok != 1:
+        raise RuntimeError('roadchase_sim_render_wav failed')
+      return tmp_path.read_bytes()
+    finally:
+      tmp_path.unlink(missing_ok=True)
 
   def start_demo(self, arrival_ticket: int | None = None) -> None:
     with self.lock:
@@ -693,6 +774,19 @@ def make_handler(bridge: SimBridge):
             'stats': st['stats'],
             'frame_b64': base64.b64encode(st['frame_bytes']).decode('ascii'),
         })
+      elif self.path.startswith('/api/audio.wav'):
+        vol = -1
+        if 'vol=' in self.path:
+          try:
+            vol = int(self.path.split('vol=')[1].split('&')[0])
+          except ValueError:
+            vol = -1
+        wav = bridge.render_wav_bytes(vol)
+        self.send_response(HTTPStatus.OK)
+        self.send_header('Content-Type', 'audio/wav')
+        self.send_header('Content-Length', str(len(wav)))
+        self.end_headers()
+        self.wfile.write(wav)
       elif self.path.startswith('/api/benchmark'):
         self._send_json(bridge.benchmark(400))
       else:
@@ -711,6 +805,9 @@ def make_handler(bridge: SimBridge):
         self._send_json({'ok': True})
       elif self.path == '/api/timing':
         bridge.set_timing(data)
+        self._send_json({'ok': True})
+      elif self.path == '/api/audio':
+        bridge.set_audio(data)
         self._send_json({'ok': True})
       elif self.path == '/api/demo':
         bridge.start_demo(arrival_ticket)
@@ -917,10 +1014,14 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
         help_px = px
       if st['stats']['state'] == 'PLAY' and st['stats']['score'] >= 1000 and action_px is None:
         action_px = px
-      if st['stats']['state'] == 'PLAY' and st['stats']['ammo'] == 2 and smoke_px is None and step_idx >= 84:
+      if (
+          st['stats']['state'] == 'PLAY'
+          and st['stats']['mode'] == 'CREATIVE'
+          and st['stats']['unlimited'] is True
+          and step_idx >= 84
+          and smoke_px is None
+      ):
         smoke_px = px
-      if st['stats']['state'] == 'PLAY' and st['stats']['fuel'] <= 25 and low_fuel_px is None:
-        low_fuel_px = px
       if st['stats']['state'] == 'PLAY' and not st['stats']['overlayVisible'] and hud_hidden_px is None:
         hud_hidden_px = px
 
@@ -928,10 +1029,99 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
     assert help_px is not None
     assert action_px is not None
     assert smoke_px is not None
-    assert low_fuel_px is not None
     assert hud_hidden_px is not None
     assert st['stats']['overlayVisible'] is True
-    assert st['stats']['score'] > 1200
+    assert st['stats']['mode'] == 'CREATIVE'
+    assert st['stats']['unlimited'] is True
+    assert st['stats']['creativeBestScore'] > 1200
+    assert st['stats']['autoBestScore'] == 0
+    saved_creative_best = st['stats']['creativeBestScore']
+
+    # Watch AUTO session: observe autonomous driving, low-fuel HUD warning, separate autoBestScore, and takeover.
+    post_json('/api/action', {'action': 6})
+    auto_px = None
+    low_fuel_triggered = False
+    for a_idx in range(250):
+      st_a = get_json('/api/state?dt=40')
+      px_a = base64.b64decode(st_a['frame_b64'])
+      if a_idx % 8 == 0 and len(gif_frames) < 58:
+        gif_frames.append(px_a)
+      if a_idx >= 120 and st_a['stats']['state'] == 'PLAY' and st_a['stats']['mode'] == 'AUTO' and auto_px is None:
+        auto_px = px_a
+        post_json('/api/action', {'action': 8})  # Host-bridge test trigger: force AUTO fuel=18% to capture low-fuel HUD
+        low_fuel_triggered = True
+      if low_fuel_triggered and st_a['stats']['state'] == 'PLAY' and st_a['stats']['mode'] == 'AUTO' and st_a['stats']['fuel'] <= 25:
+        low_fuel_px = px_a
+        break
+    assert auto_px is not None
+    assert low_fuel_px is not None
+    assert st_a['stats']['mode'] == 'AUTO'
+    assert st_a['stats']['autoBestScore'] > 0
+    assert st_a['stats']['creativeBestScore'] == saved_creative_best
+    saved_auto_best = st_a['stats']['autoBestScore']
+
+    # Human takeover from AUTO via deliberate stick deflection must start fresh CREATIVE run and keep autoBestScore.
+    post_json('/api/input', {
+        'seq': 10,
+        'clientSession': 999,
+        'rawX': 880,
+        'rawY': 512,
+        'clickDown': False,
+        'stickOnline': True,
+        'padRawX': 512,
+        'padRawY': 512,
+        'padDownMask': 0,
+        'padOnline': True,
+    })
+    st_take = get_json('/api/state?dt=40')
+    assert st_take['stats']['mode'] == 'CREATIVE'
+    assert st_take['stats']['state'] == 'PLAY'
+    assert st_take['stats']['score'] < 50
+    assert st_take['stats']['autoBestScore'] == saved_auto_best
+
+    # Return stick to center & verify 30s idle from ST_TITLE enters MODE_AUTO automatically.
+    post_json('/api/input', {
+        'seq': 11,
+        'clientSession': 999,
+        'rawX': 512,
+        'rawY': 512,
+        'clickDown': False,
+        'stickOnline': True,
+        'padRawX': 512,
+        'padRawY': 512,
+        'padDownMask': 0,
+        'padOnline': True,
+    })
+    post_json('/api/action', {'action': 3})  # Fresh CREATIVE play; test idle -> AUTO after 30 s
+    for _ in range(760):
+      st_idle = get_json('/api/state?dt=40')
+    assert st_idle['stats']['mode'] == 'AUTO'
+    assert st_idle['stats']['state'] == 'PLAY'
+
+    # Verify Pause audio card & session audio mute/volume/music controls.
+    post_json('/api/action', {'action': 3})  # Enter Creative PLAY
+    post_json('/api/action', {'action': 2})  # Enter PAUSE
+    st_pause = get_json('/api/state?dt=40')
+    assert st_pause['stats']['state'] == 'PAUSE'
+    assert st_pause['stats']['volume'] == 2
+    assert st_pause['stats']['musicEnabled'] is True
+    assert st_pause['stats']['musicPlaying'] is False  # Music pauses cleanly in PAUSE
+    pause_px = base64.b64decode(st_pause['frame_b64'])
+
+    post_json('/api/audio', {'volume': 0, 'muted': True, 'musicEnabled': False})
+    st_muted = get_json('/api/state?dt=80')
+    assert st_muted['stats']['muted'] is True and st_muted['stats']['audioPeak'] == 0
+    post_json('/api/audio', {'volume': 2, 'muted': False, 'musicEnabled': True})
+
+    # Fetch and validate real host-synthesized WAV fixture (active section nonzero + mute tail zeros).
+    with urllib.request.urlopen(base + '/api/audio.wav?vol=4', timeout=5) as wr:
+      wav_bytes = wr.read()
+    assert wav_bytes[:4] == b'RIFF' and wav_bytes[8:12] == b'WAVE'
+    assert len(wav_bytes) > 44 + 40000 * 4
+    pcm_samples = struct.unpack('<' + 'h' * ((len(wav_bytes) - 44) // 2), wav_bytes[44:])
+    head_max = max(abs(x) for x in pcm_samples[:48000])
+    tail_max = max(abs(x) for x in pcm_samples[-12000:])
+    assert head_max > 200 and tail_max == 0
 
     bench = get_json('/api/benchmark')
     assert bench['kind'] == 'host_synthetic_benchmark'
@@ -940,11 +1130,14 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> di
       capture_dir.mkdir(parents=True, exist_ok=True)
       write_gray_png(capture_dir / 'roadchase_title.png', WIDTH, HEIGHT, title_px)
       write_gray_png(capture_dir / 'roadchase_help.png', WIDTH, HEIGHT, help_px)
+      write_gray_png(capture_dir / 'roadchase_pause.png', WIDTH, HEIGHT, pause_px)
       write_gray_png(capture_dir / 'roadchase_action.png', WIDTH, HEIGHT, action_px)
       write_gray_png(capture_dir / 'roadchase_smoke.png', WIDTH, HEIGHT, smoke_px)
+      write_gray_png(capture_dir / 'roadchase_auto.png', WIDTH, HEIGHT, auto_px)
       write_gray_png(capture_dir / 'roadchase_low_fuel.png', WIDTH, HEIGHT, low_fuel_px)
       write_gray_png(capture_dir / 'roadchase_hud_hidden.png', WIDTH, HEIGHT, hud_hidden_px)
       write_bw_gif(capture_dir / 'roadchase_demo.gif', WIDTH, HEIGHT, gif_frames, delay_cs=8)
+      (capture_dir / 'roadchase_audio_sample.wav').write_bytes(wav_bytes)
       (capture_dir / 'host_benchmark.json').write_text(
           json.dumps(bench, indent=2) + '\n', encoding='utf-8'
       )

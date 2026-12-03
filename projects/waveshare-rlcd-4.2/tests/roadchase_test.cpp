@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "../firmware/RoadChase/Metadata.h"
+#include "../firmware/RoadChase/audio/RcldEs8311Audio.h"
 #include "../firmware/RoadChase/controls/RoadChaseControllers.h"
 #include "../firmware/RoadChase/core/RoadChaseCore.h"
 #include "../firmware/RoadChase/core/RoadChaseScheduler.h"
@@ -263,10 +264,10 @@ void testSteeringSpeedBoundsAndDualStickMapping() {
   mapped = RoadChaseGame::mapControls(rightStick, leftPad);
   CHECK(mapped.brake && std::fabs(mapped.sy - (-1.0f)) < 0.001f);
 
-  // Verify speed bounds (accelerate, cruise, brake) and off-road boundary crash.
+  // Verify speed bounds (accelerate, cruise, brake) and off-road boundary crash (explicit MODE_NORMAL).
   RoadChaseGame g;
   g.reset(0, 0x1234567u);
-  g.newGame();
+  g.newGame(MODE_NORMAL);
   CHECK(g.state == ST_PLAY);
   const float initialB = g.pl.b;
 
@@ -296,10 +297,10 @@ void testSteeringSpeedBoundsAndDualStickMapping() {
   }
   CHECK(g.pl.speed < 2.3f);
 
-  // Steer right then steer far left past ROAD_L - 0.7f -> loses 1 life ("OFF ROAD!") & stays bounded.
+  // Steer right then steer far left past ROAD_L - 0.7f -> loses 1 life ("OFF ROAD!") & stays bounded (MODE_NORMAL).
   RoadChaseGame steerGame;
   steerGame.reset(0, 0x1234567u);
-  steerGame.newGame();
+  steerGame.newGame(MODE_NORMAL);
   steerGame.pl.invuln = 0.0f;
   InState steerRight{};
   steerRight.sx = 1.0f;
@@ -424,10 +425,10 @@ void testDeterminismDifficultyAndStateTransitions() {
 void testCombatCollisionsSmokeAndWeaponVan() {
   const int f0 = g_failures;
 
-  // 1. Forward fire destroys Enemy Gunner (+1000) & Rammer (+750), while shooting Civilian penalizes (-500 + noScoreT).
+  // 1. Forward fire destroys Enemy Gunner (+1000) & Rammer (+750), while shooting Civilian penalizes (-500 + noScoreT) in MODE_NORMAL.
   RoadChaseGame g;
   g.reset(0, 0x1234567u);
-  g.newGame();
+  g.newGame(MODE_NORMAL);
   for (auto& e : g.ents) e.t = E_NONE;
   g.spawnT = 999.0f;  // Suppress random traffic during targeted collision checks
   g.vanT = 999.0f;
@@ -466,10 +467,10 @@ void testCombatCollisionsSmokeAndWeaponVan() {
   CHECK(g.noScoreT > 2.0f);
   CHECK(g.score < beforeCivScore);
 
-  // 2. Smoke Screen (SP_SMOKE) consumes limited ammo, spins pursuing enemy (+100), and blocks E_EBULLET!
+  // 2. Smoke Screen (SP_SMOKE) consumes limited ammo in MODE_NORMAL, spins pursuing enemy (+100), and blocks E_EBULLET!
   RoadChaseGame sg;
   sg.reset(0, 0x1234567u);
-  sg.newGame();
+  sg.newGame(MODE_NORMAL);
   for (auto& e : sg.ents) e.t = E_NONE;
   sg.spawnT = 999.0f;
   sg.vanT = 999.0f;
@@ -518,10 +519,10 @@ void testCombatCollisionsSmokeAndWeaponVan() {
   CHECK(sg.pl.ammo == 6 && sg.pl.sp != SP_NONE);
   CHECK(sg.fuel > 70.0f);
 
-  // 4. Progressive hull damage -> life loss -> GameOver (held fire does NOT skip ST_OVER!).
+  // 4. Progressive hull damage -> life loss -> GameOver in MODE_NORMAL (held fire does NOT skip ST_OVER!).
   RoadChaseGame dg;
   dg.reset(0, 0x1234567u);
-  dg.newGame();
+  dg.newGame(MODE_NORMAL);
   dg.lives = 1;
   dg.pl.hull = 2;
   dg.pl.invuln = 0.0f;
@@ -640,7 +641,12 @@ void testRolloverStallsSchedulerAndOverlayInvariance() {
       busyUntil = t + dur;
     }
   }
-  CHECK(sched.game.pl.ammo == 2);  // Smoke edge was NOT dropped during 100 ms stall!
+  int smokeCnt = 0;
+  for (const auto& e : sched.game.ents) {
+    if (e.t == E_SMOKE) ++smokeCnt;
+  }
+  CHECK(sched.game.pl.ammo == 3);  // Unlimited in MODE_CREATIVE.
+  CHECK(smokeCnt >= 1);           // Smoke edge was NOT dropped during 100 ms stall!
   CHECK(sched.telemetry().inputMaxGapMs == 10u);
   CHECK(sched.telemetry().displayMaxGapMs >= 100u);
   CHECK(sched.telemetry().maxInputLatencyMs >= 100u);
@@ -685,10 +691,10 @@ void testRendererPolarityStatusOverlayAndU8g2Packing() {
   CHECK(frameOn.fnv1aHash() != 0u);
   CHECK(frameOn.fnv1aHash() != frameOff.fnv1aHash());
 
-  // Verify exact "ROADCHASE V0.1.0 2026-12-02" at (8, 6) scale=2 and right-aligned "BAT --".
+  // Verify exact "ROADCHASE V0.2.0 2026-12-03" at (8, 6) scale=2 and right-aligned "BAT --".
   char expectedLeft[48];
   std::snprintf(expectedLeft, sizeof(expectedLeft), "%s V%s %s", appName, version, created);
-  CHECK(std::strcmp(expectedLeft, "ROADCHASE V0.1.0 2026-12-02") == 0);
+  CHECK(std::strcmp(expectedLeft, "ROADCHASE V0.2.0 2026-12-03") == 0);
   const int scale = 2;
   int curX = 8;
   for (size_t i = 0; expectedLeft[i] != '\0'; ++i) {
@@ -840,11 +846,11 @@ void testFractionalTravelScoreAndFuelHudRegressions() {
   }
   CHECK(lowSpd.score == 20u);
 
-  // Defect 1c: During noScoreT civilian-hit penalty, travel score is discarded (not paid out later),
+  // Defect 1c: During noScoreT civilian-hit penalty (MODE_NORMAL), travel score is discarded (not paid out later),
   // and newGame() resets any fractional carry (digest includes carry).
   RoadChaseGame pen;
   pen.reset(0, 0x1234567u);
-  pen.newGame();
+  pen.newGame(MODE_NORMAL);
   pen.spawnT = pen.vanT = 999.0f;
   pen.pl.speed = RoadChaseGame::kMinSpeed;  // 0.2 pts per 10ms -> builds 0.8 fractional carry in 4 steps
   for (int i = 0; i < 4; ++i) pen.stepInput(0.01f, fullBrake);
@@ -852,7 +858,7 @@ void testFractionalTravelScoreAndFuelHudRegressions() {
 
   RoadChaseGame freshCompare;
   freshCompare.reset(0, 0x1234567u);
-  freshCompare.newGame();
+  freshCompare.newGame(MODE_NORMAL);
   freshCompare.spawnT = freshCompare.vanT = 999.0f;
   freshCompare.pl.a = pen.pl.a;
   freshCompare.pl.b = pen.pl.b;
@@ -884,17 +890,17 @@ void testFractionalTravelScoreAndFuelHudRegressions() {
   pen.stepInput(0.01f, fullBrake);  // +0.4 carry
   pen.stepInput(0.01f, fullBrake);  // +0.6 carry
   pen.stepInput(0.01f, fullBrake);  // +0.8 carry
-  pen.newGame();
+  pen.newGame(MODE_NORMAL);
   pen.spawnT = pen.vanT = 999.0f;
   pen.pl.speed = RoadChaseGame::kMinSpeed;
   for (int i = 0; i < 4; ++i) pen.stepInput(0.01f, fullBrake);
   CHECK(pen.score == 0u);
 
   // Defect 2: Fuel readout AND non-color low-fuel warning must alter rendered pixels even when
-  // gadget ammo (default SMOKE:3) is active, in both normal and Performance (overlayVisible=false) modes!
+  // gadget ammo (default SMOKE:3) is active in MODE_NORMAL / MODE_AUTO, in both normal and Performance modes!
   RoadChaseScheduler sched;
   sched.reset(0, 0x1234567u);
-  sched.game.newGame();
+  sched.game.newGame(MODE_NORMAL);
   CHECK(sched.game.pl.sp == SP_SMOKE && sched.game.pl.ammo == 3);
 
   RoadChaseSnapshot snap100, snap60, snapLow;
@@ -933,6 +939,1013 @@ void testFractionalTravelScoreAndFuelHudRegressions() {
   if (g_failures == f0) std::puts("PASS fractional travel scoring (10ms==20ms, low-speed, penalty, reset) & fuel/low-fuel HUD");
 }
 
+void testCreativeModeInvincibleWeaponsAndProgress() {
+  const int f0 = g_failures;
+
+  // 1. Default newGame() starts MODE_CREATIVE with full hull, lives, fuel, and selectable unlimited gadgets.
+  RoadChaseGame g;
+  g.reset(0, 0x1234567u);
+  g.newGame();
+  CHECK(g.state == ST_PLAY);
+  CHECK(g.mode == MODE_CREATIVE);
+  CHECK(g.lives == 3 && g.pl.hull == RoadChaseGame::kMaxHull && g.fuel == 100.0f);
+  CHECK(g.pl.sp == SP_SMOKE);
+
+  // 2. Steer hard off left/right road edges -> NEVER dies, NEVER drains fuel, NEVER spins!
+  InState hardLeft{};
+  hardLeft.sx = -1.0f;
+  for (int i = 0; i < 400; ++i) {
+    for (auto& e : g.ents) e.t = E_NONE;
+    g.stepInput(0.01f, hardLeft);
+    CHECK(g.state == ST_PLAY);
+    CHECK(g.lives == 3 && g.pl.hull == RoadChaseGame::kMaxHull);
+    CHECK(g.pl.dead == 0.0f && g.pl.spin == 0.0f);
+    CHECK(g.fuel == 100.0f);
+    CHECK(g.pl.b >= RoadChaseGame::ROAD_L - 0.7f);
+  }
+  InState hardRight{};
+  hardRight.sx = 1.0f;
+  for (int i = 0; i < 400; ++i) {
+    for (auto& e : g.ents) e.t = E_NONE;
+    g.stepInput(0.01f, hardRight);
+    CHECK(g.state == ST_PLAY && g.lives == 3 && g.pl.hull == RoadChaseGame::kMaxHull);
+    CHECK(g.pl.dead == 0.0f && g.pl.spin == 0.0f);
+    CHECK(g.pl.b + 0.8f <= RoadChaseGame::ROAD_R + 0.7f);
+  }
+
+  // 3. Direct enemy bullets, enemy rammer collisions, and civilian collisions never kill, damage, or spin player!
+  g.pl.b = RoadChaseGame::laneB(1);
+  g.pl.invuln = 0.0f;
+  g.spawnT = g.vanT = 999.0f;
+  Ent* eb = g.spawn(E_EBULLET, g.pl.a + 0.4f, g.pl.b + 0.2f);
+  if (eb) {
+    eb->va = 0.0f;
+    eb->timer = 1.0f;
+  }
+  Ent* ram = g.spawn(E_RAMMER, g.pl.a + 0.4f, g.pl.b);
+  if (ram) ram->va = g.pl.speed;
+  for (int i = 0; i < 30; ++i) {
+    g.stepInput(0.01f, {});
+    CHECK(g.lives == 3 && g.pl.hull == RoadChaseGame::kMaxHull && g.pl.dead == 0.0f && g.pl.spin == 0.0f);
+  }
+
+  // 4. SELECT cycles SMOKE -> OIL -> MISSILE -> SMOKE during CREATIVE ST_PLAY; X deploys with bounded cooldown
+  //    and NEVER depletes ammo!
+  auto countType = [](const RoadChaseGame& game, EType t) {
+    int n = 0;
+    for (const auto& e : game.ents) {
+      if (e.t == t) ++n;
+    }
+    return n;
+  };
+  for (auto& e : g.ents) e.t = E_NONE;
+  InState cycle{};
+  cycle.selEdge = true;
+  InState deploy{};
+  deploy.specialEdge = true;
+
+  CHECK(g.pl.sp == SP_SMOKE);
+  g.stepInput(0.01f, deploy);
+  CHECK(countType(g, E_SMOKE) == 1);
+  // Bounded cooldown blocks rapid spam immediately, then allows deploy again after 0.35 s!
+  g.stepInput(0.01f, deploy);
+  CHECK(countType(g, E_SMOKE) == 1);
+  for (int i = 0; i < 40; ++i) g.stepInput(0.01f, {});
+
+  g.stepInput(0.01f, cycle);
+  CHECK(g.pl.sp == SP_OIL);
+  g.stepInput(0.01f, deploy);
+  CHECK(countType(g, E_OIL) == 1);
+  for (int i = 0; i < 40; ++i) g.stepInput(0.01f, {});
+
+  g.stepInput(0.01f, cycle);
+  CHECK(g.pl.sp == SP_MISSILE);
+  g.stepInput(0.01f, deploy);
+  CHECK(countType(g, E_MISSILE) == 1);
+  for (int i = 0; i < 40; ++i) g.stepInput(0.01f, {});
+
+  g.stepInput(0.01f, cycle);
+  CHECK(g.pl.sp == SP_SMOKE);
+  CHECK(g.pl.ammo > 0);
+
+  // 5. Shooting enemies scores & advances; shooting civilians has ZERO score penalty and ZERO noScoreT freeze!
+  for (auto& e : g.ents) e.t = E_NONE;
+  g.score = 1000u;
+  g.noScoreT = 0.0f;
+  Ent* civ = g.spawn(E_CIV, g.pl.a + 3.0f, g.pl.b);
+  if (civ) civ->va = g.pl.speed;
+  InState shoot{};
+  shoot.fire = true;
+  for (int i = 0; i < 40 && countType(g, E_CIV) > 0; ++i) {
+    g.stepInput(0.01f, shoot);
+  }
+  CHECK(countType(g, E_CIV) == 0);
+  CHECK(g.noScoreT == 0.0f);
+  CHECK(g.score >= 1000u);
+
+  // Scene progression still advances past SCENE_LEN!
+  g.pl.a = RoadChaseGame::SCENE_LEN + 2.0f;
+  g.stepInput(0.01f, {});
+  CHECK(g.sceneIdx == 1);
+  CHECK(g.creativeBestScore >= g.score);
+  CHECK(g.creativeBestDistM >= g.distanceMeters());
+
+  if (g_failures == f0) std::puts("PASS CREATIVE mode invincibility, unlimited selectable gadgets, no penalty & progression");
+}
+
+void testIdleAutoplayTakeoverAndSeparateBests() {
+  const int f0 = g_failures;
+
+  // 1. Title enters MODE_AUTO after 30 s; deadzone noise, disconnects, and millis() wrap do NOT reset idle.
+  RoadChaseGame g;
+  g.reset(0xFFFFF800u, 0x1234567u);
+  CHECK(g.state == ST_TITLE && g.mode == MODE_CREATIVE);
+
+  uint32_t nowMs = 0xFFFFF800u;
+  for (int step = 0; step < 2990; ++step) {  // 29.90 s across 32-bit wrap
+    nowMs += 10u;
+    StickSample noisy{};
+    noisy.online = (step % 3 != 0);  // Intermittently offline/reconnecting
+    noisy.justConnected = (step % 3 == 1);
+    noisy.rawX = uint16_t(512 + ((step % 11) - 5) * 10);  // Inside deadzone 72 -> vx=0
+    noisy.rawY = uint16_t(512 - ((step % 9) - 4) * 10);   // Inside deadzone 72 -> vy=0
+    noisy.vx = 0.0f;
+    noisy.vy = 0.0f;
+    PadEvents padNoisy{};
+    padNoisy.online = (step % 4 != 0);
+    padNoisy.justConnected = (step % 4 == 1);
+    padNoisy.y = (step == 500);  // Y HUD toggle must not interrupt idle or takeover!
+    g.step(nowMs, noisy, padNoisy);
+  }
+  CHECK(g.mode == MODE_CREATIVE && g.state == ST_TITLE);
+
+  // Advance remaining 0.20 s -> enters MODE_AUTO!
+  for (int step = 0; step < 20; ++step) {
+    nowMs += 10u;
+    g.step(nowMs, {true}, {true});
+  }
+  CHECK(g.mode == MODE_AUTO && g.state == ST_PLAY);
+
+  // 2. Play, Pause, and Help also yield to MODE_AUTO after 30 s idle!
+  for (GState testSt : {ST_PLAY, ST_PAUSE, ST_HELP}) {
+    RoadChaseGame ig;
+    ig.reset(0, 0x1234567u);
+    if (testSt == ST_PLAY) ig.newGame(MODE_CREATIVE);
+    if (testSt == ST_PAUSE) {
+      ig.newGame(MODE_CREATIVE);
+      ig.state = ST_PAUSE;
+    }
+    if (testSt == ST_HELP) ig.state = ST_HELP;
+
+    uint32_t t = 0;
+    for (int i = 0; i < 3010; ++i) {
+      t += 10u;
+      ig.step(t, {false}, {false});
+    }
+    CHECK(ig.mode == MODE_AUTO && ig.state == ST_PLAY);
+  }
+
+  // 3. Real AUTO driver moves, steers/avoids, fires at lined-up enemies, can die & auto-restart,
+  //    and tracks AUTO best separately without overwriting CREATIVE best!
+  RoadChaseGame ag;
+  ag.reset(0, 0x1234567u);
+  ag.creativeBestScore = 12345u;
+  ag.creativeBestDistM = 4321u;
+  ag.hiScore = 12345u;
+  ag.newGame(MODE_AUTO);
+  ag.spawnT = ag.vanT = 999.0f;
+
+  // Verify AUTO fires at an aligned gunner ahead without civilian blocking!
+  Ent* gun = ag.spawn(E_GUNNER, ag.pl.a + 5.0f, ag.pl.b);
+  if (gun) gun->va = ag.pl.speed;
+  bool autoFired = false;
+  for (int i = 0; i < 120; ++i) {
+    ag.step(uint32_t((i + 1) * 10), {true}, {true});
+    for (const auto& e : ag.ents) {
+      if (e.t == E_BULLET) autoFired = true;
+    }
+  }
+  CHECK(autoFired);
+  CHECK(ag.score > 0u);
+  CHECK(ag.autoBestScore >= ag.score);
+  CHECK(ag.creativeBestScore == 12345u && ag.hiScore == 12345u);  // Creative best untouched!
+
+  // Verify AUTO can die under normal rules -> brief ST_OVER -> auto-restarts MODE_AUTO while keeping autoBestScore!
+  ag.lives = 1;
+  ag.pl.hull = 1;
+  ag.pl.invuln = 0.0f;
+  ag.fuel = 0.01f;
+  bool sawOver = false;
+  bool restarted = false;
+  const uint32_t savedAutoBest = ag.autoBestScore;
+  for (int i = 0; i < 600; ++i) {
+    ag.step(uint32_t(2000 + i * 10), {true}, {true});
+    if (ag.state == ST_OVER && ag.mode == MODE_AUTO) sawOver = true;
+    if (sawOver && ag.state == ST_PLAY && ag.mode == MODE_AUTO && ag.lives == 3) {
+      restarted = true;
+      break;
+    }
+  }
+  CHECK(sawOver && restarted);
+  CHECK(ag.autoBestScore >= savedAutoBest);
+  CHECK(ag.creativeBestScore == 12345u);
+
+  // 4. Takeover edge cases: pressing START / SELECT / X / stick from AUTO enters fresh CREATIVE ST_PLAY
+  //    WITHOUT accidentally pausing, cycling gadget, opening Help, or firing a duplicate button action!
+  {
+    RoadChaseGame tk;
+    tk.reset(0, 0x1234567u);
+    tk.newGame(MODE_AUTO);
+    tk.score = 999u;
+    PadEvents startTap{true};
+    startTap.start = true;
+    startTap.downMask = (1u << kPinStart);
+    tk.step(10, {true}, startTap);
+    CHECK(tk.mode == MODE_CREATIVE && tk.state == ST_PLAY);
+    CHECK(tk.score < 50u);  // Fresh run started!
+  }
+  {
+    RoadChaseGame tkSel;
+    tkSel.reset(0, 0x1234567u);
+    tkSel.newGame(MODE_AUTO);
+    PadEvents selTap{true};
+    selTap.select = true;
+    selTap.downMask = (1u << kPinSelect);
+    tkSel.step(10, {true}, selTap);
+    CHECK(tkSel.mode == MODE_CREATIVE && tkSel.state == ST_PLAY);
+    CHECK(tkSel.pl.sp == SP_SMOKE);  // Takeover edge did NOT also cycle gadget!
+  }
+  {
+    RoadChaseGame tkStick;
+    tkStick.reset(0, 0x1234567u);
+    tkStick.newGame(MODE_AUTO);
+    StickSample steer{true};
+    steer.vx = 0.8f;
+    tkStick.step(10, steer, {true});
+    CHECK(tkStick.mode == MODE_CREATIVE && tkStick.state == ST_PLAY);
+  }
+
+  // 5. Mode-aware renderer: AUTO label stays visible even when overlayVisible == false!
+  RoadChaseScheduler rSched;
+  rSched.reset(0, 0x1234567u);
+  rSched.game.newGame(MODE_AUTO);
+  rSched.game.setOverlayVisible(false);
+  RoadChaseSnapshot autoSnap, creativeSnap;
+  rSched.takeSnapshot(100, autoSnap);
+  rSched.game.newGame(MODE_CREATIVE);
+  rSched.game.setOverlayVisible(false);
+  rSched.takeSnapshot(110, creativeSnap);
+  DisplayFrame dfAuto, dfCreative;
+  renderDisplayFrame(autoSnap, dfAuto);
+  renderDisplayFrame(creativeSnap, dfCreative);
+  CHECK(dfAuto.fnv1aHash() != dfCreative.fnv1aHash());
+
+  // Check "AUTO" glyphs appear at (8, 20) scale=2 even with metadata overlay hidden!
+  const char* autoTag = "AUTO";
+  int ax = 8;
+  for (size_t i = 0; autoTag[i] != '\0'; ++i) {
+    const uint8_t* gl = opentoy_tiny_ui::glyph3x5(autoTag[i]);
+    for (int r = 0; r < 5; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        if ((gl[r] & (4u >> c)) != 0) {
+          CHECK(!dfAuto.isWhite(ax + c * 2, 20 + r * 2));
+        }
+      }
+    }
+    ax += 8;
+  }
+
+  if (g_failures == f0) std::puts("PASS idle->AUTO 30s/noise/wrap, real AUTO driver/restart, takeover & separate bests");
+}
+
+void testLongSessionsCreativeAndAutoBoundedAndSmooth() {
+  const int f0 = g_failures;
+
+  // 1. 30+ minutes (180,000 x 10 ms = 1800 s) simulated human Creative run across scenes/gadgets.
+  RoadChaseGame cr;
+  cr.reset(0, 0x20261203u);
+  cr.newGame(MODE_CREATIVE);
+  uint32_t maxEntsCr = 0;
+  uint32_t seenScenesCr = 0;
+  bool deployedEachGadget[3] = {false, false, false};
+  for (int i = 1; i <= 180000; ++i) {
+    InState in{};
+    in.sx = (i % 400 < 200) ? 0.35f : -0.35f;
+    in.sy = 0.75f;
+    in.fire = (i % 7 == 0);
+    in.selEdge = (i % 1500 == 10);
+    in.specialEdge = (i % 90 == 0);
+    if (in.specialEdge) {
+      if (cr.pl.sp == SP_SMOKE) deployedEachGadget[0] = true;
+      else if (cr.pl.sp == SP_OIL) deployedEachGadget[1] = true;
+      else if (cr.pl.sp == SP_MISSILE) deployedEachGadget[2] = true;
+    }
+    cr.stepInput(0.01f, in);
+    uint32_t cnt = 0;
+    for (const auto& e : cr.ents) {
+      if (e.t != E_NONE) ++cnt;
+    }
+    if (cnt > maxEntsCr) maxEntsCr = cnt;
+    seenScenesCr |= (1u << uint32_t(cr.sceneIdx));
+    CHECK(cr.state == ST_PLAY && cr.mode == MODE_CREATIVE);
+    CHECK(cr.lives == 3 && cr.pl.hull == RoadChaseGame::kMaxHull);
+    CHECK(cr.fuel >= 99.9f && cr.pl.ammo >= 3);
+  }
+  CHECK(maxEntsCr <= uint32_t(RoadChaseGame::MAX_ENT));
+  CHECK(seenScenesCr == 0x3Fu);  // Visited all 6 scenes!
+  CHECK(deployedEachGadget[0] && deployedEachGadget[1] && deployedEachGadget[2]);
+  CHECK(cr.creativeBestScore >= 10000u && cr.creativeBestDistM >= 1000u);
+  CHECK(cr.autoBestScore == 0u && cr.autoBestDistM == 0u);
+
+  // 2. 30+ minutes (180,000 x 10 ms = 1800 s) pure idle/AUTO session starting from ST_TITLE.
+  RoadChaseGame au;
+  au.reset(0x50000000u, 0xCAFE2026u);
+  au.creativeBestScore = 4321u;
+  au.creativeBestDistM = 654u;
+  uint32_t maxEntsAu = 0;
+  uint32_t autoGameOvers = 0;
+  uint32_t autoRestarts = 0;
+  GState prevState = au.state;
+  const StickSample idleS{true, false, false, false, 512, 512, 0, 0, 0.0f, 0.0f};
+  const PadEvents idleP{true};
+  uint32_t ms = 0x50000000u;
+  for (int i = 1; i <= 183500; ++i) {
+    ms += 10u;
+    au.step(ms, idleS, idleP);
+    if (prevState == ST_PLAY && au.state == ST_OVER) ++autoGameOvers;
+    if (prevState == ST_OVER && au.state == ST_PLAY) ++autoRestarts;
+    prevState = au.state;
+    uint32_t cnt = 0;
+    for (const auto& e : au.ents) {
+      if (e.t != E_NONE) ++cnt;
+    }
+    if (cnt > maxEntsAu) maxEntsAu = cnt;
+    CHECK(cnt <= uint32_t(RoadChaseGame::MAX_ENT));
+    CHECK(au.creativeBestScore == 4321u && au.creativeBestDistM == 654u);
+  }
+  CHECK(au.mode == MODE_AUTO);
+  CHECK(maxEntsAu <= uint32_t(RoadChaseGame::MAX_ENT));
+  CHECK(autoGameOvers >= 1u && autoRestarts >= 1u);
+  CHECK(au.autoBestScore > 0u && au.autoBestDistM > 0u);
+
+  if (g_failures == f0) std::puts("PASS 30+ min CREATIVE & 30+ min AUTO deterministic long sessions");
+}
+
+void testReviewBugRegressions() {
+  const int f0 = g_failures;
+
+  // 1. AUTO supply van docking: must smoothly close behind usable W van and actually refuel/reload.
+  RoadChaseGame vanAuto;
+  vanAuto.reset(0, 0x1234567u);
+  vanAuto.newGame(MODE_AUTO);
+  vanAuto.spawnT = vanAuto.vanT = 999.0f;
+  vanAuto.fuel = 50.0f;
+  vanAuto.pl.ammo = 0;
+  vanAuto.pl.sp = SP_NONE;
+  vanAuto.pl.b = 0.2f;
+  vanAuto.pl.invuln = 0.0f;
+  Ent* van = vanAuto.spawn(E_VAN, vanAuto.pl.a + 5.0f, 0.2f);
+  CHECK(van != nullptr);
+  van->va = 3.5f;
+  van->hp = 1;
+  bool docked = false;
+  for (int i = 0; i < 2000; ++i) {
+    vanAuto.stepInput(0.01f, InState{});
+    if (vanAuto.pl.ammo == 6 && vanAuto.fuel > 60.0f) {
+      docked = true;
+      break;
+    }
+  }
+  CHECK(docked);
+  CHECK(vanAuto.fuel > 60.0f && vanAuto.pl.ammo == 6);
+
+  // Confirm AUTO still avoids unwanted civilian cars ahead when NOT a usable W van.
+  RoadChaseGame avoidAuto;
+  avoidAuto.reset(0, 0x1234567u);
+  avoidAuto.newGame(MODE_AUTO);
+  avoidAuto.spawnT = avoidAuto.vanT = 999.0f;
+  avoidAuto.fuel = 95.0f;
+  avoidAuto.pl.b = 0.2f;
+  Ent* civ = avoidAuto.spawn(E_CIV, avoidAuto.pl.a + 2.5f, 0.2f);
+  CHECK(civ != nullptr);
+  civ->va = 3.5f;
+  const InState avoidIn = avoidAuto.computeAutoInput();
+  CHECK(avoidIn.sy < 0.0f || std::fabs(avoidIn.sx) > 0.25f);
+
+  // 2. AUTO special spam: Rammer 3 units behind in same lane must NOT drain all 3 smokes in 30 ms.
+  RoadChaseGame spamAuto;
+  spamAuto.reset(0, 0x1234567u);
+  spamAuto.newGame(MODE_AUTO);
+  spamAuto.spawnT = spamAuto.vanT = 999.0f;
+  spamAuto.pl.b = 0.2f;
+  CHECK(spamAuto.pl.sp == SP_SMOKE && spamAuto.pl.ammo == 3);
+  Ent* ram = spamAuto.spawn(E_RAMMER, spamAuto.pl.a - 3.0f, 0.2f);
+  CHECK(ram != nullptr);
+  ram->va = spamAuto.pl.speed;
+  for (int i = 0; i < 5; ++i) {
+    spamAuto.stepInput(0.01f, InState{});
+  }
+  CHECK(spamAuto.pl.ammo == 2);  // Exactly 1 smoke deployed over 50 ms, never all 3!
+
+  // After cooldown + previous cloud clear, AUTO can reuse another charge on a fresh threat.
+  for (int i = 0; i < 360; ++i) {
+    spamAuto.stepInput(0.01f, InState{});
+  }
+  const int ammoBeforeSecond = spamAuto.pl.ammo;
+  if (Ent* ram2 = spamAuto.spawn(E_RAMMER, spamAuto.pl.a - 2.6f, spamAuto.pl.b)) {
+    ram2->va = spamAuto.pl.speed;
+  }
+  spamAuto.stepInput(0.01f, InState{});
+  CHECK(spamAuto.pl.ammo == ammoBeforeSecond - 1);
+
+  // 3. Long-running float precision: rebase extreme pl.a=2097152 and tGame=262144 cleanly.
+  RoadChaseGame precA;
+  precA.reset(0, 0x1234567u);
+  precA.newGame(MODE_CREATIVE);
+  precA.spawnT = precA.vanT = 999.0f;
+  precA.pl.a = 2097152.0f;
+  precA.camA = precA.pl.a + RoadChaseGame::kCamLeadA;
+  precA.pl.speed = RoadChaseGame::kCruiseSpeed;  // 5.5 u/s
+  Ent* rel = precA.spawn(E_CIV, precA.pl.a + 4.0f, 0.2f);
+  CHECK(rel != nullptr);
+  rel->va = RoadChaseGame::kCruiseSpeed;
+  const uint32_t distBefore = precA.distanceMeters();
+  const uint32_t scoreBefore = precA.score;
+  for (int i = 0; i < 1000; ++i) {  // 10.0 s neutral
+    precA.stepInput(0.01f, InState{});
+  }
+  const uint32_t distDelta = precA.distanceMeters() - distBefore;
+  const uint32_t scoreDelta = precA.score - scoreBefore;
+  CHECK(distDelta >= 265u && distDelta <= 285u);  // ~55 u * 5 m/u = 275 m (must NOT stall at 0!)
+  CHECK(scoreDelta >= 540u && scoreDelta <= 560u);
+  CHECK(precA.pl.a < 10000.0f);  // World coordinate was bounded/rebased cleanly!
+
+  RoadChaseGame precT;
+  precT.reset(0, 0x1234567u);
+  precT.newGame(MODE_CREATIVE);
+  precT.spawnT = precT.vanT = 999.0f;
+  precT.tGame = 262144.0f;
+  for (int i = 0; i < 1000; ++i) {  // 10.0 s
+    precT.stepInput(0.01f, InState{});
+  }
+  CHECK(precT.tGame < 2000.0f);  // Bounded elapsed animation clock (must NOT freeze at 262144!)
+  CHECK(precT.difficultyTier() == 6);
+
+  if (g_failures == f0) std::puts("PASS review bug regressions (AUTO van dock, AUTO cooldown, float rebase)");
+}
+
+void testPauseAudioControlsAndSettingsPreservation() {
+  const int f0 = g_failures;
+
+  RoadChaseGame g;
+  g.reset(0, 0x1234567u);
+  CHECK(g.audio.volume == kAudioDefaultVolume && g.audio.volume == 2u);
+  CHECK(!g.audio.muted && g.audio.musicEnabled && !g.audio.isEffectivelyMuted());
+
+  g.newGame(MODE_CREATIVE);
+  const StickSample neutralStick{true, false, false, false, 512, 512, 0, 0, 0.0f, 0.0f};
+
+  // Press START to pause.
+  PadEvents pStart{true};
+  pStart.start = true;
+  g.step(10, neutralStick, pStart);
+  CHECK(g.state == ST_PAUSE);
+
+  // Deadzone jitter in Pause must NOT adjust volume.
+  StickSample slightUp{true, false, false, false, 512, 480, 0, 0, 0.0f, -0.05f};
+  g.step(20, slightUp, {true});
+  CHECK(g.audio.volume == 2u);
+
+  // Advance idle close to 30s, then deflect stick UP -> steps volume +1 and resets idleSec!
+  g.idleSec = 28.0f;
+  StickSample volUp{true, false, false, false, 512, 950, 0, 0, 0.0f, -0.85f};
+  g.step(30, volUp, {true});
+  CHECK(g.audio.volume == 3u && g.idleSec == 0.0f);
+
+  // Bounded repeat while held: 100 ms (<0.20 s) stays at 3, next 150 ms steps to 4.
+  for (int t = 40; t <= 130; t += 10) g.step(uint32_t(t), volUp, {true});
+  CHECK(g.audio.volume == 3u);
+  for (int t = 140; t <= 260; t += 10) g.step(uint32_t(t), volUp, {true});
+  CHECK(g.audio.volume == 4u);
+
+  // Step to ceiling 10 cleanly without wrap or overshoot.
+  for (int k = 0; k < 20; ++k) {
+    g.step(uint32_t(270 + k * 210), neutralStick, {true});
+    g.step(uint32_t(280 + k * 210), volUp, {true});
+  }
+  CHECK(g.audio.volume == 10u);
+
+  // Step down via stick DOWN to 0 -> mutes cleanly, then B unmutes restoring lastNonZeroVolume (>=1)!
+  uint32_t nowMs = 5000;
+  StickSample volDn{true, false, false, false, 512, 50, 0, 0, 0.0f, 0.85f};
+  for (int k = 0; k < 12; ++k) {
+    nowMs += 10;
+    g.step(nowMs, neutralStick, {true});
+    nowMs += 10;
+    g.step(nowMs, volDn, {true});
+  }
+  CHECK(g.audio.volume == 0u && g.audio.isEffectivelyMuted());
+
+  PadEvents pB{true};
+  pB.b = true;
+  pB.downMask = (1u << kPinB);
+  nowMs += 10;
+  g.step(nowMs, neutralStick, pB);
+  CHECK(!g.audio.isEffectivelyMuted() && g.audio.volume >= 1u && g.audio.volume <= 10u);
+  const uint8_t restoredVol = g.audio.volume;
+
+  // Toggle mute ON with B, verify Pause B does not leave held brake or mutate physics/ammo/fuel.
+  nowMs += 10;
+  g.step(nowMs, neutralStick, pB);
+  CHECK(g.audio.muted && g.audio.isEffectivelyMuted() && g.audio.lastNonZeroVolume == restoredVol);
+
+  // Toggle music OFF with X in Pause; verify gadget (smoke) was NOT deployed during Pause!
+  const uint32_t entsBeforeX = g.audioEvents.writeSeq;
+  PadEvents pX{true};
+  pX.x = true;
+  pX.downMask = (1u << kPinX);
+  nowMs += 10;
+  g.step(nowMs, neutralStick, pX);
+  CHECK(!g.audio.musicEnabled);
+  int pauseSmoke = 0;
+  for (const auto& e : g.ents) {
+    if (e.t == E_SMOKE) ++pauseSmoke;
+  }
+  CHECK(pauseSmoke == 0);
+  (void)entsBeforeX;
+
+  // Press A in Pause -> ignored cleanly (does not fire cannons or leave ST_PAUSE).
+  PadEvents pA{true};
+  pA.a = true;
+  pA.downMask = (1u << kPinA);
+  nowMs += 10;
+  g.step(nowMs, neutralStick, pA);
+  CHECK(g.state == ST_PAUSE);
+  int pauseBullets = 0;
+  for (const auto& e : g.ents) {
+    if (e.t == E_BULLET) ++pauseBullets;
+  }
+  CHECK(pauseBullets == 0);
+
+  // Unmute back with B & keep specific session settings: volume=6, muted=false, musicEnabled=false.
+  g.audio.volume = 6;
+  g.audio.lastNonZeroVolume = 6;
+  g.audio.muted = false;
+
+  // Physics invariance check: identical game with different audio settings yields identical stateDigest!
+  RoadChaseGame ref, noisy;
+  ref.reset(0, 0xABCDEF1u);
+  noisy.reset(0, 0xABCDEF1u);
+  noisy.audio.volume = 9;
+  noisy.audio.muted = true;
+  noisy.audio.musicEnabled = false;
+  ref.newGame(MODE_NORMAL);
+  noisy.newGame(MODE_NORMAL);
+  for (int i = 1; i <= 300; ++i) {
+    StickSample st{true, false, false, false, 350, 720, 0, 0, -0.35f, -0.50f};
+    PadEvents pd{true};
+    pd.a = (i % 9 == 1);
+    pd.downMask = pd.a ? (1u << kPinA) : 0u;
+    ref.step(uint32_t(i * 10), st, pd);
+    noisy.step(uint32_t(i * 10), st, pd);
+  }
+  CHECK(ref.stateDigest() == noisy.stateDigest());
+
+  // Session preservation across newGame(), MODE_AUTO idle/restart, and human takeover!
+  g.newGame(MODE_AUTO);
+  CHECK(g.audio.volume == 6 && !g.audio.muted && !g.audio.musicEnabled);
+  nowMs += 10;
+  PadEvents pTake{true};
+  pTake.a = true;
+  g.step(nowMs, neutralStick, pTake);
+  CHECK(g.mode == MODE_CREATIVE && g.state == ST_PLAY);
+  CHECK(g.audio.volume == 6 && !g.audio.muted && !g.audio.musicEnabled);
+
+  // Controller reconnect with B/X held must latch until released (does NOT mute/toggle on reconnect).
+  RoadChaseControllers ctrl;
+  FakeI2cBus recBus;
+  recBus.stickPresent = false;
+  recBus.padPresent = true;
+  recBus.padPressedMask = (1u << kPinB) | (1u << kPinX);  // Held at connect!
+  StickSample sOut;
+  PadEvents pOut;
+  for (int t = 10; t <= 100; t += 10) {
+    if (ctrl.poll(uint32_t(t), recBus, sOut, pOut)) {
+      CHECK(!pOut.b && !pOut.x);
+    }
+  }
+
+  // Pause overlay renders differently when volume / music changes.
+  RoadChaseScheduler ps1, ps2;
+  ps1.reset(0, 0x11u);
+  ps1.game.state = ST_PAUSE;
+  ps1.game.audio.volume = 2;
+  ps1.game.audio.musicEnabled = true;
+  ps2.reset(0, 0x11u);
+  ps2.game.state = ST_PAUSE;
+  ps2.game.audio.volume = 8;
+  ps2.game.audio.musicEnabled = false;
+  RoadChaseSnapshot sn1, sn2;
+  ps1.takeSnapshot(20, sn1);
+  ps2.takeSnapshot(20, sn2);
+  DisplayFrame df1, df2;
+  renderDisplayFrame(sn1, df1);
+  renderDisplayFrame(sn2, df2);
+  CHECK(df1.fnv1aHash() != df2.fnv1aHash());
+
+  if (g_failures == f0) std::puts("PASS Pause volume/mute/music controls, deadzone/repeat, physics invariance & preservation");
+}
+
+void testAudioSynthBoundsMuteDeterminismAndWav() {
+  const int f0 = g_failures;
+
+  // 1. Ring overflow bounded safety: push 24 events into 16-slot ring.
+  RoadChaseGame g;
+  g.reset(0, 0x1234567u);
+  for (int i = 0; i < 24; ++i) g.emitSfx(SFX_CANNON);
+  uint32_t lastSeq = 0;
+  AudioSyncSnapshot sync{};
+  g.fillAudioSync(lastSeq, sync);
+  CHECK(sync.newEventCount == kAudioRingCap);
+  CHECK(lastSeq == g.audioEvents.writeSeq);
+
+  // Subsequent sync with no new events returns 0.
+  g.fillAudioSync(lastSeq, sync);
+  CHECK(sync.newEventCount == 0u);
+
+  // 2. Mute (muted=true or volume=0) outputs strict zeros after zero-start.
+  RoadChaseSynth sMute;
+  sMute.reset(0x5555u);
+  AudioSyncSnapshot muteSync{};
+  muteSync.settings.volume = 0;
+  muteSync.settings.muted = true;
+  muteSync.settings.musicEnabled = true;
+  muteSync.musicShouldPlay = true;
+  muteSync.engineShouldPlay = true;
+  muteSync.engineSpeedNorm = 1.0f;
+  int16_t pcm[kAudioBlockFrames * 2]{};
+  for (int b = 0; b < 8; ++b) {
+    sMute.renderBlock(muteSync, pcm, kAudioBlockFrames);
+    for (int i = 0; i < kAudioBlockFrames * 2; ++i) {
+      CHECK(pcm[i] == 0);
+    }
+  }
+
+  // Mute transition mid-stream converges cleanly to exact zero within 2 blocks.
+  RoadChaseSynth sFade;
+  sFade.reset(0x5555u);
+  AudioSyncSnapshot loudSync{};
+  loudSync.settings.volume = 8;
+  loudSync.settings.musicEnabled = true;
+  loudSync.musicShouldPlay = true;
+  sFade.triggerSfx(SFX_EXPLOSION);
+  sFade.renderBlock(loudSync, pcm, kAudioBlockFrames);
+  bool hadNonZero = false;
+  for (int i = 0; i < kAudioBlockFrames * 2; ++i) {
+    if (pcm[i] != 0) hadNonZero = true;
+  }
+  CHECK(hadNonZero);
+  sFade.renderBlock(muteSync, pcm, kAudioBlockFrames);
+  sFade.renderBlock(muteSync, pcm, kAudioBlockFrames);
+  for (int i = 0; i < kAudioBlockFrames * 2; ++i) {
+    CHECK(pcm[i] == 0);
+  }
+
+  // 3. Volume scaling monotonic & strict headroom (never saturates +-32767 even all voices max vol).
+  auto peakForVol = [](uint8_t vol) {
+    RoadChaseSynth s;
+    s.reset(0x7777u);
+    AudioSyncSnapshot syn{};
+    syn.settings.volume = vol;
+    syn.settings.muted = false;
+    syn.settings.musicEnabled = true;
+    syn.musicShouldPlay = true;
+    syn.engineShouldPlay = true;
+    syn.engineSpeedNorm = 1.0f;
+    s.triggerSfx(SFX_EXPLOSION);
+    s.triggerSfx(SFX_CANNON);
+    s.triggerSfx(SFX_VAN_SUPPLY);
+    s.triggerSfx(SFX_MISSILE);
+    int16_t buf[kAudioBlockFrames * 2]{};
+    int32_t maxAbs = 0;
+    for (int b = 0; b < 12; ++b) {
+      s.renderBlock(syn, buf, kAudioBlockFrames);
+      for (int i = 0; i < kAudioBlockFrames * 2; ++i) {
+        const int32_t a = std::abs(int32_t(buf[i]));
+        if (a > maxAbs) maxAbs = a;
+      }
+    }
+    return maxAbs;
+  };
+  const int32_t pk2 = peakForVol(2);
+  const int32_t pk6 = peakForVol(6);
+  const int32_t pk10 = peakForVol(10);
+  CHECK(pk2 > 50 && pk2 < pk6 && pk6 < pk10 && pk10 <= 31500);
+
+  // 4. Every SFX enum & background music produces nonzero audio cleanly.
+  const SfxId allSfx[] = {
+      SFX_CANNON, SFX_SMOKE, SFX_OIL, SFX_MISSILE, SFX_EXPLOSION,
+      SFX_HIT, SFX_VAN_SUPPLY, SFX_SCENE_CHIME, SFX_UI_TICK, SFX_GAME_OVER,
+  };
+  for (SfxId id : allSfx) {
+    RoadChaseSynth sv;
+    sv.reset(0x3333u);
+    AudioSyncSnapshot syn{};
+    syn.settings.volume = 5;
+    syn.settings.musicEnabled = false;
+    sv.triggerSfx(id);
+    int16_t buf[kAudioBlockFrames * 2]{};
+    int32_t pk = 0;
+    for (int b = 0; b < 16; ++b) {
+      sv.renderBlock(syn, buf, kAudioBlockFrames);
+      for (int i = 0; i < kAudioBlockFrames * 2; ++i) {
+        const int32_t a = std::abs(int32_t(buf[i]));
+        if (a > pk) pk = a;
+      }
+    }
+    CHECK(pk > 20);
+  }
+
+  // 5. Determinism across two synth instances fed identical inputs.
+  RoadChaseSynth d1, d2;
+  d1.reset(0xCAFEBABEu);
+  d2.reset(0xCAFEBABEu);
+  int16_t b1[kAudioBlockFrames * 2]{};
+  int16_t b2[kAudioBlockFrames * 2]{};
+  for (int blk = 0; blk < 20; ++blk) {
+    AudioSyncSnapshot syn{};
+    syn.settings.volume = 4;
+    syn.settings.musicEnabled = true;
+    syn.musicShouldPlay = true;
+    if (blk == 2 || blk == 9) {
+      syn.newEventCount = 1;
+      syn.newEvents[0] = uint8_t(SFX_VAN_SUPPLY);
+    }
+    d1.applySync(syn);
+    d2.applySync(syn);
+    d1.renderBlock(syn, b1, kAudioBlockFrames);
+    d2.renderBlock(syn, b2, kAudioBlockFrames);
+    CHECK(std::memcmp(b1, b2, sizeof(b1)) == 0);
+  }
+
+  // 6. Pause state stops music while keeping UI tick audibly renderable.
+  g.reset(0, 0x1111u);
+  CHECK(g.musicShouldPlayNow());
+  g.newGame(MODE_CREATIVE);
+  CHECK(g.musicShouldPlayNow());
+  g.state = ST_PAUSE;
+  CHECK(!g.musicShouldPlayNow());
+
+  if (g_failures == f0) std::puts("PASS audio synth bounds, mute zeros, headroom, SFX/music nonzero & determinism");
+}
+
+void testAudioMixHeadroomAndWrapSafety() {
+  const int f0 = g_failures;
+
+  // Issue 1 (P2): 4 simultaneous SFX_EXPLOSION voices with warmed gain (music/engine off)
+  // must scale linearly without internal clampf(sum, -1.1, 1.1) plateaus below output rail!
+  RoadChaseSynth expMix;
+  expMix.reset(0x4242u);
+  AudioSyncSnapshot syn{};
+  syn.settings.volume = 6;
+  syn.settings.muted = false;
+  syn.settings.musicEnabled = false;
+  syn.musicShouldPlay = false;
+  syn.engineShouldPlay = false;
+  int16_t warm[kAudioBlockFrames * 2]{};
+  for (int w = 0; w < 6; ++w) expMix.renderBlock(syn, warm, kAudioBlockFrames);
+  for (int i = 0; i < 4; ++i) expMix.triggerSfx(SFX_EXPLOSION);
+
+  int16_t pcm1[1000 * 2]{};
+  for (int b = 0; b < 3; ++b) {
+    expMix.renderBlock(syn, &pcm1[b * kAudioBlockFrames * 2], kAudioBlockFrames);
+  }
+  int plateauCount = 0;
+  int16_t peakExp = 0;
+  for (int i = 2; i < 3 * kAudioBlockFrames; ++i) {
+    const int16_t s = pcm1[2 * i];
+    const int16_t absS = (s < 0) ? int16_t(-s) : s;
+    if (absS > peakExp) peakExp = absS;
+    // Detect hard plateau runs (>=2 identical nonzero samples at >50% of peak or repeated rail).
+    if (absS > 3000 && pcm1[2 * i] == pcm1[2 * (i - 1)] && pcm1[2 * i] == pcm1[2 * (i - 2)]) {
+      ++plateauCount;
+    }
+  }
+  CHECK(peakExp > 500 && plateauCount == 0);
+
+  // Strict linear superposition of 4 deterministic tone voices (SFX_VAN_SUPPLY x4 vs 4x single).
+  auto renderMulti = [](int count) {
+    RoadChaseSynth s;
+    s.reset(0x99u);
+    AudioSyncSnapshot cfg{};
+    cfg.settings.volume = 5;
+    cfg.settings.musicEnabled = false;
+    int16_t tmp[kAudioBlockFrames * 2]{};
+    for (int w = 0; w < 8; ++w) s.renderBlock(cfg, tmp, kAudioBlockFrames);
+    for (int k = 0; k < count; ++k) s.triggerSfx(SFX_VAN_SUPPLY);
+    s.renderBlock(cfg, tmp, kAudioBlockFrames);
+    return std::vector<int16_t>(tmp, tmp + kAudioBlockFrames * 2);
+  };
+  const std::vector<int16_t> oneV = renderMulti(1);
+  const std::vector<int16_t> fourV = renderMulti(4);
+  int maxLinErr = 0;
+  for (size_t i = 0; i < oneV.size(); ++i) {
+    const int err = std::abs(int(fourV[i]) - 4 * int(oneV[i]));
+    if (err > maxLinErr) maxLinErr = err;
+  }
+  CHECK(maxLinErr <= 8);  // 4-voice sum matches 4x single-voice within fixed-point rounding!
+
+  // Issue 4 (P3): UINT32_MAX rollover-safe fillAudioSync & monotonic writeSeq across newGame().
+  RoadChaseGame wg;
+  wg.reset(0, 0x1234u);
+  wg.audioEvents.writeSeq = 0xFFFFFFFEu;
+  uint32_t cursor = 0xFFFFFFFEu;
+  wg.emitSfx(SFX_CANNON);     // seq = 0xFFFFFFFF
+  AudioSyncSnapshot wSync{};
+  wg.fillAudioSync(cursor, wSync);
+  CHECK(wSync.newEventCount == 1u && wSync.newEvents[0] == uint8_t(SFX_CANNON));
+  CHECK(cursor == 0xFFFFFFFFu);
+
+  wg.emitSfx(SFX_EXPLOSION);  // seq = 0x00000000 (exact wrap to 0!)
+  wg.emitSfx(SFX_SMOKE);      // seq = 0x00000001
+  wg.fillAudioSync(cursor, wSync);
+  CHECK(wSync.newEventCount == 2u);
+  CHECK(wSync.newEvents[0] == uint8_t(SFX_EXPLOSION));
+  CHECK(wSync.newEvents[1] == uint8_t(SFX_SMOKE));
+  CHECK(cursor == 0x00000001u);
+
+  // Exact no-op repeat with cursor == writeSeq.
+  wg.fillAudioSync(cursor, wSync);
+  CHECK(wSync.newEventCount == 0u);
+
+  // Burst overrun (>16 events) spanning UINT32_MAX delivers newest kAudioRingCap events in FIFO order.
+  wg.audioEvents.clear();
+  wg.audioEvents.writeSeq = 0xFFFFFFF0u;
+  cursor = 0xFFFFFFF0u;
+  for (int i = 0; i < 24; ++i) {
+    wg.emitSfx((i == 23) ? SFX_VAN_SUPPLY : SFX_CANNON);
+  }
+  wg.fillAudioSync(cursor, wSync);
+  CHECK(wSync.newEventCount == kAudioRingCap);
+  CHECK(wSync.newEvents[kAudioRingCap - 1] == uint8_t(SFX_VAN_SUPPLY));
+  CHECK(cursor == wg.audioEvents.writeSeq);
+
+  // Verify newGame() never resets writeSeq back to 0 (prevents sequence rollback).
+  const uint32_t seqBeforeNewGame = wg.audioEvents.writeSeq;
+  wg.newGame(MODE_AUTO);
+  wg.newGame(MODE_CREATIVE);
+  CHECK(wg.audioEvents.writeSeq >= seqBeforeNewGame);
+
+  if (g_failures == f0) std::puts("PASS audio linear mix headroom & UINT32_MAX wrap-safe event ring");
+}
+
+struct FakeAudioPort final : public AudioHardwarePort {
+  bool allowI2sStart = true;
+  bool allowDacInit = true;
+  int failWriteAfterCalls = -1;
+  int forceShortBytes = -1;
+  bool currentPa = false;
+  bool i2sRunning = false;
+  int stopI2sCalls = 0;
+  int paEnableTransitions = 0;
+  uint32_t totalDelayMs = 0;
+  uint32_t mockUs = 1000;
+  std::vector<bool> paHistory;
+  std::vector<int16_t> firstTwoBlocksPcm;
+
+  bool startI2s() override {
+    if (!allowI2sStart) return false;
+    i2sRunning = true;
+    return true;
+  }
+  void stopI2s() override {
+    ++stopI2sCalls;
+    i2sRunning = false;
+  }
+  bool initSpeakerDac(I2cBus&) override { return allowDacInit; }
+  void setPaEnabled(bool on) override {
+    if (on && !currentPa) ++paEnableTransitions;
+    currentPa = on;
+    paHistory.push_back(on);
+  }
+  size_t writeStereoBytes(const uint8_t* data, size_t lenBytes) override {
+    mockUs += 16000;
+    if (firstTwoBlocksPcm.size() < size_t(kAudioBlockFrames * 4)) {
+      const auto* s = reinterpret_cast<const int16_t*>(data);
+      firstTwoBlocksPcm.insert(firstTwoBlocksPcm.end(), s, s + lenBytes / sizeof(int16_t));
+    }
+    if (failWriteAfterCalls == 0) {
+      return (forceShortBytes >= 0) ? size_t(forceShortBytes) : 0u;
+    }
+    if (failWriteAfterCalls > 0) --failWriteAfterCalls;
+    return lenBytes;
+  }
+  void delayMs(uint32_t ms) override {
+    totalDelayMs += ms;
+    mockUs += ms * 1000u;
+  }
+  uint32_t nowUs() override { return mockUs; }
+};
+
+void testAudioDriverStartupAndFaultPolicy() {
+  const int f0 = g_failures;
+
+  FakeI2cBus i2c;
+  // 1. I2S failure keeps PA LOW & cleans up quietly.
+  {
+    FakeAudioPort hw;
+    hw.allowI2sStart = false;
+    AudioSessionManager mgr;
+    AudioStats st{};
+    CHECK(!mgr.initAndPrime(i2c, hw, st));
+    CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && hw.stopI2sCalls >= 1);
+    CHECK(!st.ready && !st.paEnabled);
+  }
+
+  // 2. DAC init failure stops I2S & keeps PA LOW.
+  {
+    FakeAudioPort hw;
+    hw.allowDacInit = false;
+    AudioSessionManager mgr;
+    AudioStats st{};
+    CHECK(!mgr.initAndPrime(i2c, hw, st));
+    CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && !hw.i2sRunning && hw.stopI2sCalls >= 1);
+    CHECK(!st.ready && !st.paEnabled);
+  }
+
+  // 3. Initial silence short write prevents PA enable & shuts down cleanly.
+  {
+    FakeAudioPort hw;
+    hw.failWriteAfterCalls = 0;  // Fail very first initial silence block!
+    AudioSessionManager mgr;
+    AudioStats st{};
+    CHECK(!mgr.initAndPrime(i2c, hw, st));
+    CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && !hw.i2sRunning);
+    CHECK(st.shortWrites == 1u && !st.ready && !st.paEnabled);
+  }
+
+  // 4. Task-create failure gate: primed silence succeeds, PA is STILL LOW until activateOutput(),
+  //    and shutdownOutput() guarantees PA LOW + I2S stopped on task failure.
+  {
+    FakeAudioPort hw;
+    AudioSessionManager mgr;
+    AudioStats st{};
+    CHECK(mgr.initAndPrime(i2c, hw, st));
+    CHECK(!hw.currentPa && !st.paEnabled && !st.ready);
+    CHECK(hw.firstTwoBlocksPcm.size() == size_t(AudioSessionManager::kInitSilenceBlocks * kAudioBlockFrames * 2));
+    for (int16_t s : hw.firstTwoBlocksPcm) CHECK(s == 0);
+    mgr.shutdownOutput(hw, st);
+    CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && !hw.i2sRunning && !st.ready && !st.paEnabled);
+  }
+
+  // 5. Transient short writes (<=3) trigger backoff delay & recover without shutdown;
+  //    persistent short writes (4 consecutive) backoff 3x then disable PA + stopI2S + sleep/exit!
+  {
+    FakeAudioPort hw;
+    AudioSessionManager mgr;
+    AudioStats st{};
+    RoadChaseSynth synth;
+    synth.reset(0x777u);
+    CHECK(mgr.initAndPrime(i2c, hw, st));
+    mgr.activateOutput(hw, st);
+    CHECK(hw.currentPa && hw.paEnableTransitions == 1 && st.ready && st.paEnabled);
+
+    AudioSyncSnapshot syn{};
+    syn.settings.volume = 4;
+    syn.musicShouldPlay = true;
+    int16_t pcm[kAudioBlockFrames * 2]{};
+
+    // 2 transient short writes followed by recovery:
+    hw.failWriteAfterCalls = 0;
+    hw.forceShortBytes = 64;
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(mgr.consecutiveShortWrites() == 2u);
+    CHECK(hw.totalDelayMs == 2u * AudioSessionManager::kShortWriteBackoffMs);
+    CHECK(hw.currentPa && st.ready);
+
+    // Full write resets streak back to 0:
+    hw.failWriteAfterCalls = -1;
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(mgr.consecutiveShortWrites() == 0u);
+    CHECK(hw.currentPa && st.ready);
+
+    // 4 consecutive short writes shuts down cleanly:
+    hw.failWriteAfterCalls = 0;
+    hw.forceShortBytes = 0;
+    const uint32_t delayBefore = hw.totalDelayMs;
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));
+    CHECK(!mgr.runOneBlock(hw, synth, syn, pcm, kAudioBlockFrames, st));  // 4th -> fault shutdown!
+    CHECK(hw.totalDelayMs == delayBefore + 3u * AudioSessionManager::kShortWriteBackoffMs);
+    CHECK(!hw.currentPa && !hw.i2sRunning && !st.ready && !st.paEnabled);
+    CHECK(st.shortWrites == 6u);
+  }
+
+  if (g_failures == f0) std::puts("PASS ES8311 startup silence gate, task-fail cleanup & short-write backoff/shutdown");
+}
+
 }  // namespace
 
 int main() {
@@ -943,6 +1956,14 @@ int main() {
   testRolloverStallsSchedulerAndOverlayInvariance();
   testRendererPolarityStatusOverlayAndU8g2Packing();
   testFractionalTravelScoreAndFuelHudRegressions();
+  testCreativeModeInvincibleWeaponsAndProgress();
+  testIdleAutoplayTakeoverAndSeparateBests();
+  testLongSessionsCreativeAndAutoBoundedAndSmooth();
+  testReviewBugRegressions();
+  testPauseAudioControlsAndSettingsPreservation();
+  testAudioSynthBoundsMuteDeterminismAndWav();
+  testAudioMixHeadroomAndWrapSafety();
+  testAudioDriverStartupAndFaultPolicy();
   if (g_failures > 0) {
     std::printf("RED/FAIL: %d/%d checks failed\n", g_failures, g_checks);
     return 1;

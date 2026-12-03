@@ -95,6 +95,10 @@ struct RoadChaseSimulator {
   SimI2cBus bus;
   RoadChaseControllers controllers;
   RoadChaseScheduler scheduler;
+  RoadChaseSynth synth;
+  AudioStats hostAudioStats{};
+  uint32_t lastAudioSeq = 0;
+  std::vector<int16_t> recentPcm;
   RoadChaseSnapshot activeSnap;
   RoadChaseSnapshot presentedSnap;
   DisplayFrame renderedFrame;
@@ -158,6 +162,13 @@ struct RoadChaseSimulator {
       padPulseRemainingMs[i] = 0;
     }
     userPadOnline = true;
+    synth.reset(0x9E3779B9u);
+    hostAudioStats = AudioStats{};
+    hostAudioStats.initialized = true;
+    hostAudioStats.ready = true;
+    hostAudioStats.paEnabled = true;
+    lastAudioSeq = 0;
+    recentPcm.clear();
 
     applyBusInputs();
     StickSample s;
@@ -255,13 +266,20 @@ struct RoadChaseSimulator {
       }
       if (t >= 3260 && t < 3320) {
         bus.padDownMask = (1u << kPinX);  // Deploy Smoke Screen!
+      } else if (t >= 3700 && t < 3760) {
+        bus.padDownMask = (1u << kPinSelect);  // Cycle SMOKE -> OIL (Creative)
+      } else if (t >= 3840 && t < 3900) {
+        bus.padDownMask = (1u << kPinX);  // Drop Oil Slick!
+      } else if (t >= 4120 && t < 4180) {
+        bus.padDownMask = (1u << kPinSelect);  // Cycle OIL -> MISSILE (Creative)
+      } else if (t >= 4240 && t < 4300) {
+        bus.padDownMask = (1u << kPinX);  // Launch Missile!
       }
       bus.rawX = 340;
       bus.rawY = 300;  // Weave right while smoke billows behind!
     } else if (t >= 4500 && t < 5600) {
       if (!demoSpawnedVan && scheduler.game.state == ST_PLAY) {
         demoSpawnedVan = true;
-        scheduler.game.fuel = 18.0f;  // Demonstrate low-fuel warning before W-van refuel!
         if (Ent* v = scheduler.game.spawn(E_VAN, scheduler.game.pl.a + 2.4f, scheduler.game.pl.b)) {
           v->va = scheduler.game.pl.speed - 2.2f;
         }
@@ -288,6 +306,19 @@ struct RoadChaseSimulator {
     if (controllers.poll(nowMs, bus, stick, pad)) {
       scheduler.onInputPoll(nowMs, stick, pad);
     }
+
+    AudioSyncSnapshot audSync{};
+    scheduler.fillAudioSync(lastAudioSeq, audSync);
+    synth.applySync(audSync);
+    int16_t blk[160 * 2]{};
+    synth.renderBlock(audSync, blk, 160);
+    if (recentPcm.size() < size_t(kAudioSampleRate * 4)) {
+      recentPcm.insert(recentPcm.end(), blk, blk + 160 * 2);
+    }
+    ++hostAudioStats.blocks;
+    hostAudioStats.eventsPlayed = synth.eventsPlayed();
+    hostAudioStats.lastPeakAbs = synth.lastPeakAbs();
+    scheduler.setAudioStats(hostAudioStats);
     if (!demoActive) {
       for (int i = 0; i < 6; ++i) {
         if (padPulseRemainingMs[i] > kInputPeriodMs) {
@@ -368,29 +399,112 @@ void roadchase_sim_action(void* ptr, int actionId) {
   auto* sim = static_cast<RoadChaseSimulator*>(ptr);
   sim->demoActive = false;
   auto& g = sim->scheduler.game;
-  // Direct ergonomic UI actions: 1=Start/Resume, 2=PauseToggle, 3=RestartGame, 4=HelpToggle, 5=HudToggle
+  // Direct ergonomic UI actions: 1=Start/Resume, 2=PauseToggle, 3=RestartGame, 4=HelpToggle,
+  // 5=HudToggle, 6=WatchAUTO, 7=CycleCreativeGadget
   switch (actionId) {
     case 1:
-      if (g.state == ST_PAUSE) g.state = ST_PLAY;
-      else if (g.state != ST_PLAY) g.newGame();
+      if (g.mode == MODE_AUTO) g.newGame(MODE_CREATIVE);
+      else if (g.state == ST_PAUSE) g.state = ST_PLAY;
+      else if (g.state != ST_PLAY) g.newGame(MODE_CREATIVE);
       break;
     case 2:
       if (g.state == ST_PLAY) g.state = ST_PAUSE;
       else if (g.state == ST_PAUSE) g.state = ST_PLAY;
       break;
     case 3:
-      g.newGame();
+      g.newGame(MODE_CREATIVE);
       break;
     case 4:
-      if (g.state == ST_TITLE) g.state = ST_HELP;
-      else if (g.state == ST_HELP) g.state = ST_TITLE;
+      if (g.mode == MODE_AUTO) {
+        g.newGame(MODE_CREATIVE);
+        g.state = ST_HELP;
+      } else if (g.state == ST_TITLE) {
+        g.state = ST_HELP;
+      } else if (g.state == ST_HELP) {
+        g.state = ST_TITLE;
+      }
       break;
     case 5:
       g.toggleOverlay();
       break;
+    case 6:
+      g.newGame(MODE_AUTO);
+      break;
+    case 7:
+      if (g.mode == MODE_CREATIVE && g.state == ST_PLAY) {
+        g.pl.sp = (g.pl.sp == SP_SMOKE) ? SP_OIL : ((g.pl.sp == SP_OIL) ? SP_MISSILE : SP_SMOKE);
+        g.pl.ammo = 3;
+      }
+      break;
+    case 8:
+      if (g.mode == MODE_AUTO && g.state == ST_PLAY) {
+        g.fuel = 18.0f;
+      }
+      break;
     default:
       break;
   }
+}
+
+void roadchase_sim_set_audio(void* ptr, int volume, int muted, int musicEnabled) {
+  if (!ptr) return;
+  auto* sim = static_cast<RoadChaseSimulator*>(ptr);
+  auto& a = sim->scheduler.game.audio;
+  const int clVol = std::max(0, std::min(int(kAudioMaxVolume), volume));
+  a.volume = uint8_t(clVol);
+  if (clVol > 0) a.lastNonZeroVolume = uint8_t(clVol);
+  a.muted = (muted != 0) || (clVol == 0);
+  a.musicEnabled = (musicEnabled != 0);
+}
+
+int roadchase_sim_pop_pcm(void* ptr, int16_t* outStereo, int maxFrames) {
+  if (!ptr || !outStereo || maxFrames <= 0) return 0;
+  auto* sim = static_cast<RoadChaseSimulator*>(ptr);
+  const size_t availFrames = sim->recentPcm.size() / 2u;
+  const size_t n = std::min(availFrames, size_t(maxFrames));
+  if (n == 0) return 0;
+  std::memcpy(outStereo, sim->recentPcm.data(), n * 2u * sizeof(int16_t));
+  sim->recentPcm.erase(sim->recentPcm.begin(), sim->recentPcm.begin() + ptrdiff_t(n * 2u));
+  return int(n);
+}
+
+int roadchase_sim_render_wav(void* ptr, const char* path, int volume) {
+  if (!path) return 0;
+  RoadChaseSynth wavSynth;
+  wavSynth.reset(0x20261203u);
+  AudioSyncSnapshot syn{};
+  if (ptr) {
+    const auto* sim = static_cast<const RoadChaseSimulator*>(ptr);
+    syn.settings = sim->scheduler.game.audio;
+  } else {
+    syn.settings.resetDefaults();
+  }
+  if (volume >= 0) {
+    syn.settings.volume = uint8_t(std::max(0, std::min(int(kAudioMaxVolume), volume)));
+    syn.settings.muted = (syn.settings.volume == 0);
+  }
+  syn.musicShouldPlay = true;
+  syn.engineShouldPlay = true;
+  syn.engineSpeedNorm = 0.55f;
+
+  // 3.0 s sample (48,000 frames @ 16 kHz stereo): 2.5 s music + SFX cues, 0.5 s strict mute tail.
+  constexpr int kTotalBlocks = 187;
+  std::vector<int16_t> fullPcm(size_t(kTotalBlocks * kAudioBlockFrames * 2), 0);
+  for (int b = 0; b < kTotalBlocks; ++b) {
+    syn.newEventCount = 0;
+    if (b == 10) wavSynth.triggerSfx(SFX_CANNON);
+    if (b == 30) wavSynth.triggerSfx(SFX_SMOKE);
+    if (b == 60) wavSynth.triggerSfx(SFX_VAN_SUPPLY);
+    if (b == 95) wavSynth.triggerSfx(SFX_EXPLOSION);
+    if (b == 125) wavSynth.triggerSfx(SFX_SCENE_CHIME);
+    if (b >= 156) {
+      syn.settings.muted = true;
+      syn.settings.volume = 0;
+      syn.engineShouldPlay = false;
+    }
+    wavSynth.renderBlock(syn, &fullPcm[size_t(b * kAudioBlockFrames * 2)], kAudioBlockFrames);
+  }
+  return RoadChaseSynth::writeWavFile(path, fullPcm.data(), size_t(kTotalBlocks * kAudioBlockFrames)) ? 1 : 0;
 }
 
 void roadchase_sim_set_stick(void* ptr, int rawX, int rawY, int clickDown, int online) {
@@ -457,7 +571,11 @@ int roadchase_sim_get_stats(void* ptr, char* buf, int maxLen) {
   }
   return std::snprintf(
       buf, size_t(maxLen),
-      "{\"simTimeMs\":%lu,\"demoActive\":%s,\"state\":\"%s\",\"score\":%lu,\"hiScore\":%lu,"
+      "{\"simTimeMs\":%lu,\"demoActive\":%s,\"state\":\"%s\",\"mode\":\"%s\",\"idleSec\":%.1f,"
+      "\"score\":%lu,\"hiScore\":%lu,\"creativeBestScore\":%lu,\"creativeBestDistM\":%lu,"
+      "\"autoBestScore\":%lu,\"autoBestDistM\":%lu,\"unlimited\":%s,"
+      "\"volume\":%u,\"muted\":%s,\"musicEnabled\":%s,\"musicPlaying\":%s,"
+      "\"audioBlocks\":%lu,\"audioEvents\":%lu,\"audioPeak\":%d,"
       "\"distanceMeters\":%lu,\"lives\":%d,\"hull\":%d,\"fuel\":%d,\"special\":\"%s\",\"ammo\":%d,"
       "\"scene\":\"%s\",\"tier\":%d,\"activeEntities\":%d,\"overlayVisible\":%s,"
       "\"fps\":%lu,\"lastRenderMs\":%lu,\"maxRenderMs\":%lu,"
@@ -472,8 +590,22 @@ int roadchase_sim_get_stats(void* ptr, char* buf, int maxLen) {
       static_cast<unsigned long>(sim->nowMs),
       sim->demoActive ? "true" : "false",
       stateName(ps.state),
+      playModeName(ps.mode),
+      double(ps.idleSec),
       static_cast<unsigned long>(ps.score),
       static_cast<unsigned long>(ps.hiScore),
+      static_cast<unsigned long>(ps.creativeBestScore),
+      static_cast<unsigned long>(ps.creativeBestDistM),
+      static_cast<unsigned long>(ps.autoBestScore),
+      static_cast<unsigned long>(ps.autoBestDistM),
+      (ps.mode == MODE_CREATIVE) ? "true" : "false",
+      unsigned(ps.audio.volume),
+      ps.audio.isEffectivelyMuted() ? "true" : "false",
+      ps.audio.musicEnabled ? "true" : "false",
+      (ps.musicShouldPlay && ps.audio.musicEnabled && !ps.audio.isEffectivelyMuted()) ? "true" : "false",
+      static_cast<unsigned long>(ps.audioStats.blocks),
+      static_cast<unsigned long>(ps.audioStats.eventsPlayed),
+      int(ps.audioStats.lastPeakAbs),
       static_cast<unsigned long>(ps.distanceMeters),
       ps.lives,
       int(ps.pl.hull),
