@@ -79,15 +79,13 @@ inline void orderedDitherImpl(const float* gray,
                               int height,
                               const uint8_t (&matrix)[Dim][Dim],
                               int mVal) {
-  const double inv255 = 1.0 / 255.0;
-  const double invM = 1.0 / double(mVal);
   for (int y = 0; y < height; ++y) {
     const uint8_t* mRow = matrix[y % Dim];
     const int rowOff = y * width;
     for (int x = 0; x < width; ++x) {
-      const double v = double(mRow[x % Dim]) * invM;
-      // Preserves original JS strict '>' endpoint comparison.
-      out01[rowOff + x] = (double(gray[rowOff + x]) * inv255 > v) ? 1u : 0u;
+      const double v = double(mRow[x % Dim]) / double(mVal);
+      // Preserves original JS strict '>' endpoint comparison and IEEE-754 double division.
+      out01[rowOff + x] = ((double(gray[rowOff + x]) / 255.0) > v) ? 1u : 0u;
     }
   }
 }
@@ -119,26 +117,27 @@ inline void errDiffImpl(const float* gray,
       const float oldpx = r0[x];
       const float newpx = (oldpx >= 128.0f) ? 255.0f : 0.0f;
       out01[rowOff + x] = (newpx != 0.0f) ? 1u : 0u;
-      const float err = oldpx - newpx;
+      // Match JS Float32Array += double arithmetic: compute product+sum in double, round to float32 on store.
+      const double err = double(oldpx) - double(newpx);
 
       if (!atkinson) {
-        if (x + 1 < width) r0[x + 1] += err * (7.0f / 16.0f);
+        if (x + 1 < width) r0[x + 1] = float(double(r0[x + 1]) + err * 7.0 / 16.0);
         if (y + 1 < height) {
-          if (x - 1 >= 0) r1[x - 1] += err * (3.0f / 16.0f);
-          r1[x] += err * (5.0f / 16.0f);
-          if (x + 1 < width) r1[x + 1] += err * (1.0f / 16.0f);
+          if (x - 1 >= 0) r1[x - 1] = float(double(r1[x - 1]) + err * 3.0 / 16.0);
+          r1[x] = float(double(r1[x]) + err * 5.0 / 16.0);
+          if (x + 1 < width) r1[x + 1] = float(double(r1[x + 1]) + err * 1.0 / 16.0);
         }
       } else {
-        const float e8 = err / 8.0f;
-        if (x + 1 < width) r0[x + 1] += e8;
-        if (x + 2 < width) r0[x + 2] += e8;
+        const double e8 = err / 8.0;
+        if (x + 1 < width) r0[x + 1] = float(double(r0[x + 1]) + e8);
+        if (x + 2 < width) r0[x + 2] = float(double(r0[x + 2]) + e8);
         if (y + 1 < height) {
-          if (x - 1 >= 0) r1[x - 1] += e8;
-          r1[x] += e8;
-          if (x + 1 < width) r1[x + 1] += e8;
+          if (x - 1 >= 0) r1[x - 1] = float(double(r1[x - 1]) + e8);
+          r1[x] = float(double(r1[x]) + e8);
+          if (x + 1 < width) r1[x + 1] = float(double(r1[x + 1]) + e8);
         }
         if (y + 2 < height) {
-          r2[x] += e8;
+          r2[x] = float(double(r2[x]) + e8);
         }
       }
     }

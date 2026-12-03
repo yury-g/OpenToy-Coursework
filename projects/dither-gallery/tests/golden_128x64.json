@@ -106,5 +106,57 @@
         "threshold": "ff570544"
       }
     }
-  }
+  },
+  "randomGrayTrials": [
+    {
+      "bayer2": "77fe3652",
+      "bayer4": "63de1ddc",
+      "bayer8": "499614dc",
+      "floyd": "4844860a",
+      "atkinson": "109329b3",
+      "bluenoise": "4adb5872",
+      "halftone": "020ef20f",
+      "threshold": "41adebcd"
+    },
+    {
+      "bayer2": "4e3408a5",
+      "bayer4": "5d0fa54a",
+      "bayer8": "2b827501",
+      "floyd": "588215fe",
+      "atkinson": "9a3a9450",
+      "bluenoise": "707ef204",
+      "halftone": "917a84a8",
+      "threshold": "d5e738a8"
+    },
+    {
+      "bayer2": "942590e2",
+      "bayer4": "ae2a3eaf",
+      "bayer8": "a1cce7c8",
+      "floyd": "14441192",
+      "atkinson": "cf53a6f5",
+      "bluenoise": "bb7e9fa2",
+      "halftone": "d6311fbc",
+      "threshold": "7cdc947a"
+    },
+    {
+      "bayer2": "b5a32aed",
+      "bayer4": "b5227464",
+      "bayer8": "484ed57d",
+      "floyd": "348ee7a0",
+      "atkinson": "7ada1f59",
+      "bluenoise": "07363e2c",
+      "halftone": "4540615a",
+      "threshold": "5eba26c6"
+    },
+    {
+      "bayer2": "96095cfa",
+      "bayer4": "f69407a2",
+      "bayer8": "eb87a4b3",
+      "floyd": "a199ac0a",
+      "atkinson": "267339d1",
+      "bluenoise": "6488d174",
+      "halftone": "41a90448",
+      "threshold": "cc4f5a04"
+    }
+  ]
 }

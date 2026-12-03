@@ -1,0 +1,305 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+#include "SuiteMetadata.h"
+#include <cerrno>
+#include <cctype>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+namespace rlcd_suite {
+
+enum SerialCmdKind : uint8_t {
+  CMD_NONE = 0,
+  CMD_STATUS = 1,
+  CMD_OVERLAY_TOGGLE = 2,
+  CMD_OVERLAY_SET = 3,
+  CMD_MENU = 4,
+  CMD_APP = 5,
+  CMD_DITHER_EFFECT = 6,
+  CMD_DITHER_ALGO = 7,
+  CMD_DITHER_PARAM = 8,
+  CMD_DITHER_PLAY = 9,
+  CMD_DITHER_RANDOMIZE = 10,
+  CMD_DITHER_AUTOPLAY = 11,
+  CMD_DITHER_STATUS = 12,
+  CMD_ERR_OVERFLOW = 13,
+  CMD_ERR_MALFORMED = 14,
+};
+
+struct SuiteSerialCommand {
+  SerialCmdKind kind = CMD_NONE;
+  AppSlot appSlot = APP_ROADCHASE;
+  bool boolArg = false;
+  int intArg0 = 0;
+  int intArg1 = 0;
+  const char* errCode = nullptr;
+};
+
+namespace serial_detail {
+
+inline bool parseStrictInt(const char* tok, int& out) {
+  if (!tok || tok[0] == '\0') return false;
+  char* endPtr = nullptr;
+  errno = 0;
+  const long val = std::strtol(tok, &endPtr, 10);
+  if (errno == ERANGE || endPtr == tok || *endPtr != '\0') return false;
+  if (val < -2147483647L || val > 2147483647L) return false;
+  out = int(val);
+  return true;
+}
+
+inline int matchEffectToken(const char* tok) {
+  if (!tok || tok[0] == '\0') return -1;
+  int idx = -1;
+  if (parseStrictInt(tok, idx)) {
+    return (idx >= 0 && idx < int(dither_gallery::EffectId::Count)) ? idx : -1;
+  }
+  for (int i = 0; i < int(dither_gallery::EffectId::Count); ++i) {
+    if (std::strcmp(tok, dither_gallery::effectDescriptors()[i].idStr) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+inline int matchAlgoToken(const char* tok) {
+  if (!tok || tok[0] == '\0') return -1;
+  int idx = -1;
+  if (parseStrictInt(tok, idx)) {
+    return (idx >= 0 && idx < int(dither_gallery::AlgorithmId::Count)) ? idx : -1;
+  }
+  for (int i = 0; i < int(dither_gallery::AlgorithmId::Count); ++i) {
+    if (std::strcmp(tok, dither_gallery::algorithmDescriptors()[i].idStr) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+inline SuiteSerialCommand parseLine(const char* rawLine) {
+  SuiteSerialCommand cmd{};
+  if (!rawLine || rawLine[0] == '\0') {
+    cmd.kind = CMD_NONE;
+    return cmd;
+  }
+
+  // Tokenize up to 4 whitespace-separated tokens inside fixed stack buffer.
+  char copy[64];
+  const size_t len = std::strlen(rawLine);
+  if (len >= sizeof(copy)) {
+    cmd.kind = CMD_ERR_OVERFLOW;
+    cmd.errCode = "overflow";
+    return cmd;
+  }
+  std::memcpy(copy, rawLine, len + 1);
+
+  const char* toks[5] = {};
+  int nTok = 0;
+  char* p = copy;
+  while (*p != '\0') {
+    while (*p == ' ' || *p == '\t') ++p;
+    if (*p == '\0') break;
+    if (nTok >= 5) {
+      cmd.kind = CMD_ERR_MALFORMED;
+      cmd.errCode = "too_many_args";
+      return cmd;
+    }
+    toks[nTok++] = p;
+    while (*p != '\0' && *p != ' ' && *p != '\t') ++p;
+    if (*p != '\0') {
+      *p = '\0';
+      ++p;
+    }
+  }
+  if (nTok == 0) {
+    cmd.kind = CMD_NONE;
+    return cmd;
+  }
+
+  const char* t0 = toks[0];
+  if ((std::strcmp(t0, "?") == 0 || std::strcmp(t0, "status") == 0) && nTok == 1) {
+    cmd.kind = CMD_STATUS;
+    return cmd;
+  }
+  if ((std::strcmp(t0, "H") == 0 || std::strcmp(t0, "overlay") == 0) && nTok == 1) {
+    cmd.kind = CMD_OVERLAY_TOGGLE;
+    return cmd;
+  }
+  if (std::strcmp(t0, "overlay") == 0 && nTok == 2) {
+    if (std::strcmp(toks[1], "1") == 0 || std::strcmp(toks[1], "show") == 0 ||
+        std::strcmp(toks[1], "on") == 0) {
+      cmd.kind = CMD_OVERLAY_SET;
+      cmd.boolArg = true;
+      return cmd;
+    }
+    if (std::strcmp(toks[1], "0") == 0 || std::strcmp(toks[1], "hide") == 0 ||
+        std::strcmp(toks[1], "off") == 0) {
+      cmd.kind = CMD_OVERLAY_SET;
+      cmd.boolArg = false;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_overlay_arg";
+    return cmd;
+  }
+  if (std::strcmp(t0, "menu") == 0 && nTok == 1) {
+    cmd.kind = CMD_MENU;
+    return cmd;
+  }
+  if (std::strcmp(t0, "app") == 0 && nTok == 2) {
+    const char* a = toks[1];
+    if (std::strcmp(a, "roadchase") == 0 || std::strcmp(a, "road-chase") == 0) {
+      cmd.kind = CMD_APP;
+      cmd.appSlot = APP_ROADCHASE;
+      return cmd;
+    }
+    if (std::strcmp(a, "eyes1") == 0 || std::strcmp(a, "animatronic-eyes-1") == 0) {
+      cmd.kind = CMD_APP;
+      cmd.appSlot = APP_EYES1;
+      return cmd;
+    }
+    if (std::strcmp(a, "dither") == 0 || std::strcmp(a, "dither-gallery") == 0) {
+      cmd.kind = CMD_APP;
+      cmd.appSlot = APP_DITHER;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_app";
+    return cmd;
+  }
+  if (std::strcmp(t0, "dither") == 0 && nTok >= 2) {
+    const char* sub = toks[1];
+    if (std::strcmp(sub, "effect") == 0 && nTok == 3) {
+      const int idx = matchEffectToken(toks[2]);
+      if (idx < 0) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_effect";
+        return cmd;
+      }
+      cmd.kind = CMD_DITHER_EFFECT;
+      cmd.intArg0 = idx;
+      return cmd;
+    }
+    if (std::strcmp(sub, "algo") == 0 && nTok == 3) {
+      const int idx = matchAlgoToken(toks[2]);
+      if (idx < 0) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_algo";
+        return cmd;
+      }
+      cmd.kind = CMD_DITHER_ALGO;
+      cmd.intArg0 = idx;
+      return cmd;
+    }
+    if (std::strcmp(sub, "param") == 0 && nTok == 4) {
+      int pIdx = 0;
+      int pVal = 0;
+      if (!parseStrictInt(toks[2], pIdx) || !parseStrictInt(toks[3], pVal)) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_param";
+        return cmd;
+      }
+      cmd.kind = CMD_DITHER_PARAM;
+      cmd.intArg0 = pIdx;
+      cmd.intArg1 = pVal;
+      return cmd;
+    }
+    if (std::strcmp(sub, "play") == 0 && nTok == 2) {
+      cmd.kind = CMD_DITHER_PLAY;
+      cmd.boolArg = true;
+      return cmd;
+    }
+    if (std::strcmp(sub, "pause") == 0 && nTok == 2) {
+      cmd.kind = CMD_DITHER_PLAY;
+      cmd.boolArg = false;
+      return cmd;
+    }
+    if (std::strcmp(sub, "randomize") == 0 && nTok == 2) {
+      cmd.kind = CMD_DITHER_RANDOMIZE;
+      return cmd;
+    }
+    if (std::strcmp(sub, "autoplay") == 0 && nTok == 3) {
+      if (std::strcmp(toks[2], "1") == 0 || std::strcmp(toks[2], "on") == 0) {
+        cmd.kind = CMD_DITHER_AUTOPLAY;
+        cmd.boolArg = true;
+        return cmd;
+      }
+      if (std::strcmp(toks[2], "0") == 0 || std::strcmp(toks[2], "off") == 0) {
+        cmd.kind = CMD_DITHER_AUTOPLAY;
+        cmd.boolArg = false;
+        return cmd;
+      }
+      cmd.kind = CMD_ERR_MALFORMED;
+      cmd.errCode = "bad_autoplay";
+      return cmd;
+    }
+    if (std::strcmp(sub, "status") == 0 && nTok == 2) {
+      cmd.kind = CMD_DITHER_STATUS;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_dither_cmd";
+    return cmd;
+  }
+
+  cmd.kind = CMD_ERR_MALFORMED;
+  cmd.errCode = "unknown_cmd";
+  return cmd;
+}
+
+}  // namespace serial_detail
+
+// Bounded non-blocking serial line framer: rejects overlong lines completely without prefix execution.
+class SuiteSerialFramer {
+ public:
+  static constexpr size_t kMaxLineLen = 63;
+
+  bool pushByte(int c, SuiteSerialCommand& outCmd) {
+    outCmd = SuiteSerialCommand{};
+    if (c == '\r' || c == '\n') {
+      if (overflowed_) {
+        overflowed_ = false;
+        len_ = 0;
+        outCmd.kind = CMD_ERR_OVERFLOW;
+        outCmd.errCode = "overflow";
+        return true;
+      }
+      line_[len_] = '\0';
+      len_ = 0;
+      if (line_[0] == '\0') {
+        return false;
+      }
+      outCmd = serial_detail::parseLine(line_);
+      return true;
+    }
+
+    if (overflowed_) {
+      return false;
+    }
+    if (c == '?' && len_ == 0) {
+      outCmd.kind = CMD_STATUS;
+      return true;
+    }
+    if (c < 32 || c > 126) {
+      // Reject non-printable junk cleanly by marking overflow/malformed on EOL.
+      overflowed_ = true;
+      return false;
+    }
+    if (len_ >= kMaxLineLen) {
+      overflowed_ = true;
+      return false;
+    }
+    line_[len_++] = char(c);
+    return false;
+  }
+
+ private:
+  char line_[kMaxLineLen + 1]{};
+  size_t len_ = 0;
+  bool overflowed_ = false;
+};
+
+}  // namespace rlcd_suite

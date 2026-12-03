@@ -135,6 +135,8 @@ function renderParams(st) {
 }
 
 document.addEventListener('keydown', (e) => {
+  // Keep native keyboard behavior when a form control has focus.
+  if (e.target.closest('input, select, textarea, button, [contenteditable="true"]')) return;
   const map = {
     ArrowLeft: 6, ArrowRight: 7, ArrowUp: 8, ArrowDown: 9,
     i: 10, k: 11, j: 12, l: 13,

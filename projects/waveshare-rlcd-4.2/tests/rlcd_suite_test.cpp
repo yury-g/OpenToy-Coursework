@@ -116,13 +116,15 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.1.0");
+  assert(std::string(suiteVersion) == "0.2.0");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
-  assert(kAppCount == 2);
+  assert(kAppCount == 3);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
   assert(std::string(kAppRegistry[0].version) == road_chase::version);
   assert(std::string(kAppRegistry[1].appId) == "animatronic-eyes-1");
   assert(std::string(kAppRegistry[1].version) == rlcd_eyes::version);
+  assert(std::string(kAppRegistry[2].appId) == "dither-gallery");
+  assert(std::string(kAppRegistry[2].version) == dither_gallery::version);
   for (const auto& entry : kAppRegistry) {
     const std::string id(entry.appId);
     assert(id.find("sketch") == std::string::npos);
@@ -610,6 +612,227 @@ void testAudioTransitionDiscardsVoices() {
   std::puts("PASS quick app switching clears old voices/events without changing audio settings");
 }
 
+void testDitherGallerySuiteIntegration() {
+  SuiteRenderScratch scratch;
+  assert(scratch.ensureDitherInitialized());
+  SuiteMockI2c bus;
+  RoadChaseControllers ctrl;
+  SuiteRouter router;
+  uint32_t nowMs = 2000;
+  router.reset(nowMs, 0xABCD1234u);
+  stepTick(router, ctrl, bus, nowMs);
+
+  // Navigate Down twice -> DITHER (index 2), launch while stick slightly held right to test axis latch.
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512;
+  nowMs += 30;
+  stepTick(router, ctrl, bus, nowMs);
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.selectedIndex() == 2);
+  bus.padRawY = 512;
+  bus.padRawX = 100;  // Held right on pad while launching A!
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(router.route() == ROUTE_DITHER);
+  // Held padRawX must NOT jump away from initial Plasma effect until stick returns to neutral!
+  assert(router.dither().app().effect() == dither_gallery::EffectId::Plasma);
+  bus.padRawX = 512;
+  nowMs += 30;
+  stepTick(router, ctrl, bus, nowMs);
+
+  // Now centered -> move Left stick Right -> Noise; Left stick Down -> Floyd.
+  bus.padRawX = 100;  // Pad vx = -decodeAxis(100) = +1 (Right)
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.dither().app().effect() == dither_gallery::EffectId::Noise);
+  bus.padRawX = 512;
+  nowMs += 30;
+  stepTick(router, ctrl, bus, nowMs);
+
+  // Move Right stick Right -> adjust param 0 (threshold 128 -> 129), and verify render works.
+  bus.rawY = 100;  // Stick vx = -decodeAxis(100) = +1 (Right)
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.rawY = 512;
+  nowMs += 30;
+  stepTick(router, ctrl, bus, nowMs);
+
+  // Y toggles global overlay ONCE (no double toggle inside Dither!).
+  assert(router.overlayVisible());
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinY));
+  assert(!router.overlayVisible());
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinY));
+  assert(router.overlayVisible());
+
+  // Pause via A, render Dither frame into DisplayFrame and confirm audio is strictly muted.
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(!router.dither().app().isPlaying());
+  SuiteSnapshot snap{};
+  DisplayFrame ditherFrame;
+  router.takeSnapshot(nowMs, snap);
+  renderSuiteFrame(snap, ditherFrame, scratch);
+  const uint32_t h1 = ditherFrame.fnv1aHash();
+  uint32_t seq = 0;
+  AudioSyncSnapshot aud{};
+  router.fillAudioSync(seq, aud);
+  assert(aud.settings.muted && !aud.musicShouldPlay && aud.newEventCount == 0);
+
+  const dither_gallery::EffectId savedEff = router.dither().app().effect();
+  dither_gallery::GallerySnapshot dgSnapBefore{};
+  uint32_t vmsBefore = 0;
+  router.dither().takeSnapshot(nowMs, true, dgSnapBefore, vmsBefore);
+
+  // Open Dither's in-app Common Menu via solo SELECT tap -> Apps -> select ROADCHASE (real switch!).
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinSelect), 40);
+  //Wait 160ms for 150ms solo SELECT disambiguation timeout if needed
+  for (int i = 0; i < 16; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.dither().app().menuOpen());
+  // Cursor 0=Return to play, 1=Apps
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512;
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Enter Apps submenu (cursor 0 = ROADCHASE)
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));  // Launch ROADCHASE directly from Dither Apps!
+  assert(router.route() == ROUTE_ROADCHASE);
+
+  // Spend 20s in RoadChase, then return to DITHER via Suite Menu -> preserved paused state & no catchup!
+  for (int i = 0; i < 200; ++i) { nowMs += 100; stepTick(router, ctrl, bus, nowMs); }
+  bus.padDownMask = padBit(kPinSelect) | padBit(kPinStart);
+  for (int i = 0; i < 86; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.route() == ROUTE_MENU);
+  bus.padDownMask = 0;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  // Select DITHER (Down twice from ROADCHASE)
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512; nowMs += 30; stepTick(router, ctrl, bus, nowMs);
+  bus.padRawY = 100;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.padRawY = 512;
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinA));
+  assert(router.route() == ROUTE_DITHER);
+  assert(router.dither().app().effect() == savedEff);
+  assert(!router.dither().app().isPlaying());
+
+  SuiteSnapshot snapAfter{};
+  DisplayFrame ditherAfter;
+  router.takeSnapshot(nowMs, snapAfter);
+  renderSuiteFrame(snapAfter, ditherAfter, scratch);
+  assert(ditherAfter.fnv1aHash() == h1);
+
+  // KEY GPIO18 fallback: short press advances Effect, 0.8s hold opens Suite Menu.
+  StickSample neutralStick{}; neutralStick.online = true;
+  PadEvents neutralPad{}; neutralPad.online = true;
+  for (int i = 0; i < 4; ++i) { nowMs += 20; router.onInputPoll(nowMs, neutralStick, neutralPad, false); }
+  for (int i = 0; i < 4; ++i) { nowMs += 20; router.onInputPoll(nowMs, neutralStick, neutralPad, true); }
+  for (int i = 0; i < 4; ++i) { nowMs += 20; router.onInputPoll(nowMs, neutralStick, neutralPad, false); }
+  assert(router.dither().app().effect() == dither_gallery::EffectId::Rain);
+  for (int i = 0; i < 46; ++i) { nowMs += 20; router.onInputPoll(nowMs, neutralStick, neutralPad, true); }
+  assert(router.route() == ROUTE_MENU);
+
+  // Suspended telemetry uses the same frozen virtual clock after repeated visits.
+  DitherSuiteAdapter clockAdapter;
+  clockAdapter.reset(100);
+  clockAdapter.suspend(200);
+  clockAdapter.enter(10200, true);
+  clockAdapter.suspend(10300);
+  dither_gallery::GallerySnapshot clockSnapshot{};
+  uint32_t frozenMs = 0;
+  clockAdapter.takeSnapshot(20000, true, clockSnapshot, frozenMs);
+  assert(frozenMs == 300);
+  clockAdapter.enter(20300, true);
+  clockAdapter.takeSnapshot(20400, true, clockSnapshot, frozenMs);
+  assert(frozenMs == 400);
+
+  std::puts("PASS DitherGallery suite integration, Y/chord suppression, Apps transition, KEY fallback & no catchup");
+}
+
+void testSerialDeveloperProtocol() {
+  SuiteRouter router;
+  uint32_t nowMs = 100;
+  router.reset(nowMs, 0x5555u);
+  SuiteSerialFramer framer;
+
+  auto feedLine = [&](const std::string& s, char* reply, size_t cap, bool& wantStatus) -> bool {
+    bool emitted = false;
+    wantStatus = false;
+    reply[0] = '\0';
+    for (unsigned char c : s) {
+      SuiteSerialCommand cmd{};
+      if (framer.pushByte(c, cmd)) {
+        emitted = true;
+        nowMs += 10;
+        router.applySerialCommand(nowMs, cmd, reply, cap, wantStatus);
+      }
+    }
+    return emitted;
+  };
+
+  char reply[192]{};
+  bool wantStatus = false;
+
+  // Reject overlong line completely without executing prefix ("app dither ...")!
+  std::string overlong = "app dither " + std::string(70, 'x') + "\n";
+  assert(feedLine(overlong, reply, sizeof(reply), wantStatus));
+  assert(std::string(reply).find("ERR overflow") == 0);
+  assert(router.route() == ROUTE_MENU);  // Prefix NOT executed!
+
+  // Reject malformed/negative/out-of-range/arbitrary commands cleanly
+  const char* badCmds[] = {
+      "app sketch\n",
+      "app roadchase extra\n",
+      "dither effect -1\n",
+      "dither effect 8\n",
+      "dither effect unknown\n",
+      "dither algo -1\n",
+      "dither algo 9\n",
+      "dither param -1 5\n",
+      "dither param 2 5\n",   // Plasma only has 2 params (0, 1)
+      "dither param 0 999\n", // Out of bounds [1..10]
+      "dither param 0 abc\n",
+      "dither autoplay 2\n",
+      "overlay 2\n",
+      "memread 0x1000\n",
+  };
+  for (const char* bad : badCmds) {
+    assert(feedLine(bad, reply, sizeof(reply), wantStatus));
+    assert(std::string(reply).find("ERR ") == 0);
+  }
+  assert(router.route() == ROUTE_MENU);
+
+  // Valid app switching, 8x9 gallery stepping, param setting, overlay, menu
+  assert(feedLine("app dither\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK app=dither-gallery route=DITHER\n");
+  assert(router.route() == ROUTE_DITHER);
+
+  assert(feedLine("dither effect spiral\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK effect=spiral idx=5\n");
+  assert(feedLine("dither algo atkinson\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK algo=atkinson idx=4\n");
+  assert(feedLine("dither param 1 7\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK param=1 val=7\n");
+  assert(feedLine("dither pause\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK playing=0\n");
+  assert(!router.dither().app().isPlaying());
+  assert(feedLine("dither autoplay 1\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK autoplay=1\n");
+  assert(feedLine("overlay 0\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK overlay=0\n");
+  assert(!router.overlayVisible());
+  assert(feedLine("overlay show\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK overlay=1\n");
+  assert(feedLine("app roadchase\n", reply, sizeof(reply), wantStatus));
+  assert(router.route() == ROUTE_ROADCHASE);
+  assert(feedLine("app eyes1\n", reply, sizeof(reply), wantStatus));
+  assert(router.route() == ROUTE_EYES1);
+  assert(feedLine("menu\n", reply, sizeof(reply), wantStatus));
+  assert(router.route() == ROUTE_MENU);
+  assert(feedLine("app dither\n", reply, sizeof(reply), wantStatus));
+  assert(feedLine("dither play\n", reply, sizeof(reply), wantStatus));
+  assert(router.route() == ROUTE_DITHER && router.dither().app().isPlaying());
+
+  std::puts("PASS bounded serial command protocol (ACK/ERR, overflow/malformed/negative rejection & switching)");
+}
+
 }  // namespace
 
 int main() {
@@ -619,6 +842,8 @@ int main() {
   testChordHoldDisambiguationAndWrap();
   testRoadChaseSuspendResumeAndAudioIsolation();
   testEyes1BehaviorRendererAndPacking();
+  testDitherGallerySuiteIntegration();
+  testSerialDeveloperProtocol();
   std::puts("PASS all RlcdSuite checks");
   return 0;
 }

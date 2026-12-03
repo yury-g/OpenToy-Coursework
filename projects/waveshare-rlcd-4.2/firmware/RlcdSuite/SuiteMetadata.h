@@ -15,16 +15,18 @@
 #if __has_include("rc/Metadata.h")
 #include "rc/Metadata.h"
 #include "eyes/Metadata.h"
+#include "dg/DitherMetadata.h"
 #else
 #include "../RoadChase/Metadata.h"
 #include "../RlcdEyes/Metadata.h"
+#include "../../../dither-gallery/engine/DitherMetadata.h"
 #endif
 
 namespace rlcd_suite {
 
 constexpr char suiteAppId[] = "rlcd-suite";
 constexpr char suiteName[] = "RLCD SUITE";
-constexpr char suiteVersion[] = "0.1.0";
+constexpr char suiteVersion[] = "0.2.0";
 constexpr char suiteCreated[] = "2026-12-03";
 constexpr char suiteTarget[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
@@ -40,9 +42,10 @@ constexpr float kMenuAxisThreshold = 0.45f;
 enum AppSlot : uint8_t {
   APP_ROADCHASE = 0,
   APP_EYES1 = 1,
+  APP_DITHER = 2,
 };
 
-constexpr size_t kAppCount = 2;
+constexpr size_t kAppCount = 3;
 
 struct AppRegistryEntry {
   AppSlot slot;
@@ -76,10 +79,21 @@ constexpr AppRegistryEntry kAppRegistry[kAppCount] = {
         "OPENTOY COMPANION MIT",
         false,
     },
+    {
+        APP_DITHER,
+        dither_gallery::appId,
+        "DITHER",
+        "8 EFFECTS / 9 DITHERS",
+        dither_gallery::version,
+        dither_gallery::created,
+        "OLED DITHER BROWSER PORT",
+        false,
+    },
 };
 
 inline const char* appShortLabel(AppSlot slot) {
-  return (slot == APP_ROADCHASE) ? kAppRegistry[0].displayName : kAppRegistry[1].displayName;
+  const size_t idx = size_t(slot);
+  return (idx < kAppCount) ? kAppRegistry[idx].displayName : "UNKNOWN";
 }
 
 }  // namespace rlcd_suite

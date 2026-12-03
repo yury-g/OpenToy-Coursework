@@ -35,6 +35,7 @@
   "status": {
     "host_verified": true,
     "target_compiled": true,
+    "suite_integrated": "RlcdSuite 0.2.0 (host-verified & target-compiled; install pending)",
     "installed": false,
     "live_verified": false,
     "optical_verified": false

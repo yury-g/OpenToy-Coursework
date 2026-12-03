@@ -155,6 +155,10 @@ struct GallerySnapshot {
   uint32_t effectEpoch = 0;
   uint32_t reinitEpoch = 0;
   uint32_t fps = 0;
+  bool suiteHosted = false;
+  uint8_t suiteAppCount = 0;
+  int8_t suiteSelfIndex = -1;
+  const char* suiteAppNames[4] = {nullptr, nullptr, nullptr, nullptr};
 };
 
 namespace ui_detail {
@@ -355,6 +359,112 @@ class DitherGalleryApp {
   void setOverlayVisible(bool visible) { overlayVisible_ = visible; }
   void toggleOverlay() { overlayVisible_ = !overlayVisible_; }
 
+  // Suite integration hooks (used when DitherGalleryApp is hosted inside RlcdSuite).
+  void setSuiteHosted(bool hosted) { suiteHosted_ = hosted; }
+  void setSuiteApps(const char* const* names, uint8_t count, int8_t selfIndex) {
+    suiteAppCount_ = (count <= 4) ? count : 4;
+    for (uint8_t i = 0; i < suiteAppCount_; ++i) {
+      suiteAppNames_[i] = names[i];
+    }
+    suiteSelfIndex_ = selfIndex;
+  }
+  void onSuiteEnter(uint32_t nowMs, bool overlayVisible) {
+    overlayVisible_ = overlayVisible;
+    menuOpen_ = false;
+    menuPage_ = MenuPage::Root;
+    menuCursor_ = 0;
+    pendingSuiteAppSwitch_ = -1;
+    latchedPadMask_ = kPadMask;
+    latchedStickClick_ = true;
+    keyLatched_ = true;
+    keyHoldFired_ = false;
+    chordArming_ = false;
+    chordTriggered_ = false;
+    chordBlocked_ = false;
+    leftAxisXDir_ = 0;
+    leftAxisYDir_ = 0;
+    rightAxisXDir_ = 0;
+    rightAxisYDir_ = 0;
+    menuAxisDir_ = 0;
+    latchedAxisUntilNeutral_ = true;
+    lastInputTickMs_ = nowMs;
+    hasInputTick_ = true;
+  }
+  void onSuiteSuspend() {
+    menuOpen_ = false;
+    menuPage_ = MenuPage::Root;
+    chordArming_ = false;
+    chordTriggered_ = false;
+    chordBlocked_ = false;
+    leftAxisXDir_ = 0;
+    leftAxisYDir_ = 0;
+    rightAxisXDir_ = 0;
+    rightAxisYDir_ = 0;
+    menuAxisDir_ = 0;
+  }
+  bool consumeSuiteAppSwitch(int& outSlot) {
+    if (pendingSuiteAppSwitch_ < 0) return false;
+    outSlot = pendingSuiteAppSwitch_;
+    pendingSuiteAppSwitch_ = -1;
+    return true;
+  }
+
+  bool setEffectIndex(int idx) {
+    if (idx < 0 || idx >= int(EffectId::Count)) return false;
+    effect_ = EffectId(idx);
+    resetCurrentParams();
+    selectedParam_ = 0;
+    ++effectEpoch_;
+    autoplayTimerMs_ = 0;
+    return true;
+  }
+  bool setAlgorithmIndex(int idx) {
+    if (idx < 0 || idx >= int(AlgorithmId::Count)) return false;
+    algorithm_ = AlgorithmId(idx);
+    autoplayTimerMs_ = 0;
+    return true;
+  }
+  bool setParamValue(int idx, int value) {
+    const auto& desc = effectDescriptor(effect_);
+    if (idx < 0 || idx >= int(desc.paramCount)) return false;
+    const auto& pd = desc.params[idx];
+    if (value < pd.minVal || value > pd.maxVal) return false;
+    params_[idx] = value;
+    selectedParam_ = uint8_t(idx);
+    autoplayTimerMs_ = 0;
+    return true;
+  }
+  void setPlaying(bool playing) {
+    isPlaying_ = playing;
+    autoplayTimerMs_ = 0;
+  }
+  void setAutoplay(bool enabled) {
+    autoplay_ = enabled;
+    autoplayTimerMs_ = 0;
+  }
+  void randomizeNow() { randomizeParams(); }
+  void onKeyNextEffect() {
+    if (menuOpen_) {
+      const uint8_t count = pageItemCount(menuPage_);
+      menuCursor_ = uint8_t((int(menuCursor_) + 1) % int(count));
+    } else {
+      cycleEffect(+1);
+      autoplayTimerMs_ = 0;
+    }
+  }
+  void closeMenu() {
+    menuOpen_ = false;
+    menuPage_ = MenuPage::Root;
+  }
+  void syncSnapshotToRender(GallerySnapshot& out) const {
+    out.suiteHosted = suiteHosted_;
+    out.suiteAppCount = suiteAppCount_;
+    out.suiteSelfIndex = suiteSelfIndex_;
+    for (uint8_t i = 0; i < 4; ++i) {
+      out.suiteAppNames[i] = (i < suiteAppCount_) ? suiteAppNames_[i] : nullptr;
+    }
+  }
+
   bool overlayVisible() const { return overlayVisible_; }
   bool autoplay() const { return autoplay_; }
   bool isPlaying() const { return isPlaying_; }
@@ -427,7 +537,7 @@ class DitherGalleryApp {
     bool keyHoldEdge = false;
     stepKeyButton(nowMs, keyPhysicalDown, keyShortEdge, keyHoldEdge);
 
-    // 3. Evaluate Select+Start 0.8s neutral hold chord (requires both sticks centered & both controllers stable).
+    // 3. Evaluate Select+Start 0.8s neutral hold chord (skipped when RlcdSuite owns global chord).
     constexpr uint32_t kSelectBit = (1u << kPinSelect);
     constexpr uint32_t kStartBit = (1u << kPinStart);
     constexpr uint32_t kChordBits = kSelectBit | kStartBit;
@@ -438,7 +548,7 @@ class DitherGalleryApp {
         (rawPad.online && (std::fabs(rawPad.vx) > kCenterStickThreshold ||
                            std::fabs(rawPad.vy) > kCenterStickThreshold));
 
-    const bool bothHeld = rawPad.online && ((effDown & kChordBits) == kChordBits);
+    const bool bothHeld = !suiteHosted_ && rawPad.online && ((effDown & kChordBits) == kChordBits);
     if (!bothHeld) {
       chordArming_ = false;
       chordTriggered_ = false;
@@ -467,11 +577,16 @@ class DitherGalleryApp {
     // 4. Play Mode inputs (suppress chord bits while both Select+Start are held).
     const bool suppressChord = bothHeld || chordTriggered_;
 
-    if ((pressed & (1u << kPinY)) != 0u) {
+    if (!suiteHosted_ && (pressed & (1u << kPinY)) != 0u) {
       toggleOverlay();
     }
 
-    if (keyHoldEdge) {
+    if (suiteHosted_ && rawPad.select) {
+      openMenu(rawDown, rawStickDown);
+      return;
+    }
+
+    if (!suiteHosted_ && keyHoldEdge) {
       openMenu(rawDown, rawStickDown);
       return;
     }
@@ -502,8 +617,20 @@ class DitherGalleryApp {
       autoplayTimerMs_ = 0;
     }
 
+    // Prevent held stick deflection during suite/app transitions from advancing effects/params.
+    if (latchedAxisUntilNeutral_) {
+      const bool padCentered = !rawPad.online || (std::fabs(rawPad.vx) <= kAxisThreshold &&
+                                                  std::fabs(rawPad.vy) <= kAxisThreshold);
+      const bool stkCentered = !rawStick.online || (std::fabs(rawStick.vx) <= kAxisThreshold &&
+                                                    std::fabs(rawStick.vy) <= kAxisThreshold);
+      if (padCentered && stkCentered) {
+        latchedAxisUntilNeutral_ = false;
+      }
+    }
+    const bool allowAxes = !suppressChord && !latchedAxisUntilNeutral_;
+
     // Left Stick (0x50 pad): L/R cycles Effect, U/D cycles Algorithm.
-    if (rawPad.online && !suppressChord) {
+    if (rawPad.online && allowAxes) {
       const int dirX = (rawPad.vx > kAxisThreshold) ? 1 : ((rawPad.vx < -kAxisThreshold) ? -1 : 0);
       if (dirX == 0) {
         leftAxisXDir_ = 0;
@@ -527,7 +654,7 @@ class DitherGalleryApp {
     }
 
     // Right Stick (0x20 Qwiic Joystick): U/D selects parameter, L/R adjusts parameter with bounded repeat.
-    if (rawStick.online && !suppressChord) {
+    if (rawStick.online && allowAxes) {
       const uint8_t pCount = effectDescriptor(effect_).paramCount;
       const int selDir = (rawStick.vy > kAxisThreshold) ? -1 : ((rawStick.vy < -kAxisThreshold) ? 1 : 0);
       if (selDir == 0) {
@@ -615,6 +742,7 @@ class DitherGalleryApp {
     out.effectEpoch = effectEpoch_;
     out.reinitEpoch = reinitEpoch_;
     out.fps = fps_;
+    syncSnapshotToRender(out);
 
     const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
     if (int32_t(behind) >= 0) {
@@ -703,6 +831,12 @@ class DitherGalleryApp {
   uint32_t reinitEpoch_ = 1;
   uint32_t inlineSyncEffectEpoch_ = 0;
   uint32_t inlineSyncReinitEpoch_ = 0;
+  bool suiteHosted_ = false;
+  uint8_t suiteAppCount_ = 0;
+  int8_t suiteSelfIndex_ = -1;
+  const char* suiteAppNames_[4] = {nullptr, nullptr, nullptr, nullptr};
+  int pendingSuiteAppSwitch_ = -1;
+  bool latchedAxisUntilNeutral_ = false;
 
   uint32_t latchedPadMask_ = 0;
   bool latchedStickClick_ = false;
@@ -820,8 +954,10 @@ class DitherGalleryApp {
     menuPage_ = MenuPage::Root;
     menuCursor_ = 0;
     menuAxisDir_ = 0;
-    // Restoring overlays when entering Menu guarantees status bar visibility (CONTROLS.md).
-    overlayVisible_ = true;
+    // Restoring overlays when entering Menu guarantees status bar visibility in standalone mode.
+    if (!suiteHosted_) {
+      overlayVisible_ = true;
+    }
   }
 
   void toggleMenuFromChord(uint32_t rawDown, bool rawStickDown) {
@@ -838,7 +974,7 @@ class DitherGalleryApp {
   uint8_t pageItemCount(MenuPage p) const {
     switch (p) {
       case MenuPage::Root: return 7;
-      case MenuPage::Apps: return 2;
+      case MenuPage::Apps: return (suiteAppCount_ > 0) ? uint8_t(suiteAppCount_ + 1) : 2;
       case MenuPage::Display: return 3;
       default: return 1;
     }
@@ -926,14 +1062,29 @@ class DitherGalleryApp {
     }
 
     if (menuPage_ == MenuPage::Apps) {
-      if (menuCursor_ == 0) {
-        latchedPadMask_ |= rawDown;
-        latchedStickClick_ |= rawStickDown;
-        menuOpen_ = false;
-        menuPage_ = MenuPage::Root;
+      if (suiteAppCount_ > 0) {
+        if (menuCursor_ < suiteAppCount_) {
+          latchedPadMask_ |= rawDown;
+          latchedStickClick_ |= rawStickDown;
+          menuOpen_ = false;
+          menuPage_ = MenuPage::Root;
+          if (int(menuCursor_) != int(suiteSelfIndex_)) {
+            pendingSuiteAppSwitch_ = int(menuCursor_);
+          }
+        } else {
+          menuPage_ = MenuPage::Root;
+          menuCursor_ = 1;
+        }
       } else {
-        menuPage_ = MenuPage::Root;
-        menuCursor_ = 1;
+        if (menuCursor_ == 0) {
+          latchedPadMask_ |= rawDown;
+          latchedStickClick_ |= rawStickDown;
+          menuOpen_ = false;
+          menuPage_ = MenuPage::Root;
+        } else {
+          menuPage_ = MenuPage::Root;
+          menuCursor_ = 1;
+        }
       }
       return;
     }
@@ -977,10 +1128,24 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
   if (snap.menuPage == MenuPage::Apps) {
     drawTextRaw(out, bx + 16, by + 12, "APPS", false, 2);
     fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawMenuRow(by + 40, "DITHER V0.1.0 ACTIVE", snap.menuCursor == 0);
-    drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
-    drawTextRaw(out, bx + 18, by + 90, "NO UNAVAILABLE APPS SHOWN.", false, 1);
-    drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
+    if (snap.suiteAppCount > 0) {
+      for (uint8_t i = 0; i < snap.suiteAppCount; ++i) {
+        char rowLbl[40];
+        const char* nm = snap.suiteAppNames[i] ? snap.suiteAppNames[i] : "APP";
+        if (int(i) == int(snap.suiteSelfIndex)) {
+          std::snprintf(rowLbl, sizeof(rowLbl), "%s (ACTIVE)", nm);
+        } else {
+          std::snprintf(rowLbl, sizeof(rowLbl), "%s", nm);
+        }
+        drawMenuRow(by + 38 + int(i) * 26, rowLbl, snap.menuCursor == i);
+      }
+      drawMenuRow(by + 168, "BACK", snap.menuCursor == snap.suiteAppCount);
+    } else {
+      drawMenuRow(by + 40, "DITHER V0.1.0 ACTIVE", snap.menuCursor == 0);
+      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
+      drawTextRaw(out, bx + 18, by + 90, "NO UNAVAILABLE APPS SHOWN.", false, 1);
+      drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
+    }
     drawTextRaw(out, bx + 16, by + bh - 16, "A:SELECT  B:BACK", false, 1);
     return;
   }
@@ -1033,7 +1198,10 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
     drawTextRaw(out, bx + 18, by + 94, "R-CLICK     : RESET PARAMS", false, 1);
     drawTextRaw(out, bx + 18, by + 108, "A: PLAY/PAUSE   B: RANDOMIZE", false, 1);
     drawTextRaw(out, bx + 18, by + 122, "X: AUTOPLAY     Y: HIDE OVERLAYS", false, 1);
-    drawTextRaw(out, bx + 18, by + 136, "SEL+STR 0.8S: MENU  KEY: NEXT/MENU", false, 1);
+    drawTextRaw(out, bx + 18, by + 136,
+                snap.suiteHosted ? "SEL:MENU   SEL+STR 0.8S:SUITE MENU"
+                                 : "SEL+STR 0.8S: MENU  KEY: NEXT/MENU",
+                false, 1);
     drawMenuRow(by + 168, "BACK", true);
     drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
     return;

@@ -177,6 +177,78 @@ void testDeterministicEffects128x64() {
   life.release();
 }
 
+void testRandomGrayOracle() {
+  constexpr int W = 128;
+  constexpr int H = 64;
+  uint32_t seed = 0x9E3779B9u;
+  const AlgoExpected trials[5][8] = {
+      {{AlgorithmId::Bayer2, 0x77fe3652u}, {AlgorithmId::Bayer4, 0x63de1ddcu},
+       {AlgorithmId::Bayer8, 0x499614dcu}, {AlgorithmId::Floyd, 0x4844860au},
+       {AlgorithmId::Atkinson, 0x109329b3u}, {AlgorithmId::BlueNoise, 0x4adb5872u},
+       {AlgorithmId::Halftone, 0x020ef20fu}, {AlgorithmId::Threshold, 0x41adebcdu}},
+      {{AlgorithmId::Bayer2, 0x4e3408a5u}, {AlgorithmId::Bayer4, 0x5d0fa54au},
+       {AlgorithmId::Bayer8, 0x2b827501u}, {AlgorithmId::Floyd, 0x588215feu},
+       {AlgorithmId::Atkinson, 0x9a3a9450u}, {AlgorithmId::BlueNoise, 0x707ef204u},
+       {AlgorithmId::Halftone, 0x917a84a8u}, {AlgorithmId::Threshold, 0xd5e738a8u}},
+      {{AlgorithmId::Bayer2, 0x942590e2u}, {AlgorithmId::Bayer4, 0xae2a3eafu},
+       {AlgorithmId::Bayer8, 0xa1cce7c8u}, {AlgorithmId::Floyd, 0x14441192u},
+       {AlgorithmId::Atkinson, 0xcf53a6f5u}, {AlgorithmId::BlueNoise, 0xbb7e9fa2u},
+       {AlgorithmId::Halftone, 0xd6311fbcu}, {AlgorithmId::Threshold, 0x7cdc947au}},
+      {{AlgorithmId::Bayer2, 0xb5a32aedu}, {AlgorithmId::Bayer4, 0xb5227464u},
+       {AlgorithmId::Bayer8, 0x484ed57du}, {AlgorithmId::Floyd, 0x348ee7a0u},
+       {AlgorithmId::Atkinson, 0x7ada1f59u}, {AlgorithmId::BlueNoise, 0x07363e2cu},
+       {AlgorithmId::Halftone, 0x4540615au}, {AlgorithmId::Threshold, 0x5eba26c6u}},
+      {{AlgorithmId::Bayer2, 0x96095cfau}, {AlgorithmId::Bayer4, 0xf69407a2u},
+       {AlgorithmId::Bayer8, 0xeb87a4b3u}, {AlgorithmId::Floyd, 0xa199ac0au},
+       {AlgorithmId::Atkinson, 0x267339d1u}, {AlgorithmId::BlueNoise, 0x6488d174u},
+       {AlgorithmId::Halftone, 0x41a90448u}, {AlgorithmId::Threshold, 0xcc4f5a04u}},
+  };
+  std::vector<float> gray(W * H, 0.0f);
+  for (int t = 0; t < 5; ++t) {
+    for (int i = 0; i < W * H; ++i) {
+      gray[i] = float(nextRand01(seed) * 255.0);
+    }
+    char label[32];
+    std::snprintf(label, sizeof(label), "random-gray-%d", t);
+    checkAlgHashes(gray.data(), W, H, trials[t], 8, label);
+  }
+
+  // 50-trial critical double-intermediate oracle (25 uniform + 25 near-128 threshold).
+  const uint32_t crit[50][2] = {
+      {0x3d836d17u, 0x599431eeu}, {0xa9ee4e1fu, 0xb8073c16u}, {0x5fa312b7u, 0xc3dde3f5u},
+      {0x49723667u, 0xf35fb00cu}, {0xa580a96cu, 0xfa9e9c1bu}, {0xc2a240cfu, 0x4089d507u},
+      {0xf9799d31u, 0xd4a2ed7du}, {0x6d2519c3u, 0x6c4b5bb9u}, {0xb1f2c70fu, 0xd1ab1b2fu},
+      {0xeab04870u, 0x97cacfe6u}, {0x0cd73c1eu, 0x4a3f35e4u}, {0x25e8636bu, 0xc050ff21u},
+      {0xec65a670u, 0x929fc6aau}, {0x5fe8f4aeu, 0x8fef6770u}, {0x6719d1ebu, 0xf5bcd121u},
+      {0xeae37effu, 0x8043a1b0u}, {0x549c9bfdu, 0x623cefdeu}, {0x94c3f2c0u, 0x3abd1327u},
+      {0xe4f966ceu, 0x3b69ae0fu}, {0xcb99b5f0u, 0x371ed9ebu}, {0x7029ff64u, 0x40c58afeu},
+      {0xdb66017fu, 0x8bcabd6eu}, {0x756471c6u, 0x29d54a80u}, {0xae5ec89au, 0x49271561u},
+      {0xc716e22cu, 0xc6d6b45eu}, {0x5c3a8bb1u, 0x5a759dc5u}, {0xc7e310b2u, 0x9a759dc5u},
+      {0x02199693u, 0x9a759dc5u}, {0x03a39983u, 0x9a759dc5u}, {0xf10ccbe1u, 0x9a759dc5u},
+      {0x12664620u, 0x5a759dc5u}, {0x151631aeu, 0x9a759dc5u}, {0x5c1d9e73u, 0x9a759dc5u},
+      {0xb5be0405u, 0x5a759dc5u}, {0xef4ffc47u, 0x5a759dc5u}, {0x889609b3u, 0x9a759dc5u},
+      {0x476380d5u, 0x9a759dc5u}, {0xd2ed6474u, 0x9a759dc5u}, {0xa347d8abu, 0x9a759dc5u},
+      {0xf55f39d7u, 0x9a759dc5u}, {0x2ae14a53u, 0x9a759dc5u}, {0xc59e10feu, 0x9a759dc5u},
+      {0x17555422u, 0x5a759dc5u}, {0x1ed953deu, 0x9a759dc5u}, {0x35492764u, 0x5a759dc5u},
+      {0xd7e46b6du, 0x9a759dc5u}, {0x32226d9cu, 0x5a759dc5u}, {0x72946ff7u, 0x5a759dc5u},
+      {0x4dfc4526u, 0x5a759dc5u}, {0x6aa77732u, 0x9a759dc5u},
+  };
+  uint32_t critSeed = 0xCAFEBABEu;
+  for (int t = 0; t < 50; ++t) {
+    for (int i = 0; i < W * H; ++i) {
+      gray[i] = (t < 25) ? float(nextRand01(critSeed) * 255.0)
+                         : float(127.0 + nextRand01(critSeed) * 2.0);
+    }
+    const AlgoExpected pair[2] = {
+        {AlgorithmId::Floyd, crit[t][0]},
+        {AlgorithmId::Atkinson, crit[t][1]},
+    };
+    char label[32];
+    std::snprintf(label, sizeof(label), "crit-errdiff-%d", t);
+    checkAlgHashes(gray.data(), W, H, pair, 2, label);
+  }
+}
+
 void testSeededStochasticAndNoiseRainStars() {
   DitherEngine a, b;
   assert(a.init(128, 64, 0xCAFEBABEu));
@@ -208,7 +280,8 @@ void testSeededStochasticAndNoiseRainStars() {
 int main() {
   testOrderedQuirksAndRamp();
   testDeterministicEffects128x64();
+  testRandomGrayOracle();
   testSeededStochasticAndNoiseRainStars();
-  std::printf("PASS all 128x64 JS reference parity and seeded stochastic checks\n");
+  std::printf("PASS all 128x64 JS reference parity, random-gray oracle, and seeded stochastic checks\n");
   return 0;
 }

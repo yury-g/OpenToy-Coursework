@@ -54,11 +54,12 @@ def main() -> None:
     assert (w, h) == (prev['width'], prev['height']), f'Size mismatch {img_path}: {(w, h)}'
 
   apps = manifest['apps']
-  assert [a['app_id'] for a in apps] == ['road-chase', 'animatronic-eyes-1']
+  assert [a['app_id'] for a in apps] == ['road-chase', 'animatronic-eyes-1', 'dither-gallery']
 
   rc_meta = (rlcd_root / 'firmware/RoadChase/Metadata.h').read_text(encoding='utf-8')
   eyes_meta = (rlcd_root / 'firmware/RlcdEyes/Metadata.h').read_text(encoding='utf-8')
-  metas = {'road-chase': rc_meta, 'animatronic-eyes-1': eyes_meta}
+  dg_meta = (rlcd_root.parent / 'dither-gallery/engine/DitherMetadata.h').read_text(encoding='utf-8')
+  metas = {'road-chase': rc_meta, 'animatronic-eyes-1': eyes_meta, 'dither-gallery': dg_meta}
 
   for app in apps:
     meta_text = metas[app['app_id']]
@@ -76,7 +77,7 @@ def main() -> None:
       assert (w, h) == (prev['width'], prev['height']), f'Size mismatch {img_path}: {(w, h)}'
     assert {'png', 'gif'}.issubset(kinds), f'Expected png and gif previews for {app["app_id"]}'
 
-  print('PASS RLCD apps-manifest validation (2 apps + RlcdSuite previews & metadata consistent)')
+  print('PASS RLCD apps-manifest validation (3 apps + RlcdSuite previews & metadata consistent)')
 
 
 if __name__ == '__main__':

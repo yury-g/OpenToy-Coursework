@@ -153,9 +153,37 @@ for (var e = 0; e < detEffects.length; e++) {
   };
 })();
 
+// 4. Broad random-gray oracle (5 independent random frames via deterministic xorshift32)
+function makeRandGrayTrials() {
+  var rng = 0x9E3779B9 >>> 0;
+  function next01() {
+    var x = rng;
+    x ^= (x << 13) >>> 0;
+    x ^= (x >>> 17) >>> 0;
+    x ^= (x << 5) >>> 0;
+    rng = x >>> 0;
+    return (rng >>> 8) / 16777216.0;
+  }
+  var trials = [];
+  for (var tr = 0; tr < 5; tr++) {
+    var rg = new Float32Array(WIDTH * HEIGHT);
+    for (var idx = 0; idx < rg.length; idx++) rg[idx] = next01() * 255.0;
+    var hMap = {};
+    for (var i = 0; i < detAlgos.length; i++) {
+      var a = detAlgos[i];
+      buf.fill(0);
+      a.fn(rg, buf);
+      hMap[a.id] = fnv1a(buf);
+    }
+    trials.push(hMap);
+  }
+  return trials;
+}
+
 print(JSON.stringify({
   width: WIDTH,
   height: HEIGHT,
   ramp: rampOut,
-  effects: effectFixtures
+  effects: effectFixtures,
+  randomGrayTrials: makeRandGrayTrials()
 }, null, 2));

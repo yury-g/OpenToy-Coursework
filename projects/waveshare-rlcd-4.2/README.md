@@ -6,7 +6,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
-**[Optional RlcdSuite v0.1.0](firmware/RlcdSuite/README.md)** (`2026-12-03`, host-verified & built candidate, **not installed or live-verified**) adds a single-image switcher selecting real `RoadChase` (`0.2.1`) and `Eyes 1` (`0.2.1`) adapters over one shared `ST7305` `400 × 300` display, `0x20`/`0x50` I2C bus, and ES8311 DAC (muted outside `RoadChase`). See [`apps-manifest.json`](apps-manifest.json), [`docs/RLCD-SUITE-PLAN.md`](docs/RLCD-SUITE-PLAN.md), [verification](VERIFICATION.md), and [compatibility](COMPATIBILITY.md). Previous RoadChase, SketchToy and music sources/backups are preserved and unavailable for selection in the suite menu.
+**[RlcdSuite v0.2.0](firmware/RlcdSuite/README.md)** (`2026-12-03`, host-verified & target-compiled, **installation pending**) provides a single-image 3-app switcher selecting real `RoadChase` (`0.2.1`), `Eyes 1` (`0.2.1`), and `Dither Gallery` (`0.1.0`) adapters over one shared `ST7305` `400 × 300` display, `0x20`/`0x50` I2C + `KEY` (`GPIO 18`), and ES8311 DAC (muted outside `RoadChase`). See [`apps-manifest.json`](apps-manifest.json), [`docs/RLCD-SUITE-PLAN.md`](docs/RLCD-SUITE-PLAN.md), [verification](VERIFICATION.md), and [compatibility](COMPATIBILITY.md). Standalone RoadChase, Eyes, Dither Gallery, SketchToy, and music sources/backups remain preserved; unavailable targets (`SketchToy`/music) are not exposed in the suite menu.
 
 ## Hardware and presentation
 
@@ -53,14 +53,14 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 
 [Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.0`, compiled, install pending)](../dither-gallery/README.md)
 
-## Optional RlcdSuite (`v0.1.0` candidate, not installed) & RoadChase (`2bd93bd` last verified standalone install)
+## RlcdSuite (`v0.2.0` compiled 3-app suite, install pending) & RoadChase (`2bd93bd` last verified standalone install)
 
 ![RLCD Suite 1-bit app switcher preview](docs/images/rlcd-suite-menu.png) ![RoadChase 1-bit top-down LAKESIDE preview](docs/images/roadchase-preview.png)
 
 *Native C++ core and 1-bit renderer previews (`400 × 300`, host/synthetic simulation), not camera footage from the physical RLCD.*
 
-- **App manifest & provenance:** [`apps-manifest.json`](apps-manifest.json) · [`firmware/RlcdSuite/`](firmware/RlcdSuite/README.md) · [`firmware/RoadChase/`](firmware/RoadChase/README.md) · [Upstream survey & porting plan](docs/ROADCHASE-RESEARCH-AND-PLAN.md) · [Suite integration plan](docs/RLCD-SUITE-PLAN.md) (`AGENT RUN` MIT `Copyright (c) 2026 William Morgan` + OpenToy `Companion`/`NativeEyes` MIT + Waveshare `ST7305_U8g2` Apache-2.0).
-- **Controls & display:** Standalone `RoadChase v0.2.1` (`2bd93bd`) and optional `RlcdSuite v0.1.0` share `U8G2_R1` (`15,200` B, `304`-stride), ES8311 DAC (`0x18`, muted in Suite Menu / `Eyes 1`) + `ESP_I2S` (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1`, `MCLK 16`, PA `GPIO 46`), and `100 kHz` I2C (`0x20` + `0x50`). In `RlcdSuite`, hold centered `SELECT+START` `~0.8 s` to open the two-app menu without losing paused `RoadChase` progress or firing stale audio.
+- **App manifest & provenance:** [`apps-manifest.json`](apps-manifest.json) · [`firmware/RlcdSuite/`](firmware/RlcdSuite/README.md) · [`firmware/RoadChase/`](firmware/RoadChase/README.md) · [`dither-gallery/`](../dither-gallery/README.md) · [Suite integration plan](docs/RLCD-SUITE-PLAN.md) (`AGENT RUN` MIT `Copyright (c) 2026 William Morgan` + OpenToy `Companion`/`NativeEyes`/`DitherEngine` MIT + Waveshare `ST7305_U8g2` Apache-2.0 + attribution to Yury Gitman's *OLED Dither Browser*, Feb 2026).
+- **Controls & display:** Standalone `RoadChase v0.2.1` (`2bd93bd`), standalone `Dither Gallery v0.1.0`, and `RlcdSuite v0.2.0` share `U8G2_R1` (`15,200` B, `304`-stride), ES8311 DAC (`0x18`, muted outside `RoadChase`) + `ESP_I2S` (`BCLK 9`, `LRCLK 45`, `DOUT 8`, `DIN -1`, `MCLK 16`, PA `GPIO 46`), `100 kHz` I2C (`0x20` + `0x50`), and `KEY` (`GPIO 18`). In `RlcdSuite`, hold centered `SELECT+START` `~0.8 s` (or `KEY` `0.8 s`) to open the 3-app menu without losing paused `RoadChase` progress, `Dither Gallery` scene parameters, or firing stale audio.
 - **Host checks, isolated previews, and external target builds** (Arduino-ESP32 `3.3.10`, U8g2 `2.35.30`):
 
 ```sh
@@ -68,5 +68,5 @@ python3 projects/waveshare-rlcd-4.2/tools/check.py
 python3 projects/waveshare-rlcd-4.2/tools/roadchase_preview_server.py --self-test --capture-media ../previews --build-dir ../build/roadchase-preview
 python3 projects/waveshare-rlcd-4.2/tools/rlcd_suite_preview.py --self-test --capture-media ../previews-suite --build-dir ../build/suite-preview
 python3 projects/waveshare-rlcd-4.2/tools/build_roadchase.py --build-path ../build/roadchase --revision local
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-gallery --revision local
 ```

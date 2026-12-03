@@ -121,6 +121,7 @@ struct SuiteSimulator {
     lastHash = 0;
     bus = SuiteSimI2c{};
     ctrl = RoadChaseControllers{};
+    renderScratch.ensureDitherInitialized();
     router.reset(nowMs, seed);
     synth.reset(0x9E3779B9u);
     audioGate = SuiteAudioGate{};
@@ -232,6 +233,45 @@ struct SuiteSimulator {
       case 8:  // Solo START
         holdMask(1u << kPinStart, 40);
         break;
+      case 9:  // Left stick Left (Dither prev effect)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(512, 512, false, true, 900, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 10:  // Left stick Right (Dither next effect)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(512, 512, false, true, 100, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 11:  // Right stick Down (Dither select next param)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(100, 512, false, true, 512, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 12:  // Right stick Right (Dither param +)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(512, 100, false, true, 512, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 13:  // Right stick Left (Dither param -)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(512, 900, false, true, 512, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 14:  // X (Autoplay / Gadget / Surprised)
+        holdMask(1u << kPinX, 40);
+        break;
+      case 15:  // KEY short press
+        for (int i = 0; i < 4; ++i) {
+          nowMs += 10;
+          StickSample s{}; s.online = true;
+          PadEvents p{}; p.online = true;
+          router.onInputPoll(nowMs, s, p, true);
+          presentIfDue();
+        }
+        for (int i = 0; i < 4; ++i) {
+          nowMs += 10;
+          StickSample s{}; s.online = true;
+          PadEvents p{}; p.online = true;
+          router.onInputPoll(nowMs, s, p, false);
+          presentIfDue();
+        }
+        break;
       default:
         break;
     }
@@ -239,12 +279,7 @@ struct SuiteSimulator {
 };
 
 const char* routeStr(SuiteRoute r) {
-  switch (r) {
-    case ROUTE_MENU: return "MENU";
-    case ROUTE_ROADCHASE: return "ROADCHASE";
-    case ROUTE_EYES1: return "EYES1";
-    default: return "UNKNOWN";
-  }
+  return SuiteRouter::routeLabel(r);
 }
 
 }  // namespace
@@ -313,12 +348,23 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
   const auto* s = static_cast<const SuiteSimulator*>(ptr);
   const auto& r = s->router;
   const auto& rc = r.roadChase().game();
+  const auto& dg = r.dither().app();
+  const auto dgEff = dg.effect();
+  const auto dgAlg = dg.algorithm();
+  const uint8_t pIdx = dg.selectedParam();
+  dither_gallery::GallerySnapshot dgSnap{};
+  uint32_t dgVms = 0;
+  r.dither().app().syncSnapshotToRender(dgSnap);
+  (void)dgVms;
   return std::snprintf(
       buf, size_t(maxLen),
       "{\"simTimeMs\":%lu,\"route\":\"%s\",\"selected\":\"%s\",\"hasReturnApp\":%s,\"lastApp\":\"%s\","
       "\"overlayVisible\":%s,\"audioMutedBySuite\":%s,\"audioPeakAbs\":%d,"
       "\"rcState\":\"%s\",\"rcMode\":\"%s\",\"rcScore\":%lu,\"rcDistM\":%lu,\"rcScene\":\"%s\","
-      "\"eyesPersona\":\"%s\",\"eyesPokes\":%lu,\"fps\":%lu,\"transfers\":%lu,\"skipped\":%lu}",
+      "\"eyesPersona\":\"%s\",\"eyesPokes\":%lu,"
+      "\"dgEffect\":\"%s\",\"dgAlgo\":\"%s\",\"dgPlaying\":%s,\"dgAutoplay\":%s,\"dgMenuOpen\":%s,"
+      "\"dgSelectedParam\":%u,\"dgParamVal\":%d,"
+      "\"fps\":%lu,\"transfers\":%lu,\"skipped\":%lu}",
       static_cast<unsigned long>(s->nowMs),
       routeStr(r.route()),
       appShortLabel(r.selectedSlot()),
@@ -334,6 +380,13 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       RoadChaseGame::sceneName(rc.sceneIdx),
       r.eyes().personalityName(),
       static_cast<unsigned long>(r.eyes().pokes()),
+      dither_gallery::effectDescriptor(dgEff).idStr,
+      dither_gallery::algorithmDescriptor(dgAlg).idStr,
+      dg.isPlaying() ? "true" : "false",
+      dg.autoplay() ? "true" : "false",
+      dg.menuOpen() ? "true" : "false",
+      unsigned(pIdx),
+      s->snap.dither.params[pIdx < 3 ? pIdx : 0],
       static_cast<unsigned long>(r.fps()),
       static_cast<unsigned long>(r.transfers()),
       static_cast<unsigned long>(r.skipped()));

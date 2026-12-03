@@ -9,11 +9,11 @@ All headers under [`engine/`](engine/) are pure C++14 with zero Arduino, ESP32, 
 | Header | Purpose & Key Symbols |
 | --- | --- |
 | [`engine/DitherMetadata.h`](engine/DitherMetadata.h) | Canonical OpenToy metadata (`appId`, `appName`, `version`, `created`, `batteryText`), original provenance constants (`kOriginalTitle`, `kOriginalAuthor`, `kOriginalDate`, `kOriginalUrl`, `kOriginalSha256`, `kOriginalLicenseNote`), and static descriptor tables (`effectDescriptors()`, `algorithmDescriptors()`, `EffectId`, `AlgorithmId`). |
-| [`engine/DitherAlgorithms.h`](engine/DitherAlgorithms.h) | Native 1-px dither kernels (`applyAlgorithm(...)`), exact matrices (`kBayer2`, `kBayer4`, `kBayer8`, `kBlueNoise8` with preserved duplicate `4`, `kHalftone8`), deterministic `xorshift32` / `nextRand01`, and 3-row rolling scratch error diffusion (no per-frame heap allocation). |
+| [`engine/DitherAlgorithms.h`](engine/DitherAlgorithms.h) | Native 1-px dither kernels (`applyAlgorithm(...)` using `double` intermediate arithmetic matching JS `Float32Array` rounding), exact matrices (`kBayer2`, `kBayer4`, `kBayer8`, `kBlueNoise8` with preserved duplicate `4`, `kHalftone8`), deterministic `xorshift32` / `nextRand01`, and 3-row rolling scratch error diffusion (no per-frame heap allocation). |
 | [`engine/DitherEffects.h`](engine/DitherEffects.h) | Resolution-independent procedural scene generator (`DitherEffectEngine`) supporting exact `128x64` parity mode and native `400x300` (or arbitrary) normalized/isotropic evaluation, injectable `AllocFn` / `FreeFn` for PSRAM placement, and `stepExact` / `stepClamped`. |
 | [`engine/DitherEngine.h`](engine/DitherEngine.h) | High-level facade (`DitherEngine`) combining effect selection, algorithm switching, parameter bounds/randomization, play/pause, and `renderBinary(uint8_t* out01)`. |
-| [`engine/DitherGalleryUI.h`](engine/DitherGalleryUI.h) | `DisplayFrame` (`400x300` 1-bit), `packToU8g2R1`, `DitherGalleryApp` controller + Common Menu state machine, and `renderGalleryFrame`. |
-| [`engine/DitherGalleryAdapter.h`](engine/DitherGalleryAdapter.h) | Suite-compatible adapter (`reset`, `enter`, `suspend`, `setOverlayVisible`, `onInputPoll`, `renderToDisplayFrame`) matching `RlcdSuite`'s adapter pattern. |
+| [`engine/DitherGalleryUI.h`](engine/DitherGalleryUI.h) | `DisplayFrame` (`400x300` 1-bit), `packToU8g2R1`, `DitherGalleryApp` controller (suite-hosted + standalone menu support, axis neutral latching, `setEffectIndex`/`setAlgorithmIndex`/`setParamValue`) + Common Menu state machine (`Apps` suite switch requests), and `renderGalleryFrame`. |
+| [`engine/DitherGalleryAdapter.h`](engine/DitherGalleryAdapter.h) | Suite-compatible standalone adapter (`reset`, `enter`, `suspend`, `setOverlayVisible`, `onInputPoll`, `renderToDisplayFrame`); `RlcdSuite v0.2.0` hosts `DitherSuiteAdapter.h` + `SuiteRenderScratch` directly for PSRAM scratch separation. |
 
 ## 2. Machine-Readable Metadata & Provenance (`app-manifest.json`)
 
@@ -28,5 +28,5 @@ All headers under [`engine/`](engine/) are pure C++14 with zero Arduino, ESP32, 
 
 ## 4. Status of Multi-App `RlcdSuite` Integration
 
-- Multi-app `RlcdSuite` integration is **pending coordinator follow-up**: the reference `RlcdSuite` candidate in the separate RoadChase worktree had unresolved review items (`SUITE-REVIEW-FIXES.md`: `EyesAdapter` stack scratch, stale synth voice reset, mid-chord stick disconnect, and menu UI wording) at handoff time, so unreviewed `RlcdSuite` sources were not copied into this checkout.
-- Once reviewed `RlcdSuite` lands on `main`, `DitherGalleryAdapter` in [`engine/DitherGalleryAdapter.h`](engine/DitherGalleryAdapter.h) provides the ready hook to register `dither-gallery` alongside `RoadChase` and `Eyes 1`.
+- **Completed in source & compiled target (`RlcdSuite v0.2.0`, `2026-12-03`):** `Dither Gallery` (`v0.1.0`) is integrated into [`projects/waveshare-rlcd-4.2/firmware/RlcdSuite/`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) alongside real `RoadChase` (`v0.2.1`) and `Eyes 1` (`v0.2.1`) via `DitherSuiteAdapter.h`, PSRAM-backed `SuiteRenderScratch`, `SuiteRouter.h`, `SuiteSerialCmd.h`, and `apps-manifest.json`.
+- **Host vs hardware boundary:** Host ASan/UBSan (`rlcd_suite_test.cpp`), `jsc` oracle parity (`golden_128x64.json`), 3-app preview self-tests, and `arduino-cli` ESP32-S3 builds pass; physical installation, live USB/I2C acceptance, and optical checks remain pending. See [`PLAN.md`](PLAN.md).
