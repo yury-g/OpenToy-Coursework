@@ -38,6 +38,6 @@ Calculate throughput from counter deltas over measured firmware elapsed time. Fo
 
 ## Readable UI and battery limits
 
-The menu uses the full 400×300 canvas: a scale-4 heading, scale-3 app choices and primary instructions, and scale-2 supporting text. Original menu text used scale 3 for its heading and scale 2 for app names. Developer metadata remains compact. Vibes credits reflow to 31 columns × 10 lines at scale 3, with page counts shared by the app and browser.
+The menu uses the full 400×300 canvas: a scale-4 heading, scale-3 app choices and primary instructions, and scale-3 supporting text. Original menu text used scale 3 for its heading and scale 2 for app names. Developer metadata remains compact. Gallery and RoadChase help/cards also use scale-3 instructions with scale-4 headings. Vibes credits reflow to 31 columns × 10 lines at scale 3, with page counts shared by the app and browser.
 
 The suite reuses the existing [GPIO4 ADC battery-node path](../firmware/RlcdEyes/Board.cpp): calibrated ADC1 channel 3, four samples, a 3:1 divider, two-second polling and a five-second freshness limit. The badge shows a question mark with valid node voltage, or `--` for absent/stale/unqualified data. Battery presence, state of charge and charging/discharging/idle state have no qualified sensing path in this adapter. Voltage and USB connection do not establish those states; no percentage or charging state is invented. This does not claim that newly attached I2C accessories have been identified or tested.

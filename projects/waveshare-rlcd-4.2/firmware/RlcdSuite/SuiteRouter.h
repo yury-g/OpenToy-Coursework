@@ -1033,20 +1033,20 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
       drawTextRaw(out, 22, cardY + 5, ">", true, 3);
       drawTextRaw(out, 40, cardY + 5, entry.displayName, true, 3);
       drawTextRaw(out, 378 - verW, cardY + 8, verLine, true, 2);
-      drawTextRaw(out, 40, cardY + 25, entry.subtitle, true, 2);
+      drawTextRaw(out, 40, cardY + 25, entry.subtitle, true, 3);
     } else {
       drawCardBox(out, 12, cardY, 376, 44);
       drawTextRaw(out, 40, cardY + 5, entry.displayName, false, 3);
       drawTextRaw(out, 378 - verW, cardY + 8, verLine, false, 2);
-      drawTextRaw(out, 40, cardY + 25, entry.subtitle, false, 2);
+      drawTextRaw(out, 40, cardY + 25, entry.subtitle, false, 3);
     }
   }
 
   drawCenteredHaloText(out, 246, "UP/DN:SELECT  A/STR:OPEN", 3);
   if (snap.hasReturnApp) {
-    drawCenteredHaloText(out, 271, "B:RESUME ACTIVE  Y:HUD  KEY:NEXT", 2);
+    drawCenteredHaloText(out, 271, "B:RESUME Y:HUD KEY:NEXT", 3);
   } else {
-    drawCenteredHaloText(out, 271, "IN APP HOLD SEL+STR OR KEY 0.8S: MENU", 2);
+    drawCenteredHaloText(out, 271, "HOLD SEL+STR/KEY 0.8S:MENU", 3);
   }
 
   if (snap.overlayVisible) {

@@ -176,11 +176,11 @@ class EyesAdapter {
       char subLeft[44];
       std::snprintf(subLeft, sizeof(subLeft), "%s SEL:STYLE A/X:MOOD",
                     feather_face::personality(pose.personality).name);
-      drawDarkHaloWhiteText(out, 8, 284, subLeft, 2);
+      drawDarkHaloWhiteText(out, 8, 258, subLeft, 3);
 
       const char* subRight = "Y:HUD SEL+STR:MENU";
-      const int rW = road_chase::render_detail::textWidth(subRight, 2);
-      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - rW, 284, subRight, 2);
+      const int rW = road_chase::render_detail::textWidth(subRight, 3);
+      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - rW, 281, subRight, 3);
     }
   }
 
