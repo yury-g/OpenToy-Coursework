@@ -295,14 +295,13 @@ void audioTask(void*) {
     const bool keepRunning = audioSession.runOneBlock(
         audioPort, synth, sync, audioPcm, size_t(kAudioBlockFrames), audioStats);
 
-    if (xSemaphoreTake(stateMutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+    if (xSemaphoreTake(stateMutex, keepRunning ? pdMS_TO_TICKS(5) : portMAX_DELAY) == pdTRUE) {
       scheduler.setAudioStats(audioStats);
       xSemaphoreGive(stateMutex);
     }
 
     if (!keepRunning) {
-      telemetry.append("AUDIO shutdown short=%lu\n",
-                       static_cast<unsigned long>(audioStats.shortWrites));
+      // The loop-owned telemetry buffer reports the published failure in status.
       audioTaskHandle = nullptr;
       vTaskDelete(nullptr);
       return;
@@ -353,11 +352,17 @@ void setup() {
                         audioTask, "road_aud", 4096, nullptr, 2, &audioTaskHandle, 0) == pdPASS;
       if (audioTaskOk && audioTaskHandle) {
         audioSession.activateOutput(audioPort, audioStats);
-        scheduler.setAudioStats(audioStats);
+        if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
+          scheduler.setAudioStats(audioStats);
+          xSemaphoreGive(stateMutex);
+        }
         xTaskNotifyGive(audioTaskHandle);
       } else {
         audioSession.shutdownOutput(audioPort, audioStats);
-        scheduler.setAudioStats(audioStats);
+        if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
+          scheduler.setAudioStats(audioStats);
+          xSemaphoreGive(stateMutex);
+        }
       }
     }
   } else if (audioPrimed) {
