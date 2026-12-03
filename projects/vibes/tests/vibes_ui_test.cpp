@@ -344,6 +344,27 @@ int main() {
     }
   }
 
+  // User instructions must use at least 15-pixel glyph height at native 400x300.
+  // Check rendered ink, independently of the renderer's chosen scale argument.
+  auto inkHeight = [](const DisplayFrame& f, int x0, int y0, int x1, int y1) {
+    int lo = y1, hi = y0 - 1;
+    for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) {
+      if (!f.isWhite(x, y)) { lo = std::min(lo, y); hi = std::max(hi, y); }
+    }
+    return hi >= lo ? hi - lo + 1 : 0;
+  };
+  {
+    VibesSnapshot help{};
+    help.menuPage = MenuPage::Controls;
+    DisplayFrame f{};
+    f.clearWhite();
+    renderVibesCommonMenu(help, f);
+    assert(inkHeight(f, 26, 58, 380, 78) >= 15);
+    f.clearWhite();
+    renderVibesBrowseCard(help, f);
+    assert(inkHeight(f, 24, 271, 380, 290) >= 15);
+  }
+
   // Verify Lenticular Mode 1 HUD works and overlays-hidden Info still renders credits cleanly.
   {
     VibesApp lApp;
