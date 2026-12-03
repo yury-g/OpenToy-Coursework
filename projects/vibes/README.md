@@ -2,7 +2,7 @@
 
 [← OpenToy](../../README.md) · [Visual Techniques Catalog](../../library/visual-techniques/catalog.json) · [Class Outline](../../library/visual-techniques/CLASS.md) · [Interactive WASM Viewer](https://yury-g.github.io/OpenToy-Coursework/vibes/) · [Maintainer Guide](../../library/visual-techniques/MAINTAINER.md)
 
-A standalone OpenToy visual-technique application (`VIBES v0.1.2` installed experimentally in Suite `0.2.6`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
+A standalone OpenToy visual-technique application (`VIBES v0.1.2` installed experimentally in Suite `0.2.9`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
 
 ![HOST SIMULATED Vibes App Live Moiré](docs/images/vibes-hero.png) ![HOST SIMULATED Vibes 12-Technique Contact Sheet](docs/images/vibes-contact-sheet.png)
 
@@ -10,7 +10,7 @@ A standalone OpenToy visual-technique application (`VIBES v0.1.2` installed expe
 
 ## What It Runs
 
-- **Reuses `projects/dither-gallery/engine/` directly** (initial port `d554f55`; shared Gallery `0.1.5` in installed suite `0.2.6`, zero duplication): all **8 procedural scenes** (`Ocean Waves`, `Plasma`, `Noise Field`, `Digital Rain`, `Starfield`, `Spiral`, `Game of Life`, `Waveform`) and all **9 native 1-px dither/halftone kernels** (`Bayer 2x2/4x4/8x8`, `Floyd-Steinberg`, `Atkinson`, `Stochastic`, `Blue Noise 8x8`, `Halftone 8x8`, `128 Threshold`).
+- **Reuses `projects/dither-gallery/engine/` directly** (initial port `d554f55`; shared Gallery `0.1.5` in installed suite `0.2.9`, zero duplication): all **8 procedural scenes** (`Ocean Waves`, `Plasma`, `Noise Field`, `Digital Rain`, `Starfield`, `Spiral`, `Game of Life`, `Waveform`) and all **9 native 1-px dither/halftone kernels** (`Bayer 2x2/4x4/8x8`, `Floyd-Steinberg`, `Atkinson`, `Stochastic`, `Blue Noise 8x8`, `Halftone 8x8`, `128 Threshold`).
 - **Adds 4 Vibes-grounded native procedural studies:**
   - `Moiré` (`MOIRE`) — superimposed dual line gratings (pitch, angle, drift speed).
   - `Wave Interference` (`INTERF`) — two-source radial wave superposition (frequency, separation, speed).
@@ -32,7 +32,9 @@ All 10 family device profiles live in [`library/visual-techniques/devices.json`]
 
 ## RLCD suite and simulator follow-up
 
-Vibes is installed as the fourth app in [RlcdSuite 0.2.6](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md), retaining RoadChase, Eyes 1 and Dither Gallery. All 108 scene/algorithm combinations, 95 offline credit pages and app transitions passed USB-driven checks. [Measured performance](VERIFICATION.md#measured-animation-and-response) remains below the 12 FPS floor for Vibes Plasma, Spiral and Floyd–Steinberg Lissajous; none of the sampled continuous Vibes configurations reaches 24 FPS. Optical/physical-control acceptance is pending. The optional standalone build below is for development and was not separately installed.
+Vibes is installed as the fourth app in [RlcdSuite 0.2.9](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md), retaining RoadChase, Eyes 1 and Dither Gallery. The unchanged renderer passed 108 scene/algorithm combinations and 95 offline credit pages in Suite 0.2.6; Suite 0.2.9 passed accessory health and four-app transitions. [Measured performance](VERIFICATION.md#measured-animation-and-response) remains below the 12 FPS floor for Vibes Plasma, Spiral and Floyd–Steinberg Lissajous; none of the sampled continuous Vibes configurations reaches 24 FPS. Optical/physical-control acceptance is pending. The optional standalone build below is for development and was not separately installed.
+
+Optional tilt adjusts the selected continuous parameter in Live/Parameter, with physical-stick priority and selection-poll isolation. Browse, credits and discrete Lenticular MODE are excluded. Tilt and haptics default off; [electronic checks and physical limits](../waveshare-rlcd-4.2/docs/ACCESSORIES.md) remain distinct.
 
 The installed suite reports calibrated battery-node voltage; charge state, presence and percentage remain unknown. User instructions and credits use readable scale-3 text with pagination.
 
