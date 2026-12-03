@@ -4,6 +4,18 @@ December 3, 2026 experimental target: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1
 
 The owner's animation floor is 12 completed visible frames per second, with a target of 24–30. Render calls, duplicate frames and requested scheduler rates do not establish visible cadence. Physical flicker is a separate acceptance check.
 
+## 0.2.6 source review checkpoint — not installed
+
+Candidate `ec7ed7f` adds the persistent actual/30 FPS gauge, scheduler correction, internal scratch allocation, static Lenticular stability and bounded audio startup diagnostics/retry. Gallery, suite, RoadChase and Eyes host tests pass; Vibes engine/UI/bridge tests pass, with browser regeneration intentionally pending. Target builds compile. These are source/build results, not new device performance evidence.
+
+Independent review found blockers before installation:
+
+- Pause/resume can reuse old frame timestamps with a new short denominator, producing an incorrect 60 FPS reading; route changes also retain the prior window.
+- A late completion from the previous app can overwrite the current app's FPS state. Vibes Browse is incorrectly classified as active animation.
+- The compact performance response can exceed the firmware's 384-byte reply buffer. A sanitizer-backed reproduction produces a 407-byte line truncated to 383 bytes, losing the newline and final state field.
+
+These failures are retained for regression tests. The candidate remains experimental and unmerged; the installed image is still the 0.2.5 O3 build documented below. No 0.2.6 cadence, startup-reliability or optical acceptance is claimed.
+
 ## Fresh installed baseline
 
 Each approximately ten-second window waited for the requested scene/state to complete and two additional frames. These are firmware completion/transfer measurements, not camera observations. All rows use default parameters; Vibes rows use Bayer4.
