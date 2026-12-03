@@ -14,7 +14,22 @@ Reproduce with the commands in [the app guide](README.md) and [maintainer guide]
 
 ## Target and physical boundaries
 
-RlcdSuite 0.2.3 with Vibes 0.1.0 compiles for the Waveshare ESP32-S3 RLCD target. It is a four-app candidate, **not an installed or optically observed Vibes release**. The sole device operator must verify the frozen build, app-only readback, state transitions, new-scene render/transfer costs and peripheral health before promoting its status. Existing Gallery measurements apply to their recorded revision, not automatically to Vibes.
+**Vibes 0.1.0 is installed in RlcdSuite 0.2.4**, source [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), alongside RoadChase, Eyes 1 and Dither Gallery. The sole RLCD operator verified enrolled identity and recovery copies, bounded app-only installation, full payload/padding readback and preservation of every byte outside the write area. The [canonical installation record](../dither-gallery/VERIFICATION.md#speed-and-zoom-update--december-3-2026) contains the image hash, size and peripheral results. The separate standalone Vibes firmware remains compile-only.
+
+The 193.8-second Vibes USB acceptance run passed all 12 scenes × 9 algorithms with matching completed-frame epochs. All 76 offline credit pages across the twelve scenes were rendered with overlays hidden; paused stochastic stability, overlay restoration, browse/live/parameter/info/return and actual four-app/menu transitions passed. These tests use serial commands and renderer telemetry, not physical button presses or a camera. Both I2C controllers were online with zero errors; PSRAM and the audio stream remained healthy. Optical appearance, physical control feel and acoustic output remain **unverified**; no bench camera view was qualified.
+
+### Measured new-study rendering
+
+The installed ESP32-S3 sampled these render costs across nine dithering algorithms at native 400×300. They exclude display packing/transfer and are not browser timings or sustained frame-rate guarantees.
+
+| Study | Sampled render milliseconds |
+| --- | ---: |
+| Moiré | 115.2–153.4 |
+| Wave interference | 199.4–236.6 |
+| Lissajous / Harmonograph | 412.0–450.6 |
+| Lenticular view model | 286.9–327.1 |
+
+The largest sampled Vibes command-to-ACK/ERR interval was **747.20 ms** (entering Vibes). The slower studies need further optimization before claiming fluid motion or consistently fast controls on this target. Preserve their native resolution, parameter behavior and tested numerical bounds when optimizing; repeat the shared-core browser checks and target measurements. Gallery's FPS and command latency do not describe Vibes. Sensor/tilt/haptic integration is a separate follow-up and is absent from this installed revision.
 
 The browser runs Vibes as one app. The target suite hosts RoadChase, Eyes 1, Dither Gallery and Vibes. Native screen packing and display transfer are target-specific; browser timing is not an RLCD frame-rate measurement. Shared Gallery/Vibes render scratch is reinitialized on renderer handoff; scene controls persist, while evolving simulation buffers restart when switching between those two apps.
 
