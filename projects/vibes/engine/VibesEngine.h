@@ -46,6 +46,10 @@ class VibesEngine {
   static constexpr size_t kLissajousIndex = 10;
   static constexpr size_t kLenticularIndex = 11;
 
+  static bool sceneUsesLenticularMode1(size_t sceneIndex, const int* params) {
+    return (sceneIndex == kLenticularIndex) && (params != nullptr) && (params[2] == 1);
+  }
+
   ~VibesEngine() { release(); }
 
   bool init(int width,
@@ -55,13 +59,17 @@ class VibesEngine {
             FreeFn freeFn = dither_gallery::DitherEffectEngine::defaultFree,
             YieldFn yieldFn = nullptr,
             void* yieldCtx = nullptr,
-            dither_gallery::DitherEngine* externalGallery = nullptr) {
+            dither_gallery::DitherEngine* externalGallery = nullptr,
+            AllocFn smallAllocFn = nullptr,
+            FreeFn smallFreeFn = nullptr) {
     release();
     if (width <= 0 || height <= 0 || !allocFn || !freeFn) {
       return false;
     }
     allocFn_ = allocFn;
     freeFn_ = freeFn;
+    smallFreeFn_ = smallFreeFn ? smallFreeFn : freeFn;
+    const AllocFn sAlloc = smallAllocFn ? smallAllocFn : allocFn;
     yieldFn_ = yieldFn;
     yieldCtx_ = yieldCtx;
     seed_ = (seed != 0u) ? seed : 0x561B3501u;
@@ -77,22 +85,22 @@ class VibesEngine {
     } else {
       galleryPtr_ = &ownedGallery_;
       usingExternalGallery_ = false;
-      if (!ownedGallery_.init(width, height, seed_, allocFn, freeFn, yieldFn, yieldCtx)) {
+      if (!ownedGallery_.init(width, height, seed_, allocFn, freeFn, yieldFn, yieldCtx, smallAllocFn, smallFreeFn)) {
         return false;
       }
     }
 
     const size_t pxCount = size_t(width) * size_t(height);
     customGray_ = static_cast<float*>(allocFn(pxCount * sizeof(float)));
-    rowScratch_ = static_cast<float*>(allocFn(size_t(width) * sizeof(float)));
-    colScratch_ = static_cast<uint8_t*>(allocFn(size_t(width)));
+    rowScratch_ = static_cast<float*>(sAlloc(size_t(width) * sizeof(float)));
+    colScratch_ = static_cast<uint8_t*>(sAlloc(size_t(width)));
     lenticularCache_ = static_cast<uint8_t*>(allocFn(pxCount));
     const size_t waveHalfCount = size_t(width + 1) * size_t(height / 2 + 1);
     waveHalfPhase_ = static_cast<uint16_t*>(allocFn(waveHalfCount * sizeof(uint16_t)));
     if (!customGray_ || !rowScratch_ || !colScratch_ || !lenticularCache_ || !waveHalfPhase_) {
       if (customGray_) freeFn(customGray_);
-      if (rowScratch_) freeFn(rowScratch_);
-      if (colScratch_) freeFn(colScratch_);
+      if (rowScratch_) smallFreeFn_(rowScratch_);
+      if (colScratch_) smallFreeFn_(colScratch_);
       if (lenticularCache_) freeFn(lenticularCache_);
       if (waveHalfPhase_) freeFn(waveHalfPhase_);
       customGray_ = nullptr;
@@ -115,9 +123,11 @@ class VibesEngine {
     waveCachedSep_ = -1;
     waveCachedFreq_ = -1;
     lissCache_.valid = false;
+    customGrayStaticValid_ = false;
     lastTimings_ = dither_gallery::RenderPhaseTimingsUs{};
 
-    sinLut_ = dither_gallery::sinLut1024();
+    const float* effLut = galleryPtr_->effects().sinLutPtr();
+    sinLut_ = effLut ? effLut : dither_gallery::sinLut1024();
     width_ = width;
     height_ = height;
     valid_ = true;
@@ -134,8 +144,9 @@ class VibesEngine {
     galleryPtr_ = &ownedGallery_;
     usingExternalGallery_ = false;
     if (customGray_ && freeFn_) freeFn_(customGray_);
-    if (rowScratch_ && freeFn_) freeFn_(rowScratch_);
-    if (colScratch_ && freeFn_) freeFn_(colScratch_);
+    const FreeFn sFree = smallFreeFn_ ? smallFreeFn_ : freeFn_;
+    if (rowScratch_ && sFree) sFree(rowScratch_);
+    if (colScratch_ && sFree) sFree(colScratch_);
     if (lenticularCache_ && freeFn_) freeFn_(lenticularCache_);
     if (waveHalfPhase_ && freeFn_) freeFn_(waveHalfPhase_);
     customGray_ = nullptr;
@@ -150,6 +161,8 @@ class VibesEngine {
     waveCachedSep_ = -1;
     waveCachedFreq_ = -1;
     lissCache_.valid = false;
+    customGrayStaticValid_ = false;
+    sinLut_ = nullptr;
     lastTimings_ = dither_gallery::RenderPhaseTimingsUs{};
     width_ = 0;
     height_ = 0;
@@ -191,6 +204,11 @@ class VibesEngine {
   dither_gallery::AlgorithmId algorithm() const { return algo_; }
   size_t algorithmIndex() const { return size_t(algo_); }
   bool isPlaying() const { return isPlaying_; }
+  bool isStaticStudyActive() const {
+    return !isGalleryScene() && sceneIdx_ == kLenticularIndex && customParams_[2] == 1;
+  }
+  const float* rowScratchPtr() const { return rowScratch_; }
+  const uint8_t* colScratchPtr() const { return colScratch_; }
   uint32_t frameCounter() const { return frameCounter_; }
   uint32_t contentEpoch() const {
     return isGalleryScene() ? galleryPtr_->effects().contentEpoch() : customContentEpoch_;
@@ -223,6 +241,7 @@ class VibesEngine {
       if (isPlaying_) galleryPtr_->play();
       else galleryPtr_->pause();
     } else {
+      customGrayStaticValid_ = false;
       if (resetParamsToDefault) {
         resetParams();
       }
@@ -283,6 +302,7 @@ class VibesEngine {
       }
     } else if (customParams_[idx] != clamped) {
       customParams_[idx] = clamped;
+      customGrayStaticValid_ = false;
       evaluateCustomScene(0.0);
       customBinaryDirty_ = true;
     }
@@ -355,6 +375,7 @@ class VibesEngine {
       customBinaryDirty_ = true;
     }
     if (switchedScene || sceneOrReinitChanged || paramChanged) {
+      customGrayStaticValid_ = false;
       if (!deferStepEvaluate) {
         evaluateCustomScene(0.0);
       }
@@ -394,6 +415,7 @@ class VibesEngine {
       customParams_[i] = std::max(pd.minVal, std::min(pd.maxVal, v));
     }
     isPlaying_ = true;
+    customGrayStaticValid_ = false;
     initCustomSceneState();
     customBinaryDirty_ = true;
   }
@@ -479,6 +501,7 @@ class VibesEngine {
 
   void initCustomSceneState() {
     customPhase_ = 0.0;
+    customGrayStaticValid_ = false;
     evaluateCustomScene(0.0);
   }
 
@@ -655,6 +678,14 @@ class VibesEngine {
 
   void evaluateCustomScene(double dtMs) {
     if (!valid_ || !customGray_) return;
+    if (dtMs > 0.0 && customGrayStaticValid_ &&
+        sceneIdx_ == kLenticularIndex && customParams_[2] == 1 &&
+        staticValidScene_ == sceneIdx_ &&
+        staticValidParams_[0] == customParams_[0] &&
+        staticValidParams_[1] == customParams_[1] &&
+        staticValidParams_[2] == customParams_[2]) {
+      return;
+    }
     const uint32_t tg0 = clockFn_ ? clockFn_(clockCtx_) : 0u;
     constexpr double kTwoPi = 6.28318530717958647692;
     constexpr double kWrapCycle = kTwoPi * 32.0;
@@ -860,7 +891,9 @@ class VibesEngine {
         const int mixPct = customParams_[0];
         const int pitchPx = std::max(2, customParams_[1]);
         const int mode = customParams_[2];
-        customPhase_ = std::fmod(customPhase_ + 0.0018 * dtMs, kWrapCycle);
+        if (mode != 1) {
+          customPhase_ = std::fmod(customPhase_ + 0.0018 * dtMs, kWrapCycle);
+        }
         const float scanOffset =
             0.38f * dither_gallery::fastSinRadWithLut(lut, float(customPhase_));
         const float effectiveMix = std::max(
@@ -928,6 +961,15 @@ class VibesEngine {
       }
     }
 
+    if (sceneIdx_ == kLenticularIndex && customParams_[2] == 1) {
+      customGrayStaticValid_ = true;
+      staticValidScene_ = sceneIdx_;
+      staticValidParams_[0] = customParams_[0];
+      staticValidParams_[1] = customParams_[1];
+      staticValidParams_[2] = customParams_[2];
+    } else {
+      customGrayStaticValid_ = false;
+    }
     if (clockFn_) {
       lastTimings_.grayUs += uint32_t(clockFn_(clockCtx_) - tg0);
     }
@@ -939,6 +981,7 @@ class VibesEngine {
   bool usingExternalGallery_ = false;
   AllocFn allocFn_ = dither_gallery::DitherEffectEngine::defaultAlloc;
   FreeFn freeFn_ = dither_gallery::DitherEffectEngine::defaultFree;
+  FreeFn smallFreeFn_ = dither_gallery::DitherEffectEngine::defaultFree;
   YieldFn yieldFn_ = nullptr;
   void* yieldCtx_ = nullptr;
   ClockUsFn clockFn_ = nullptr;
@@ -994,6 +1037,9 @@ class VibesEngine {
   uint32_t customRenderedEpoch_ = 0;
   dither_gallery::AlgorithmId customRenderedAlgo_ = dither_gallery::AlgorithmId::Bayer4;
   bool customBinaryDirty_ = true;
+  bool customGrayStaticValid_ = false;
+  size_t staticValidScene_ = 0;
+  int staticValidParams_[3]{};
   uint32_t customDitherCount_ = 0;
 };
 

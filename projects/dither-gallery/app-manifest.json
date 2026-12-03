@@ -3,7 +3,7 @@
   "app_id": "dither-gallery",
   "display_name": "Dither Gallery",
   "display_name_short": "DITHER",
-  "firmware_version": "0.1.4",
+  "firmware_version": "0.1.5",
   "version_created": "2026-12-03",
   "hardware_target": "waveshare-esp32-s3-rlcd-4.2",
   "display": {

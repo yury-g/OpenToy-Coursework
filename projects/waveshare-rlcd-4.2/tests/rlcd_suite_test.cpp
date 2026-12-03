@@ -116,9 +116,9 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.5");
-  assert(std::string(dither_gallery::version) == "0.1.4");
-  assert(std::string(vibes_app::version) == "0.1.1");
+  assert(std::string(suiteVersion) == "0.2.6");
+  assert(std::string(dither_gallery::version) == "0.1.5");
+  assert(std::string(vibes_app::version) == "0.1.2");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 4);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
@@ -519,11 +519,21 @@ void testEyes1BehaviorRendererAndPacking() {
   assert(snapNoHdr.eyesPose.mood[0] == moodBefore0);
   assert(snapNoHdr.eyesPose.mood[1] == moodBefore1);
   assert(eyesNoHdr.isWhite(120, 150));
-  // The larger bottom help overlay does not move the underlying full-canvas eyes.
+  // Persistent bottom-right FPS gauge remains visible under Y Performance mode without moving Eyes above y=275.
   rlcd_eyes::renderNative(snapNoHdr.eyesPose, snapNoHdr.eyesVirtualMs, nativeBuf, false);
-  for (int y = 0; y < 300; ++y) {
+  for (int y = 0; y < 275; ++y) {
     for (int x = 0; x < 400; ++x) assert(eyesNoHdr.isWhite(x, y) == nativeLit(x, y));
   }
+  for (int y = 275; y < 300; ++y) {
+    for (int x = 0; x < 266; ++x) assert(eyesNoHdr.isWhite(x, y) == nativeLit(x, y));
+  }
+  int gaugeInkOnEyes = 0;
+  for (int y = 275; y <= 298; ++y) {
+    for (int x = 270; x <= 393; ++x) {
+      if (eyesNoHdr.isWhite(x, y)) ++gaugeInkOnEyes;
+    }
+  }
+  assert(gaugeInkOnEyes > 20);
 
 
   // Cycle personality with solo SELECT tap: 1 -> 2 -> 3 -> 1
@@ -1180,10 +1190,10 @@ void testSerialDeveloperProtocol() {
       suiteAppId, suiteVersion, suiteCreated, "abcdef12", "ROADCHASE", "ROADCHASE", "ROADCHASE", 1,
       rlcd_suite::batteryText, 0x110000UL, 1, 4294967295UL));
   assert(tel.append(
-      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx\n",
-      1, 400, 300, 1, 25UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_hash=%08lx diag=%s:%d\n",
+      1, 400, 300, 1, 30UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
-      0x12345678UL));
+      0x12345678UL, 30U, "paused", 4294967295UL, 0x87654321UL, "motion:gradient", 1));
   assert(tel.append(
       "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d v_scene=%s v_alg=%s v_mode=%s v_ok=%d free_psram=%lu\n",
       "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
@@ -1193,17 +1203,22 @@ void testSerialDeveloperProtocol() {
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
       4294967295UL, 18));
   assert(tel.append(
-      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu\n",
+      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
       "ROADCHASE", 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
-      4294967295UL, 4294967295UL));
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 30U, 4294967295UL,
+      4294967295UL, "paused"));
+  assert(tel.append(
+      "MEM free_int=%lu min_int=%lu min_psram=%lu int_tbl=%d,%d,%d,%d stk_w=%lu,%lu,%lu\n",
+      4294967295UL, 4294967295UL, 4294967295UL, 1, 1, 1, 1, 8192UL, 4096UL, 4096UL));
   assert(tel.append(
       "BATTERY mv=%d pin_mv=%d cal=%d n=%lu err=%lu age_ms=%lu disp=%s soc=unknown charge=unknown presence=unknown src=gpio4_adc1_3to1\n",
       4120, 1373, 1, 4294967295UL, 0UL, 5000UL, "4.12V"));
   assert(tel.append(
-      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
-      1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL));
+      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu stg=%s f_stg=%s att=%u reg=0x%02x f_reg=0x%02x r_fail=%u z_wr=%u\n",
+      1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL, "silence_prime",
+      "silence_prime", 3U, 0x32U, 0x32U, 30U, 2U));
   assert(!tel.overflowed());
   assert(tel.usedBytes() > 0 && tel.usedBytes() < BoundedTelemetry<2048>::kCapacity);
   const std::string telStr(tel.data());
@@ -1334,6 +1349,100 @@ void testBatteryAndUiLayout() {
   std::puts("PASS qualified GPIO4 battery divider/staleness/icon/? and 400x300 Suite/Menu layout checks");
 }
 
+void testSuiteSchedulerPersistentGaugeAndDiag() {
+  SuiteRouter router;
+  SuiteRenderScratch scratch;
+  assert(scratch.ensureDitherInitialized());
+  assert(scratch.ensureVibesInitialized());
+  uint32_t nowMs = 1000u;
+  router.reset(nowMs, 0x12345u);
+
+  // 1. Late display completion at 1085 (started at 1000 -> scheduled+40=1040): no extra skip to 1120!
+  SuiteSnapshot snap{};
+  DisplayFrame df{};
+  router.takeSnapshot(nowMs, snap);
+  uint32_t cHash = 0u;
+  renderSuiteFrameWithContentHash(snap, df, scratch, &cHash);
+  router.completeDisplayFrame(1085u, 85u, true, snap, 85000u, 8000u, nullptr, cHash, true);
+  assert(router.nextDisplayDeadlineMs() == 1085u);
+  assert(router.shouldRunDisplay(1085u));
+
+  // 2. Decoupled ContentFpsTracker: battery HUD changes + duplicate static frames never feed back.
+  assert(router.route() == ROUTE_MENU);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Idle);
+  assert(router.contentFpsTracker().changedContentCount == 1u);
+  BatteryReading br1{};
+  applyBatteryRawSample(br1, 1100u, 5496, 4, true, true);
+  router.setBatteryReading(br1);
+  SuiteSnapshot menuSnap2{};
+  uint32_t cHash2 = 0u;
+  router.takeSnapshot(1125u, menuSnap2);
+  renderSuiteFrameWithContentHash(menuSnap2, df, scratch, &cHash2);
+  assert(cHash2 == cHash);  // Battery HUD does NOT change content hash!
+  router.completeDisplayFrame(1130u, 5u, true, menuSnap2, 4000u, 8000u, nullptr, cHash2, true);
+  assert(router.contentFpsTracker().changedContentCount == 1u);
+
+  // 3. Switch to Vibes Lenticular Mode 1: shows STATIC, never increments changedContentCount across steps!
+  auto runSerial = [&](uint32_t tMs, const char* line, char* rpl, size_t cap) -> bool {
+    const SuiteSerialCommand cmd = serial_detail::parseLine(line);
+    bool wantStatus = false;
+    return router.applySerialCommand(tMs, cmd, rpl, cap, wantStatus);
+  };
+  char rbuf[128]{};
+  assert(runSerial(1200u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(1210u, "vibes live", rbuf, sizeof(rbuf)));
+  assert(runSerial(1220u, "vibes scene 11", rbuf, sizeof(rbuf)));
+  assert(runSerial(1230u, "vibes param 2 1", rbuf, sizeof(rbuf)));
+  assert(runSerial(1240u, "vibes algo 5", rbuf, sizeof(rbuf)));  // Stochastic
+  assert(runSerial(1250u, "vibes play", rbuf, sizeof(rbuf)));
+  router.takeSnapshot(1260u, snap);
+  renderSuiteFrameWithContentHash(snap, df, scratch, &cHash);
+  router.completeDisplayFrame(1265u, 5u, true, snap, 5000u, 8000u, nullptr, cHash, true);
+  const uint32_t countAtLent1 = router.contentFpsTracker().changedContentCount;
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Static);
+  for (int i = 0; i < 6; ++i) {
+    const uint32_t t = 1300u + uint32_t(i) * 40u;
+    router.takeSnapshot(t, snap);
+    uint32_t hNext = 0u;
+    renderSuiteFrameWithContentHash(snap, df, scratch, &hNext);
+    assert(hNext == cHash);
+    router.completeDisplayFrame(t + 5u, 5u, false, snap, 2000u, 0u, nullptr, hNext, true);
+  }
+  assert(router.contentFpsTracker().changedContentCount == countAtLent1);
+
+  // 4. Developer diag command patterns + resend isolation + automatic clear on menu/app switch.
+  assert(runSerial(1600u, "diag static ramp", rbuf, sizeof(rbuf)));
+  assert(runSerial(1610u, "diag resend 1", rbuf, sizeof(rbuf)));
+  router.takeSnapshot(1620u, snap);
+  assert(snap.diagMode == DIAG_STATIC_RAMP && snap.diagResend);
+  uint32_t hRamp1 = 0u, hRamp2 = 0u;
+  renderSuiteFrameWithContentHash(snap, df, scratch, &hRamp1);
+  router.completeDisplayFrame(1625u, 5u, true, snap, 1000u, 7000u, nullptr, hRamp1, true);
+  const uint32_t countAfterRamp1 = router.contentFpsTracker().changedContentCount;
+  router.takeSnapshot(1660u, snap);
+  renderSuiteFrameWithContentHash(snap, df, scratch, &hRamp2);
+  assert(hRamp2 == hRamp1);
+  router.completeDisplayFrame(1665u, 5u, true, snap, 1000u, 7000u, nullptr, hRamp2, true);
+  // Even with diag resend 1 forcing SPI transfer, static ramp must not inflate changedContentCount!
+  assert(router.contentFpsTracker().changedContentCount == countAfterRamp1);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Static);
+
+  // Menu command automatically clears diag mode & resend!
+  assert(runSerial(1700u, "menu", rbuf, sizeof(rbuf)));
+  assert(router.diagMode() == DIAG_OFF && !router.diagResend());
+  assert(!runSerial(1710u, "diag static nope", rbuf, sizeof(rbuf)));  // bad diag token -> ERR
+
+  // PERF line includes yield sleep & content FPS fields
+  char perfLine[512]{};
+  router.formatPerfLine(perfLine, sizeof(perfLine));
+  assert(std::strstr(perfLine, "yslp_us=") != nullptr);
+  assert(std::strstr(perfLine, "c_fps=") != nullptr);
+  assert(std::strstr(perfLine, "c_cnt=") != nullptr);
+  assert(std::strstr(perfLine, "c_st=") != nullptr);
+
+  std::puts("PASS Suite cadence no-skip, decoupled persistent ContentFpsTracker & diag pattern lifecycle");
+}
+
 }  // namespace
 
 int main() {
@@ -1347,6 +1456,7 @@ int main() {
   testVibesSuiteIntegration();
   testSerialDeveloperProtocol();
   testBatteryAndUiLayout();
+  testSuiteSchedulerPersistentGaugeAndDiag();
   std::puts("PASS all RlcdSuite checks");
   return 0;
 }

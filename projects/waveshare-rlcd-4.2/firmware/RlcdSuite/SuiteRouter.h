@@ -36,6 +36,11 @@ struct SuiteSnapshot {
   bool padOnline = false;
   uint32_t fps = 0;
   uint32_t lastRenderMs = 0;
+  uint8_t contentFps = 0;
+  dither_gallery::ContentActivityState contentState = dither_gallery::ContentActivityState::Idle;
+  uint8_t diagMode = DIAG_OFF;
+  bool diagResend = false;
+  uint32_t diagMotionPhase = 0u;
   char batteryText[12]{};
 
   road_chase::RoadChaseSnapshot roadChase{};
@@ -55,6 +60,7 @@ struct SuitePerfSnapshot {
   uint32_t spiSendUs = 0;
   uint32_t yields = 0;
   uint32_t maxYieldGapUs = 0;
+  uint32_t yieldSleepUs = 0;
 
   uint32_t maxGrayUs = 0;
   uint32_t maxZoomUs = 0;
@@ -62,6 +68,7 @@ struct SuitePerfSnapshot {
   uint32_t maxRasterPackUs = 0;
   uint32_t maxSpiSendUs = 0;
   uint32_t maxYieldGapUsPeak = 0;
+  uint32_t maxYieldSleepUsPeak = 0;
 
   uint32_t inputPolls = 0;
   uint32_t lastInputGapMs = 0;
@@ -84,7 +91,11 @@ class SuiteRouter {
     hasReturnApp_ = false;
     overlayVisible_ = true;
 
-    nextDisplayDeadlineMs_ = nowMs;
+    cadence_.reset(nowMs, road_chase::kDisplayPeriodMs);
+    contentFps_.reset(nowMs);
+    diagMode_ = DIAG_OFF;
+    diagResend_ = false;
+    diagMotionPhase_ = 0u;
     lastDisplayCycleMs_ = nowMs;
     hasDisplayCycle_ = false;
     lastTransferMs_ = nowMs;
@@ -523,6 +534,18 @@ class SuiteRouter {
         resetPerfWindow();
         std::snprintf(reply, replyCap, "ACK perf_reset=1\n");
         return true;
+      case CMD_DIAG_MODE:
+        diagMode_ = uint8_t(cmd.intArg0);
+        diagMotionPhase_ = 0u;
+        contentFps_.invalidateContentIdentity();
+        std::snprintf(reply, replyCap, "ACK diag=%s resend=%d\n",
+                      diagModeName(diagMode_), diagResend_ ? 1 : 0);
+        return true;
+      case CMD_DIAG_RESEND:
+        diagResend_ = cmd.boolArg;
+        std::snprintf(reply, replyCap, "ACK diag=%s resend=%d\n",
+                      diagModeName(diagMode_), diagResend_ ? 1 : 0);
+        return true;
       case CMD_ERR_OVERFLOW:
       case CMD_ERR_MALFORMED:
       default:
@@ -543,10 +566,46 @@ class SuiteRouter {
   }
 
   bool shouldRunDisplay(uint32_t nowMs) const {
-    return int32_t(nowMs - nextDisplayDeadlineMs_) >= 0;
+    return cadence_.isDue(nowMs);
   }
 
-  uint32_t nextDisplayDeadlineMs() const { return nextDisplayDeadlineMs_; }
+  uint32_t nextDisplayDeadlineMs() const { return cadence_.nextDeadlineMs; }
+
+  static dither_gallery::ContentActivityState snapshotActivity(const SuiteSnapshot& s) {
+    if (s.diagMode != DIAG_OFF) {
+      return (s.diagMode == DIAG_MOTION_BINARY || s.diagMode == DIAG_MOTION_GRADIENT)
+                 ? dither_gallery::ContentActivityState::Active
+                 : dither_gallery::ContentActivityState::Static;
+    }
+    switch (s.route) {
+      case ROUTE_ROADCHASE:
+        if (s.roadChase.state == road_chase::ST_PLAY) {
+          return dither_gallery::ContentActivityState::Active;
+        }
+        if (s.roadChase.state == road_chase::ST_PAUSE) {
+          return dither_gallery::ContentActivityState::Paused;
+        }
+        return dither_gallery::ContentActivityState::Idle;
+      case ROUTE_EYES1:
+        return dither_gallery::ContentActivityState::Active;
+      case ROUTE_DITHER:
+        if (s.dither.menuOpen) return dither_gallery::ContentActivityState::Idle;
+        return s.dither.isPlaying ? dither_gallery::ContentActivityState::Active
+                                  : dither_gallery::ContentActivityState::Paused;
+      case ROUTE_VIBES:
+        if (s.vibes.menuOpen || s.vibes.mode == vibes_app::VibesMode::Info) {
+          return dither_gallery::ContentActivityState::Idle;
+        }
+        if (vibes_app::VibesEngine::sceneUsesLenticularMode1(s.vibes.sceneIndex, s.vibes.params)) {
+          return dither_gallery::ContentActivityState::Static;
+        }
+        return s.vibes.isPlaying ? dither_gallery::ContentActivityState::Active
+                                 : dither_gallery::ContentActivityState::Paused;
+      case ROUTE_MENU:
+      default:
+        return dither_gallery::ContentActivityState::Idle;
+    }
+  }
 
   void takeSnapshot(uint32_t snapNowMs, SuiteSnapshot& out) {
     out.route = route_;
@@ -589,16 +648,18 @@ class SuiteRouter {
                     out.batteryText);
     }
 
-    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = snapNowMs + road_chase::kDisplayPeriodMs;
-      } else {
-        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
-        }
-      }
-    }
+    out.diagMode = diagMode_;
+    out.diagResend = diagResend_;
+    out.diagMotionPhase =
+        (diagMode_ == DIAG_MOTION_BINARY || diagMode_ == DIAG_MOTION_GRADIENT)
+            ? diagMotionPhase_++
+            : 0u;
+
+    contentFps_.refreshDisplay(snapNowMs, snapshotActivity(out));
+    out.contentFps = contentFps_.displayFps;
+    out.contentState = contentFps_.displayState;
+
+    cadence_.beginFrame(snapNowMs);
   }
 
   void completeDisplayFrame(uint32_t doneMs,
@@ -607,7 +668,9 @@ class SuiteRouter {
                             const SuiteSnapshot& snap,
                             uint32_t renderUs = 0,
                             uint32_t packSendUs = 0,
-                            const dither_gallery::RenderPhaseTimingsUs* phases = nullptr) {
+                            const dither_gallery::RenderPhaseTimingsUs* phases = nullptr,
+                            uint32_t contentHash = 0u,
+                            bool hasContentHash = false) {
     if (route_ == ROUTE_ROADCHASE) {
       roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
     }
@@ -617,15 +680,12 @@ class SuiteRouter {
     hasDisplayCycle_ = true;
     lastDisplayCycleMs_ = doneMs;
 
-    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = doneMs + road_chase::kDisplayPeriodMs;
-      } else {
-        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
-        }
-      }
+    cadence_.completeFrame(doneMs);
+
+    if (hasContentHash) {
+      contentFps_.recordCompleted(doneMs, contentHash, transferred, snapshotActivity(snap));
+    } else {
+      contentFps_.refreshDisplay(doneMs, snapshotActivity(snap));
     }
 
     ++frames_;
@@ -641,6 +701,7 @@ class SuiteRouter {
       perf_.spiSendUs = phases->spiSendUs;
       perf_.yields = phases->yields;
       perf_.maxYieldGapUs = phases->maxYieldGapUs;
+      perf_.yieldSleepUs = phases->yieldSleepUs;
       if (phases->grayUs > perf_.maxGrayUs) perf_.maxGrayUs = phases->grayUs;
       if (phases->zoomUs > perf_.maxZoomUs) perf_.maxZoomUs = phases->zoomUs;
       if (phases->ditherUs > perf_.maxDitherUs) perf_.maxDitherUs = phases->ditherUs;
@@ -648,6 +709,9 @@ class SuiteRouter {
       if (phases->spiSendUs > perf_.maxSpiSendUs) perf_.maxSpiSendUs = phases->spiSendUs;
       if (phases->maxYieldGapUs > perf_.maxYieldGapUsPeak) {
         perf_.maxYieldGapUsPeak = phases->maxYieldGapUs;
+      }
+      if (phases->yieldSleepUs > perf_.maxYieldSleepUsPeak) {
+        perf_.maxYieldSleepUsPeak = phases->yieldSleepUs;
       }
     }
     completedRoute_ = snap.route;
@@ -728,6 +792,7 @@ class SuiteRouter {
     perf_.maxRasterPackUs = 0;
     perf_.maxSpiSendUs = 0;
     perf_.maxYieldGapUsPeak = 0;
+    perf_.maxYieldSleepUsPeak = 0;
     perf_.maxInputGapMs = 0;
   }
 
@@ -744,7 +809,7 @@ class SuiteRouter {
     }
     std::snprintf(
         buf, cap,
-        "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu\n",
+        "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
         routeLabel(completedRoute_),
         static_cast<unsigned long>(ep0),
         static_cast<unsigned long>(ep1),
@@ -761,11 +826,21 @@ class SuiteRouter {
         static_cast<unsigned long>(perf_.yields),
         static_cast<unsigned long>(perf_.maxYieldGapUs),
         static_cast<unsigned long>(perf_.maxYieldGapUsPeak),
+        static_cast<unsigned long>(perf_.yieldSleepUs),
+        static_cast<unsigned long>(perf_.maxYieldSleepUsPeak),
         static_cast<unsigned long>(perf_.inputPolls),
         static_cast<unsigned long>(perf_.maxInputGapMs),
         static_cast<unsigned long>(lastDisplayCycleMs_),
-        static_cast<unsigned long>(lastTransferMs_));
+        static_cast<unsigned long>(lastTransferMs_),
+        unsigned(contentFps_.displayFps),
+        static_cast<unsigned long>(contentFps_.changedContentCount),
+        static_cast<unsigned long>(contentFps_.lastIntervalMs),
+        dither_gallery::contentStateLabel(contentFps_.displayState));
   }
+
+  const dither_gallery::ContentFpsTracker& contentFpsTracker() const { return contentFps_; }
+  uint8_t diagMode() const { return diagMode_; }
+  bool diagResend() const { return diagResend_; }
 
  private:
   RoadChaseAdapter roadChase_{};
@@ -807,7 +882,11 @@ class SuiteRouter {
   bool padOnline_ = false;
   BatteryReading battery_{};
 
-  uint32_t nextDisplayDeadlineMs_ = 0;
+  dither_gallery::DisplayCadenceTracker cadence_{};
+  dither_gallery::ContentFpsTracker contentFps_{};
+  uint8_t diagMode_ = DIAG_OFF;
+  bool diagResend_ = false;
+  uint32_t diagMotionPhase_ = 0u;
   uint32_t lastDisplayCycleMs_ = 0;
   bool hasDisplayCycle_ = false;
   uint32_t lastTransferMs_ = 0;
@@ -903,6 +982,10 @@ class SuiteRouter {
       route_ = ROUTE_VIBES;
     }
     ++audioGeneration_;
+    diagMode_ = DIAG_OFF;
+    diagResend_ = false;
+    diagMotionPhase_ = 0u;
+    contentFps_.invalidateContentIdentity();
     lastApp_ = target;
     hasReturnApp_ = true;
   }
@@ -920,6 +1003,10 @@ class SuiteRouter {
       vibes_.suspend(nowMs);
     }
     ++audioGeneration_;
+    diagMode_ = DIAG_OFF;
+    diagResend_ = false;
+    diagMotionPhase_ = 0u;
+    contentFps_.invalidateContentIdentity();
     selected_ = lastApp_;
     menuAxisDir_ = 0;
     route_ = ROUTE_MENU;
@@ -1009,16 +1096,18 @@ class SuiteRouter {
 };
 
 // Renders the active route full-bleed across the 400x300 1-bit DisplayFrame.
-inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame& out) {
+inline void renderSuiteMenuWithContentHash(const SuiteSnapshot& snap,
+                                           road_chase::DisplayFrame& out,
+                                           uint32_t* outContentHash = nullptr) {
   out.clearWhite();
   using namespace road_chase::render_detail;
   namespace sp = road_chase::sprites;
 
-  drawCenteredHaloText(out, 24, "SELECT RLCD APP", 4);
+  drawCenteredHaloText(out, 22, "SELECT RLCD APP", 4);
 
   for (size_t i = 0; i < kAppCount; ++i) {
     const auto& entry = kAppRegistry[i];
-    const int cardY = 50 + int(i) * 48;
+    const int cardY = 46 + int(i) * 43;
     const bool isSel = (int(i) == int(snap.selected));
     const bool isResumeTarget = (snap.hasReturnApp && entry.slot == snap.lastApp);
 
@@ -1028,25 +1117,29 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
     const int verW = textWidth(verLine, 2);
 
     if (isSel) {
-      sp::fillRect(out, 12, cardY, 376, 44, false);
-      sp::drawRectOutline(out, 15, cardY + 2, 370, 40, true, 1);
-      drawTextRaw(out, 22, cardY + 5, ">", true, 3);
-      drawTextRaw(out, 40, cardY + 5, entry.displayName, true, 3);
-      drawTextRaw(out, 378 - verW, cardY + 8, verLine, true, 2);
-      drawTextRaw(out, 40, cardY + 25, entry.subtitle, true, 3);
+      sp::fillRect(out, 12, cardY, 376, 41, false);
+      sp::drawRectOutline(out, 15, cardY + 2, 370, 37, true, 1);
+      drawTextRaw(out, 22, cardY + 4, ">", true, 3);
+      drawTextRaw(out, 40, cardY + 4, entry.displayName, true, 3);
+      drawTextRaw(out, 378 - verW, cardY + 7, verLine, true, 2);
+      drawTextRaw(out, 40, cardY + 22, entry.subtitle, true, 3);
     } else {
-      drawCardBox(out, 12, cardY, 376, 44);
-      drawTextRaw(out, 40, cardY + 5, entry.displayName, false, 3);
-      drawTextRaw(out, 378 - verW, cardY + 8, verLine, false, 2);
-      drawTextRaw(out, 40, cardY + 25, entry.subtitle, false, 3);
+      drawCardBox(out, 12, cardY, 376, 41);
+      drawTextRaw(out, 40, cardY + 4, entry.displayName, false, 3);
+      drawTextRaw(out, 378 - verW, cardY + 7, verLine, false, 2);
+      drawTextRaw(out, 40, cardY + 22, entry.subtitle, false, 3);
     }
   }
 
-  drawCenteredHaloText(out, 246, "UP/DN:SELECT  A/STR:OPEN", 3);
+  drawCenteredHaloText(out, 224, "UP/DN:SELECT  A/STR:OPEN", 3);
   if (snap.hasReturnApp) {
-    drawCenteredHaloText(out, 271, "B:RESUME Y:HUD KEY:NEXT", 3);
+    drawCenteredHaloText(out, 247, "B:RESUME Y:HUD KEY:NEXT", 3);
   } else {
-    drawCenteredHaloText(out, 271, "HOLD SEL+STR/KEY 0.8S:MENU", 3);
+    drawCenteredHaloText(out, 247, "HOLD SEL+STR/KEY 0.8S:MENU", 3);
+  }
+
+  if (outContentHash) {
+    *outContentHash = hashDisplayFrame(out);
   }
 
   if (snap.overlayVisible) {
@@ -1058,23 +1151,90 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
   }
 }
 
-inline void renderSuiteFrame(const SuiteSnapshot& snap,
-                             road_chase::DisplayFrame& out,
-                             SuiteRenderScratch& scratch) {
+inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame& out) {
+  renderSuiteMenuWithContentHash(snap, out, nullptr);
+}
+
+namespace detail {
+inline void renderDiagPattern(uint8_t mode, uint32_t phase, road_chase::DisplayFrame& out) {
+  static constexpr uint8_t kBayer4[4][4] = {
+      {0, 8, 2, 10},
+      {12, 4, 14, 6},
+      {3, 11, 1, 9},
+      {15, 7, 13, 5},
+  };
+  if (mode == DIAG_STATIC_BLACK) {
+    std::memset(out.bytes, 0x00, sizeof(out.bytes));
+    return;
+  }
+  if (mode == DIAG_STATIC_WHITE) {
+    out.clearWhite();
+    return;
+  }
+  out.clearWhite();
+  for (int y = 0; y < road_chase::kHeight; ++y) {
+    for (int x = 0; x < road_chase::kWidth; ++x) {
+      bool white = true;
+      if (mode == DIAG_STATIC_RAMP) {
+        const uint8_t v = uint8_t((x * 255) / (road_chase::kWidth - 1));
+        white = (v > kBayer4[y & 3][x & 3] * 16u);
+      } else if (mode == DIAG_STATIC_CHECKER) {
+        white = (((x >> 3) + (y >> 3)) & 1) == 0;
+      } else if (mode == DIAG_MOTION_BINARY) {
+        const int shifted = int(uint32_t(x) + phase * 8u) % 64;
+        white = (shifted < 32);
+      } else if (mode == DIAG_MOTION_GRADIENT) {
+        const uint8_t v = uint8_t(((x + y + int(phase * 6u)) % 256));
+        white = (v > kBayer4[y & 3][x & 3] * 16u);
+      }
+      if (!white) out.setWhite(x, y, false);
+    }
+  }
+}
+}  // namespace detail
+
+inline void renderSuiteFrameWithContentHash(const SuiteSnapshot& snap,
+                                            road_chase::DisplayFrame& out,
+                                            SuiteRenderScratch& scratch,
+                                            uint32_t* outContentHash = nullptr) {
   // Non-dither apps must not inherit the previous renderer's phase measurements.
   scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
+  if (snap.diagMode != DIAG_OFF) {
+    detail::renderDiagPattern(snap.diagMode, snap.diagMotionPhase, out);
+    if (outContentHash) {
+      *outContentHash = road_chase::render_detail::hashDisplayFrame(out);
+    }
+    if (snap.overlayVisible) {
+      char topLeft[48];
+      std::snprintf(topLeft, sizeof(topLeft), "DIAG:%s R%d",
+                    diagModeName(snap.diagMode), snap.diagResend ? 1 : 0);
+      if (snap.diagMode == DIAG_STATIC_BLACK) {
+        EyesAdapter::drawDarkHaloWhiteText(out, 8, 6, topLeft, 2);
+      } else {
+        road_chase::render_detail::drawHaloText(out, 8, 6, topLeft, 2);
+      }
+    }
+    dither_gallery::ui_detail::PersistentFpsGauge gauge{
+        snap.contentFps, snap.contentState, true};
+    dither_gallery::ui_detail::drawPersistentFpsGauge(
+        out, gauge, snap.diagMode == DIAG_STATIC_BLACK);
+    return;
+  }
+
   if (snap.route == ROUTE_ROADCHASE) {
-    road_chase::renderDisplayFrame(snap.roadChase, out);
+    road_chase::renderDisplayFrameWithContentHash(snap.roadChase, out, outContentHash);
   } else if (snap.route == ROUTE_EYES1) {
     EyesAdapter::renderToDisplayFrame(
         snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch,
-        snap.batteryText[0] ? snap.batteryText : "--");
+        snap.batteryText[0] ? snap.batteryText : "--", outContentHash);
   } else if (snap.route == ROUTE_DITHER) {
-    DitherSuiteAdapter::renderToDisplayFrame(snap.dither, snap.ditherVirtualMs, out, scratch);
+    DitherSuiteAdapter::renderToDisplayFrame(
+        snap.dither, snap.ditherVirtualMs, out, scratch, outContentHash);
   } else if (snap.route == ROUTE_VIBES) {
-    VibesSuiteAdapter::renderToDisplayFrame(snap.vibes, snap.vibesVirtualMs, out, scratch);
+    VibesSuiteAdapter::renderToDisplayFrame(
+        snap.vibes, snap.vibesVirtualMs, out, scratch, outContentHash);
   } else {
-    renderSuiteMenu(snap, out);
+    renderSuiteMenuWithContentHash(snap, out, outContentHash);
   }
 
   // Subtle top-center chord hold gauge when SELECT+START is actively counting down.
@@ -1087,6 +1247,17 @@ inline void renderSuiteFrame(const SuiteSnapshot& snap,
     road_chase::sprites::drawRectOutline(out, bx, 24, barW, 12, whiteFg, 1);
     road_chase::sprites::fillRect(out, bx + 2, 26, fillW, 8, whiteFg);
   }
+
+  const dither_gallery::ui_detail::PersistentFpsGauge gauge{
+      snap.contentFps, snap.contentState, true};
+  dither_gallery::ui_detail::drawPersistentFpsGauge(
+      out, gauge, snap.route == ROUTE_EYES1);
+}
+
+inline void renderSuiteFrame(const SuiteSnapshot& snap,
+                             road_chase::DisplayFrame& out,
+                             SuiteRenderScratch& scratch) {
+  renderSuiteFrameWithContentHash(snap, out, scratch, nullptr);
 }
 
 }  // namespace rlcd_suite

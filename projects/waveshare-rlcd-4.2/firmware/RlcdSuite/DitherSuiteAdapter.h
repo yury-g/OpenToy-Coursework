@@ -116,7 +116,8 @@ class DitherSuiteAdapter {
   static void renderToDisplayFrame(const dither_gallery::GallerySnapshot& snap,
                                    uint32_t virtualMs,
                                    road_chase::DisplayFrame& out,
-                                   SuiteRenderScratch& scratch) {
+                                   SuiteRenderScratch& scratch,
+                                   uint32_t* outContentHash = nullptr) {
     scratch.ensureDitherInitialized();
     scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
     if (scratch.ditherEngine.valid()) {
@@ -136,7 +137,8 @@ class DitherSuiteAdapter {
         scratch.ditherEngine.step(dt);
       }
     }
-    dither_gallery::renderGalleryFrame(snap, scratch.ditherEngine, scratch.ditherFrame);
+    dither_gallery::renderGalleryFrame(
+        snap, scratch.ditherEngine, scratch.ditherFrame, nullptr, outContentHash, nullptr);
     if (scratch.ditherEngine.valid()) {
       scratch.lastFrameTimings = scratch.ditherEngine.lastTimingsUs();
     }

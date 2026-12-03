@@ -72,6 +72,6 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 python3 projects/waveshare-rlcd-4.2/tools/check.py
 python3 projects/waveshare-rlcd-4.2/tools/roadchase_preview_server.py --self-test --capture-media ../previews --build-dir ../build/roadchase-preview
 python3 projects/waveshare-rlcd-4.2/tools/rlcd_suite_preview.py --self-test --capture-media ../previews-suite --build-dir ../build/suite-preview
-python3 projects/waveshare-rlcd-4.2/tools/build_roadchase.py --build-path ../build/roadchase --revision local
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_roadchase.py --build-path ../build/roadchase --opt O2 --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --opt O2 --revision local
 ```

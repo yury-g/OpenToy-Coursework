@@ -115,15 +115,45 @@ struct AudioSyncSnapshot {
 };
 
 // Telemetry metrics snapshot exported safely from the audio thread/helper.
+enum AudioInitStage : uint8_t {
+  AUDIO_STAGE_NONE = 0,
+  AUDIO_STAGE_OK = 1,
+  AUDIO_STAGE_I2S_BEGIN = 2,
+  AUDIO_STAGE_DAC_I2C = 3,
+  AUDIO_STAGE_SILENCE_PRIME = 4,
+  AUDIO_STAGE_TASK_CREATE = 5,
+};
+
+inline const char* audioStageName(uint8_t s) {
+  switch (s) {
+    case AUDIO_STAGE_OK: return "ok";
+    case AUDIO_STAGE_I2S_BEGIN: return "i2s_begin";
+    case AUDIO_STAGE_DAC_I2C: return "dac_i2c";
+    case AUDIO_STAGE_SILENCE_PRIME: return "silence_prime";
+    case AUDIO_STAGE_TASK_CREATE: return "task_create";
+    case AUDIO_STAGE_NONE:
+    default: return "none";
+  }
+}
+
 struct AudioStats {
   bool initialized = false;
   bool ready = false;
   bool paEnabled = false;
+  uint8_t initStage = AUDIO_STAGE_NONE;
+  uint8_t firstFailStage = AUDIO_STAGE_NONE;
+  uint8_t initAttempts = 0;
+  uint8_t failReg = 0;
+  uint8_t firstFailReg = 0;
+  uint16_t dacRegFails = 0;
+  uint16_t initZeroWrites = 0;
+  uint32_t initShortBytes = 0;
   uint32_t blocks = 0;
   uint32_t shortWrites = 0;
   uint32_t maxGapUs = 0;
   uint32_t eventsPlayed = 0;
   int16_t lastPeakAbs = 0;
+  uint32_t taskStackMinWords = 0;
 };
 
 class RoadChaseSynth {

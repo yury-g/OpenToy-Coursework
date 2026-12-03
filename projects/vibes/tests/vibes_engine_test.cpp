@@ -310,6 +310,34 @@ int main() {
     sweepEng.release();
   }
 
+  // 10. Lenticular Mode 1 Static invariance under dtMs > 0 (Stochastic, Floyd, Bayer4).
+  {
+    VibesEngine lentEng;
+    assert(lentEng.init(400, 300, 0x561B3501u));
+    std::vector<uint8_t> bin0(400u * 300u, 0), bin1(400u * 300u, 0);
+    for (AlgorithmId alg : {AlgorithmId::Bayer4, AlgorithmId::Floyd, AlgorithmId::Stochastic}) {
+      lentEng.selectScene(VibesEngine::kLenticularIndex, true, true);
+      lentEng.setParam(2, 1);
+      lentEng.selectAlgorithm(alg);
+      lentEng.play();
+      lentEng.renderBinary(bin0.data());
+      const std::vector<float> gray0(lentEng.grayBuffer(), lentEng.grayBuffer() + 400u * 300u);
+      for (int s = 0; s < 5; ++s) {
+        lentEng.step(40);
+        lentEng.renderBinary(bin1.data());
+        for (size_t i = 0; i < gray0.size(); ++i) {
+          assert(lentEng.grayBuffer()[i] == gray0[i]);
+        }
+        assert(bin0 == bin1);
+      }
+      // Deliberate pitch edit still updates output cleanly in Mode 1.
+      lentEng.setParam(1, 16);
+      lentEng.renderBinary(bin1.data());
+      assert(bin0 != bin1);
+    }
+    lentEng.release();
+  }
+
   std::printf("PASS all VibesEngine bounds, parity, pause/no-jump, lenticular, 480x480 Lissajous, cache/batch/yield, and CPU benchmark checks\n");
   return 0;
 }

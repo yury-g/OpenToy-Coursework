@@ -1,8 +1,8 @@
-# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.4`)
+# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.5`)
 
-Source candidate **Gallery 0.1.4 / Suite 0.2.5** adds rendering optimizations, larger controls/help text and the suite battery-node voltage badge. Installation and physical acceptance for this candidate are pending; the installed evidence below still records Gallery 0.1.3 / Suite 0.2.4.
+Source candidate **Gallery 0.1.5 / Suite 0.2.6** (`-O2` default target build) adds explicit internal-SRAM small-table placement, row-cached zoom interpolation, no-skip `DisplayCadenceTracker` deadlines, and the persistent measured content-FPS/state gauge. Installation and physical acceptance for this candidate are pending; the installed evidence below still records Gallery 0.1.3 / Suite 0.2.4 (`4f13675`).
 
-[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.4](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
+[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.6 candidate / v0.2.4 installed](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 
 Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser** (*V6 Dither Contact Sheet*, February 2026) with all 8 procedural effects, 9 native 1-px dithering pipelines, dual-I2C gamepad/joystick parameter controls, Common Menu, and a host-simulated browser preview.
 

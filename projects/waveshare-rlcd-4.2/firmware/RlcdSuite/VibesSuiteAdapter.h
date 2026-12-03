@@ -114,7 +114,8 @@ class VibesSuiteAdapter {
   static void renderToDisplayFrame(const vibes_app::VibesSnapshot& snap,
                                    uint32_t virtualMs,
                                    road_chase::DisplayFrame& out,
-                                   SuiteRenderScratch& scratch) {
+                                   SuiteRenderScratch& scratch,
+                                   uint32_t* outContentHash = nullptr) {
     scratch.ensureVibesInitialized();
     scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
     if (scratch.vibesEngine.valid()) {
@@ -137,8 +138,12 @@ class VibesSuiteAdapter {
         scratch.vibesEngine.step(dt);
       }
     }
-    vibes_app::renderVibesFrame(
-        snap, scratch.vibesEngine, scratch.ditherFrame, scratch.ditherEngine.binaryScratch());
+    vibes_app::renderVibesFrame(snap,
+                                scratch.vibesEngine,
+                                scratch.ditherFrame,
+                                scratch.ditherEngine.binaryScratch(),
+                                outContentHash,
+                                nullptr);
     if (scratch.vibesEngine.valid()) {
       scratch.lastFrameTimings = scratch.vibesEngine.lastTimingsUs();
     }

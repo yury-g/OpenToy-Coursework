@@ -23,7 +23,9 @@ class DitherEngine {
             DitherEffectEngine::AllocFn allocFn = DitherEffectEngine::defaultAlloc,
             DitherEffectEngine::FreeFn freeFn = DitherEffectEngine::defaultFree,
             YieldFn yieldFn = nullptr,
-            void* yieldCtx = nullptr) {
+            void* yieldCtx = nullptr,
+            DitherEffectEngine::AllocFn smallAllocFn = nullptr,
+            DitherEffectEngine::FreeFn smallFreeFn = nullptr) {
     release();
     rng_ = (seed != 0u) ? seed : 0xD174E201u;
     isPlaying_ = true;
@@ -32,10 +34,12 @@ class DitherEngine {
     algo_ = AlgorithmId::Bayer4;
     zoom_ = kZoomDefault;
     renderedZoom_ = kZoomDefault;
-    if (!effects_.init(width, height, rng_, allocFn, freeFn, yieldFn, yieldCtx)) {
+    if (!effects_.init(width, height, rng_, allocFn, freeFn, yieldFn, yieldCtx, smallAllocFn, smallFreeFn)) {
       return false;
     }
     freeFn_ = freeFn;
+    smallFreeFn_ = smallFreeFn ? smallFreeFn : freeFn;
+    const DitherEffectEngine::AllocFn sAlloc = smallAllocFn ? smallAllocFn : allocFn;
     binaryBuf_ = static_cast<uint8_t*>(allocFn(size_t(width) * size_t(height)));
     if (!binaryBuf_) {
       effects_.release();
@@ -50,6 +54,19 @@ class DitherEngine {
       effects_.release();
       return false;
     }
+    // Small aligned zoom scratch (3 * W float + W int32 -> 6.4 KB at 400 px): fits in internal SRAM
+    // cleanly, frees stack headroom, and eliminates duplicate PSRAM reads on bilinear rows.
+    zoomScratch_ = static_cast<float*>(sAlloc(size_t(width) * 4u * sizeof(float)));
+    if (!zoomScratch_) {
+      if (freeFn_) {
+        freeFn_(zoomGray_);
+        freeFn_(binaryBuf_);
+      }
+      zoomGray_ = nullptr;
+      binaryBuf_ = nullptr;
+      effects_.release();
+      return false;
+    }
     binaryDirty_ = true;
     renderedContentEpoch_ = 0;
     renderedAlgo_ = algo_;
@@ -59,6 +76,11 @@ class DitherEngine {
 
   void release() {
     effects_.release();
+    const DitherEffectEngine::FreeFn sFree = smallFreeFn_ ? smallFreeFn_ : freeFn_;
+    if (zoomScratch_ && sFree) {
+      sFree(zoomScratch_);
+    }
+    zoomScratch_ = nullptr;
     if (zoomGray_ && freeFn_) {
       freeFn_(zoomGray_);
     }
@@ -87,6 +109,7 @@ class DitherEngine {
   const uint8_t* binaryScratch() const { return binaryBuf_; }
   uint8_t* binaryScratch() { return binaryBuf_; }
   const float* zoomGrayScratch() const { return zoomGray_; }
+  const float* zoomScratchPtr() const { return zoomScratch_; }
 
   bool valid() const { return effects_.valid() && binaryBuf_ != nullptr && zoomGray_ != nullptr; }
   int width() const { return effects_.width(); }
@@ -188,6 +211,7 @@ class DitherEngine {
                                effects_.width(),
                                effects_.height(),
                                effZoom,
+                               zoomScratch_,
                                effects_.yieldCallback(),
                                effects_.yieldContext());
         if (clockFn_) {
@@ -228,6 +252,7 @@ class DitherEngine {
                                      int width,
                                      int height,
                                      float zoom,
+                                     float* zoomScratch,
                                      YieldFn yieldFn,
                                      void* yieldCtx) {
     if (!src || !dst || width <= 0 || height <= 0) return;
@@ -238,17 +263,36 @@ class DitherEngine {
     const float yOrigin = cy * (1.0f - invZoom);
     const int xMax = width - 1;
     const int yMax = height - 1;
-    if (width <= 512) {
-      int16_t x0Tbl[512];
-      float fxTbl[512];
+    if (zoomScratch) {
+      float* fxTbl = zoomScratch;
+      float* rowA = zoomScratch + size_t(width);
+      float* rowB = zoomScratch + size_t(width) * 2u;
+      int32_t* x0Tbl = reinterpret_cast<int32_t*>(zoomScratch + size_t(width) * 3u);
       for (int x = 0; x < width; ++x) {
         const float sx = xOrigin + float(x) * invZoom;
         int x0 = (xMax > 0) ? int(sx) : 0;
         if (x0 < 0) x0 = 0;
         if (xMax > 0 && x0 >= xMax) x0 = xMax - 1;
-        x0Tbl[x] = int16_t(x0);
+        x0Tbl[x] = int32_t(x0);
         fxTbl[x] = (xMax > 0) ? std::max(0.0f, std::min(1.0f, sx - float(x0))) : 0.0f;
       }
+
+      auto fillHorizRow = [&](int srcY, float* dstHoriz) {
+        const float* sRow = src + size_t(srcY) * size_t(width);
+        if (xMax > 0) {
+          for (int x = 0; x < width; ++x) {
+            const int x0 = x0Tbl[x];
+            const float a = sRow[x0];
+            dstHoriz[x] = a + (sRow[x0 + 1] - a) * fxTbl[x];
+          }
+        } else {
+          const float a = sRow[0];
+          for (int x = 0; x < width; ++x) dstHoriz[x] = a;
+        }
+      };
+
+      int cachedY0 = -1;
+      int cachedY1 = -1;
       for (int y = 0; y < height; ++y) {
         const float sy = yOrigin + float(y) * invZoom;
         int y0 = (yMax > 0) ? int(sy) : 0;
@@ -257,28 +301,28 @@ class DitherEngine {
         const int y1 = (yMax > 0) ? (y0 + 1) : 0;
         const float fy = (yMax > 0) ? std::max(0.0f, std::min(1.0f, sy - float(y0))) : 0.0f;
 
-        const float* row0 = src + size_t(y0) * size_t(width);
-        const float* row1 = src + size_t(y1) * size_t(width);
-        float* outRow = dst + size_t(y) * size_t(width);
+        if (y0 != cachedY0 || y1 != cachedY1) {
+          if (y0 == cachedY1 && y0 != y1) {
+            float* tmp = rowA;
+            rowA = rowB;
+            rowB = tmp;
+            fillHorizRow(y1, rowB);
+          } else {
+            fillHorizRow(y0, rowA);
+            if (y1 == y0) {
+              for (int x = 0; x < width; ++x) rowB[x] = rowA[x];
+            } else {
+              fillHorizRow(y1, rowB);
+            }
+          }
+          cachedY0 = y0;
+          cachedY1 = y1;
+        }
 
-        if (xMax > 0) {
-          for (int x = 0; x < width; ++x) {
-            const int x0 = x0Tbl[x];
-            const float fx = fxTbl[x];
-            const float a = row0[x0];
-            const float b = row0[x0 + 1];
-            const float c = row1[x0];
-            const float d = row1[x0 + 1];
-            const float top = a + (b - a) * fx;
-            const float bot = c + (d - c) * fx;
-            outRow[x] = top + (bot - top) * fy;
-          }
-        } else {
-          for (int x = 0; x < width; ++x) {
-            const float a = row0[0];
-            const float c = row1[0];
-            outRow[x] = a + (c - a) * fy;
-          }
+        float* outRow = dst + size_t(y) * size_t(width);
+        for (int x = 0; x < width; ++x) {
+          const float top = rowA[x];
+          outRow[x] = top + (rowB[x] - top) * fy;
         }
         if (yieldFn && (y & 31) == 31) {
           yieldFn(yieldCtx);
@@ -324,7 +368,9 @@ class DitherEngine {
   DitherEffectEngine effects_{};
   uint8_t* binaryBuf_ = nullptr;
   float* zoomGray_ = nullptr;
+  float* zoomScratch_ = nullptr;
   DitherEffectEngine::FreeFn freeFn_ = DitherEffectEngine::defaultFree;
+  DitherEffectEngine::FreeFn smallFreeFn_ = DitherEffectEngine::defaultFree;
   ClockUsFn clockFn_ = nullptr;
   void* clockCtx_ = nullptr;
   RenderPhaseTimingsUs lastTimings_{};

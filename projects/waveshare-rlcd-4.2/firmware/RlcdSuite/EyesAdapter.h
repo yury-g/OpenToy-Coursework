@@ -146,7 +146,8 @@ class EyesAdapter {
                                    bool overlayVisible,
                                    road_chase::DisplayFrame& out,
                                    SuiteRenderScratch& scratch,
-                                   const char* batteryLabel = "--") {
+                                   const char* batteryLabel = "--",
+                                   uint32_t* outContentHash = nullptr) {
     auto& nativeBuf = scratch.eyes;
     // Render with header=false so eyes stay full-screen and stationary across Y overlay toggles.
     rlcd_eyes::renderNative(pose, virtualMs, nativeBuf, false);
@@ -164,6 +165,9 @@ class EyesAdapter {
         }
       }
     }
+    if (outContentHash) {
+      *outContentHash = road_chase::render_detail::hashDisplayFrame(out);
+    }
 
     if (overlayVisible) {
       char leftRow[48];
@@ -178,9 +182,7 @@ class EyesAdapter {
                     feather_face::personality(pose.personality).name);
       drawDarkHaloWhiteText(out, 8, 258, subLeft, 3);
 
-      const char* subRight = "Y:HUD SEL+STR:MENU";
-      const int rW = road_chase::render_detail::textWidth(subRight, 3);
-      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - rW, 281, subRight, 3);
+      drawDarkHaloWhiteText(out, 8, 281, "Y:HUD SEL+STR:MENU", 3);
     }
   }
 

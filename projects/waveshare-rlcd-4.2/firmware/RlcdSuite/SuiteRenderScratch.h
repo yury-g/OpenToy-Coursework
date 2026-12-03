@@ -62,7 +62,9 @@ struct SuiteRenderScratch {
       dither_gallery::YieldFn yieldFn = nullptr,
       void* yieldCtx = nullptr,
       dither_gallery::ClockUsFn clockFnArg = nullptr,
-      void* clockCtxArg = nullptr) {
+      void* clockCtxArg = nullptr,
+      dither_gallery::DitherEffectEngine::AllocFn smallAllocFn = nullptr,
+      dither_gallery::DitherEffectEngine::FreeFn smallFreeFn = nullptr) {
     if (clockFnArg) {
       clockFn = clockFnArg;
       clockCtx = clockCtxArg;
@@ -72,8 +74,15 @@ struct SuiteRenderScratch {
       return ditherAllocOk;
     }
     ditherInitAttempted = true;
-    ditherAllocOk = ditherEngine.init(
-        dither_gallery::kWidth, dither_gallery::kHeight, seed, allocFn, freeFn, yieldFn, yieldCtx);
+    ditherAllocOk = ditherEngine.init(dither_gallery::kWidth,
+                                      dither_gallery::kHeight,
+                                      seed,
+                                      allocFn,
+                                      freeFn,
+                                      yieldFn,
+                                      yieldCtx,
+                                      smallAllocFn,
+                                      smallFreeFn);
     if (ditherAllocOk && clockFn) {
       ditherEngine.setClockCallback(clockFn, clockCtx);
     }
@@ -89,7 +98,9 @@ struct SuiteRenderScratch {
       dither_gallery::YieldFn yieldFn = nullptr,
       void* yieldCtx = nullptr,
       dither_gallery::ClockUsFn clockFnArg = nullptr,
-      void* clockCtxArg = nullptr) {
+      void* clockCtxArg = nullptr,
+      dither_gallery::DitherEffectEngine::AllocFn smallAllocFn = nullptr,
+      dither_gallery::DitherEffectEngine::FreeFn smallFreeFn = nullptr) {
     if (clockFnArg) {
       clockFn = clockFnArg;
       clockCtx = clockCtxArg;
@@ -98,21 +109,30 @@ struct SuiteRenderScratch {
       if (vibesAllocOk && clockFnArg) vibesEngine.setClockCallback(clockFnArg, clockCtxArg);
       return vibesAllocOk;
     }
-    if (!ensureDitherInitialized(allocFn, freeFn, 0xD174E201u, yieldFn, yieldCtx, clockFn, clockCtx)) {
+    if (!ensureDitherInitialized(allocFn,
+                                 freeFn,
+                                 0xD174E201u,
+                                 yieldFn,
+                                 yieldCtx,
+                                 clockFn,
+                                 clockCtx,
+                                 smallAllocFn,
+                                 smallFreeFn)) {
       vibesInitAttempted = true;
       vibesAllocOk = false;
       return false;
     }
     vibesInitAttempted = true;
-    vibesAllocOk = vibesEngine.init(
-        dither_gallery::kWidth,
-        dither_gallery::kHeight,
-        seed,
-        allocFn,
-        freeFn,
-        yieldFn,
-        yieldCtx,
-        &ditherEngine);
+    vibesAllocOk = vibesEngine.init(dither_gallery::kWidth,
+                                    dither_gallery::kHeight,
+                                    seed,
+                                    allocFn,
+                                    freeFn,
+                                    yieldFn,
+                                    yieldCtx,
+                                    &ditherEngine,
+                                    smallAllocFn,
+                                    smallFreeFn);
     if (vibesAllocOk && clockFn) {
       vibesEngine.setClockCallback(clockFn, clockCtx);
     }

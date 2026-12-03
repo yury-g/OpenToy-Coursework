@@ -2,7 +2,7 @@
 
 [← OpenToy](../../README.md) · [Visual Techniques Catalog](../../library/visual-techniques/catalog.json) · [Class Outline](../../library/visual-techniques/CLASS.md) · [Interactive WASM Viewer](https://yury-g.github.io/OpenToy-Coursework/vibes/) · [Maintainer Guide](../../library/visual-techniques/MAINTAINER.md)
 
-A standalone OpenToy visual-technique application (`VIBES v0.1.0`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
+A standalone OpenToy visual-technique application (`VIBES v0.1.2` source candidate, `v0.1.0` installed in Suite `0.2.4`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
 
 ![HOST SIMULATED Vibes App Live Moiré](docs/images/vibes-hero.png) ![HOST SIMULATED Vibes 12-Technique Contact Sheet](docs/images/vibes-contact-sheet.png)
 
@@ -50,9 +50,9 @@ CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/vibes/tools/ch
 EMSDK_QUIET=1 source /path/to/emsdk/emsdk_env.sh
 python3 projects/vibes/wasm/build_wasm.py
 
-# 4. Compile the four-app RLCD suite outside Git (never flashes)
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --revision local
+# 4. Compile the four-app RLCD suite outside Git (never flashes; defaults to -O2)
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --opt O2 --revision local
 
 # Optional standalone development build
-python3 projects/vibes/tools/build_rlcd.py --build-path ../build/vibes-rlcd --revision local
+python3 projects/vibes/tools/build_rlcd.py --build-path ../build/vibes-rlcd --opt O2 --revision local
 ```

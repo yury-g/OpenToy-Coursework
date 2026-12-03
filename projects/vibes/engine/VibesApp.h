@@ -310,7 +310,7 @@ class VibesApp {
     hasInputTick_ = true;
     stickOnline_ = false;
     padOnline_ = false;
-    nextDisplayDeadlineMs_ = nowMs;
+    cadence_.reset(nowMs, dither_gallery::kDisplayPeriodMs);
     fpsWindowStartMs_ = nowMs;
     fpsWindowTransfers_ = 0;
     fps_ = 0;
@@ -844,10 +844,10 @@ class VibesApp {
   }
 
   bool shouldRunDisplay(uint32_t nowMs) const {
-    return int32_t(nowMs - nextDisplayDeadlineMs_) >= 0;
+    return cadence_.isDue(nowMs);
   }
 
-  uint32_t nextDisplayDeadlineMs() const { return nextDisplayDeadlineMs_; }
+  uint32_t nextDisplayDeadlineMs() const { return cadence_.nextDeadlineMs; }
 
   void takeSnapshot(uint32_t snapNowMs, VibesSnapshot& out) {
     out.mode = mode_;
@@ -881,16 +881,7 @@ class VibesApp {
       out.suiteAppNames[i] = (i < suiteAppCount_) ? suiteAppNames_[i] : nullptr;
     }
 
-    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = snapNowMs + dither_gallery::kDisplayPeriodMs;
-      } else {
-        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += dither_gallery::kDisplayPeriodMs;
-        }
-      }
-    }
+    cadence_.beginFrame(snapNowMs);
   }
 
   void completeDisplayFrame(uint32_t doneMs,
@@ -898,16 +889,7 @@ class VibesApp {
                             const VibesSnapshot* completedSnap = nullptr,
                             uint32_t renderUs = 0,
                             uint32_t packSendUs = 0) {
-    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = doneMs + dither_gallery::kDisplayPeriodMs;
-      } else {
-        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += dither_gallery::kDisplayPeriodMs;
-        }
-      }
-    }
+    cadence_.completeFrame(doneMs);
     ++frames_;
     lastRenderUs_ = renderUs;
     if (renderUs > maxRenderUs_) maxRenderUs_ = renderUs;
@@ -1238,7 +1220,7 @@ class VibesApp {
   bool hasInputTick_ = false;
   bool stickOnline_ = false;
   bool padOnline_ = false;
-  uint32_t nextDisplayDeadlineMs_ = 0;
+  dither_gallery::DisplayCadenceTracker cadence_{};
   uint32_t fpsWindowStartMs_ = 0;
   uint32_t fpsWindowTransfers_ = 0;
   uint32_t fps_ = 0;
@@ -1279,7 +1261,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
     for (uint8_t i = 0; i < 7; ++i) {
       drawMenuRow(by + 35 + int(i) * 26, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
     }
-    drawTextRaw(out, bx + 16, by + bh - 26, "UP/DN:MOVE A:OPEN B:PLAY", false, 3);
+    drawTextRaw(out, bx + 16, by + bh - 26, "U/D:MOVE A:OK B:PLAY", false, 3);
     return;
   }
 
@@ -1415,7 +1397,7 @@ inline void renderVibesBrowseCard(const VibesSnapshot& snap, dither_gallery::Dis
   fillRect(out, bx + 12, by + 196, bw - 24, 1, false);
   drawTextRaw(out, bx + 16, by + 203, "A:LIVE  X:INFO/CREDITS", false, 3);
   drawTextRaw(out, bx + 16, by + 225, "UP/DN:SELECT  KEY:NEXT", false, 3);
-  drawTextRaw(out, bx + 16, by + 249, "HOLD KEY/SEL+STR 0.8S:MENU", false, 3);
+  drawTextRaw(out, bx + 16, by + 249, "HOLD KEY 0.8S:MENU", false, 3);
 }
 
 inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::DisplayFrame& out) {
@@ -1441,13 +1423,15 @@ inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::Displ
   for (int r = 0; r < pg.lineCount; ++r) {
     detail::drawVibesText(out, bx + 10, by + 28 + r * 20, pg.lines[r], false, 3);
   }
-  drawTextRaw(out, bx + 12, by + bh - 23, "L/R OR A:PAGE   B:BACK", false, 3);
+  drawTextRaw(out, bx + 12, by + bh - 23, "L/R,A:PAGE B:BACK", false, 3);
 }
 
 inline void renderVibesFrame(const VibesSnapshot& snap,
                              VibesEngine& engine,
                              dither_gallery::DisplayFrame& out,
-                             uint8_t* binaryScratch = nullptr) {
+                             uint8_t* binaryScratch = nullptr,
+                             uint32_t* outContentHash = nullptr,
+                             const dither_gallery::ui_detail::PersistentFpsGauge* fpsGauge = nullptr) {
   using namespace dither_gallery::ui_detail;
   constexpr int W = dither_gallery::kWidth;
   constexpr int H = dither_gallery::kHeight;
@@ -1455,6 +1439,7 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
 
   if (!engine.valid() || engine.width() != W || engine.height() != H) {
     out.clearWhite();
+    if (outContentHash) *outContentHash = 0u;
     drawCardBox(out, 24, 72, 352, 148);
     drawTextRaw(out, 44, 92, "MEM ALLOC FAILED", false, 3);
     drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 2);
@@ -1463,14 +1448,17 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
     std::snprintf(hdr, sizeof(hdr), "%s V%s %s", appName, version, created);
     drawHaloText(out, 8, 6, hdr, 2);
     drawBatteryUnknownBadge(out, W - 8, 4, batVal, 3, false);
+    if (fpsGauge && fpsGauge->visible) drawPersistentFpsGauge(out, *fpsGauge, false);
     return;
   }
 
   uint8_t* scratch = binaryScratch ? binaryScratch : engine.galleryEngine().binaryScratch();
   if (!scratch) {
     out.clearWhite();
+    if (outContentHash) *outContentHash = 0u;
     drawCardBox(out, 24, 72, 352, 148);
     drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 3);
+    if (fpsGauge && fpsGauge->visible) drawPersistentFpsGauge(out, *fpsGauge, false);
     return;
   }
 
@@ -1484,6 +1472,9 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
                            ((s[3] != 0) << 3) | ((s[4] != 0) << 4) | ((s[5] != 0) << 5) |
                            ((s[6] != 0) << 6) | ((s[7] != 0) << 7));
     }
+  }
+  if (outContentHash) {
+    *outContentHash = out.fnv1aHash();
   }
 
   if (snap.menuOpen) {
@@ -1509,7 +1500,7 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
                                            : (snap.isPlaying ? "PLAY" : "PAUSE");
       char row1[64];
       std::snprintf(row1, sizeof(row1), "%s %s %s", meta.shortName, kmeta.shortName, playTag);
-      drawHaloText(out, 8, 242, row1, 3);
+      drawHaloText(out, 8, 238, row1, 3);
 
       if (meta.paramCount > 0) {
         const uint8_t pIdx = (snap.selectedParam < meta.paramCount) ? snap.selectedParam : 0;
@@ -1521,9 +1512,9 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
           std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d]",
                         pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
         }
-        drawHaloText(out, 8, 261, row2, 3);
+        drawHaloText(out, 8, 257, row2, 3);
       }
-      drawHaloText(out, 8, 280, "A:PLAY B:LIST X:INFO Y:HUD", 3);
+      drawHaloText(out, 8, 278, "A:PLAY B:LIST X:INFO", 3);
     }
   }
 
@@ -1534,6 +1525,10 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
     fillRect(out, bx - 2, 22, barW + 4, 16, true);
     drawRectOutline(out, bx, 24, barW, 12, false, 1);
     fillRect(out, bx + 2, 26, fillW, 8, false);
+  }
+
+  if (fpsGauge && fpsGauge->visible) {
+    drawPersistentFpsGauge(out, *fpsGauge, false);
   }
 }
 

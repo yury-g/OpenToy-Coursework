@@ -528,25 +528,47 @@ inline void drawAppStatusOverlay(const RoadChaseSnapshot& snap, DisplayFrame& ou
                 playModeName(snap.mode),
                 snap.difficultyTier);
   drawHaloText(out, 8, 289, bottomLeft, 1);
-  drawHaloText(out, 160, 280, snap.state == ST_PLAY ? "SEL:WPN Y:HUD" : "Y:HUD", 3);
+  if (snap.suiteHosted) {
+    drawHaloText(out, 148, 280, snap.state == ST_PLAY ? "SEL:WPN Y" : "Y:HUD", 3);
+  } else {
+    drawHaloText(out, 160, 280, snap.state == ST_PLAY ? "SEL:WPN Y:HUD" : "Y:HUD", 3);
 
-  char bottomRight[32];
-  std::snprintf(bottomRight, sizeof(bottomRight), "%luFPS R:%luMS",
-                static_cast<unsigned long>(snap.telemetry.fps),
-                static_cast<unsigned long>(snap.telemetry.lastRenderMs));
-  const int brW = textWidth(bottomRight, 1);
-  drawHaloText(out, kWidth - 8 - brW, 289, bottomRight, 1);
+    char bottomRight[32];
+    std::snprintf(bottomRight, sizeof(bottomRight), "%luFPS R:%luMS",
+                  static_cast<unsigned long>(snap.telemetry.fps),
+                  static_cast<unsigned long>(snap.telemetry.lastRenderMs));
+    const int brW = textWidth(bottomRight, 1);
+    drawHaloText(out, kWidth - 8 - brW, 289, bottomRight, 1);
+  }
+}
+
+inline uint32_t hashDisplayFrame(const DisplayFrame& f) {
+  uint32_t h = 2166136261u;
+  for (uint8_t b : f.bytes) {
+    h ^= b;
+    h *= 16777619u;
+  }
+  return h;
 }
 
 }  // namespace render_detail
 
-inline void renderDisplayFrame(const RoadChaseSnapshot& snap, DisplayFrame& out) {
+inline void renderDisplayFrameWithContentHash(const RoadChaseSnapshot& snap,
+                                              DisplayFrame& out,
+                                              uint32_t* outContentHash = nullptr) {
   render_detail::drawHighwayWorld(snap, out);
   render_detail::drawGameplayHud(snap, out);
   render_detail::drawStateModal(snap, out);
+  if (outContentHash) {
+    *outContentHash = render_detail::hashDisplayFrame(out);
+  }
   if (snap.overlayVisible) {
     render_detail::drawAppStatusOverlay(snap, out);
   }
+}
+
+inline void renderDisplayFrame(const RoadChaseSnapshot& snap, DisplayFrame& out) {
+  renderDisplayFrameWithContentHash(snap, out, nullptr);
 }
 
 }  // namespace road_chase

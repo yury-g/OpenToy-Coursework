@@ -18,7 +18,7 @@ namespace dither_gallery {
 constexpr char appId[] = "dither-gallery";
 constexpr char appName[] = "DITHER";
 constexpr char displayName[] = "Dither Gallery";
-constexpr char version[] = "0.1.4";
+constexpr char version[] = "0.1.5";
 constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
@@ -304,6 +304,192 @@ struct RenderPhaseTimingsUs {
   uint32_t spiSendUs = 0;     // Panel SPI transfer (0 when frame hash unchanged)
   uint32_t yields = 0;        // Cooperative yield invocations during render
   uint32_t maxYieldGapUs = 0; // Longest uninterrupted phase span across yield points
+  uint32_t yieldSleepUs = 0;  // Aggregate vTaskDelay yield sleep time separated from compute
+};
+
+// Wrap-safe 25 Hz fast-path cap without skipping an extra 40 ms grid slot after late completions.
+struct DisplayCadenceTracker {
+  uint32_t periodMs = kDisplayPeriodMs;
+  uint32_t nextDeadlineMs = 0;
+  uint32_t scheduledDeadlineMs = 0;
+  uint32_t lastStartMs = 0;
+
+  void reset(uint32_t nowMs, uint32_t framePeriodMs = kDisplayPeriodMs) {
+    periodMs = (framePeriodMs > 0u) ? framePeriodMs : kDisplayPeriodMs;
+    nextDeadlineMs = nowMs;
+    scheduledDeadlineMs = nowMs;
+    lastStartMs = uint32_t(nowMs - periodMs);
+  }
+
+  bool isDue(uint32_t nowMs) const {
+    return int32_t(nowMs - nextDeadlineMs) >= 0;
+  }
+
+  void beginFrame(uint32_t startMs) {
+    const uint32_t lag = uint32_t(startMs - nextDeadlineMs);
+    if (int32_t(lag) < 0 || lag > 1000u) {
+      scheduledDeadlineMs = startMs;
+    } else {
+      scheduledDeadlineMs = nextDeadlineMs;
+    }
+    lastStartMs = startMs;
+  }
+
+  void completeFrame(uint32_t doneMs) {
+    const uint32_t gridNext = uint32_t(scheduledDeadlineMs + periodMs);
+    if (int32_t(doneMs - gridNext) < 0) {
+      // Completed inside current slot: preserve phase-locked 25 Hz cadence.
+      nextDeadlineMs = gridNext;
+    } else {
+      // Late completion: prevent catch-up burst after long stall (< period from start),
+      // otherwise service next overdue frame immediately without waiting for next grid tick.
+      const uint32_t minPeriodNext = uint32_t(lastStartMs + periodMs);
+      nextDeadlineMs = (int32_t(minPeriodNext - doneMs) > 0) ? minPeriodNext : doneMs;
+    }
+  }
+};
+
+enum class ContentActivityState : uint8_t {
+  Idle = 0,
+  Active = 1,
+  Paused = 2,
+  Static = 3,
+};
+
+inline const char* contentStateLabel(ContentActivityState s) {
+  switch (s) {
+    case ContentActivityState::Active: return "active";
+    case ContentActivityState::Paused: return "paused";
+    case ContentActivityState::Static: return "static";
+    case ContentActivityState::Idle:
+    default:
+      return "idle";
+  }
+}
+
+// Rolling 1000 ms completed changed-content transfer counter decoupled from HUD/gauge/battery pixels.
+struct ContentFpsTracker {
+  static constexpr uint32_t kWindowMs = 1000u;
+  static constexpr uint32_t kUiQuantMs = 250u;
+  static constexpr uint32_t kTargetFps = 30u;
+  static constexpr uint32_t kFloorFps = 12u;
+  static constexpr size_t kCap = 32u;
+
+  uint32_t stamps[kCap]{};
+  uint8_t head = 0u;
+  uint8_t count = 0u;
+
+  uint32_t activeStartMs = 0u;
+  bool wasActive = false;
+
+  uint32_t lastContentHash = 0u;
+  bool hasContentHash = false;
+  uint32_t changedContentCount = 0u;
+  uint32_t lastIntervalMs = 0u;
+  uint32_t lastChangedMs = 0u;
+  bool hasChanged = false;
+
+  uint32_t lastDispUpdateMs = 0u;
+  bool hasDispUpdate = false;
+  uint8_t displayFps = 0u;
+  ContentActivityState displayState = ContentActivityState::Idle;
+
+  void reset(uint32_t nowMs) {
+    head = 0u;
+    count = 0u;
+    activeStartMs = nowMs;
+    wasActive = false;
+    lastContentHash = 0u;
+    hasContentHash = false;
+    changedContentCount = 0u;
+    lastIntervalMs = 0u;
+    lastChangedMs = nowMs;
+    hasChanged = false;
+    lastDispUpdateMs = nowMs;
+    hasDispUpdate = false;
+    displayFps = 0u;
+    displayState = ContentActivityState::Idle;
+  }
+
+  void invalidateContentIdentity() {
+    hasContentHash = false;
+  }
+
+  void prune(uint32_t nowMs) {
+    while (count > 0u) {
+      const size_t tail = (size_t(head) + kCap - size_t(count)) % kCap;
+      if (uint32_t(nowMs - stamps[tail]) <= kWindowMs) break;
+      --count;
+    }
+  }
+
+  // Records a completed display cycle. Requires underlying `contentHash` captured BEFORE HUD/gauge.
+  // Returns true if this completed cycle pushed a new changed content frame on panel SPI.
+  bool recordCompleted(uint32_t doneMs,
+                       uint32_t contentHash,
+                       bool transferOk,
+                       ContentActivityState activity) {
+    prune(doneMs);
+    if (activity == ContentActivityState::Active) {
+      if (!wasActive) {
+        activeStartMs = doneMs;
+        wasActive = true;
+      }
+    } else {
+      wasActive = false;
+    }
+    if (!transferOk) {
+      refreshDisplay(doneMs, activity);
+      return false;
+    }
+    const bool changed = !hasContentHash || (contentHash != lastContentHash);
+    lastContentHash = contentHash;
+    hasContentHash = true;
+    if (!changed) {
+      refreshDisplay(doneMs, activity);
+      return false;
+    }
+
+    if (hasChanged) {
+      lastIntervalMs = uint32_t(doneMs - lastChangedMs);
+    }
+    lastChangedMs = doneMs;
+    hasChanged = true;
+    ++changedContentCount;
+
+    if (count == kCap) {
+      --count;
+    }
+    stamps[head] = doneMs;
+    head = uint8_t((head + 1u) % kCap);
+    ++count;
+
+    refreshDisplay(doneMs, activity);
+    return true;
+  }
+
+  void refreshDisplay(uint32_t nowMs, ContentActivityState activity) {
+    prune(nowMs);
+    const bool due = !hasDispUpdate || (activity != displayState) ||
+                     (uint32_t(nowMs - lastDispUpdateMs) >= kUiQuantMs);
+    if (!due) return;
+
+    displayState = activity;
+    lastDispUpdateMs = nowMs;
+    hasDispUpdate = true;
+
+    if (activity != ContentActivityState::Active) {
+      displayFps = 0u;
+      return;
+    }
+    const uint32_t activeElapsed = uint32_t(nowMs - activeStartMs);
+    uint32_t fpsVal = uint32_t(count);
+    if (activeElapsed >= 250u && activeElapsed < kWindowMs) {
+      fpsVal = (uint32_t(count) * 1000u + activeElapsed / 2u) / activeElapsed;
+    }
+    if (fpsVal > 60u) fpsVal = 60u;
+    displayFps = uint8_t(fpsVal);
+  }
 };
 
 // Explicit portable suite descriptor matching RlcdSuite's AppSuiteDescriptor contract.

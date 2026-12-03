@@ -73,11 +73,14 @@ class GalleryWireI2cBus final : public I2cBus {
 
 void* psramAlloc(size_t bytes) {
   if (bytes == 0) return nullptr;
-  if (bytes <= 16384u) {
-    void* internalPtr = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    if (internalPtr) return internalPtr;
-  }
-  return heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  void* p = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+}
+
+void* smallAlloc(size_t bytes) {
+  if (bytes == 0) return nullptr;
+  void* internalPtr = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  return internalPtr ? internalPtr : heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 }
 
 void galleryDisplayYield(void*) {
@@ -94,6 +97,8 @@ void psramFree(void* ptr) {
     heap_caps_free(ptr);
   }
 }
+
+ContentFpsTracker contentFps{};
 
 template <size_t Capacity = 2048>
 class GalleryBoundedTelemetry {
@@ -287,6 +292,14 @@ void displayTask(void*) {
       bool transferred = false;
       uint32_t renderUs = 0;
       uint32_t packSendUs = 0;
+      uint32_t contentHash = 0;
+      const ContentActivityState act =
+          displaySnap.menuOpen
+              ? ContentActivityState::Idle
+              : (displaySnap.isPlaying ? ContentActivityState::Active
+                                       : ContentActivityState::Paused);
+      contentFps.refreshDisplay(startMs, act);
+      const ui_detail::PersistentFpsGauge gauge{contentFps.displayFps, contentFps.displayState, true};
 
       if (lcdReady && u8g2) {
         const uint32_t r0Us = micros();
@@ -297,7 +310,7 @@ void displayTask(void*) {
           }
         }
         // Renders either full 400x300 scene or explicit MEM ALLOC FAILED card (never silent blank screen).
-        renderGalleryFrame(displaySnap, displayEngine, frame);
+        renderGalleryFrame(displaySnap, displayEngine, frame, nullptr, &contentHash, &gauge);
         const uint32_t hash = frame.fnv1aHash();
         renderUs = uint32_t(micros() - r0Us);
         if (!havePresented || hash != displayFrameHash) {
@@ -314,6 +327,7 @@ void displayTask(void*) {
           packSendUs = uint32_t(micros() - s0Us);
         }
       }
+      contentFps.recordCompleted(millis(), contentHash, transferred, act);
 
       const uint32_t doneMs = millis();
       if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
@@ -367,8 +381,10 @@ void setup() {
   app.reset(startMs, seed ? seed : 0xD174E201u);
   lastStepMs = startMs;
 
+  contentFps.reset(startMs);
   engineAllocOk = displayEngine.init(
-      kWidth, kHeight, seed ? seed : 0xD174E201u, psramAlloc, psramFree, galleryDisplayYield, nullptr);
+      kWidth, kHeight, seed ? seed : 0xD174E201u, psramAlloc, psramFree, galleryDisplayYield, nullptr,
+      smallAlloc, psramFree);
   if (!engineAllocOk) {
     telemetry.append("ERROR dither_psram_alloc_failed free_psram=%lu\n",
                      static_cast<unsigned long>(ESP.getFreePsram()));

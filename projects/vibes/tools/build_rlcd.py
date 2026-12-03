@@ -19,6 +19,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--build-path", type=Path, required=True)
     p.add_argument("--revision", default="local")
+    p.add_argument("--opt", choices=("O2", "Os"), default="O2")
     p.add_argument("--cli", default="arduino-cli")
     args = p.parse_args()
 
@@ -51,12 +52,17 @@ def main() -> None:
             '#define OPENTOY_BUILD_REV "' + args.revision + '"\n',
             encoding="utf-8",
         )
+        opt_flag = f"-{args.opt}"
         subprocess.run(
             [
                 args.cli,
                 "compile",
                 "--fqbn",
                 FQBN,
+                "--build-property",
+                f"compiler.optimization_flags={opt_flag}",
+                "--build-property",
+                f"compiler.optimization_flags.release={opt_flag}",
                 "--build-path",
                 str(build),
                 str(sketch),

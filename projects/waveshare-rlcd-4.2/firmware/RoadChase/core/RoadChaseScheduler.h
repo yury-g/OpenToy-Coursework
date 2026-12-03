@@ -20,6 +20,8 @@ class RoadChaseScheduler {
     lastInputPollMs_ = startMs;
     hasInputPoll_ = false;
     nextDisplayDeadlineMs_ = startMs;
+    scheduledDeadlineMs_ = startMs;
+    lastStartMs_ = uint32_t(startMs - kDisplayPeriodMs);
     lastDisplayCycleMs_ = startMs;
     hasDisplayCycle_ = false;
     lastTransferMs_ = startMs;
@@ -146,16 +148,13 @@ class RoadChaseScheduler {
 
     pendingHasMeaningful_ = false;
 
-    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = snapNowMs + kDisplayPeriodMs;
-      } else {
-        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
-        }
-      }
+    const uint32_t lag = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
+    if (int32_t(lag) < 0 || lag > 1000u) {
+      scheduledDeadlineMs_ = snapNowMs;
+    } else {
+      scheduledDeadlineMs_ = nextDisplayDeadlineMs_;
     }
+    lastStartMs_ = snapNowMs;
   }
 
   void completeDisplayFrame(uint32_t doneMs,
@@ -172,15 +171,14 @@ class RoadChaseScheduler {
     hasDisplayCycle_ = true;
     lastDisplayCycleMs_ = doneMs;
 
-    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = doneMs + kDisplayPeriodMs;
-      } else {
-        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
-        }
-      }
+    const uint32_t gridNext = uint32_t(scheduledDeadlineMs_ + kDisplayPeriodMs);
+    if (int32_t(doneMs - gridNext) < 0) {
+      nextDisplayDeadlineMs_ = gridNext;
+    } else {
+      const uint32_t minPeriodNext = uint32_t(lastStartMs_ + kDisplayPeriodMs);
+      const uint32_t minDoneNext = uint32_t(doneMs + 1u);
+      nextDisplayDeadlineMs_ =
+          (int32_t(minPeriodNext - minDoneNext) > 0) ? minPeriodNext : minDoneNext;
     }
 
     if (transferred) {
@@ -237,6 +235,8 @@ class RoadChaseScheduler {
   uint32_t lastInputPollMs_ = 0;
   bool hasInputPoll_ = false;
   uint32_t nextDisplayDeadlineMs_ = 0;
+  uint32_t scheduledDeadlineMs_ = 0;
+  uint32_t lastStartMs_ = 0;
   uint32_t lastDisplayCycleMs_ = 0;
   bool hasDisplayCycle_ = false;
   uint32_t lastTransferMs_ = 0;
