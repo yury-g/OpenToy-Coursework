@@ -95,6 +95,19 @@ try {
     'Technical details accordion must start collapsed'
   );
 
+  // Real RAF motion must progress on ordinary 60/120 Hz screens; manual stepping
+  // alone used to hide a per-callback elapsed-time reset bug.
+  await page.selectOption('#scene-select', '8');
+  const beforeRaf = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
+  await page.waitForTimeout(1250);
+  const afterRaf = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
+  assert.ok(afterRaf.frameCounter > beforeRaf.frameCounter + 2, 'Automatic animation must advance');
+  assert.ok(afterRaf.changedContentCount > beforeRaf.changedContentCount + 2);
+  assert.ok(afterRaf.contentFps > 0 && afterRaf.contentFps <= 60);
+  assert.equal(afterRaf.contentWindowMs, 1000);
+  assert.equal(afterRaf.targetFps, 30);
+  assert.match(await page.locator('#fps-explanation').innerText(), /browser simulation cadence/);
+
   // Cycle EVERY 12 x 9 = 108 scene x kernel combination cleanly and verify tonal kernel sensitivity.
   const seenIds = [];
   const tonalScenes = new Set([0, 1, 8, 9, 11]);
@@ -205,6 +218,23 @@ try {
     const afterCloseSt = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
     assert.equal(afterCloseSt.overlayVisible, false, 'Closing credits must preserve hidden Performance HUD');
   }
+
+  // Static print preparation stays stable while playing, including stochastic
+  // dithering. Gauge visibility is independent of the ordinary HUD setting.
+  await page.selectOption('#scene-select', '11');
+  await page.selectOption('#algo-select', '5');
+  await page.locator('#param-range-2').fill('1');
+  await page.locator('#param-range-2').dispatchEvent('input');
+  let staticBefore = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
+  if (!staticBefore.playing) await page.click('#btn-play');
+  staticBefore = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
+  await page.waitForTimeout(350);
+  const staticAfter = await page.evaluate(() => window.__VIBES_VIEWER__.getState());
+  assert.equal(staticAfter.contentState, 'static');
+  assert.equal(staticAfter.contentFps, 0);
+  assert.equal(staticAfter.contentHash, staticBefore.contentHash);
+  assert.equal(staticAfter.changedContentCount, staticBefore.changedContentCount);
+  assert.equal(staticAfter.overlayVisible, false);
 
   // Restore overlays
   await page.click('#btn-overlays');

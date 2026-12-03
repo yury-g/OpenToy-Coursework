@@ -112,6 +112,15 @@ int main() {
         )
         subprocess.run([str(bridge_exe)], check=True)
         print("PASS vibes_sim.cpp native C++17 ASan/UBSan bridge smoke test")
+        fps_exe = tmp_path / "bridge_fps"
+        subprocess.run([
+            *cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-O2",
+            "-fsanitize=address,undefined", *includes,
+            str(ROOT / "wasm/vibes_sim.cpp"), str(ROOT / "tests/vibes_bridge_test.cpp"),
+            "-o", str(fps_exe),
+        ], check=True)
+        subprocess.run([str(fps_exe)], check=True)
+        print("PASS browser submission clock, FPS isolation and static/hold bridge tests")
 
     # 3. Verify static WASM provenance & hashes
     prov_path = ROOT / "viewer/wasm/provenance.json"

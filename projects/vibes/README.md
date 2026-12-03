@@ -34,7 +34,7 @@ All 10 family device profiles live in [`library/visual-techniques/devices.json`]
 
 Vibes is installed as the fourth app in [RlcdSuite 0.2.4](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md), retaining RoadChase, Eyes 1 and Dither Gallery. All 108 scene/algorithm combinations, offline credits and app transitions passed USB-driven checks. [Measured rendering and response limits](VERIFICATION.md#measured-new-study-rendering) remain, and optical/physical-control acceptance is pending. The optional standalone build below is for development and was not separately installed.
 
-The browser app already runs the shared C++ core through WebAssembly. A [Three.js device-shaped simulator](../../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed) is proposed as a later view of the same running app.
+The browser app runs the shared C++ core, rolling counter and persistent gauge through WebAssembly. Its FPS measures changed content submitted to the main canvas over one second, excluding thumbnail renders and gauge-only redraws. The 30 FPS target and 12 FPS tick are design goals; browser submissions do not measure RLCD transfers or physical refresh. Pause, static, hold and idle states are explicit, and the gauge stays visible with other overlays hidden. Offline deterministic images above omit the live cadence gauge. A [Three.js device-shaped simulator](../../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed) is proposed as a later view of the same running app.
 
 ## Reproducible Build & Verification
 
