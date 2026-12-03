@@ -2,7 +2,7 @@
 
 ## December 2 — Waveshare ESP32-S3-RLCD-4.2 SketchToy
 
-[SketchToy](../projects/waveshare-rlcd-4.2/firmware/SketchToy/README.md) `0.1.2` candidate (`2026-12-02`, unreleased; `0.1.1` from `ce8fd35` remains installed) splits drawing (`0x20` right stick, vertical `vy = +decodeAxis(rawX)`, hold click `0x07` for `2×` `BOLD`) from erasing (`0x50` left Seesaw ADC `14`/`15` stick at base size), with gamepad mini HUD at bottom left, joystick at bottom right, and independent input/display tasks. `0.1.2` host sanitizer/dual-stick/HUD checks, local native preview, and target build pass; `0.1.1` app-only flash verification and live USB/controller checks pass, and `0.1.2` awaits coordinator verification. Owner screen/control acceptance remains pending; previous app images and original recovery backups are preserved.
+[SketchToy](../projects/sketch-toy/README.md) `0.1.2` is installed on the Retro Mini: right-stick drawing and click-to-bold, left-stick erasing, and live mini controls/timing. Host and target checks, app-only flash verification and live USB/controller checks pass. The project guide includes enclosure/bare-board views and an animated smiley generated through the production code. Physical direction/feel acceptance remains open; previous apps and recovery backups are preserved.
 
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 

@@ -1,9 +1,9 @@
 # SketchToy — Waveshare ESP32-S3-RLCD-4.2
 
-**`v0.1.2` (unreleased candidate; `v0.1.1` from `ce8fd35` remains installed) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
+**`v0.1.2` (installed; unreleased) · Created `2026-12-02` · Monochrome `400 × 300` landscape sketch app for the assembled OpenToy Retro Mini (Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `0x50`).**
 
 > [!NOTE]
-> **Verification status:** `0.1.2` candidate passes host sanitizer, dual-stick Seesaw ADC (`14`/`15`), bold/erase priority, scheduling, and preview tests, plus the RLCD target build; `0.1.2` is **not** installed yet. Installed hardware remains `0.1.1` (source `ce8fd35`), which passed app-only installation, image readback, padding/surrounding-flash verification, and live USB version/task/controller checks on December 2. Owner screen/direction acceptance remains pending. Previous SketchToy `0.1.0`, Harmonics Viz `2.1.1`, and original full backups remain preserved privately.
+> **Verification status:** `0.1.2` source `7c06716` was installed app-only on December 2. Image readback, padding and all flash outside the written sectors passed verification. Host sanitizer, dual-stick ADC, bold/erase, scheduling, preview and target-build checks pass. A 20-second USB check confirms both tasks, the display and both controllers online, with zero controller errors. Physical axis/bold/erase feel remains for owner acceptance. Prior app images, music sources and original full backups are preserved privately.
 
 ![SketchToy mini controls and drawing demonstration](../../docs/images/sketchtoy-demo.gif)
 
@@ -65,3 +65,9 @@ A 22-second USB observation after installation showed a maximum input-poll gap o
 ## Device check — 0.1.1 — December 2, 2026
 
 Installed source `ce8fd35` rotates the SparkFun mapping and mini-stick dot 90° counterclockwise, with the gamepad at bottom left and joystick at bottom right. A 20-second USB check confirmed `tasks_ok=1`, `ready=1`, both controllers online and advancing transfers. Maximum input-poll gap was 10 ms, render/transfer time 15 ms, display-cycle gap 47 ms and sampled-input-to-transfer latency 46 ms. This was a short idle observation, not an active drawing/optical latency test. The gamepad retained one earlier failed attempt; stick errors were zero.
+
+## Device check — 0.1.2 — December 2, 2026
+
+Installed from `7c06716`. The 20-second idle USB check measured maximum input-poll gap **10 ms**, render/transfer duration **16 ms**, display-cycle gap **48 ms**, and sampled-input-to-transfer-completion latency **47 ms**. Both controllers were online with zero errors; the new gamepad analog reads were near center. Idle transfers were coalesced (2 FPS in the last reporting window, with an intentional 2-second transfer gap); this is not an active-drawing FPS benchmark. Optical latency and the physical direction/feel of the left stick remain unverified.
+
+The [project guide](../../../sketch-toy/README.md) includes enclosure views and a reproducible animated smiley driven by simulated joystick/button inputs.

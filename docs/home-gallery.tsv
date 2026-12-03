@@ -16,3 +16,4 @@ Plant · servo mechanism	mechanical/plant-v02/README.md	mechanical/plant-v02/pla
 XIAO · bare board	projects/xiao-toy/README.md	hardware/xiao/previews/base-model-thumb.png	CAD render of the bare XIAO ESP32-S3	Archived starting point for the Bluetooth toy. Board model shown.
 XIAO · OLED class toy	projects/xiao-class/README.md	docs/images/v1-eyes.png	Gallery of eye poses rendered for the original OLED	Archived OLED and touch build. Open the sketch and classroom setup.
 Mechanical design archive	docs/DESIGN-HISTORY.md	docs/design-archive/four-concepts-v01/comparison-motion.gif	Animated comparison of four mechanical concepts	Compare plant, arm, giraffe and swan motion studies in CAD.
+SketchToy · Retro Mini	projects/sketch-toy/README.md	projects/sketch-toy/images/smiley.gif	Simulated joystick inputs draw a smiley in SketchToy	Draw with the right stick, erase with the left, hold click for bold. Native code simulation, enclosure views and build guide.

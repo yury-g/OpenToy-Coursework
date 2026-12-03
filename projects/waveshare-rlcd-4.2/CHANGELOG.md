@@ -1,12 +1,14 @@
 # RLCD app changes
 
-## SketchToy 0.1.2 — 2026-12-02 (candidate built; 0.1.1 remains installed)
+## SketchToy 0.1.2 — 2026-12-02 (installed)
+
+Installed from `7c06716`; app readback, padding and outside-flash verification pass. Live USB confirms display/tasks and both controllers online with zero errors. See the firmware guide for measured timing and remaining physical acceptance.
 
 - Preserve SparkFun (`0x20`, right stick) horizontal `vx = -decodeAxis(rawY)` and fix vertical ONLY to `vy = +decodeAxis(rawX)` (`dy` positive on right HUD dot, raw `X`/`Y` diagnostics preserved).
 - Read Adafruit Seesaw Gamepad (`0x50`, product `5743`, left stick) analog pins `14` (`0x09, 0x15`) X and `15` (`0x09, 0x16`) Y with `500 µs` delay (`vx = -decodeAxis(raw14)`, `vy = +decodeAxis(raw15)`, deadzone `72`): left stick motion selects `ERASE` (using chosen base size and taking priority when both sticks move), centered left resumes right-stick `DRAW`, and holding right stick click (`reg 0x07`) enters temporary `BOLD` mode (`2×` width capped at `31 px`, preserving base size on release; no stationary phantom dots).
-- Update bottom-left HUD (`PAD:ON/OFF`, live left-stick arena, raw `X`/`Y`, `L:ERASE`/`L:IDLE`, all 6 buttons), top row `BOLD`/effective size readout, dual-stick browser preview (`WASD` + left pad, `Arrows` + right pad, `Space` bold), host/preview tests, and external target compilation (`0.1.1` from `ce8fd35` remains installed until coordinator verifies).
+- Update bottom-left HUD (`PAD:ON/OFF`, live left-stick arena, raw `X`/`Y`, `L:ERASE`/`L:IDLE`, all 6 buttons), top row `BOLD`/effective size readout, dual-stick browser preview (`WASD` + left pad, `Arrows` + right pad, `Space` bold), host/preview tests, and external target compilation (`0.1.2` installed and USB-verified).
 
-## SketchToy 0.1.1 — 2026-12-02 (installed)
+## SketchToy 0.1.1 — 2026-12-02 (historical installation)
 
 App-only installation from `ce8fd35` passed flash readback/padding/outside-range verification and live version/task/controller checks. The prior 0.1.0 image remains backed up; owner screen/direction acceptance is pending.
 
