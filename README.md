@@ -53,7 +53,7 @@ Select a preview to open its guide. Nearby Buddy and Battery Faces source snapsh
 
 <!-- project-gallery:end -->
 
-[Project directory and source branches](projects/README.md) · [Firmware builds](docs/FIRMWARE-BUILDS.md) · [Roadmap](docs/ROADMAP.md) · [Latest bench checkpoint](docs/CHECKPOINT-2026-11-17.md)
+[Project directory and source branches](projects/README.md) · [Firmware builds](docs/FIRMWARE-BUILDS.md) · [Roadmap](docs/ROADMAP.md) · [December 3 checkpoint: running build, print files and remaining work](docs/CHECKPOINT-2026-12-03.md)
 
 ## Devices and capabilities
 
