@@ -29,7 +29,13 @@ struct SimState {
   std::vector<uint8_t> rgba{};
   uint32_t lastSceneEpoch = 0;
   uint32_t lastReinitEpoch = 0;
-  uint32_t nowMs = 0;
+  uint32_t nowMs = 0;  // Simulation/input time, independent of presentation time.
+  uint32_t clockMs = 0;
+  dither_gallery::ContentFpsTracker contentFps{};
+  VibesSnapshot renderedSnapshot{};
+  uint32_t contentHash = 0;
+  dither_gallery::ContentActivityState activity = dither_gallery::ContentActivityState::Idle;
+  bool hasSnapshot = false;
   bool initialized = false;
   std::string stateJson{};
   std::string catalogJson{};
@@ -72,15 +78,52 @@ void frameToRgba(const DisplayFrame& f, std::vector<uint8_t>& rgba) {
   }
 }
 
+using dither_gallery::ContentActivityState;
+
+ContentActivityState activityFor(const VibesSnapshot& snap) {
+  if (snap.menuOpen || snap.mode == VibesMode::Browse || snap.mode == VibesMode::Info)
+    return ContentActivityState::Idle;
+  if (VibesEngine::sceneUsesLenticularMode1(snap.sceneIndex, snap.params))
+    return ContentActivityState::Static;
+  return snap.isPlaying ? ContentActivityState::Active : ContentActivityState::Paused;
+}
+
+void composeFrame(const VibesSnapshot& snap) {
+  auto& s = sim();
+  const auto& previous = s.renderedSnapshot;
+  if (!s.hasSnapshot || previous.sceneIndex != snap.sceneIndex ||
+      previous.algoIndex != snap.algoIndex || previous.mode != snap.mode ||
+      previous.menuOpen != snap.menuOpen) {
+    s.contentFps.beginSession(s.clockMs);
+  }
+  s.renderedSnapshot = snap;
+  s.hasSnapshot = true;
+  // Same portable renderer and pre-gauge content hash as the suite. Offscreen
+  // render/thumbnail calls do not count until JS acknowledges canvas submission.
+  renderVibesFrame(snap, s.engine, s.frame, nullptr, &s.contentHash);
+  s.activity = activityFor(snap);
+  if (s.activity == ContentActivityState::Active && snap.sceneIndex == 11 &&
+      (snap.params[2] == 0 || snap.params[2] == 2) && s.contentFps.hasContentHash &&
+      s.contentHash == s.contentFps.lastContentHash) {
+    s.activity = ContentActivityState::Hold;
+  }
+  // Keep the numeric gauge at the last completed submission. Refreshing the
+  // active window before each completion would quantize it one frame too low.
+  if (s.activity != s.contentFps.displayState)
+    s.contentFps.refreshDisplay(s.clockMs, s.activity);
+  const dither_gallery::ui_detail::PersistentFpsGauge gauge{
+      s.contentFps.displayFps, s.contentFps.displayState, true};
+  dither_gallery::ui_detail::drawPersistentFpsGauge(s.frame, gauge);
+  frameToRgba(s.frame, s.rgba);
+}
+
 void renderNowInternal() {
   auto& s = sim();
   if (!s.initialized) return;
   VibesSnapshot snap{};
   s.app.takeSnapshot(s.nowMs, snap);
   VibesApp::syncEngine(snap, s.engine, &s.lastSceneEpoch, &s.lastReinitEpoch);
-  renderVibesFrame(snap, s.engine, s.frame);
-  frameToRgba(s.frame, s.rgba);
-  s.app.completeDisplayFrame(s.nowMs, true, &snap, 0, 0);
+  composeFrame(snap);
 }
 
 const char* modeStr(VibesMode m) {
@@ -118,6 +161,9 @@ int vibes_init(int width, int height) {
     return 0;
   }
   s.nowMs = 100;
+  s.clockMs = 0;
+  s.contentFps.reset(0);
+  s.hasSnapshot = false;
   s.app.reset(s.nowMs, 0x561B3501u);
   // Perform initial neutral poll past debounce window so buttons and KEY are unlatched.
   StickSample stk{};
@@ -142,13 +188,24 @@ void vibes_step(uint32_t dtMs) {
   s.nowMs += clamped;
   VibesSnapshot snap{};
   s.app.takeSnapshot(s.nowMs, snap);
-  VibesApp::syncEngine(snap, s.engine, &s.lastSceneEpoch, &s.lastReinitEpoch);
-  if (!snap.menuOpen && snap.mode != VibesMode::Info && snap.isPlaying) {
-    s.engine.step(clamped);
-  }
-  renderVibesFrame(snap, s.engine, s.frame);
-  frameToRgba(s.frame, s.rgba);
-  s.app.completeDisplayFrame(s.nowMs, true, &snap, 0, 0);
+  const bool willStep = !snap.menuOpen && snap.mode != VibesMode::Browse &&
+                        snap.mode != VibesMode::Info && snap.isPlaying && clamped > 0;
+  VibesApp::syncEngine(snap, s.engine, &s.lastSceneEpoch, &s.lastReinitEpoch, willStep);
+  if (willStep) s.engine.step(clamped);
+  composeFrame(snap);
+}
+
+// Browser monotonic wall-clock milliseconds, never the clamped simulation dt.
+void vibes_clock(uint32_t nowMs) { sim().clockMs = nowMs; }
+
+// Called only AFTER putImageData submits the main canvas. This is not proof of
+// browser compositor presentation, physical refresh, SPI completion or optical FPS.
+void vibes_present(uint32_t nowMs) {
+  auto& s = sim();
+  if (!s.initialized || !s.hasSnapshot) return;
+  s.clockMs = nowMs;
+  s.contentFps.recordCompleted(nowMs, s.contentHash, true, s.activity);
+  s.app.completeDisplayFrame(s.nowMs, true, &s.renderedSnapshot, 0, 0);
 }
 
 void vibes_render_now() { renderNowInternal(); }
@@ -335,6 +392,12 @@ const char* vibes_state_json() {
   out += ",\"frames\":" + std::to_string(s.app.frames());
   out += ",\"frameCounter\":" + std::to_string(s.engine.frameCounter());
   out += ",\"ditherRenders\":" + std::to_string(s.engine.ditherRenderCount());
+  out += ",\"contentFps\":" + std::to_string(s.contentFps.displayFps);
+  out += ",\"contentState\":"; appendJsonEscaped(out, dither_gallery::contentStateLabel(s.contentFps.displayState));
+  out += ",\"changedContentCount\":" + std::to_string(s.contentFps.changedContentCount);
+  out += ",\"contentHash\":" + std::to_string(s.contentHash);
+  out += ",\"contentWindowMs\":" + std::to_string(dither_gallery::ContentFpsTracker::kWindowMs);
+  out += ",\"targetFps\":" + std::to_string(dither_gallery::ContentFpsTracker::kTargetFps);
   out += ",\"params\":[";
   for (uint8_t i = 0; i < sm.paramCount; ++i) {
     if (i > 0) out += ",";

@@ -22,27 +22,27 @@
   "sourceSha256": {
     "library/visual-techniques/catalog.json": "8f48a71f142ba5368ec527c0fe6170232ed1d07237726abb5abc2079c2a7032e",
     "projects/animatronic-eyes/shared/TinyFont3x5.h": "294fd918aad35bb68f585715d490444fcf504916cf5df2fac0920d20d4e18c4b",
-    "projects/dither-gallery/engine/DitherAlgorithms.h": "8f185c0bd5ae24d7362bd1de659e581e7025d3372dcfb39a3dc1f5a07e77b111",
-    "projects/dither-gallery/engine/DitherEffects.h": "9d3d968b2eb9cbc3becf05b4513c4b6e2f62b1a41d51f0017a18dfa03a65c7d2",
-    "projects/dither-gallery/engine/DitherEngine.h": "b10f7d35a742355d8cfcd57836af8425f14ea70394995f38f5ad9e45f61fbda0",
-    "projects/dither-gallery/engine/DitherGalleryUI.h": "21ffa697e05c20f5fe1445def3defae017c333a0d82786c49fd85d5008644815",
-    "projects/dither-gallery/engine/DitherMetadata.h": "4080435286511a5ca6ba9ddcba6dda3081c55825fe1b0d61d80ed81204965135",
-    "projects/vibes/engine/VibesApp.h": "b1f5aee6902ed00cb1d0140dd4bf44e15f46ea785e24a87647920965f92d1ed1",
+    "projects/dither-gallery/engine/DitherAlgorithms.h": "12da8d3d21adac25f8cbbbc1c3346127d1f6465e7ee15afac0638231fb0471a5",
+    "projects/dither-gallery/engine/DitherEffects.h": "3ecd36a40672d69f658de566f3aba7533cde95b7d9c705c48a3334c790e959b9",
+    "projects/dither-gallery/engine/DitherEngine.h": "1cc11db95afae492104067b64388c7193b258182f529788aa695a95ae8f3778f",
+    "projects/dither-gallery/engine/DitherGalleryUI.h": "f9af1fa6a5483b332202dde8b0de8b656d2ead5a88c89bc5199464c83fefc298",
+    "projects/dither-gallery/engine/DitherMetadata.h": "2d87ecd4ad4859b39fcd54b3c99a910e1ff4d9f8bd01890afa2648cc7f2cc4e2",
+    "projects/vibes/engine/VibesApp.h": "2ddb4f3358da43e9a92f7b10fc94fa83fdca7ac17cb6635bc967a461655fbe58",
     "projects/vibes/engine/VibesCatalogGenerated.h": "6bfcb715bc14d1f112d8f23c31b5c533ff604c32257ff1a7918d47dee97a3b4d",
-    "projects/vibes/engine/VibesEngine.h": "69905e8a7f4d4e238cb7b6667e6a719ca02a44b97f01413d1ac9f5a3939b4b3f",
-    "projects/vibes/engine/VibesMetadata.h": "9e45a5143af63098533812d61069ed83a5cfd6c778892cb05ac980fb9478d0f7",
-    "projects/vibes/wasm/build_wasm.py": "727b8f6d57b89399cf402975b76d61f72f291b2edbd3b9cd81f4f36941750c5e",
-    "projects/vibes/wasm/vibes_sim.cpp": "f0891404c59f5d454e041428da1837ea74b032a0ad99a53892c841addf387e5e"
+    "projects/vibes/engine/VibesEngine.h": "b64777e6b83c0eb5b9013b97e556b1a3e8a1d6253a4353efc7186155d3398ca9",
+    "projects/vibes/engine/VibesMetadata.h": "743d22d372be5701cf2799a8068679cca81f2b2b901ed1365246df8d40924a01",
+    "projects/vibes/wasm/build_wasm.py": "df887929f6aab00f914203543b00239ba8eb5242197d3d6c2433e68620bee819",
+    "projects/vibes/wasm/vibes_sim.cpp": "3c5efd132660dae9f1c804f58852c33bb2af759af4d1540d7085f036a33e8085"
   },
   "runtimeLicenses": "RUNTIME-LICENSES.txt",
   "outputs": {
     "vibes_sim.js": {
-      "bytes": 8354,
-      "sha256": "83a7a64766be0849cf1f8addb97942fff07bf4dc43d2860ff12819ba97a3d2e8"
+      "bytes": 8436,
+      "sha256": "d4affdb1dd3551b14566502c2c6fb9faa0845971821b12f964f01e50eed12c19"
     },
     "vibes_sim.wasm": {
-      "bytes": 191865,
-      "sha256": "55138fcf6060e2923fbad9e8d882c50834389fde7c1fe92464138a68239a9114"
+      "bytes": 205166,
+      "sha256": "abcc0c1b67c938f9298eb37181d7944a201b9be6321b88935e16af1661eb58bd"
     }
   }
 }

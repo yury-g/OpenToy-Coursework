@@ -45,6 +45,9 @@ struct SuiteRenderScratch {
   bool ditherAllocOk = false;
   bool vibesInitAttempted = false;
   bool vibesAllocOk = false;
+  dither_gallery::ClockUsFn clockFn = nullptr;
+  void* clockCtx = nullptr;
+  dither_gallery::RenderPhaseTimingsUs lastFrameTimings{};
 
   SuiteRenderScratch() = default;
   SuiteRenderScratch(const SuiteRenderScratch&) = delete;
@@ -57,11 +60,32 @@ struct SuiteRenderScratch {
           dither_gallery::DitherEffectEngine::defaultFree,
       uint32_t seed = 0xD174E201u,
       dither_gallery::YieldFn yieldFn = nullptr,
-      void* yieldCtx = nullptr) {
-    if (ditherInitAttempted) return ditherAllocOk;
+      void* yieldCtx = nullptr,
+      dither_gallery::ClockUsFn clockFnArg = nullptr,
+      void* clockCtxArg = nullptr,
+      dither_gallery::DitherEffectEngine::AllocFn smallAllocFn = nullptr,
+      dither_gallery::DitherEffectEngine::FreeFn smallFreeFn = nullptr) {
+    if (clockFnArg) {
+      clockFn = clockFnArg;
+      clockCtx = clockCtxArg;
+    }
+    if (ditherInitAttempted) {
+      if (ditherAllocOk && clockFnArg) ditherEngine.setClockCallback(clockFnArg, clockCtxArg);
+      return ditherAllocOk;
+    }
     ditherInitAttempted = true;
-    ditherAllocOk = ditherEngine.init(
-        dither_gallery::kWidth, dither_gallery::kHeight, seed, allocFn, freeFn, yieldFn, yieldCtx);
+    ditherAllocOk = ditherEngine.init(dither_gallery::kWidth,
+                                      dither_gallery::kHeight,
+                                      seed,
+                                      allocFn,
+                                      freeFn,
+                                      yieldFn,
+                                      yieldCtx,
+                                      smallAllocFn,
+                                      smallFreeFn);
+    if (ditherAllocOk && clockFn) {
+      ditherEngine.setClockCallback(clockFn, clockCtx);
+    }
     return ditherAllocOk;
   }
 
@@ -72,23 +96,46 @@ struct SuiteRenderScratch {
           dither_gallery::DitherEffectEngine::defaultFree,
       uint32_t seed = 0x561B3501u,
       dither_gallery::YieldFn yieldFn = nullptr,
-      void* yieldCtx = nullptr) {
-    if (vibesInitAttempted) return vibesAllocOk;
-    if (!ensureDitherInitialized(allocFn, freeFn, 0xD174E201u, yieldFn, yieldCtx)) {
+      void* yieldCtx = nullptr,
+      dither_gallery::ClockUsFn clockFnArg = nullptr,
+      void* clockCtxArg = nullptr,
+      dither_gallery::DitherEffectEngine::AllocFn smallAllocFn = nullptr,
+      dither_gallery::DitherEffectEngine::FreeFn smallFreeFn = nullptr) {
+    if (clockFnArg) {
+      clockFn = clockFnArg;
+      clockCtx = clockCtxArg;
+    }
+    if (vibesInitAttempted) {
+      if (vibesAllocOk && clockFnArg) vibesEngine.setClockCallback(clockFnArg, clockCtxArg);
+      return vibesAllocOk;
+    }
+    if (!ensureDitherInitialized(allocFn,
+                                 freeFn,
+                                 0xD174E201u,
+                                 yieldFn,
+                                 yieldCtx,
+                                 clockFn,
+                                 clockCtx,
+                                 smallAllocFn,
+                                 smallFreeFn)) {
       vibesInitAttempted = true;
       vibesAllocOk = false;
       return false;
     }
     vibesInitAttempted = true;
-    vibesAllocOk = vibesEngine.init(
-        dither_gallery::kWidth,
-        dither_gallery::kHeight,
-        seed,
-        allocFn,
-        freeFn,
-        yieldFn,
-        yieldCtx,
-        &ditherEngine);
+    vibesAllocOk = vibesEngine.init(dither_gallery::kWidth,
+                                    dither_gallery::kHeight,
+                                    seed,
+                                    allocFn,
+                                    freeFn,
+                                    yieldFn,
+                                    yieldCtx,
+                                    &ditherEngine,
+                                    smallAllocFn,
+                                    smallFreeFn);
+    if (vibesAllocOk && clockFn) {
+      vibesEngine.setClockCallback(clockFn, clockCtx);
+    }
     return vibesAllocOk;
   }
 };

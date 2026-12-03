@@ -169,13 +169,19 @@ void reportStatus(uint32_t nowMs) {
       unsigned(dSnap.padRawX), unsigned(dSnap.padRawY),
       static_cast<unsigned long>(dSnap.padErrors));
   telemetry.append(
-      "AUDIO ready=%d pa=%d sr=%d vol=%u mute=%d music=%d blocks=%lu short=%lu gap_max_us=%lu ev=%lu\n",
+      "AUDIO ready=%d pa=%d sr=%d vol=%u mute=%d music=%d blocks=%lu short=%lu gap_max_us=%lu ev=%lu stg=%s f_stg=%s att=%u reg=0x%02x f_reg=0x%02x r_fail=%u\n",
       audStat.ready ? 1 : 0, audStat.paEnabled ? 1 : 0, kAudioSampleRate,
       unsigned(audCfg.volume), audCfg.isEffectivelyMuted() ? 1 : 0, audCfg.musicEnabled ? 1 : 0,
       static_cast<unsigned long>(audStat.blocks),
       static_cast<unsigned long>(audStat.shortWrites),
       static_cast<unsigned long>(audStat.maxGapUs),
-      static_cast<unsigned long>(audStat.eventsPlayed));
+      static_cast<unsigned long>(audStat.eventsPlayed),
+      audioStageName(audStat.initStage),
+      audioStageName(audStat.firstFailStage),
+      unsigned(audStat.initAttempts),
+      unsigned(audStat.failReg),
+      unsigned(audStat.firstFailReg),
+      unsigned(audStat.dacRegFails));
 }
 
 void handleSerial(uint32_t nowMs) {
@@ -335,7 +341,8 @@ void setup() {
 
   i2cBus.begin();
   synth.reset(0x9E3779B9u);
-  const bool audioPrimed = audioSession.initAndPrime(i2cBus, audioPort, audioStats);
+  const bool audioPrimed =
+      audioSession.initAndPrimeWithRetry(i2cBus, audioPort, audioStats, 3, 20u);
 
   const uint32_t seed = esp_random() ^ 0x1234567u;
   scheduler.reset(millis(), seed ? seed : 0x1234567u);
@@ -361,7 +368,7 @@ void setup() {
         }
         xTaskNotifyGive(audioTaskHandle);
       } else {
-        audioSession.shutdownOutput(audioPort, audioStats);
+        audioSession.noteTaskCreateFailure(audioPort, audioStats);
         if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
           scheduler.setAudioStats(audioStats);
           xSemaphoreGive(stateMutex);
@@ -369,7 +376,7 @@ void setup() {
       }
     }
   } else if (audioPrimed) {
-    audioSession.shutdownOutput(audioPort, audioStats);
+    audioSession.noteTaskCreateFailure(audioPort, audioStats);
     scheduler.setAudioStats(audioStats);
   }
   tasksReady = (stateMutex != nullptr) && inputTaskOk && displayTaskOk;

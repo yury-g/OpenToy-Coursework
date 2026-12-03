@@ -36,13 +36,17 @@ class DitherEffectEngine {
             AllocFn allocFn = defaultAlloc,
             FreeFn freeFn = defaultFree,
             YieldFn yieldFn = nullptr,
-            void* yieldCtx = nullptr) {
+            void* yieldCtx = nullptr,
+            AllocFn smallAllocFn = nullptr,
+            FreeFn smallFreeFn = nullptr) {
     release();
     if (width <= 0 || height <= 0 || !allocFn || !freeFn) {
       return false;
     }
     allocFn_ = allocFn;
     freeFn_ = freeFn;
+    smallFreeFn_ = smallFreeFn ? smallFreeFn : freeFn;
+    const AllocFn sAlloc = smallAllocFn ? smallAllocFn : allocFn;
     yieldFn_ = yieldFn;
     yieldCtx_ = yieldCtx;
     width_ = width;
@@ -59,24 +63,26 @@ class DitherEffectEngine {
 
     const size_t pxCount = size_t(width_) * size_t(height_);
     const size_t lifeCount = size_t(lifeW_) * size_t(lifeH_);
-    // Separable per-column / per-row float scratch (placed in internal SRAM when allocFn supports <=16KB):
+    // Separable per-column / per-row float scratch (placed in internal SRAM when smallAllocFn targets DRAM):
     // 3 * width_ + 3 * height_ floats (e.g. 2,100 floats = 8,400 bytes at 400x300).
     const size_t lineScratchFloats = size_t(width_) * 3u + size_t(height_) * 3u;
 
     gray_ = static_cast<float*>(allocFn_(pxCount * sizeof(float)));
     stateBuf_ = static_cast<float*>(allocFn_(pxCount * sizeof(float)));
-    lifeCells_ = static_cast<uint8_t*>(allocFn_(lifeCount));
-    lifeNext_ = static_cast<uint8_t*>(allocFn_(lifeCount));
-    rainDrops_ = static_cast<uint8_t*>(allocFn_(size_t(width_)));
-    errScratch_ = static_cast<float*>(allocFn_(size_t(width_) * 3u * sizeof(float)));
-    lineScratch_ = static_cast<float*>(allocFn_(lineScratchFloats * sizeof(float)));
+    lifeCells_ = static_cast<uint8_t*>(sAlloc(lifeCount));
+    lifeNext_ = static_cast<uint8_t*>(sAlloc(lifeCount));
+    rainDrops_ = static_cast<uint8_t*>(sAlloc(size_t(width_)));
+    errScratch_ = static_cast<float*>(sAlloc(size_t(width_) * 3u * sizeof(float)));
+    lineScratch_ = static_cast<float*>(sAlloc(lineScratchFloats * sizeof(float)));
+    sinLutBuf_ = static_cast<float*>(sAlloc(1025u * sizeof(float)));
 
     if (!gray_ || !stateBuf_ || !lifeCells_ || !lifeNext_ || !rainDrops_ || !errScratch_ ||
-        !lineScratch_) {
+        !lineScratch_ || !sinLutBuf_) {
       release();
       return false;
     }
-    sinLut_ = sinLut1024();
+    std::memcpy(sinLutBuf_, sinLut1024(), 1025u * sizeof(float));
+    sinLut_ = sinLutBuf_;
     valid_ = true;
     activeGray_ = gray_;
     plasmaRadiusValid_ = false;
@@ -89,11 +95,15 @@ class DitherEffectEngine {
     if (freeFn_) {
       if (gray_) freeFn_(gray_);
       if (stateBuf_) freeFn_(stateBuf_);
-      if (lifeCells_) freeFn_(lifeCells_);
-      if (lifeNext_) freeFn_(lifeNext_);
-      if (rainDrops_) freeFn_(rainDrops_);
-      if (errScratch_) freeFn_(errScratch_);
-      if (lineScratch_) freeFn_(lineScratch_);
+    }
+    const FreeFn sFree = smallFreeFn_ ? smallFreeFn_ : freeFn_;
+    if (sFree) {
+      if (lifeCells_) sFree(lifeCells_);
+      if (lifeNext_) sFree(lifeNext_);
+      if (rainDrops_) sFree(rainDrops_);
+      if (errScratch_) sFree(errScratch_);
+      if (lineScratch_) sFree(lineScratch_);
+      if (sinLutBuf_) sFree(sinLutBuf_);
     }
     gray_ = nullptr;
     stateBuf_ = nullptr;
@@ -103,6 +113,8 @@ class DitherEffectEngine {
     rainDrops_ = nullptr;
     errScratch_ = nullptr;
     lineScratch_ = nullptr;
+    sinLutBuf_ = nullptr;
+    sinLut_ = nullptr;
     width_ = 0;
     height_ = 0;
     lifeW_ = 0;
@@ -127,6 +139,9 @@ class DitherEffectEngine {
   int lifeHeight() const { return lifeH_; }
   EffectId effect() const { return effect_; }
   float* errScratch() { return errScratch_; }
+  const float* lineScratchPtr() const { return lineScratch_; }
+  const float* errScratchPtr() const { return errScratch_; }
+  const float* sinLutPtr() const { return sinLut_; }
   const float* gray() const { return activeGray_; }
   uint32_t contentEpoch() const { return contentEpoch_; }
   uint32_t& rng() { return rng_; }
@@ -775,6 +790,7 @@ class DitherEffectEngine {
 
   AllocFn allocFn_ = defaultAlloc;
   FreeFn freeFn_ = defaultFree;
+  FreeFn smallFreeFn_ = defaultFree;
   YieldFn yieldFn_ = nullptr;
   void* yieldCtx_ = nullptr;
   float* gray_ = nullptr;
@@ -785,6 +801,7 @@ class DitherEffectEngine {
   uint8_t* rainDrops_ = nullptr;
   float* errScratch_ = nullptr;
   float* lineScratch_ = nullptr;
+  float* sinLutBuf_ = nullptr;
   const float* sinLut_ = nullptr;
 
   int width_ = 0;

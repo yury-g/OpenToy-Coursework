@@ -31,8 +31,8 @@ int main() {
   // 1. Paginated offline attribution helper never truncates contributor names or source IDs/URLs.
   for (size_t s = 0; s < catalog::kSceneCount; ++s) {
     const auto& meta = catalog::sceneMeta(s);
-    // Test both 400x300 card width (48 cols x 10 rows) and tiny Feather/OLED width (28 cols x 5 rows).
-    for (const auto& layout : std::vector<std::pair<int, int>>{{48, 10}, {28, 5}}) {
+    // Preserve complete source text at the actual native card layout and proposed tiny-display layout.
+    for (const auto& layout : std::vector<std::pair<int, int>>{{VibesApp::kInfoCols, VibesApp::kInfoRows}, {28, 5}}) {
       std::vector<InfoPageText> pages;
       buildInfoPages(s, 1, layout.first, layout.second, pages);
       assert(pages.size() >= 2);
@@ -125,7 +125,7 @@ int main() {
 
   // Credits reachable even when overlays are hidden, and include selected dither kernel credits!
   auto collectJoinedPages = [](size_t sceneIdx, size_t algoIdx, std::vector<InfoPageText>& pages) {
-    buildInfoPages(sceneIdx, algoIdx, 42, 10, pages);
+    buildInfoPages(sceneIdx, algoIdx, VibesApp::kInfoCols, VibesApp::kInfoRows, pages);
     std::string joined;
     for (const auto& pg : pages) {
       for (int r = 0; r < pg.lineCount; ++r) {
@@ -240,6 +240,154 @@ int main() {
   assert(adapter.app().consumeSuiteAppSwitch(targetSlot));
   assert(targetSlot == 0);
 
-  std::printf("PASS all VibesApp navigation, pagination, Performance, Common Menu, and RLCD adapter checks\n");
+  // 6. Batched syncEngine (deferStepEvaluate=true while playing vs false when paused) preserves
+  // phase across param updates and avoids redundant pre-step full-frame evaluations.
+  VibesApp batchApp;
+  VibesEngine batchEng;
+  assert(batchEng.init(kWidth, kHeight, 0x11223344u));
+  uint32_t simUs = 500;
+  auto clk = [](void* p) -> uint32_t {
+    uint32_t* v = static_cast<uint32_t*>(p);
+    *v += 50u;
+    return *v;
+  };
+  batchEng.setClockCallback(clk, &simUs);
+  batchApp.reset(0, 0x11223344u);
+  batchApp.selectSceneIndex(9);  // WaveInterf
+  batchApp.enterLiveMode();
+  VibesSnapshot snap{};
+  uint32_t scEp = 0, reEp = 0;
+  batchApp.takeSnapshot(40, snap);
+  batchEng.beginFrameTimings();
+  VibesApp::syncEngine(snap, batchEng, &scEp, &reEp, true);  // Defers eval before step()!
+  assert(batchEng.lastTimingsUs().grayUs == 0u);             // Zero eager evals inside sync!
+  batchEng.step(40);
+  assert(batchEng.lastTimingsUs().grayUs > 0u);              // Evaluated once during step()!
+
+  // Paused param adjustment evaluates once immediately.
+  batchApp.togglePlay();
+  assert(!batchApp.isPlaying());
+  batchApp.setParamValue(1, 50);
+  batchApp.takeSnapshot(80, snap);
+  batchEng.beginFrameTimings();
+  VibesApp::syncEngine(snap, batchEng, &scEp, &reEp, false);
+  assert(batchEng.lastTimingsUs().grayUs > 0u);
+
+  // 7. Native 400x300 UI layout, longest labels, scale-3 Info/Browse pagination parity,
+  // Lenticular Mode 1 STATIC labeling, and overlay-hidden credits without border clipping.
+  auto assertWhiteBorderMargins = [](const DisplayFrame& f) {
+    for (int y = 0; y < kHeight; ++y) {
+      assert(f.isWhite(0, y));
+      assert(f.isWhite(kWidth - 1, y));
+    }
+    for (int x = 0; x < kWidth; ++x) {
+      assert(f.isWhite(x, 0));
+      assert(f.isWhite(x, kHeight - 1));
+    }
+  };
+
+  for (size_t sIdx = 0; sIdx < catalog::kSceneCount; ++sIdx) {
+    VibesApp uiApp;
+    uiApp.reset(0, 0x1357u);
+    uiApp.selectSceneIndex(sIdx);
+    uiApp.selectAlgorithmIndex(size_t(dither_gallery::AlgorithmId::BlueNoise));
+    uiApp.openInfo();
+    std::vector<InfoPageText> expectedPages;
+    buildInfoPages(sIdx, size_t(dither_gallery::AlgorithmId::BlueNoise),
+                   VibesApp::kInfoCols, VibesApp::kInfoRows, expectedPages);
+    assert(uiApp.infoPageCount() == expectedPages.size());
+
+    VibesSnapshot infoSnap{};
+    uiApp.takeSnapshot(100, infoSnap);
+    std::snprintf(infoSnap.batteryVoltageText, sizeof(infoSnap.batteryVoltageText), "4.12V");
+    DisplayFrame infoFrame{};
+    infoFrame.clearWhite();
+    renderVibesInfoCard(infoSnap, infoFrame);
+    assert(frameHasInk(infoFrame));
+    assertWhiteBorderMargins(infoFrame);
+    if (sIdx == VibesEngine::kLenticularIndex) {
+      std::string joined;
+      for (const auto& pg : expectedPages) {
+        for (int r = 0; r < pg.lineCount; ++r) {
+          joined += pg.lines[r];
+          joined += ' ';
+        }
+      }
+      assert(joined.find("STATIC PRINT-PREP") != std::string::npos);
+    }
+
+    uiApp.returnBack();
+    uiApp.takeSnapshot(120, infoSnap);
+    DisplayFrame browseFrame{};
+    browseFrame.clearWhite();
+    renderVibesBrowseCard(infoSnap, browseFrame);
+    assert(frameHasInk(browseFrame));
+    assertWhiteBorderMargins(browseFrame);
+  }
+
+  {
+    VibesApp cmApp;
+    cmApp.reset(0, 0x2468u);
+    cmApp.openMenuPage(MenuPage::About);
+    VibesSnapshot cmSnap{};
+    cmApp.takeSnapshot(200, cmSnap);
+    std::snprintf(cmSnap.batteryVoltageText, sizeof(cmSnap.batteryVoltageText), "4.12V");
+    for (MenuPage pg : {MenuPage::Root, MenuPage::Apps, MenuPage::Personality,
+                        MenuPage::Sound, MenuPage::Display, MenuPage::Controls, MenuPage::About}) {
+      cmSnap.menuOpen = true;
+      cmSnap.menuPage = pg;
+      DisplayFrame menuFrame{};
+      menuFrame.clearWhite();
+      renderVibesCommonMenu(cmSnap, menuFrame);
+      assert(frameHasInk(menuFrame));
+      assertWhiteBorderMargins(menuFrame);
+    }
+  }
+
+  // User instructions must use at least 15-pixel glyph height at native 400x300.
+  // Check rendered ink, independently of the renderer's chosen scale argument.
+  auto inkHeight = [](const DisplayFrame& f, int x0, int y0, int x1, int y1) {
+    int lo = y1, hi = y0 - 1;
+    for (int y = y0; y < y1; ++y) for (int x = x0; x < x1; ++x) {
+      if (!f.isWhite(x, y)) { lo = std::min(lo, y); hi = std::max(hi, y); }
+    }
+    return hi >= lo ? hi - lo + 1 : 0;
+  };
+  {
+    VibesSnapshot help{};
+    help.menuPage = MenuPage::Controls;
+    DisplayFrame f{};
+    f.clearWhite();
+    renderVibesCommonMenu(help, f);
+    assert(inkHeight(f, 24, 26, 380, 47) >= 20);
+    assert(inkHeight(f, 26, 58, 380, 78) >= 15);
+    f.clearWhite();
+    renderVibesBrowseCard(help, f);
+    assert(inkHeight(f, 24, 271, 380, 290) >= 15);
+  }
+
+  // Verify Lenticular Mode 1 HUD works and overlays-hidden Info still renders credits cleanly.
+  {
+    VibesApp lApp;
+    lApp.reset(0, 0x9999u);
+    lApp.selectSceneIndex(VibesEngine::kLenticularIndex);
+    lApp.enterParameterMode();
+    lApp.setParamValue(2, 1);  // Mode 1: Interlace (Static print-prep)
+    VibesSnapshot lSnap{};
+    lApp.takeSnapshot(300, lSnap);
+    std::snprintf(lSnap.batteryVoltageText, sizeof(lSnap.batteryVoltageText), "4.05V");
+    DisplayFrame lFrame{};
+    renderVibesFrame(lSnap, batchEng, lFrame);
+    assert(frameHasInk(lFrame));
+
+    lApp.setOverlayVisible(false);
+    lApp.openInfo();
+    lApp.takeSnapshot(340, lSnap);
+    DisplayFrame hiddenCredFrame{};
+    renderVibesFrame(lSnap, batchEng, hiddenCredFrame);
+    assert(frameHasInk(hiddenCredFrame));
+  }
+
+  std::printf("PASS all VibesApp navigation, pagination, 400x300 UI layout, Performance, Common Menu, batched sync, and RLCD adapter checks\n");
   return 0;
 }

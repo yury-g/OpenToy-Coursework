@@ -624,7 +624,7 @@ void testPreDitherViewportZoomAndOom() {
   assert(std::fabs(engine.zoom() - kZoomDefault) < 1e-5f);
   engine.release();
 
-  // OOM on zoomGray_ allocation (7th alloc in DitherEngine::init) must clean up and report invalid.
+  // OOM on zoomGray_ allocation (10th alloc in DitherEngine::init) and smallAlloc placement must clean up cleanly.
   static int failAfter = 0;
   static int allocCalls = 0;
   auto countedAlloc = [](size_t bytes) -> void* {
@@ -632,11 +632,141 @@ void testPreDitherViewportZoomAndOom() {
     return DitherEffectEngine::defaultAlloc(bytes);
   };
   allocCalls = 0;
-  failAfter = 6;  // Allows 6 internal/effect/binary allocs, fails zoomGray_ (7th)!
+  failAfter = 9;  // Allows 8 effect + binaryBuf_ allocs, fails zoomGray_ (10th)!
   DitherEngine oomEng;
   assert(!oomEng.init(kWidth, kHeight, 0x1111u, countedAlloc, DitherEffectEngine::defaultFree));
   assert(!oomEng.valid());
   oomEng.release();
+}
+
+void testSchedulerCadenceContentTrackerAndSmallAlloc() {
+  // 1. DisplayCadenceTracker / DitherGalleryApp no-skip late completion, 25 Hz fast-path cap & uint32 wraparound.
+  DitherGalleryApp app;
+  app.reset(0u, 0x1234u);
+  assert(app.shouldRunDisplay(0u));
+  GallerySnapshot snap{};
+  app.takeSnapshot(0u, snap);
+  app.completeDisplayFrame(12u, true, &snap, 9000u, 3000u);
+  assert(!app.shouldRunDisplay(39u));
+  assert(app.shouldRunDisplay(40u));
+
+  // Late completion at 85 ms (started at 40 ms): must NOT skip to 120 ms!
+  app.takeSnapshot(40u, snap);
+  app.completeDisplayFrame(85u, true, &snap, 38000u, 7000u);
+  assert(app.nextDisplayDeadlineMs() == 85u);
+  assert(app.shouldRunDisplay(85u));
+
+  // Fast lagged start at 92 ms completing at 105 ms (< gridNext 125 ms): locks back to gridNext (125 ms), no burst!
+  app.takeSnapshot(92u, snap);
+  app.completeDisplayFrame(105u, true, &snap, 6000u, 7000u);
+  assert(app.nextDisplayDeadlineMs() == 125u);
+  assert(!app.shouldRunDisplay(124u));
+  assert(app.shouldRunDisplay(125u));
+
+  // Rollover across UINT32_MAX:
+  app.reset(0xFFFFFFD0u, 0x1234u);
+  assert(app.shouldRunDisplay(0xFFFFFFD0u));
+  app.takeSnapshot(0xFFFFFFD0u, snap);
+  app.completeDisplayFrame(0xFFFFFFE2u, true, &snap, 8000u, 2000u);
+  assert(!app.shouldRunDisplay(0xFFFFFFF7u));
+  assert(app.shouldRunDisplay(0xFFFFFFF8u));
+
+  // 2. ContentFpsTracker excludes duplicates & failed transfers and quantizes gauge without hash feedback.
+  ContentFpsTracker cft;
+  cft.reset(1000u);
+  assert(!cft.recordCompleted(1040u, 0xAAu, false, ContentActivityState::Active));  // failed SPI
+  assert(cft.changedContentCount == 0u);
+  assert(cft.recordCompleted(1080u, 0xAAu, true, ContentActivityState::Active));
+  assert(!cft.recordCompleted(1120u, 0xAAu, true, ContentActivityState::Active));  // duplicate hash
+  assert(cft.changedContentCount == 1u);
+  assert(cft.recordCompleted(1160u, 0xBBu, true, ContentActivityState::Active));
+  assert(cft.changedContentCount == 2u && cft.lastIntervalMs == 80u);
+
+  // 2b. Half-open 1000 ms window (now-1000, now]: steady 25 FPS (0,40..2000) yields exact 25, not 26!
+  ContentFpsTracker steady25;
+  steady25.reset(0u);
+  for (uint32_t n = 0u; n <= 50u; ++n) {
+    assert(steady25.recordCompleted(n * 40u, n + 1u, true, ContentActivityState::Active));
+  }
+  steady25.refreshDisplay(2000u, ContentActivityState::Active);
+  assert(steady25.count == 25u && steady25.displayFps == 25u);
+
+  // 2c. Pause/resume clears old active stamps and never extrapolates 60 FPS from a 250 ms resume span!
+  ContentFpsTracker resTrk;
+  resTrk.reset(0u);
+  for (uint32_t n = 0u; n < 20u; ++n) {
+    resTrk.recordCompleted(n * 40u, n + 1u, true, ContentActivityState::Active);
+  }
+  resTrk.recordCompleted(800u, 20u, true, ContentActivityState::Paused);
+  resTrk.recordCompleted(840u, 21u, true, ContentActivityState::Active);
+  resTrk.refreshDisplay(1090u, ContentActivityState::Active);
+  assert(resTrk.count == 1u && resTrk.displayFps == 1u);
+  // Low-rate >1000 ms gap ages out cleanly without fake frames while preserving cumulative count/interval.
+  resTrk.refreshDisplay(1840u, ContentActivityState::Active);
+  assert(resTrk.count == 0u && resTrk.displayFps == 0u);
+  assert(resTrk.recordCompleted(2340u, 22u, true, ContentActivityState::Active));
+  assert(resTrk.count == 1u && resTrk.displayFps == 1u && resTrk.lastIntervalMs == 1500u);
+
+  // Verify smallAllocFn/smallFreeFn route all small tables distinctly & sampleCenteredViewport row cache matches fallback.
+  static int smallAllocCount = 0;
+  static int smallFreeCount = 0;
+  static int bulkAllocCount = 0;
+  static int bulkFreeCount = 0;
+  auto trackSmallAlloc = [](size_t n) -> void* {
+    ++smallAllocCount;
+    return DitherEffectEngine::defaultAlloc(n);
+  };
+  auto trackSmallFree = [](void* p) {
+    if (p) ++smallFreeCount;
+    DitherEffectEngine::defaultFree(p);
+  };
+  auto trackBulkAlloc = [](size_t n) -> void* {
+    ++bulkAllocCount;
+    return DitherEffectEngine::defaultAlloc(n);
+  };
+  auto trackBulkFree = [](void* p) {
+    if (p) ++bulkFreeCount;
+    DitherEffectEngine::defaultFree(p);
+  };
+  smallAllocCount = smallFreeCount = bulkAllocCount = bulkFreeCount = 0;
+  DitherEngine eng;
+  assert(eng.init(kWidth, kHeight, 0x5555u, trackBulkAlloc, trackBulkFree, nullptr, nullptr,
+                  trackSmallAlloc, trackSmallFree));
+  assert(smallAllocCount == 7 && bulkAllocCount == 4);
+  assert(eng.zoomScratchPtr() != nullptr);
+  eng.selectEffect(EffectId::Plasma, true);
+  eng.step(40);
+  const float* srcG = eng.effects().gray();
+  std::vector<uint8_t> tmpBin(size_t(kWidth) * size_t(kHeight), 0u);
+  const float cx = 0.5f * float(kWidth - 1);
+  const float cy = 0.5f * float(kHeight - 1);
+  for (float z : {1.75f, 3.25f, 4.0f}) {
+    eng.setZoom(z);
+    eng.renderBinary(tmpBin.data());
+    const float* zGray = eng.zoomGrayScratch();
+    assert(zGray != nullptr);
+    const float invZ = 1.0f / z;
+    for (int y = 0; y < kHeight; y += 7) {
+      const float sy = std::max(0.0f, std::min(float(kHeight - 1), cy + (float(y) - cy) * invZ));
+      const int y0 = int(sy);
+      const int y1 = std::min(kHeight - 1, y0 + 1);
+      const float fy = sy - float(y0);
+      for (int x = 0; x < kWidth; x += 9) {
+        const float sx = std::max(0.0f, std::min(float(kWidth - 1), cx + (float(x) - cx) * invZ));
+        const int x0 = int(sx);
+        const int x1 = std::min(kWidth - 1, x0 + 1);
+        const float fx = sx - float(x0);
+        const float top = srcG[size_t(y0) * kWidth + size_t(x0)] * (1.0f - fx) +
+                          srcG[size_t(y0) * kWidth + size_t(x1)] * fx;
+        const float bot = srcG[size_t(y1) * kWidth + size_t(x0)] * (1.0f - fx) +
+                          srcG[size_t(y1) * kWidth + size_t(x1)] * fx;
+        const float refVal = top * (1.0f - fy) + bot * fy;
+        assert(std::fabs(zGray[size_t(y) * kWidth + size_t(x)] - refVal) < 1e-3f);
+      }
+    }
+  }
+  eng.release();
+  assert(smallFreeCount == smallAllocCount && bulkFreeCount == bulkAllocCount);
 }
 
 int main() {
@@ -650,6 +780,7 @@ int main() {
   testNativeOrderedExactnessAndErrorDiffusionPrecision();
   testCompletedEpochAndFrameCounters();
   testPreDitherViewportZoomAndOom();
+  testSchedulerCadenceContentTrackerAndSmallAlloc();
   std::printf("PASS all 400x300 engine, bounds, pause/no-catchup, OOM, oracle, epoch, and packing checks\n");
   return 0;
 }

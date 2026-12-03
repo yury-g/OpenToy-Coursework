@@ -74,6 +74,7 @@ class RoadChaseAdapter {
   void takeSnapshot(uint32_t nowMs, road_chase::RoadChaseSnapshot& out) {
     if (!initialized_) return;
     scheduler_.takeSnapshot(suspended_ ? suspendStartMs_ : virtualNow(nowMs), out);
+    out.suiteHosted = true;
   }
 
   void completeDisplayFrame(uint32_t doneMs,

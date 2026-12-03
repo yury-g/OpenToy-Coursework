@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dither Gallery v0.1.3 — HOST SIMULATED RLCD Preview</title>
+<title>Dither Gallery v0.1.4 — HOST SIMULATED RLCD Preview</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 14px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }

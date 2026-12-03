@@ -57,13 +57,14 @@ class VibesRlcdAdapter {
     VibesSnapshot snap;
     app_.takeSnapshot(nowMs, snap);
     snap.overlayVisible = overlayVisible;
-    VibesApp::syncEngine(snap, engine_, &lastSceneEpoch_, &lastReinitEpoch_);
-    if (!suspended_ && !snap.menuOpen && snap.mode != VibesMode::Info) {
-      const uint32_t dt = uint32_t(nowMs - lastStepMs_);
-      lastStepMs_ = nowMs;
+    const bool willStep =
+        (!suspended_ && !snap.menuOpen && snap.mode != VibesMode::Info && snap.isPlaying);
+    const uint32_t dt = willStep ? uint32_t(nowMs - lastStepMs_) : 0u;
+    lastStepMs_ = nowMs;
+    VibesApp::syncEngine(
+        snap, engine_, &lastSceneEpoch_, &lastReinitEpoch_, willStep && dt > 0);
+    if (willStep && dt > 0) {
       engine_.step(dt);
-    } else {
-      lastStepMs_ = nowMs;
     }
     renderVibesFrame(snap, engine_, out);
   }

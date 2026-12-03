@@ -23,6 +23,8 @@ EXPORTED_FUNCTIONS = ",".join(
         "_vibes_init",
         "_vibes_reset",
         "_vibes_step",
+        "_vibes_clock",
+        "_vibes_present",
         "_vibes_render_now",
         "_vibes_rgba_ptr",
         "_vibes_width",

@@ -27,7 +27,7 @@ namespace vibes_app {
 constexpr char appId[] = "vibes-app";
 constexpr char appName[] = "VIBES";
 constexpr char displayName[] = "The Vibes Are People";
-constexpr char version[] = "0.1.0";
+constexpr char version[] = "0.1.2";
 constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";

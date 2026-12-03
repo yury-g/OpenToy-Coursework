@@ -116,9 +116,12 @@ class DitherSuiteAdapter {
   static void renderToDisplayFrame(const dither_gallery::GallerySnapshot& snap,
                                    uint32_t virtualMs,
                                    road_chase::DisplayFrame& out,
-                                   SuiteRenderScratch& scratch) {
+                                   SuiteRenderScratch& scratch,
+                                   uint32_t* outContentHash = nullptr) {
     scratch.ensureDitherInitialized();
+    scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
     if (scratch.ditherEngine.valid()) {
+      scratch.ditherEngine.beginFrameTimings();
       if (scratch.lastActiveRenderer != 1u) {
         scratch.ditherLastEffectEpoch = 0u;
         scratch.ditherLastReinitEpoch = 0u;
@@ -134,7 +137,11 @@ class DitherSuiteAdapter {
         scratch.ditherEngine.step(dt);
       }
     }
-    dither_gallery::renderGalleryFrame(snap, scratch.ditherEngine, scratch.ditherFrame);
+    dither_gallery::renderGalleryFrame(
+        snap, scratch.ditherEngine, scratch.ditherFrame, nullptr, outContentHash, nullptr);
+    if (scratch.ditherEngine.valid()) {
+      scratch.lastFrameTimings = scratch.ditherEngine.lastTimingsUs();
+    }
     static_assert(sizeof(out.bytes) == sizeof(scratch.ditherFrame.bytes),
                   "400x300 1-bit DisplayFrame layout mismatch");
     std::memcpy(out.bytes, scratch.ditherFrame.bytes, sizeof(out.bytes));

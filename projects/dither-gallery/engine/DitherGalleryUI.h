@@ -162,6 +162,7 @@ struct GallerySnapshot {
   const char* suiteAppNames[4] = {nullptr, nullptr, nullptr, nullptr};
   float zoom = kZoomDefault;
   bool advancedParamMode = false;
+  char batteryVoltageText[12]{};
 };
 
 namespace ui_detail {
@@ -177,6 +178,7 @@ inline const uint8_t* glyph3x5Ext(char c) {
   static const uint8_t kLPar[5] = {2, 4, 4, 4, 2};
   static const uint8_t kRPar[5] = {2, 1, 1, 1, 2};
   static const uint8_t kComma[5] = {0, 0, 0, 2, 4};
+  static const uint8_t kQuestion[5] = {7, 1, 2, 0, 2};
   switch (c) {
     case '!': return kBang;
     case '+': return kPlus;
@@ -188,6 +190,7 @@ inline const uint8_t* glyph3x5Ext(char c) {
     case '(': return kLPar;
     case ')': return kRPar;
     case ',': return kComma;
+    case '?': return kQuestion;
     default: return opentoy_tiny_ui::glyph3x5(c);
   }
 }
@@ -283,6 +286,176 @@ inline void drawCardBox(DisplayFrame& f, int x, int y, int w, int h) {
   drawRectOutline(f, x + 4, y + 4, w - 8, h - 8, false, 1);
 }
 
+// Draws a crisp battery outline containing '?' (unknown SOC/charging) + voltage text.
+inline void drawBatteryUnknownBadge(DisplayFrame& frame,
+                                    int rightX,
+                                    int y,
+                                    const char* voltText,
+                                    int textScale = 3,
+                                    bool whiteInk = false) {
+  const char* label = (voltText && voltText[0]) ? voltText : "--";
+  const int tw = textWidth(label, textScale);
+  constexpr int kIconW = 22;
+  constexpr int kIconH = 14;
+  constexpr int kGap = 5;
+  const int textY = y;
+  const int iconY = (textScale >= 3) ? (y + 1) : (y - 2);
+  const int totalW = kIconW + kGap + tw;
+  const int iconX = rightX - totalW;
+  const bool haloWhite = !whiteInk;
+
+  fillRect(frame, iconX - 1, iconY - 1, kIconW + 2, kIconH + 2, haloWhite);
+  drawRectOutline(frame, iconX, iconY, 20, kIconH, whiteInk, 1);
+  fillRect(frame, iconX + 20, iconY + 4, 2, 6, whiteInk);
+  const uint8_t* qg = glyph3x5Ext('?');
+  for (int r = 0; r < 5; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (!(qg[r] & (4u >> c))) continue;
+      fillRect(frame, iconX + 7 + c * 2, iconY + 2 + r * 2, 2, 2, whiteInk);
+    }
+  }
+
+  const int pad = (textScale >= 2) ? 2 : 1;
+  int curX = iconX + kIconW + kGap;
+  for (size_t i = 0; label[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(label[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        const int x0 = curX + c * textScale;
+        const int y0 = textY + r * textScale;
+        fillRect(frame, x0 - pad, y0 - pad, textScale + 2 * pad, textScale + 2 * pad, haloWhite);
+      }
+    }
+    curX += 4 * textScale;
+  }
+  drawTextRaw(frame, iconX + kIconW + kGap, textY, label, whiteInk, textScale);
+}
+
+struct PersistentFpsGauge {
+  uint8_t fps = 0u;
+  ContentActivityState state = ContentActivityState::Idle;
+  bool visible = true;
+};
+
+// Draws ONE persistent scale-3 content FPS / state gauge + 0..30 bar at bottom-right [x=269..393, y=275..298].
+template <typename FrameT>
+inline void drawPersistentFpsGauge(FrameT& frame,
+                                   const PersistentFpsGauge& gauge,
+                                   bool whiteInk = false) {
+  if (!gauge.visible) return;
+  const bool bgWhite = !whiteInk;
+  constexpr int kRightX = 392;
+  constexpr int kTrackW = 120;  // 0..30 FPS at 4 px/FPS
+  constexpr int kTrackX = kRightX - kTrackW - 1;  // 271 (border 270..392)
+  constexpr int kBarY = 292;
+  constexpr int kBarH = 6;
+  constexpr int kFloorX = kTrackX + int(ContentFpsTracker::kFloorFps) * 4;  // 319
+
+  char label[16];
+  if (gauge.state == ContentActivityState::Active) {
+    std::snprintf(label, sizeof(label), "%u/%u FPS",
+                  unsigned(gauge.fps), unsigned(ContentFpsTracker::kTargetFps));
+  } else if (gauge.state == ContentActivityState::Hold) {
+    std::snprintf(label, sizeof(label), "HOLD %u/%u",
+                  unsigned(gauge.fps), unsigned(ContentFpsTracker::kTargetFps));
+  } else {
+    switch (gauge.state) {
+      case ContentActivityState::Paused: std::snprintf(label, sizeof(label), "PAUSED"); break;
+      case ContentActivityState::Static: std::snprintf(label, sizeof(label), "STATIC"); break;
+      case ContentActivityState::Idle:
+      default: std::snprintf(label, sizeof(label), "IDLE"); break;
+    }
+  }
+
+  constexpr int kScale = 3;
+  const int tw = textWidth(label, kScale);
+  const int lx = kRightX - tw;
+  const int ly = 276;
+  int curX = lx;
+  for (size_t i = 0; label[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(label[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        const int px = curX + c * kScale;
+        const int py = ly + r * kScale;
+        for (int dy = -1; dy < kScale + 1; ++dy) {
+          for (int dx = -1; dx < kScale + 1; ++dx) {
+            frame.setWhite(px + dx, py + dy, bgWhite);
+          }
+        }
+      }
+    }
+    curX += 4 * kScale;
+  }
+  curX = lx;
+  for (size_t i = 0; label[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(label[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        const int px = curX + c * kScale;
+        const int py = ly + r * kScale;
+        for (int dy = 0; dy < kScale; ++dy) {
+          for (int dx = 0; dx < kScale; ++dx) {
+            frame.setWhite(px + dx, py + dy, whiteInk);
+          }
+        }
+      }
+    }
+    curX += 4 * kScale;
+  }
+
+  for (int y = kBarY - 1; y < kBarY + kBarH + 1; ++y) {
+    for (int x = kTrackX - 2; x <= kRightX + 1; ++x) {
+      frame.setWhite(x, y, bgWhite);
+    }
+  }
+  for (int x = kTrackX - 1; x <= kRightX; ++x) {
+    frame.setWhite(x, kBarY, whiteInk);
+    frame.setWhite(x, kBarY + kBarH - 1, whiteInk);
+  }
+  for (int y = kBarY; y < kBarY + kBarH; ++y) {
+    frame.setWhite(kTrackX - 1, y, whiteInk);
+    frame.setWhite(kRightX, y, whiteInk);
+  }
+
+  const uint32_t clampedFps =
+      isAnimatedContentState(gauge.state)
+          ? std::min<uint32_t>(gauge.fps, uint32_t(ContentFpsTracker::kTargetFps))
+          : 0u;
+  const int fillW = int(clampedFps) * 4;
+  if (fillW > 0) {
+    for (int y = kBarY + 1; y < kBarY + kBarH - 1; ++y) {
+      for (int x = kTrackX; x < kTrackX + fillW; ++x) {
+        frame.setWhite(x, y, whiteInk);
+      }
+    }
+  }
+
+  // Distinct 12 FPS floor tick: protruding top/bottom notches + high-contrast interior.
+  for (int x = kFloorX; x <= kFloorX + 1; ++x) {
+    frame.setWhite(x, kBarY - 1, whiteInk);
+    frame.setWhite(x, kBarY, whiteInk);
+    frame.setWhite(x, kBarY + kBarH - 1, whiteInk);
+    frame.setWhite(x, kBarY + kBarH, whiteInk);
+    for (int y = kBarY + 1; y < kBarY + kBarH - 1; ++y) {
+      frame.setWhite(x, y, (x - kTrackX < fillW) ? bgWhite : whiteInk);
+    }
+  }
+
+  // Distinct 30 FPS target end cap at right edge of bar.
+  for (int y = kBarY - 1; y <= kBarY + kBarH; ++y) {
+    for (int x = kRightX - 2; x <= kRightX; ++x) {
+      frame.setWhite(x, y, whiteInk);
+    }
+  }
+}
+
 }  // namespace ui_detail
 
 // Full navigation, Common Menu, chord gate, and display cadence state machine.
@@ -356,7 +529,7 @@ class DitherGalleryApp {
 
     stickOnline_ = false;
     padOnline_ = false;
-    nextDisplayDeadlineMs_ = nowMs;
+    cadence_.reset(nowMs, kDisplayPeriodMs);
     fpsWindowStartMs_ = nowMs;
     fpsWindowTransfers_ = 0;
     fps_ = 0;
@@ -869,10 +1042,10 @@ class DitherGalleryApp {
   }
 
   bool shouldRunDisplay(uint32_t nowMs) const {
-    return int32_t(nowMs - nextDisplayDeadlineMs_) >= 0;
+    return cadence_.isDue(nowMs);
   }
 
-  uint32_t nextDisplayDeadlineMs() const { return nextDisplayDeadlineMs_; }
+  uint32_t nextDisplayDeadlineMs() const { return cadence_.nextDeadlineMs; }
 
   void takeSnapshot(uint32_t snapNowMs, GallerySnapshot& out) {
     out.effect = effect_;
@@ -899,16 +1072,7 @@ class DitherGalleryApp {
     out.advancedParamMode = advancedParamMode_;
     syncSnapshotToRender(out);
 
-    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = snapNowMs + kDisplayPeriodMs;
-      } else {
-        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
-        }
-      }
-    }
+    cadence_.beginFrame(snapNowMs);
   }
 
   void completeDisplayFrame(uint32_t doneMs,
@@ -916,16 +1080,7 @@ class DitherGalleryApp {
                             const GallerySnapshot* completedSnap = nullptr,
                             uint32_t renderUs = 0,
                             uint32_t packSendUs = 0) {
-    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
-    if (int32_t(behind) >= 0) {
-      if (behind > 1000u) {
-        nextDisplayDeadlineMs_ = doneMs + kDisplayPeriodMs;
-      } else {
-        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
-          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
-        }
-      }
-    }
+    cadence_.completeFrame(doneMs);
 
     ++frames_;
     lastRenderUs_ = renderUs;
@@ -1059,7 +1214,7 @@ class DitherGalleryApp {
 
   bool stickOnline_ = false;
   bool padOnline_ = false;
-  uint32_t nextDisplayDeadlineMs_ = 0;
+  DisplayCadenceTracker cadence_{};
   uint32_t fpsWindowStartMs_ = 0;
   uint32_t fpsWindowTransfers_ = 0;
   uint32_t fps_ = 0;
@@ -1296,35 +1451,35 @@ class DitherGalleryApp {
 // Renders Common Menu dialog card cleanly inside 400x300 DisplayFrame.
 inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
   using namespace ui_detail;
-  constexpr int bx = 28;
-  constexpr int by = 28;
-  constexpr int bw = 344;
-  constexpr int bh = 242;
+  constexpr int bx = 8;
+  constexpr int by = 22;
+  constexpr int bw = 384;
+  constexpr int bh = 272;
   drawCardBox(out, bx, by, bw, bh);
 
   auto drawMenuRow = [&](int rowY, const char* label, bool selected) {
     if (selected) {
-      fillRect(out, bx + 12, rowY - 3, bw - 24, 17, false);
-      drawTextRaw(out, bx + 18, rowY, ">", true, 2);
-      drawTextRaw(out, bx + 32, rowY, label, true, 2);
+      fillRect(out, bx + 10, rowY - 3, bw - 20, 21, false);
+      drawTextRaw(out, bx + 18, rowY, ">", true, 3);
+      drawTextRaw(out, bx + 36, rowY, label, true, 3);
     } else {
-      drawTextRaw(out, bx + 32, rowY, label, false, 2);
+      drawTextRaw(out, bx + 36, rowY, label, false, 3);
     }
   };
 
   if (snap.menuPage == MenuPage::Root) {
-    drawTextRaw(out, bx + 16, by + 12, "COMMON MENU", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 16, by + 6, "COMMON MENU", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
     for (uint8_t i = 0; i < 7; ++i) {
-      drawMenuRow(by + 36 + int(i) * 24, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
+      drawMenuRow(by + 35 + int(i) * 26, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
     }
-    drawTextRaw(out, bx + 16, by + bh - 16, "UP/DN:MOVE  A:OPEN  B:PLAY", false, 1);
+    drawTextRaw(out, bx + 16, by + bh - 26, "U/D:MOVE A:OK B:PLAY", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Apps) {
-    drawTextRaw(out, bx + 16, by + 12, "APPS", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 16, by + 6, "APPS", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
     if (snap.suiteAppCount > 0) {
       for (uint8_t i = 0; i < snap.suiteAppCount; ++i) {
         char rowLbl[40];
@@ -1334,93 +1489,98 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
         } else {
           std::snprintf(rowLbl, sizeof(rowLbl), "%s", nm);
         }
-        drawMenuRow(by + 38 + int(i) * 26, rowLbl, snap.menuCursor == i);
+        drawMenuRow(by + 36 + int(i) * 28, rowLbl, snap.menuCursor == i);
       }
-      drawMenuRow(by + 168, "BACK", snap.menuCursor == snap.suiteAppCount);
+      drawMenuRow(by + 206, "BACK", snap.menuCursor == snap.suiteAppCount);
     } else {
       char selfLbl[40];
       std::snprintf(selfLbl, sizeof(selfLbl), "DITHER V%s ACTIVE", version);
-      drawMenuRow(by + 40, selfLbl, snap.menuCursor == 0);
-      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
-      drawTextRaw(out, bx + 18, by + 90, "NO UNAVAILABLE APPS SHOWN.", false, 1);
-      drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
+      drawMenuRow(by + 36, selfLbl, snap.menuCursor == 0);
+      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 3);
+      drawTextRaw(out, bx + 18, by + 98, "NO UNAVAILABLE APPS SHOWN.", false, 3);
+      drawMenuRow(by + 206, "BACK", snap.menuCursor == 1);
     }
-    drawTextRaw(out, bx + 16, by + bh - 16, "A:SELECT  B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A:SELECT  B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Personality) {
-    drawTextRaw(out, bx + 16, by + 12, "PERSONALITY", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 44, "NOT USED IN DITHER GALLERY", false, 2);
-    drawTextRaw(out, bx + 18, by + 74, "8 PROCEDURAL EFFECTS + 9 ALGORITHMS", false, 1);
-    drawTextRaw(out, bx + 18, by + 88, "USE L-STICK IN PLAY TO BROWSE", false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 6, "PERSONALITY", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 40, "NOT USED IN GALLERY", false, 3);
+    drawTextRaw(out, bx + 18, by + 74, "8 EFFECTS + 9 DITHER ALGORITHMS", false, 3);
+    drawTextRaw(out, bx + 18, by + 98, "USE L-STICK IN PLAY TO BROWSE", false, 3);
+    drawMenuRow(by + 206, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Sound) {
-    drawTextRaw(out, bx + 16, by + 12, "SOUND", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 44, "AUDIO OFF (QUIET)", false, 2);
-    drawTextRaw(out, bx + 18, by + 74, "SPEAKER PA GPIO46 HELD LOW.", false, 1);
-    drawTextRaw(out, bx + 18, by + 88, "NO MIC OR AUDIO RECORDING USED.", false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 6, "SOUND", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 40, "AUDIO OFF (QUIET)", false, 3);
+    drawTextRaw(out, bx + 18, by + 74, "NO SOUND IN GALLERY", false, 3);
+    drawTextRaw(out, bx + 18, by + 98, "NO MICROPHONE RECORDING", false, 3);
+    drawMenuRow(by + 206, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Display) {
-    drawTextRaw(out, bx + 16, by + 12, "DISPLAY", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawMenuRow(by + 42,
+    drawTextRaw(out, bx + 16, by + 6, "DISPLAY", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
+    drawMenuRow(by + 38,
                 snap.overlayVisible ? "PERFORMANCE (HIDE HUD)" : "SHOW OVERLAYS",
                 snap.menuCursor == 0);
-    drawMenuRow(by + 74,
+    drawMenuRow(by + 68,
                 snap.autoplay ? "AUTOPLAY: ON" : "AUTOPLAY: OFF",
                 snap.menuCursor == 1);
-    drawTextRaw(out, bx + 18, by + 112, "REFLECTIVE 400X300 MONO (NO BACKLIGHT)", false, 1);
-    drawTextRaw(out, bx + 18, by + 126, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 1);
-    drawMenuRow(by + 168, "BACK", snap.menuCursor == 2);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A:TOGGLE  B:BACK", false, 1);
+    drawTextRaw(out, bx + 18, by + 106, "400X300 REFLECTIVE MONO", false, 3);
+    drawTextRaw(out, bx + 18, by + 128, "NO BACKLIGHT", false, 3);
+    drawTextRaw(out, bx + 18, by + 150, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 3);
+    drawMenuRow(by + 206, "BACK", snap.menuCursor == 2);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A:TOGGLE  B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Controls) {
-    drawTextRaw(out, bx + 16, by + 12, "CONTROLS HELP", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 38, "L-STICK L/R : CYCLE 8 EFFECTS", false, 1);
-    drawTextRaw(out, bx + 18, by + 52, "L-STICK U/D : CYCLE 9 ALGORITHMS", false, 1);
-    drawTextRaw(out, bx + 18, by + 66, "R-STICK L/R : SPEED (NOISE:FLICKER)", false, 1);
-    drawTextRaw(out, bx + 18, by + 80, "R-STICK U/D : ZOOM 1.0X..4.0X", false, 1);
-    drawTextRaw(out, bx + 18, by + 94, "START TAP   : ADV ALL PARAMS MODE", false, 1);
-    drawTextRaw(out, bx + 18, by + 108, "R-CLICK     : RESET PARAMS + ZOOM", false, 1);
-    drawTextRaw(out, bx + 18, by + 122, "A:PLAY/PAUSE  B:RANDOM  X:AUTOPLAY", false, 1);
-    drawTextRaw(out, bx + 18, by + 136,
-                snap.suiteHosted ? "Y:HUD  SEL:MENU  SEL+STR 0.8S:SUITE"
-                                 : "Y:HUD  SEL+STR 0.8S:MENU  KEY:NEXT",
-                false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 6, "CONTROLS HELP", false, 4);
+    fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 36, "L L/R:8 EFFECTS U/D:9 DITHERS", false, 3);
+    drawTextRaw(out, bx + 18, by + 56, "R L/R:SPEED / NOISE:FLICKER", false, 3);
+    drawTextRaw(out, bx + 18, by + 76, "R U/D:ZOOM 1.0X..4.0X", false, 3);
+    drawTextRaw(out, bx + 18, by + 96, "START:ADVANCED PARAMS", false, 3);
+    drawTextRaw(out, bx + 18, by + 116, "R-CLICK:RESET PARAMS + ZOOM", false, 3);
+    drawTextRaw(out, bx + 18, by + 136, "A:PLAY B:RANDOM X:AUTOPLAY", false, 3);
+    drawTextRaw(out, bx + 18, by + 156, "Y:HUD  KEY:NEXT EFFECT", false, 3);
+    drawTextRaw(out, bx + 18, by + 176,
+                snap.suiteHosted ? "SEL:MENU SEL+STR 0.8S:SUITE"
+                                 : "HOLD SEL+STR 0.8S:MENU",
+                false, 3);
+    drawMenuRow(by + 208, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
   // MenuPage::About
-  drawTextRaw(out, bx + 16, by + 12, "ABOUT", false, 2);
-  fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+  drawTextRaw(out, bx + 16, by + 6, "ABOUT", false, 4);
+  fillRect(out, bx + 12, by + 29, bw - 24, 1, false);
   char verHdr[48];
   std::snprintf(verHdr, sizeof(verHdr), "DITHER GALLERY V%s (%s)", version, created);
-  drawTextRaw(out, bx + 18, by + 36, verHdr, false, 1);
-  drawTextRaw(out, bx + 18, by + 50, "ORIGIN: OLED DITHER BROWSER", false, 1);
-  drawTextRaw(out, bx + 18, by + 64, "AUTHOR: YURY GITMAN (FEB 2026)", false, 1);
-  drawTextRaw(out, bx + 18, by + 78, "EFFECTS: OCEAN PLASMA NOISE RAIN", false, 1);
-  drawTextRaw(out, bx + 18, by + 92, "         STARS SPIRAL LIFE WAVE", false, 1);
-  drawTextRaw(out, bx + 18, by + 106, "ALGOS: BAYER2/4/8 FLOYD ATKINSON", false, 1);
-  drawTextRaw(out, bx + 18, by + 120, "       STOCH BLUENOISE HALFTONE THR", false, 1);
-  drawTextRaw(out, bx + 18, by + 134, "TARGET: WAVESHARE RLCD 4.2 | BAT --", false, 1);
-  drawMenuRow(by + 168, "BACK", true);
-  drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+  drawTextRaw(out, bx + 18, by + 35, verHdr, false, 2);
+  drawTextRaw(out, bx + 18, by + 55, "ORIGIN: OLED DITHER BROWSER", false, 3);
+  drawTextRaw(out, bx + 18, by + 75, "YURY GITMAN / FEBRUARY 2026", false, 3);
+  drawTextRaw(out, bx + 18, by + 95, "OCEAN PLASMA NOISE RAIN", false, 3);
+  drawTextRaw(out, bx + 18, by + 115, "STARS SPIRAL LIFE WAVE", false, 3);
+  drawTextRaw(out, bx + 18, by + 135, "BAYER2/4/8 FLOYD ATKINSON", false, 3);
+  drawTextRaw(out, bx + 18, by + 155, "STOCH BLUENOISE HALFTONE THR", false, 3);
+  drawTextRaw(out, bx + 18, by + 175, "WAVESHARE RLCD 4.2", false, 3);
+  char batLine[48];
+  const char* batVal = snap.batteryVoltageText[0] ? snap.batteryVoltageText : "--";
+  std::snprintf(batLine, sizeof(batLine), "%s CHARGE/LEVEL UNKNOWN", batVal);
+  drawTextRaw(out, bx + 18, by + 195, batLine, false, 3);
+  drawMenuRow(by + 220, "BACK", true);
+  drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
 }
 
 // Renders full 400x300 dithered canvas + haloed status & HUD overlays (never shrinks scene).
@@ -1428,27 +1588,34 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
 inline void renderGalleryFrame(const GallerySnapshot& snap,
                                DitherEngine& engine,
                                DisplayFrame& out,
-                               uint8_t* binaryScratch = nullptr) {
+                               uint8_t* binaryScratch = nullptr,
+                               uint32_t* outContentHash = nullptr,
+                               const ui_detail::PersistentFpsGauge* fpsGauge = nullptr) {
   using namespace ui_detail;
+  const char* batVal = snap.batteryVoltageText[0] ? snap.batteryVoltageText : "--";
 
   if (!engine.valid() || engine.width() != kWidth || engine.height() != kHeight) {
     out.clearWhite();
+    if (outContentHash) *outContentHash = 0u;
     drawCardBox(out, 24, 72, 352, 148);
-    drawTextRaw(out, 44, 96, "MEM ALLOC FAILED", false, 2);
-    drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 1);
-    drawTextRaw(out, 44, 142, "DITHER BUFFERS. CHECK PSRAM=OPI.", false, 1);
+    drawTextRaw(out, 44, 92, "MEM ALLOC FAILED", false, 3);
+    drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 2);
+    drawTextRaw(out, 44, 148, "DITHER BUFFERS. CHECK PSRAM=OPI.", false, 2);
     char hdr[48];
     std::snprintf(hdr, sizeof(hdr), "%s V%s %s", appName, version, created);
     drawHaloText(out, 8, 6, hdr, 2);
-    drawHaloText(out, kWidth - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+    drawBatteryUnknownBadge(out, kWidth - 8, 4, batVal, 3, false);
+    if (fpsGauge && fpsGauge->visible) drawPersistentFpsGauge(out, *fpsGauge, false);
     return;
   }
 
   uint8_t* scratch = binaryScratch ? binaryScratch : engine.binaryScratch();
   if (!scratch) {
     out.clearWhite();
+    if (outContentHash) *outContentHash = 0u;
     drawCardBox(out, 24, 72, 352, 148);
-    drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 2);
+    drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 3);
+    if (fpsGauge && fpsGauge->visible) drawPersistentFpsGauge(out, *fpsGauge, false);
     return;
   }
   engine.renderBinary(scratch);
@@ -1457,56 +1624,50 @@ inline void renderGalleryFrame(const GallerySnapshot& snap,
     uint8_t* dstRow = out.bytes + size_t(y) * DisplayFrame::kBytesPerRow;
     for (size_t bx = 0; bx < DisplayFrame::kBytesPerRow; ++bx) {
       const uint8_t* s = sRow + bx * 8u;
-      uint8_t b = 0u;
-      if (s[0]) b |= 0x01u;
-      if (s[1]) b |= 0x02u;
-      if (s[2]) b |= 0x04u;
-      if (s[3]) b |= 0x08u;
-      if (s[4]) b |= 0x10u;
-      if (s[5]) b |= 0x20u;
-      if (s[6]) b |= 0x40u;
-      if (s[7]) b |= 0x80u;
-      dstRow[bx] = b;
+      dstRow[bx] = uint8_t(((s[0] != 0) << 0) | ((s[1] != 0) << 1) | ((s[2] != 0) << 2) |
+                           ((s[3] != 0) << 3) | ((s[4] != 0) << 4) | ((s[5] != 0) << 5) |
+                           ((s[6] != 0) << 6) | ((s[7] != 0) << 7));
     }
   }
-
   if (snap.menuOpen) {
     renderCommonMenu(snap, out);
+  }
+  if (outContentHash) {
+    *outContentHash = out.fnv1aHash();
   }
 
   if (snap.overlayVisible) {
     char topLeft[48];
     std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", appName, version, created);
     drawHaloText(out, 8, 6, topLeft, 2);
-    drawHaloText(out, kWidth - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+    drawBatteryUnknownBadge(out, kWidth - 8, 4, batVal, 3, false);
 
     if (!snap.menuOpen) {
       const auto& ed = effectDescriptor(snap.effect);
       const auto& ad = algorithmDescriptor(snap.algorithm);
 
-      char row1[80];
-      std::snprintf(row1, sizeof(row1), "%s [%d/8]  %s [%d/9]  ZOOM:%.2fX  %s%s%s",
-                    ed.shortName, int(snap.effect) + 1,
-                    ad.shortName, int(snap.algorithm) + 1,
-                    double(snap.zoom),
-                    snap.isPlaying ? "PLAY" : "PAUSE",
-                    snap.autoplay ? " AUTO" : "",
-                    snap.advancedParamMode ? " [ADV]" : "");
-      drawHaloText(out, 8, 276, row1, 1);
+      char row1[64];
+      std::snprintf(row1, sizeof(row1), "%s/%s %.2fX",
+                    ed.shortName, ad.shortName, double(snap.zoom));
+      drawHaloText(out, 8, 236, row1, 3);
 
-      char row2[92];
+      char row2[64];
       if (snap.advancedParamMode) {
         const uint8_t pIdx = (snap.selectedParam < ed.paramCount) ? snap.selectedParam : 0;
         const auto& pd = ed.params[pIdx];
-        std::snprintf(row2, sizeof(row2), "ADV >%s:%d [%d..%d]  U/D:PARM L/R:VAL  START:SPD/ZM",
+        std::snprintf(row2, sizeof(row2), "%s:%d [%d..%d]",
                       pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
       } else {
         const uint8_t sIdx = speedParamIndex(snap.effect);
         const auto& spd = ed.params[sIdx];
-        std::snprintf(row2, sizeof(row2), "%s:%d [%d..%d]  START:PARM  A:PP B:RND X:AUTO Y:HUD",
-                      spd.label, snap.params[sIdx], spd.minVal, spd.maxVal);
+        std::snprintf(row2, sizeof(row2), "%s:%d STR:PAR %s%s",
+                      spd.label, snap.params[sIdx], snap.isPlaying ? "PLAY" : "PAUSE",
+                      snap.autoplay ? " AUT" : "");
       }
-      drawHaloText(out, 8, 288, row2, 1);
+      drawHaloText(out, 8, 256, row2, 3);
+      drawHaloText(out, 8, 278,
+                   snap.advancedParamMode ? "U/D:PRM L/R:VAL STR"
+                                          : "A:PLY B:RND X:AUT Y", 3);
     }
   }
 
@@ -1517,6 +1678,10 @@ inline void renderGalleryFrame(const GallerySnapshot& snap,
     fillRect(out, bx - 2, 22, barW + 4, 16, true);
     drawRectOutline(out, bx, 24, barW, 12, false, 1);
     fillRect(out, bx + 2, 26, fillW, 8, false);
+  }
+
+  if (fpsGauge && fpsGauge->visible) {
+    drawPersistentFpsGauge(out, *fpsGauge, false);
   }
 }
 

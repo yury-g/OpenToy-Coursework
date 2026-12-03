@@ -139,6 +139,8 @@ struct RoadChaseSnapshot {
   uint32_t oldestMeaningfulMs = 0;
   uint32_t latestMeaningfulMs = 0;
   TelemetrySnapshot telemetry{};
+  char batteryOverride[12]{};
+  bool suiteHosted = false;
 };
 
 inline const char* specialName(Special sp) {

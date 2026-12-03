@@ -88,16 +88,21 @@ class VibesWireI2cBus final : public I2cBus {
 
 void* psramAlloc(size_t bytes) {
   if (bytes == 0) return nullptr;
-  if (bytes <= 16384u) {
-    void* internalPtr = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    if (internalPtr) return internalPtr;
-  }
-  return heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  void* p = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+}
+
+void* smallAlloc(size_t bytes) {
+  if (bytes == 0) return nullptr;
+  void* p = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  return p ? p : heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 }
 
 void psramFree(void* ptr) {
   if (ptr) heap_caps_free(ptr);
 }
+
+dither_gallery::ContentFpsTracker contentFps{};
 
 void vibesDisplayYield(void*) {
   static uint32_t lastYieldUs = 0;
@@ -305,16 +310,33 @@ void displayTask(void*) {
       bool transferred = false;
       uint32_t renderUs = 0;
       uint32_t packSendUs = 0;
+      uint32_t contentHash = 0;
+      const dither_gallery::ContentActivityState act =
+          (displaySnap.menuOpen || displaySnap.mode == VibesMode::Browse ||
+           displaySnap.mode == VibesMode::Info)
+              ? dither_gallery::ContentActivityState::Idle
+              : (VibesEngine::sceneUsesLenticularMode1(displaySnap.sceneIndex, displaySnap.params)
+                     ? dither_gallery::ContentActivityState::Static
+                     : (displaySnap.isPlaying ? dither_gallery::ContentActivityState::Active
+                                              : dither_gallery::ContentActivityState::Paused));
+      contentFps.refreshDisplay(startMs, act);
+      const dither_gallery::ui_detail::PersistentFpsGauge gauge{
+          contentFps.displayFps, contentFps.displayState, true};
 
       if (lcdReady && u8g2) {
         const uint32_t r0Us = micros();
         if (displayEngine.valid()) {
-          VibesApp::syncEngine(displaySnap, displayEngine, &lastSceneEpoch, &lastReinitEpoch);
-          if (!displaySnap.menuOpen && displaySnap.mode != VibesMode::Info && displaySnap.isPlaying) {
+          const bool willStep =
+              (!displaySnap.menuOpen && displaySnap.mode != VibesMode::Browse &&
+               displaySnap.mode != VibesMode::Info && displaySnap.isPlaying &&
+               dtMs > 0);
+          VibesApp::syncEngine(
+              displaySnap, displayEngine, &lastSceneEpoch, &lastReinitEpoch, willStep);
+          if (willStep) {
             displayEngine.step(dtMs);
           }
         }
-        renderVibesFrame(displaySnap, displayEngine, frame);
+        renderVibesFrame(displaySnap, displayEngine, frame, nullptr, &contentHash, &gauge);
         const uint32_t hash = frame.fnv1aHash();
         renderUs = uint32_t(micros() - r0Us);
         if (!havePresented || hash != displayFrameHash) {
@@ -331,6 +353,7 @@ void displayTask(void*) {
           packSendUs = uint32_t(micros() - s0Us);
         }
       }
+      contentFps.recordCompleted(millis(), contentHash, transferred, act);
 
       const uint32_t doneMs = millis();
       if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
@@ -383,8 +406,10 @@ void setup() {
   app.reset(startMs, seed ? seed : 0x561B3501u);
   lastStepMs = startMs;
 
+  contentFps.reset(startMs);
   engineAllocOk = displayEngine.init(
-      kWidth, kHeight, seed ? seed : 0x561B3501u, psramAlloc, psramFree, vibesDisplayYield, nullptr);
+      kWidth, kHeight, seed ? seed : 0x561B3501u, psramAlloc, psramFree, vibesDisplayYield, nullptr,
+      nullptr, smallAlloc, psramFree);
   if (!engineAllocOk) {
     telemetry.append("ERROR vibes_psram_alloc_failed free_psram=%lu\n",
                      static_cast<unsigned long>(ESP.getFreePsram()));

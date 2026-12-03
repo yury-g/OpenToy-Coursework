@@ -1,5 +1,9 @@
 # Dither Gallery verification
 
+## Current experimental installation — December 3, 2026
+
+Suite **0.2.6**, Gallery **0.1.5**, Vibes **0.1.2**, source `34a19ea-O3`, supersedes the installed state in the historical sections below. The [canonical performance and acceptance record](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md) includes the exact image digest, app-only readback, 19 live measurement windows, startup diagnostics and separate host/browser results. Some animation modes remain below the owner's 12 FPS floor; optical, physical-control and acoustic acceptance remain pending. This is an installed experiment, not a completed performance qualification.
+
 ## Speed and zoom update — December 3, 2026
 
 Installed **Dither Gallery 0.1.3 in four-app RlcdSuite 0.2.4**, source [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f). RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0 are present. This section supersedes the installation state below; earlier measurements remain historical.

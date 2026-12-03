@@ -137,10 +137,11 @@ struct SuiteSimulator {
   void presentIfDue() {
     if (!router.shouldRunDisplay(nowMs)) return;
     router.takeSnapshot(nowMs, snap);
-    renderSuiteFrame(snap, rendered, renderScratch);
+    uint32_t contentHash = 0u;
+    renderSuiteFrameWithContentHash(snap, rendered, renderScratch, &contentHash);
     const uint32_t h = rendered.fnv1aHash();
     bool xfer = false;
-    if (!havePresented || h != lastHash) {
+    if (!havePresented || h != lastHash || snap.diagResend) {
       std::memset(u8buf, 0xFF, sizeof(u8buf));
       packToU8g2R1(rendered, u8buf, sizeof(u8buf));
       presented = rendered;
@@ -148,7 +149,7 @@ struct SuiteSimulator {
       havePresented = true;
       xfer = true;
     }
-    router.completeDisplayFrame(nowMs, 1, xfer, snap);
+    router.completeDisplayFrame(nowMs, 1, xfer, snap, 0u, 0u, nullptr, contentHash, true);
   }
 
   void stepOne10Ms(uint16_t rawX,
@@ -376,7 +377,10 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
 
       "\"vibesScene\":\"%s\",\"vibesAlgo\":\"%s\",\"vibesMode\":\"%s\",\"vibesPlaying\":%s,"
       "\"vibesInfoPage\":%u,\"vibesInfoPageCount\":%u,"
-      "\"fps\":%lu,\"transfers\":%lu,\"skipped\":%lu}",
+      "\"fps\":%lu,\"contentFps\":%u,\"contentState\":\"%s\","
+      "\"changedContentCount\":%lu,\"contentHash\":%lu,"
+      "\"diagMode\":\"%s\",\"diagResend\":%s,"
+      "\"transfers\":%lu,\"skipped\":%lu}",
       static_cast<unsigned long>(s->nowMs),
       routeStr(r.route()),
       appShortLabel(r.selectedSlot()),
@@ -408,6 +412,12 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       unsigned(vb.infoPage() + 1),
       unsigned(vb.infoPageCount()),
       static_cast<unsigned long>(r.fps()),
+      unsigned(r.contentFpsTracker().displayFps),
+      dither_gallery::contentStateLabel(r.contentFpsTracker().displayState),
+      static_cast<unsigned long>(r.contentFpsTracker().changedContentCount),
+      static_cast<unsigned long>(r.contentFpsTracker().lastContentHash),
+      diagModeName(r.diagMode()),
+      r.diagResend() ? "true" : "false",
       static_cast<unsigned long>(r.transfers()),
       static_cast<unsigned long>(r.skipped()));
 }

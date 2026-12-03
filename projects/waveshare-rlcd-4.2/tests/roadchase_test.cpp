@@ -1827,6 +1827,9 @@ void testAudioMixHeadroomAndWrapSafety() {
 struct FakeAudioPort final : public AudioHardwarePort {
   bool allowI2sStart = true;
   bool allowDacInit = true;
+  int failDacAttempts = 0;
+  uint8_t mockFailReg = 0x16;
+  uint16_t mockDacFails = 1;
   int failWriteAfterCalls = -1;
   int forceShortBytes = -1;
   bool currentPa = false;
@@ -1847,7 +1850,15 @@ struct FakeAudioPort final : public AudioHardwarePort {
     ++stopI2sCalls;
     i2sRunning = false;
   }
-  bool initSpeakerDac(I2cBus&) override { return allowDacInit; }
+  bool initSpeakerDac(I2cBus&) override {
+    if (failDacAttempts > 0) {
+      --failDacAttempts;
+      return false;
+    }
+    return allowDacInit;
+  }
+  uint16_t lastDacRegFails() const override { return mockDacFails; }
+  uint8_t lastDacFailReg() const override { return mockFailReg; }
   void setPaEnabled(bool on) override {
     if (on && !currentPa) ++paEnableTransitions;
     currentPa = on;
@@ -1885,17 +1896,40 @@ void testAudioDriverStartupAndFaultPolicy() {
     CHECK(!mgr.initAndPrime(i2c, hw, st));
     CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && hw.stopI2sCalls >= 1);
     CHECK(!st.ready && !st.paEnabled);
+    CHECK(st.initStage == AUDIO_STAGE_I2S_BEGIN && st.firstFailStage == AUDIO_STAGE_I2S_BEGIN);
   }
 
-  // 2. DAC init failure stops I2S & keeps PA LOW.
+  // 2. DAC init failure stops I2S & keeps PA LOW + preserves failing register.
   {
     FakeAudioPort hw;
     hw.allowDacInit = false;
+    hw.mockFailReg = 0x1b;
+    hw.mockDacFails = 2;
     AudioSessionManager mgr;
     AudioStats st{};
     CHECK(!mgr.initAndPrime(i2c, hw, st));
     CHECK(!hw.currentPa && hw.paEnableTransitions == 0 && !hw.i2sRunning && hw.stopI2sCalls >= 1);
     CHECK(!st.ready && !st.paEnabled);
+    CHECK(st.initStage == AUDIO_STAGE_DAC_I2C && st.firstFailStage == AUDIO_STAGE_DAC_I2C);
+    CHECK(st.failReg == 0x1b && st.firstFailReg == 0x1b && st.dacRegFails == 2u);
+  }
+
+  // 2b. Bounded retry (<=3 attempts) recovers on attempt 2 WITHOUT hiding attempt 1 failure!
+  {
+    FakeAudioPort hw;
+    hw.failDacAttempts = 1;
+    hw.mockFailReg = 0x0b;
+    AudioSessionManager mgr;
+    AudioStats st{};
+    CHECK(mgr.initAndPrimeWithRetry(i2c, hw, st, 3, 20u));
+    CHECK(!hw.currentPa && st.initialized);
+    CHECK(st.initStage == AUDIO_STAGE_OK && st.firstFailStage == AUDIO_STAGE_DAC_I2C);
+    CHECK(st.firstFailReg == 0x0b && st.initAttempts == 2u && st.dacRegFails >= 1u);
+    CHECK(hw.totalDelayMs == 20u);
+    // Persistent failure caps strictly at 3 attempts & keeps PA OFF.
+    hw.failDacAttempts = 10;
+    CHECK(!mgr.initAndPrimeWithRetry(i2c, hw, st, 5, 10u));
+    CHECK(st.initAttempts == 3u && !hw.currentPa && st.initStage == AUDIO_STAGE_DAC_I2C);
   }
 
   // 3. Initial silence short write prevents PA enable & shuts down cleanly.

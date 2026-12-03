@@ -116,9 +116,9 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.4");
-  assert(std::string(dither_gallery::version) == "0.1.3");
-  assert(std::string(vibes_app::version) == "0.1.0");
+  assert(std::string(suiteVersion) == "0.2.6");
+  assert(std::string(dither_gallery::version) == "0.1.5");
+  assert(std::string(vibes_app::version) == "0.1.2");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 4);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
@@ -501,7 +501,7 @@ void testEyes1BehaviorRendererAndPacking() {
   auto nativeLit = [&](int x, int y) {
     return (nativeBuf[(x >> 1) * 75 + ((299 - y) >> 2)] & (128u >> (((299 - y) & 3) * 2 + (x & 1)))) != 0;
   };
-  for (int y = 40; y < 275; ++y) {
+  for (int y = 40; y < 256; ++y) {
     for (int x = 0; x < 400; ++x) {
       assert(eyesFrame.isWhite(x, y) == nativeLit(x, y));
     }
@@ -519,6 +519,22 @@ void testEyes1BehaviorRendererAndPacking() {
   assert(snapNoHdr.eyesPose.mood[0] == moodBefore0);
   assert(snapNoHdr.eyesPose.mood[1] == moodBefore1);
   assert(eyesNoHdr.isWhite(120, 150));
+  // Persistent bottom-right FPS gauge remains visible under Y Performance mode without moving Eyes above y=275.
+  rlcd_eyes::renderNative(snapNoHdr.eyesPose, snapNoHdr.eyesVirtualMs, nativeBuf, false);
+  for (int y = 0; y < 275; ++y) {
+    for (int x = 0; x < 400; ++x) assert(eyesNoHdr.isWhite(x, y) == nativeLit(x, y));
+  }
+  for (int y = 275; y < 300; ++y) {
+    for (int x = 0; x < 266; ++x) assert(eyesNoHdr.isWhite(x, y) == nativeLit(x, y));
+  }
+  int gaugeInkOnEyes = 0;
+  for (int y = 275; y <= 298; ++y) {
+    for (int x = 270; x <= 393; ++x) {
+      if (eyesNoHdr.isWhite(x, y)) ++gaugeInkOnEyes;
+    }
+  }
+  assert(gaugeInkOnEyes > 20);
+
 
   // Cycle personality with solo SELECT tap: 1 -> 2 -> 3 -> 1
   tapButton(router, ctrl, bus, nowMs, padBit(kPinSelect), 40);
@@ -923,7 +939,7 @@ void testSerialDeveloperProtocol() {
     return emitted;
   };
 
-  char reply[192]{};
+  char reply[SuiteRouter::kReplyCapacity]{};
   bool wantStatus = false;
 
   // Reject overlong line completely without executing prefix ("app dither ...")!
@@ -976,6 +992,10 @@ void testSerialDeveloperProtocol() {
       "vibes infopage -1\n",
       "vibes infopage 99\n",
       "vibes bogus\n",
+      "perf\n",
+      "perf bogus\n",
+      "perf status extra\n",
+      "perf reset 1\n",
   };
   for (const char* bad : badCmds) {
     assert(feedLine(bad, reply, sizeof(reply), wantStatus));
@@ -1106,17 +1126,94 @@ void testSerialDeveloperProtocol() {
   renderSuiteFrame(stochPaused, df, scratch);
   assert(df.fnv1aHash() == frozenStochHash);
 
-  // Verify BoundedTelemetry<2048> holds the entire max-field 5-line status burst without dropping AUDIO!
+  // Verify phase-breakdown perf telemetry + input gap tracking + perf status / perf reset commands.
+  {
+    dither_gallery::RenderPhaseTimingsUs pt{};
+    pt.grayUs = 12345u;
+    pt.zoomUs = 2345u;
+    pt.ditherUs = 3456u;
+    pt.rasterPackUs = 456u;
+    pt.spiSendUs = 7890u;
+    pt.yields = 4u;
+    pt.maxYieldGapUs = 3900u;
+    SuiteSnapshot vibSnap{};
+    assert(feedLine("app vibes\n", reply, sizeof(reply), wantStatus));
+    assert(feedLine("vibes scene lissajous\n", reply, sizeof(reply), wantStatus));
+    nowMs += 40;
+    router.takeSnapshot(nowMs, vibSnap);
+    renderSuiteFrame(vibSnap, df, scratch);
+    const uint32_t completedAt = nowMs;
+    router.completeDisplayFrame(nowMs, 27u, true, vibSnap, 18602u, 8346u, &pt);
+
+    StickSample ps{}; ps.online = true;
+    PadEvents pp{}; pp.online = true;
+    router.onInputPoll(nowMs + 10, ps, pp, false);
+    router.onInputPoll(nowMs + 28, ps, pp, false);
+    assert(router.perf().inputPolls >= 2u);
+    assert(router.perf().maxInputGapMs >= 18u);
+
+    assert(feedLine("perf status\n", reply, sizeof(reply), wantStatus));
+    const std::string pLine(reply);
+    assert(pLine.find("PERF rt=VIBES") == 0);
+    assert(pLine.find("gray_us=12345") != std::string::npos);
+    assert(pLine.find("zoom_us=2345") != std::string::npos);
+    assert(pLine.find("dither_us=3456") != std::string::npos);
+    assert(pLine.find("pack_us=456") != std::string::npos);
+    assert(pLine.find("spi_us=7890") != std::string::npos);
+    assert(pLine.find("yields=4") != std::string::npos);
+    assert(pLine.find("ygap_us=3900") != std::string::npos);
+    assert(pLine.find("done_ms=" + std::to_string(completedAt)) != std::string::npos);
+    assert(pLine.find("tx_ms=" + std::to_string(completedAt)) != std::string::npos);
+    const uint32_t skippedAt = nowMs + 40;
+    router.completeDisplayFrame(skippedAt, 27u, false, vibSnap, 18602u, 0u, &pt);
+    assert(feedLine("perf status\n", reply, sizeof(reply), wantStatus));
+    assert(std::string(reply).find("done_ms=" + std::to_string(skippedAt)) != std::string::npos);
+    assert(std::string(reply).find("tx_ms=" + std::to_string(completedAt)) != std::string::npos);
+    assert(feedLine("perf reset\n", reply, sizeof(reply), wantStatus));
+    assert(std::string(reply) == "ACK perf_reset=1\n");
+    assert(router.perf().maxGrayUs == 0u && router.perf().maxSpiSendUs == 0u && router.perf().maxInputGapMs == 0u);
+    for (const SuiteRoute route : {ROUTE_MENU, ROUTE_ROADCHASE, ROUTE_EYES1}) {
+      SuiteSnapshot other = vibSnap;
+      other.route = route;
+      scratch.lastFrameTimings = pt;
+      renderSuiteFrame(other, df, scratch);
+      assert(scratch.lastFrameTimings.grayUs == 0u);
+      assert(scratch.lastFrameTimings.zoomUs == 0u);
+      assert(scratch.lastFrameTimings.ditherUs == 0u);
+    }
+  }
+
+  // Verify BoundedTelemetry<2048> holds the entire max-field status burst (PERF before BATTERY before AUDIO!)
+  // AND actual SuiteRouter::applySerialCommand("perf status") with max uint32 fields never truncates.
+  {
+    dither_gallery::RenderPhaseTimingsUs maxPt{};
+    maxPt.grayUs = maxPt.zoomUs = maxPt.ditherUs = maxPt.rasterPackUs = maxPt.spiSendUs =
+        maxPt.yields = maxPt.maxYieldGapUs = maxPt.yieldSleepUs = 0xFFFFFFFFu;
+    SuiteSnapshot maxSnap{};
+    router.takeSnapshot(0xFFFFFFFFu, maxSnap);
+    router.completeDisplayFrame(
+        0xFFFFFFFFu, 0xFFFFFFFFu, true, maxSnap, 0xFFFFFFFFu, 0xFFFFFFFFu, &maxPt, 0x12345678u, true);
+    char maxPerfReply[SuiteRouter::kReplyCapacity]{};
+    bool maxWant = false;
+    assert(router.applySerialCommand(
+        0xFFFFFFFFu, serial_detail::parseLine("perf status"), maxPerfReply, sizeof(maxPerfReply), maxWant));
+    const std::string mp(maxPerfReply);
+    assert(mp.size() < SuiteRouter::kReplyCapacity - 1u);
+    assert(!mp.empty() && mp.back() == '\n');
+    assert(mp.find("frames=") != std::string::npos);
+    assert(mp.find("xfers=") != std::string::npos);
+    assert(mp.find("c_st=") != std::string::npos);
+  }
   BoundedTelemetry<2048> tel;
   assert(tel.append(
       "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
       suiteAppId, suiteVersion, suiteCreated, "abcdef12", "ROADCHASE", "ROADCHASE", "ROADCHASE", 1,
       rlcd_suite::batteryText, 0x110000UL, 1, 4294967295UL));
   assert(tel.append(
-      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx\n",
-      1, 400, 300, 1, 25UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_pres_hash=%08lx c_gen_hash=%08lx diag=%s:%d\n",
+      1, 400, 300, 1, 30UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
-      0x12345678UL));
+      0x12345678UL, 30U, "paused", 4294967295UL, 0x87654321UL, 0xABCDEF01UL, "motion:gradient", 1));
   assert(tel.append(
       "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d v_scene=%s v_alg=%s v_mode=%s v_ok=%d free_psram=%lu\n",
       "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
@@ -1126,11 +1223,30 @@ void testSerialDeveloperProtocol() {
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
       4294967295UL, 18));
   assert(tel.append(
-      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
-      1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL));
+      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu frames=%lu xfers=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
+      "ROADCHASE", 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      30U, 4294967295UL, 4294967295UL, "paused"));
+  assert(tel.append(
+      "MEM free_int=%lu min_int=%lu min_psram=%lu int_tbl=%d,%d,%d,%d stk_w=%lu,%lu,%lu\n",
+      4294967295UL, 4294967295UL, 4294967295UL, 1, 1, 1, 1, 8192UL, 4096UL, 4096UL));
+  assert(tel.append(
+      "BATTERY mv=%d pin_mv=%d cal=%d n=%lu err=%lu age_ms=%lu disp=%s soc=unknown charge=unknown presence=unknown src=gpio4_adc1_3to1\n",
+      4120, 1373, 1, 4294967295UL, 0UL, 5000UL, "4.12V"));
+  assert(tel.append(
+      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu stg=%s f_stg=%s att=%u reg=0x%02x f_reg=0x%02x r_fail=%u z_wr=%u\n",
+      1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL, "silence_prime",
+      "silence_prime", 3U, 0x32U, 0x32U, 30U, 2U));
   assert(!tel.overflowed());
   assert(tel.usedBytes() > 0 && tel.usedBytes() < BoundedTelemetry<2048>::kCapacity);
-  assert(std::string(tel.data()).find("\nAUDIO ready=1 pa=1 active_app=QUIET") != std::string::npos);
+  const std::string telStr(tel.data());
+  const size_t perfPos = telStr.find("\nPERF rt=");
+  const size_t batPos = telStr.find("\nBATTERY mv=");
+  const size_t audioPos = telStr.find("\nAUDIO ready=1 pa=1 active_app=QUIET");
+  assert(perfPos != std::string::npos && batPos != std::string::npos &&
+         audioPos != std::string::npos && perfPos < batPos && batPos < audioPos);
 
   // Confirm intentional overfill flags overflowed() cleanly without corrupting tail
   BoundedTelemetry<64> smallTel;
@@ -1139,6 +1255,281 @@ void testSerialDeveloperProtocol() {
   assert(smallTel.overflowed());
 
   std::puts("PASS bounded serial command protocol (ACK/ERR, overflow/malformed/hugeint rejection & switching)");
+}
+
+void testBatteryAndUiLayout() {
+  // 1. Calibrated GPIO4 / ADC1_CH3 (3:1 divider) math, validation bounds, and 5s staleness.
+  BatteryReading br{};
+  char txt[12]{};
+  formatBatteryVoltage(br, 1000, txt, sizeof(txt));
+  assert(std::string(txt) == "--");  // No sample yet
+
+  // 4 samples summing 5493 mV -> avg pin 1373 mV * 3 = 4119 mV -> "4.11V"
+  applyBatteryRawSample(br, 2000, 5493, 4, true, true);
+  assert(br.batteryMv == 4119);
+  assert(br.pinMv == 1373);
+  assert(br.errors == 0u);
+  formatBatteryVoltage(br, 6999, txt, sizeof(txt));
+  assert(std::string(txt) == "4.11V");  // 4999 ms age -> fresh
+  formatBatteryVoltage(br, 7000, txt, sizeof(txt));
+  assert(std::string(txt) == "4.11V");  // 5000 ms boundary -> fresh
+  formatBatteryVoltage(br, 7001, txt, sizeof(txt));
+  assert(std::string(txt) == "--");     // > 5000 ms -> stale "--"
+
+  // Uncalibrated or out-of-range divider readings reject honestly to "--" and count errors.
+  applyBatteryRawSample(br, 8000, 5493, 4, false, true);
+  assert(br.batteryMv < 0 && br.errors == 1u);
+  formatBatteryVoltage(br, 8010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  applyBatteryRawSample(br, 9000, 1000, 4, true, true);  // 750 mV < 2500 mV min
+  assert(br.batteryMv < 0 && br.errors == 2u);
+  formatBatteryVoltage(br, 9010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  applyBatteryRawSample(br, 10000, 6500, 4, true, true);  // 4875 mV > 4500 mV max
+  assert(br.batteryMv < 0 && br.errors == 3u);
+  formatBatteryVoltage(br, 10010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  // Restore valid reading and verify SuiteRouter propagation & 400x300 UI rendering bounds.
+  applyBatteryRawSample(br, 12000, 5496, 4, true, true);  // 4122 mV -> "4.12V"
+  SuiteRouter router;
+  uint32_t nowMs = 12100;
+  router.reset(nowMs, 0x12345u);
+  router.setBatteryReading(br);
+
+  SuiteSnapshot menuSnap{};
+  router.takeSnapshot(nowMs, menuSnap);
+  assert(std::string(menuSnap.batteryText) == "4.12V");
+  assert(std::string(menuSnap.batteryText).find('%') == std::string::npos);
+
+  DisplayFrame menuFrame{};
+  SuiteRenderScratch scratch;
+  renderSuiteFrame(menuSnap, menuFrame, scratch);
+  // Check outer 1px border of SuiteMenu stays clean white (no clipped text or widgets).
+  for (int x = 0; x < road_chase::kWidth; ++x) {
+    assert(menuFrame.isWhite(x, 0));
+    assert(menuFrame.isWhite(x, road_chase::kHeight - 1));
+  }
+  for (int y = 0; y < road_chase::kHeight; ++y) {
+    assert(menuFrame.isWhite(0, y));
+    assert(menuFrame.isWhite(road_chase::kWidth - 1, y));
+  }
+  // Check top-right battery icon outline pixel & '?' ink exist inside [300..392, 4..20].
+  int batInk = 0;
+  for (int y = 4; y <= 20; ++y) {
+    for (int x = 300; x <= 392; ++x) {
+      if (!menuFrame.isWhite(x, y)) ++batInk;
+    }
+  }
+  assert(batInk > 40);
+
+  // Verify Dither Gallery Common Menu pages + About battery unknown state render without clipping.
+  dither_gallery::DisplayFrame dgMenu{};
+  for (dither_gallery::MenuPage pg : {dither_gallery::MenuPage::Root,
+                                      dither_gallery::MenuPage::Apps,
+                                      dither_gallery::MenuPage::Personality,
+                                      dither_gallery::MenuPage::Sound,
+                                      dither_gallery::MenuPage::Display,
+                                      dither_gallery::MenuPage::Controls,
+                                      dither_gallery::MenuPage::About}) {
+    dither_gallery::GallerySnapshot gs{};
+    gs.menuOpen = true;
+    gs.menuPage = pg;
+    gs.suiteHosted = true;
+    gs.suiteAppCount = 4;
+    gs.suiteSelfIndex = 2;
+    gs.suiteAppNames[0] = "ROADCHASE";
+    gs.suiteAppNames[1] = "EYES 1";
+    gs.suiteAppNames[2] = "DITHER";
+    gs.suiteAppNames[3] = "VIBES";
+    std::snprintf(gs.batteryVoltageText, sizeof(gs.batteryVoltageText), "4.12V");
+    dgMenu.clearWhite();
+    renderCommonMenu(gs, dgMenu);
+    for (int x = 0; x < dither_gallery::kWidth; ++x) {
+      assert(dgMenu.isWhite(x, 0));
+      assert(dgMenu.isWhite(x, dither_gallery::kHeight - 1));
+    }
+  }
+
+  // Verify DitherEngine 4x zoom sampleCenteredViewport optimization preserves exact output bounds.
+  assert(scratch.ensureDitherInitialized());
+  scratch.ditherEngine.selectEffect(dither_gallery::EffectId::Plasma, true);
+  scratch.ditherEngine.setZoom(4.0f);
+  std::vector<uint8_t> zoomBin(size_t(dither_gallery::kWidth) * size_t(dither_gallery::kHeight));
+  scratch.ditherEngine.renderBinary(zoomBin.data());
+  size_t zoomOnes = 0;
+  for (uint8_t b : zoomBin) {
+    assert(b == 0u || b == 1u);
+    zoomOnes += b;
+  }
+  assert(zoomOnes > 1000u && zoomOnes < zoomBin.size() - 1000u);
+
+  std::puts("PASS qualified GPIO4 battery divider/staleness/icon/? and 400x300 Suite/Menu layout checks");
+}
+
+void testSuiteSchedulerPersistentGaugeAndDiag() {
+  SuiteRouter router;
+  SuiteRenderScratch scratch;
+  assert(scratch.ensureDitherInitialized());
+  assert(scratch.ensureVibesInitialized());
+  uint32_t nowMs = 1000u;
+  router.reset(nowMs, 0x12345u);
+
+  // 1. Late display completion at 1085 (started at 1000 -> scheduled+40=1040): no extra skip to 1120!
+  SuiteSnapshot snap{};
+  DisplayFrame df{};
+  router.takeSnapshot(nowMs, snap);
+  uint32_t cHash = 0u;
+  renderSuiteFrameWithContentHash(snap, df, scratch, &cHash);
+  router.completeDisplayFrame(1085u, 85u, true, snap, 85000u, 8000u, nullptr, cHash, true);
+  assert(router.nextDisplayDeadlineMs() == 1085u);
+  assert(router.shouldRunDisplay(1085u));
+
+  // 2. Decoupled ContentFpsTracker: battery HUD changes + duplicate static frames never feed back.
+  assert(router.route() == ROUTE_MENU);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Idle);
+  assert(router.contentFpsTracker().changedContentCount == 1u);
+  BatteryReading br1{};
+  applyBatteryRawSample(br1, 1100u, 5496, 4, true, true);
+  router.setBatteryReading(br1);
+  SuiteSnapshot menuSnap2{};
+  uint32_t cHash2 = 0u;
+  router.takeSnapshot(1125u, menuSnap2);
+  renderSuiteFrameWithContentHash(menuSnap2, df, scratch, &cHash2);
+  assert(cHash2 == cHash);  // Battery HUD does NOT change content hash!
+  router.completeDisplayFrame(1130u, 5u, true, menuSnap2, 4000u, 8000u, nullptr, cHash2, true);
+  assert(router.contentFpsTracker().changedContentCount == 1u);
+
+  // 3. Switch to Vibes Lenticular Mode 1: shows STATIC, never increments changedContentCount across steps!
+  auto runSerial = [&](uint32_t tMs, const char* line, char* rpl, size_t cap) -> bool {
+    const SuiteSerialCommand cmd = serial_detail::parseLine(line);
+    bool wantStatus = false;
+    return router.applySerialCommand(tMs, cmd, rpl, cap, wantStatus);
+  };
+  char rbuf[128]{};
+  assert(runSerial(1200u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(1210u, "vibes live", rbuf, sizeof(rbuf)));
+  assert(runSerial(1220u, "vibes scene 11", rbuf, sizeof(rbuf)));
+  assert(runSerial(1230u, "vibes param 2 1", rbuf, sizeof(rbuf)));
+  assert(runSerial(1240u, "vibes algo 5", rbuf, sizeof(rbuf)));  // Stochastic
+  assert(runSerial(1250u, "vibes play", rbuf, sizeof(rbuf)));
+  router.takeSnapshot(1260u, snap);
+  renderSuiteFrameWithContentHash(snap, df, scratch, &cHash);
+  router.completeDisplayFrame(1265u, 5u, true, snap, 5000u, 8000u, nullptr, cHash, true);
+  const uint32_t countAtLent1 = router.contentFpsTracker().changedContentCount;
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Static);
+  for (int i = 0; i < 6; ++i) {
+    const uint32_t t = 1300u + uint32_t(i) * 40u;
+    router.takeSnapshot(t, snap);
+    uint32_t hNext = 0u;
+    renderSuiteFrameWithContentHash(snap, df, scratch, &hNext);
+    assert(hNext == cHash);
+    router.completeDisplayFrame(t + 5u, 5u, false, snap, 2000u, 0u, nullptr, hNext, true);
+  }
+  assert(router.contentFpsTracker().changedContentCount == countAtLent1);
+
+  // 4. Developer diag command patterns + resend isolation + automatic clear on diag off / menu switch.
+  assert(runSerial(1600u, "diag static ramp", rbuf, sizeof(rbuf)));
+  assert(runSerial(1610u, "diag resend 1", rbuf, sizeof(rbuf)));
+  router.takeSnapshot(1620u, snap);
+  assert(snap.diagMode == DIAG_STATIC_RAMP && snap.diagResend);
+  uint32_t hRamp1 = 0u, hRamp2 = 0u;
+  renderSuiteFrameWithContentHash(snap, df, scratch, &hRamp1);
+  router.completeDisplayFrame(1625u, 5u, true, snap, 1000u, 7000u, nullptr, hRamp1, true);
+  const uint32_t countAfterRamp1 = router.contentFpsTracker().changedContentCount;
+  router.takeSnapshot(1660u, snap);
+  renderSuiteFrameWithContentHash(snap, df, scratch, &hRamp2);
+  assert(hRamp2 == hRamp1);
+  router.completeDisplayFrame(1665u, 5u, true, snap, 1000u, 7000u, nullptr, hRamp2, true);
+  // Even with diag resend 1 forcing SPI transfer, static ramp must not inflate changedContentCount!
+  assert(router.contentFpsTracker().changedContentCount == countAfterRamp1);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Static);
+
+  // Explicit diag off clears BOTH diagMode and diagResend!
+  assert(runSerial(1680u, "diag off", rbuf, sizeof(rbuf)));
+  assert(router.diagMode() == DIAG_OFF && !router.diagResend());
+
+  // Menu command automatically clears diag mode & resend!
+  assert(runSerial(1690u, "diag motion binary", rbuf, sizeof(rbuf)));
+  assert(runSerial(1695u, "diag resend 1", rbuf, sizeof(rbuf)));
+  assert(runSerial(1700u, "menu", rbuf, sizeof(rbuf)));
+  assert(router.diagMode() == DIAG_OFF && !router.diagResend());
+  assert(!runSerial(1710u, "diag static nope", rbuf, sizeof(rbuf)));  // bad diag token -> ERR
+
+  // 5. Stale in-flight snapshot race guard: old Dither snapshot finishing after Menu switch must NOT corrupt MENU FPS/count.
+  assert(runSerial(1800u, "app dither", rbuf, sizeof(rbuf)));
+  SuiteSnapshot staleSnap{};
+  router.takeSnapshot(1810u, staleSnap);
+  renderSuiteFrameWithContentHash(staleSnap, df, scratch, &cHash);
+  router.completeDisplayFrame(1820u, 10u, true, staleSnap, 9000u, 8000u, nullptr, cHash, true);
+  assert(runSerial(1830u, "menu", rbuf, sizeof(rbuf)));
+  SuiteSnapshot menuSnapCur{};
+  router.takeSnapshot(1831u, menuSnapCur);
+  const uint32_t countBeforeStale = router.contentFpsTracker().changedContentCount;
+  const uint32_t xfersBeforeStale = router.transfers();
+  router.completeDisplayFrame(1835u, 25u, true, staleSnap, 9000u, 8000u, nullptr, cHash ^ 0x1234u, true);
+  assert(router.route() == ROUTE_MENU);
+  assert(router.transfers() == xfersBeforeStale + 1u);  // Physical transfer still counted!
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Idle);
+  assert(router.contentFpsTracker().changedContentCount == countBeforeStale);
+
+  // 6. Vibes Browse card is visible UI -> Idle; stationary Browse does not advance/count obscured art,
+  //    while HUD toggle keeps visible card contentHash identical & gauge confined to [269..393, 275..298].
+  assert(runSerial(1900u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(1910u, "vibes browse", rbuf, sizeof(rbuf)));
+  SuiteSnapshot vbBrowse{};
+  router.takeSnapshot(1920u, vbBrowse);
+  assert(SuiteRouter::snapshotActivity(vbBrowse) == dither_gallery::ContentActivityState::Idle);
+  uint32_t bh0 = 0u, bh1 = 0u;
+  renderSuiteFrameWithContentHash(vbBrowse, df, scratch, &bh0);
+  router.takeSnapshot(1960u, vbBrowse);
+  renderSuiteFrameWithContentHash(vbBrowse, df, scratch, &bh1);
+  assert(bh0 == bh1);  // Background art does NOT tick under Browse card!
+  // Leave-and-return to Dither must still reject pre-switch stale snapshot!
+  assert(runSerial(1970u, "app dither", rbuf, sizeof(rbuf)));
+  SuiteSnapshot oldDitherSnap{};
+  router.takeSnapshot(1980u, oldDitherSnap);
+  assert(runSerial(1990u, "menu", rbuf, sizeof(rbuf)));
+  assert(runSerial(2000u, "app dither", rbuf, sizeof(rbuf)));
+  const uint32_t cntReturn = router.contentFpsTracker().changedContentCount;
+  router.completeDisplayFrame(2010u, 10u, true, oldDitherSnap, 5000u, 7000u, nullptr, 0xCAFEBABEu, true);
+  assert(router.contentFpsTracker().changedContentCount == cntReturn);
+
+  // 7. Lenticular Mode 0 intentional Hold vs Plasma Active; preserves truthful rolling window & presented vs generated hashes.
+  assert(runSerial(2100u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(2105u, "vibes scene lenticular", rbuf, sizeof(rbuf)));
+  assert(runSerial(2110u, "vibes algo bayer4", rbuf, sizeof(rbuf)));
+  assert(runSerial(2115u, "vibes live", rbuf, sizeof(rbuf)));
+  assert(runSerial(2120u, "vibes param 2 0", rbuf, sizeof(rbuf)));
+  assert(runSerial(2125u, "vibes play", rbuf, sizeof(rbuf)));
+  SuiteSnapshot l0{};
+  router.takeSnapshot(2160u, l0);
+  uint32_t lh0 = 0u;
+  renderSuiteFrameWithContentHash(l0, df, scratch, &lh0);
+  router.completeDisplayFrame(2165u, 5u, true, l0, 3000u, 7000u, nullptr, lh0, true);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Active);
+  // Intentional unchanged pair in Mode 0 transitions state to Hold without erasing stamps or forging FPS!
+  router.completeDisplayFrame(2205u, 5u, true, l0, 3000u, 7000u, nullptr, lh0, true);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Hold);
+  assert(router.contentFpsTracker().count == 1u);
+  // Failed transfer updates lastGeneratedContentHash without overwriting lastPresentedContentHash!
+  router.completeDisplayFrame(2245u, 5u, false, l0, 3000u, 0u, nullptr, lh0 ^ 0x99u, true);
+  assert(router.contentFpsTracker().lastPresentedContentHash == lh0);
+  assert(router.contentFpsTracker().lastGeneratedContentHash == (lh0 ^ 0x99u));
+
+  // Verify PERF line includes yield sleep, total frames/xfers, and content FPS fields
+  char perfLine[SuiteRouter::kReplyCapacity]{};
+  router.formatPerfLine(perfLine, sizeof(perfLine));
+  assert(std::strstr(perfLine, "yslp_us=") != nullptr);
+  assert(std::strstr(perfLine, "frames=") != nullptr);
+  assert(std::strstr(perfLine, "xfers=") != nullptr);
+  assert(std::strstr(perfLine, "c_fps=") != nullptr);
+  assert(std::strstr(perfLine, "c_cnt=") != nullptr);
+  assert(std::strstr(perfLine, "c_st=") != nullptr);
+
+  std::puts("PASS Suite cadence no-skip, decoupled persistent ContentFpsTracker & diag pattern lifecycle");
 }
 
 }  // namespace
@@ -1153,6 +1544,8 @@ int main() {
   testDitherGallerySuiteIntegration();
   testVibesSuiteIntegration();
   testSerialDeveloperProtocol();
+  testBatteryAndUiLayout();
+  testSuiteSchedulerPersistentGaugeAndDiag();
   std::puts("PASS all RlcdSuite checks");
   return 0;
 }

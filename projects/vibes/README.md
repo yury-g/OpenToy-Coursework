@@ -2,7 +2,7 @@
 
 [← OpenToy](../../README.md) · [Visual Techniques Catalog](../../library/visual-techniques/catalog.json) · [Class Outline](../../library/visual-techniques/CLASS.md) · [Interactive WASM Viewer](https://yury-g.github.io/OpenToy-Coursework/vibes/) · [Maintainer Guide](../../library/visual-techniques/MAINTAINER.md)
 
-A standalone OpenToy visual-technique application (`VIBES v0.1.0`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
+A standalone OpenToy visual-technique application (`VIBES v0.1.2` source candidate, `v0.1.0` installed in Suite `0.2.4`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
 
 ![HOST SIMULATED Vibes App Live Moiré](docs/images/vibes-hero.png) ![HOST SIMULATED Vibes 12-Technique Contact Sheet](docs/images/vibes-contact-sheet.png)
 
@@ -34,7 +34,7 @@ All 10 family device profiles live in [`library/visual-techniques/devices.json`]
 
 Vibes is installed as the fourth app in [RlcdSuite 0.2.4](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md), retaining RoadChase, Eyes 1 and Dither Gallery. All 108 scene/algorithm combinations, offline credits and app transitions passed USB-driven checks. [Measured rendering and response limits](VERIFICATION.md#measured-new-study-rendering) remain, and optical/physical-control acceptance is pending. The optional standalone build below is for development and was not separately installed.
 
-The browser app already runs the shared C++ core through WebAssembly. A [Three.js device-shaped simulator](../../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed) is proposed as a later view of the same running app.
+The browser app runs the shared C++ core, rolling counter and persistent gauge through WebAssembly. Its FPS measures changed content submitted to the main canvas over one second, excluding thumbnail renders and gauge-only redraws. The 30 FPS target and 12 FPS tick are design goals; browser submissions do not measure RLCD transfers or physical refresh. Pause, static, hold and idle states are explicit, and the gauge stays visible with other overlays hidden. Offline deterministic images above omit the live cadence gauge. A [Three.js device-shaped simulator](../../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed) is proposed as a later view of the same running app.
 
 ## Reproducible Build & Verification
 
@@ -50,9 +50,9 @@ CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/vibes/tools/ch
 EMSDK_QUIET=1 source /path/to/emsdk/emsdk_env.sh
 python3 projects/vibes/wasm/build_wasm.py
 
-# 4. Compile the four-app RLCD suite outside Git (never flashes)
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --revision local
+# 4. Compile the four-app RLCD suite outside Git (never flashes; defaults to -O2)
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --opt O2 --revision local
 
 # Optional standalone development build
-python3 projects/vibes/tools/build_rlcd.py --build-path ../build/vibes-rlcd --revision local
+python3 projects/vibes/tools/build_rlcd.py --build-path ../build/vibes-rlcd --opt O2 --revision local
 ```

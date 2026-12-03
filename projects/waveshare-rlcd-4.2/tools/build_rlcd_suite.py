@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compile RlcdSuite v0.2.3 (RoadChase + Eyes 1 + Dither Gallery + Vibes) for Waveshare ESP32-S3-RLCD-4.2."""
+"""Compile RlcdSuite v0.2.6 (RoadChase + Eyes 1 + Dither Gallery + Vibes) for Waveshare ESP32-S3-RLCD-4.2."""
 import argparse
 import shutil
 import subprocess
@@ -17,6 +17,7 @@ def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument('--build-path', type=Path, required=True)
   parser.add_argument('--revision', default='local')
+  parser.add_argument('--opt', choices=('O3', 'O2', 'Os'), default='O3')
   parser.add_argument('--cli', default='arduino-cli')
   args = parser.parse_args()
 
@@ -50,10 +51,10 @@ def main() -> None:
     for subdir in ('audio', 'controls', 'core', 'panel', 'renderer'):
       shutil.copytree(rc_root / subdir, rc_dst / subdir)
 
-    # Stage RlcdEyes presentation headers under eyes/ (without competing Board.cpp / Rlcd.cpp).
+    # Stage RlcdEyes presentation & battery headers under eyes/ (without competing Board.cpp / Rlcd.cpp).
     eyes_dst = sketch / 'eyes'
     eyes_dst.mkdir()
-    for eye_hdr in ('Display.h', 'NativeEyes.h', 'Metadata.h'):
+    for eye_hdr in ('Display.h', 'NativeEyes.h', 'Metadata.h', 'Battery.h'):
       shutil.copy2(eyes_rlcd_root / eye_hdr, eyes_dst / eye_hdr)
 
     # Stage portable header-only Dither Gallery engine under dg/.
@@ -82,12 +83,17 @@ def main() -> None:
         '#define OPENTOY_BUILD_REV "' + args.revision + '"\n',
         encoding='utf-8',
     )
+    opt_flag = f'-{args.opt}'
     subprocess.run(
         [
             args.cli,
             'compile',
             '--fqbn',
             FQBN,
+            '--build-property',
+            f'compiler.optimization_flags={opt_flag}',
+            '--build-property',
+            f'compiler.optimization_flags.release={opt_flag}',
             '--build-path',
             str(build),
             str(sketch),

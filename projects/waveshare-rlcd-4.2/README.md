@@ -9,7 +9,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
-**Last installed release:** [`RlcdSuite v0.2.2`](firmware/RlcdSuite/README.md) (`d554f55`, RoadChase 0.2.1, Eyes 1 0.2.1, Dither Gallery 0.1.2) — all 72 gallery combinations and three-app switching passed USB checks; [verification](../dither-gallery/VERIFICATION.md) records measured timing and pending optical/physical acceptance. **Current source candidate:** `RlcdSuite v0.2.4` / `Dither Gallery v0.1.3` (adds Qwiic right-stick Speed/`Noise` `FLICKER` + pre-dither `1x..4x` Zoom and `START` Advanced Params Mode; host-verified & target-compiled, not yet installed).
+**Current installed experimental suite:** [`RlcdSuite 0.2.6`](firmware/RlcdSuite/README.md), source `34a19ea-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. It retains joystick speed/zoom and adds readable menus, honest battery-node voltage and an always-visible actual/30 FPS gauge. [Live measurements](docs/RENDER-PERFORMANCE.md) show gains but several modes still miss the 12 FPS floor; optical/physical acceptance remains pending.
 
 ## Hardware and presentation
 
@@ -54,11 +54,11 @@ Set `CXX` to a working C++14 compiler. On this Mac the CommandLineTools compiler
 
 Before installation, verify native USB mapping and ROM chip/MAC, security and flash capacity. Preserve two full matching reads with a hardware digest, inspect the actual partition table and boot selection, and verify the image fits the selected original slot. Write only that bounded app range, verify its digest and every byte outside the sector-aligned write range before reboot. Do not overwrite bootloader, partition table, OTA selection, NVS or assets. Vendor downloadable factory firmware is not a substitute for the unit's own original backup. Current original firmware already contains an RLCD-specific board label; it is not claimed to be factory firmware.
 
-[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.3` candidate; `0.1.2` installed)](../dither-gallery/README.md) · [Modular accessory mounts (`v0.1` coupons)](../3d-printed-designs/modular-accessory-mounts/README.md) · [Retro Mini enclosure, `v0.1` modular faceplates & I2C layout](../3d-printed-designs/retro-mini/README.md)
+[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.5` installed experimental)](../dither-gallery/README.md) · [Modular accessory mounts (`v0.1` coupons)](../3d-printed-designs/modular-accessory-mounts/README.md) · [Retro Mini enclosure, `v0.1` modular faceplates & I2C layout](../3d-printed-designs/retro-mini/README.md)
 
 **Retro Mini enclosure & internal accessories (`2026-12-03`, CAD-only successor parts):** Frozen reference STEP geometry for the owner's `2026-12-02` printed `07` rounded unibody (`08` one-piece cover incomplete seating and flush/tool-only `#5743` buttons reported `2026-12-03`), reviewed **CAD-only / unprinted** interchangeable [`modular-covers-v0.1`](../3d-printed-designs/retro-mini/modular-covers-v0.1/README.md) (`Screen-Cover-v0.1` + enlarged-cutout `Lower-Control-Cover-v0.1` preserving right-edge microSD/USB-C service), and the integration-gated [`accessories-v0.1`](../3d-printed-designs/retro-mini/proposals/accessories-v0.1/README.md) rear-bay candidate layout live under [`projects/3d-printed-designs/retro-mini/`](../3d-printed-designs/retro-mini/README.md).
 
-## RlcdSuite (`v0.2.2` installed; `v0.2.4` candidate) & RoadChase (`2bd93bd` last verified standalone install)
+## RlcdSuite (`v0.2.6` installed experimental) & RoadChase (`2bd93bd` last verified standalone install)
 
 ![RLCD Suite 1-bit app switcher preview](docs/images/rlcd-suite-menu.png) ![RoadChase 1-bit top-down LAKESIDE preview](docs/images/roadchase-preview.png)
 
@@ -72,6 +72,6 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 python3 projects/waveshare-rlcd-4.2/tools/check.py
 python3 projects/waveshare-rlcd-4.2/tools/roadchase_preview_server.py --self-test --capture-media ../previews --build-dir ../build/roadchase-preview
 python3 projects/waveshare-rlcd-4.2/tools/rlcd_suite_preview.py --self-test --capture-media ../previews-suite --build-dir ../build/suite-preview
-python3 projects/waveshare-rlcd-4.2/tools/build_roadchase.py --build-path ../build/roadchase --revision local
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_roadchase.py --build-path ../build/roadchase --opt O2 --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --opt O2 --revision local
 ```

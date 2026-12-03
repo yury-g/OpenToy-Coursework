@@ -26,6 +26,8 @@ class AudioHardwarePort {
   virtual bool initSpeakerDac(I2cBus& bus) = 0;
   virtual void setPaEnabled(bool on) = 0;
   virtual size_t writeStereoBytes(const uint8_t* data, size_t lenBytes) = 0;
+  virtual uint16_t lastDacRegFails() const { return 0; }
+  virtual uint8_t lastDacFailReg() const { return 0; }
   virtual void delayMs(uint32_t ms) = 0;
   virtual uint32_t nowUs() = 0;
 };
@@ -37,22 +39,54 @@ class AudioSessionManager {
   static constexpr uint8_t kShortWriteShutdownThreshold = 4;
   static constexpr uint32_t kShortWriteBackoffMs = 20;
 
-  bool initAndPrime(I2cBus& bus, AudioHardwarePort& hw, AudioStats& stats) {
+  bool initAndPrime(I2cBus& bus,
+                    AudioHardwarePort& hw,
+                    AudioStats& stats,
+                    bool preserveFailureHistory = false) {
+    const uint8_t prevFirstStage =
+        preserveFailureHistory ? stats.firstFailStage : uint8_t(AUDIO_STAGE_NONE);
+    const uint8_t prevFirstReg = preserveFailureHistory ? stats.firstFailReg : 0u;
+    const uint8_t prevAttempts = preserveFailureHistory ? stats.initAttempts : 0u;
+    const uint16_t prevDacFails = preserveFailureHistory ? stats.dacRegFails : 0u;
+    const uint16_t prevZeroWr = preserveFailureHistory ? stats.initZeroWrites : 0u;
+    const uint32_t prevShortB = preserveFailureHistory ? stats.initShortBytes : 0u;
+    const uint32_t prevShortW = preserveFailureHistory ? stats.shortWrites : 0u;
+
     hw.setPaEnabled(false);
     stats = AudioStats{};
     stats.initialized = true;
     stats.ready = false;
     stats.paEnabled = false;
+    stats.firstFailStage = prevFirstStage;
+    stats.firstFailReg = prevFirstReg;
+    stats.initAttempts = uint8_t(prevAttempts + 1u);
+    stats.dacRegFails = prevDacFails;
+    stats.initZeroWrites = prevZeroWr;
+    stats.initShortBytes = prevShortB;
+    stats.shortWrites = prevShortW;
     consecutiveShortWrites_ = 0;
     lastBlockUs_ = 0;
     primed_ = false;
     active_ = false;
 
     if (!hw.startI2s()) {
+      stats.initStage = AUDIO_STAGE_I2S_BEGIN;
+      if (stats.firstFailStage == AUDIO_STAGE_NONE) {
+        stats.firstFailStage = AUDIO_STAGE_I2S_BEGIN;
+      }
       hw.stopI2s();
       return false;
     }
     if (!hw.initSpeakerDac(bus)) {
+      const uint16_t rf = hw.lastDacRegFails();
+      const uint8_t fr = hw.lastDacFailReg();
+      stats.initStage = AUDIO_STAGE_DAC_I2C;
+      stats.failReg = fr;
+      stats.dacRegFails = uint16_t(stats.dacRegFails + (rf ? rf : 1u));
+      if (stats.firstFailStage == AUDIO_STAGE_NONE) {
+        stats.firstFailStage = AUDIO_STAGE_DAC_I2C;
+        stats.firstFailReg = fr;
+      }
       hw.setPaEnabled(false);
       hw.stopI2s();
       return false;
@@ -63,7 +97,15 @@ class AudioSessionManager {
     for (int i = 0; i < kInitSilenceBlocks; ++i) {
       const size_t wrote = hw.writeStereoBytes(reinterpret_cast<const uint8_t*>(zeros), expectedBytes);
       if (wrote != expectedBytes) {
+        stats.initStage = AUDIO_STAGE_SILENCE_PRIME;
+        if (stats.firstFailStage == AUDIO_STAGE_NONE) {
+          stats.firstFailStage = AUDIO_STAGE_SILENCE_PRIME;
+        }
         ++stats.shortWrites;
+        if (wrote == 0u) ++stats.initZeroWrites;
+        if (wrote < expectedBytes) {
+          stats.initShortBytes += uint32_t(expectedBytes - wrote);
+        }
         hw.setPaEnabled(false);
         hw.stopI2s();
         return false;
@@ -71,9 +113,38 @@ class AudioSessionManager {
       ++stats.blocks;
     }
 
+    stats.initStage = AUDIO_STAGE_OK;
     primed_ = true;
     // PA and ready stay false until task creation succeeds and activateOutput() runs.
     return true;
+  }
+
+  // Bounded audio startup retry (<= 3 attempts total) with safe PA OFF + I2S cleanup between tries.
+  // Never erases first-attempt failure diagnostics if a retry recovers.
+  bool initAndPrimeWithRetry(I2cBus& bus,
+                             AudioHardwarePort& hw,
+                             AudioStats& stats,
+                             uint8_t maxAttempts = 3,
+                             uint32_t retryDelayMs = 20u) {
+    const uint8_t capped = (maxAttempts < 1u) ? 1u : ((maxAttempts > 3u) ? 3u : maxAttempts);
+    stats = AudioStats{};
+    for (uint8_t attempt = 0; attempt < capped; ++attempt) {
+      if (initAndPrime(bus, hw, stats, attempt > 0)) {
+        return true;
+      }
+      if ((attempt + 1u) < capped && retryDelayMs > 0u) {
+        hw.delayMs(retryDelayMs);
+      }
+    }
+    return false;
+  }
+
+  void noteTaskCreateFailure(AudioHardwarePort& hw, AudioStats& stats) {
+    stats.initStage = AUDIO_STAGE_TASK_CREATE;
+    if (stats.firstFailStage == AUDIO_STAGE_NONE) {
+      stats.firstFailStage = AUDIO_STAGE_TASK_CREATE;
+    }
+    shutdownOutput(hw, stats);
   }
 
   void activateOutput(AudioHardwarePort& hw, AudioStats& stats) {
@@ -184,12 +255,21 @@ class RcldEs8311Port final : public AudioHardwarePort {
         {0x17, 0xbf}, {0x0e, 0x02}, {0x12, 0x00}, {0x14, 0x1a}, {0x0d, 0x01},
         {0x15, 0x40}, {0x37, 0x08}, {0x45, 0x00}, {0x31, 0x00}, {0x32, 0xb0},
     };
+    dacRegFails_ = 0;
+    failReg_ = 0;
     bool ok = true;
     for (const auto& pair : kSpkInit) {
-      ok &= bus.write(kEs8311Addr, pair, 2);
+      if (!bus.write(kEs8311Addr, pair, 2)) {
+        ++dacRegFails_;
+        if (ok) failReg_ = pair[0];
+        ok = false;
+      }
     }
     return ok;
   }
+
+  uint16_t lastDacRegFails() const override { return dacRegFails_; }
+  uint8_t lastDacFailReg() const override { return failReg_; }
 
   void setPaEnabled(bool on) override {
     pinMode(kSpeakerPaPin, OUTPUT);
@@ -207,6 +287,8 @@ class RcldEs8311Port final : public AudioHardwarePort {
  private:
   I2SClass i2s_;
   bool i2sActive_ = false;
+  uint16_t dacRegFails_ = 0;
+  uint8_t failReg_ = 0;
 };
 #endif
 

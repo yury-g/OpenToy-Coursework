@@ -36,9 +36,36 @@ enum SerialCmdKind : uint8_t {
   CMD_VIBES_RETURN = 19,
   CMD_VIBES_STATUS = 20,
   CMD_DITHER_ZOOM = 21,
-  CMD_ERR_OVERFLOW = 22,
-  CMD_ERR_MALFORMED = 23,
+  CMD_PERF_STATUS = 22,
+  CMD_PERF_RESET = 23,
+  CMD_DIAG_MODE = 24,
+  CMD_DIAG_RESEND = 25,
+  CMD_ERR_OVERFLOW = 26,
+  CMD_ERR_MALFORMED = 27,
 };
+
+enum DiagPatternMode : uint8_t {
+  DIAG_OFF = 0,
+  DIAG_STATIC_BLACK = 1,
+  DIAG_STATIC_WHITE = 2,
+  DIAG_STATIC_RAMP = 3,
+  DIAG_STATIC_CHECKER = 4,
+  DIAG_MOTION_BINARY = 5,
+  DIAG_MOTION_GRADIENT = 6,
+};
+
+inline const char* diagModeName(uint8_t m) {
+  switch (m) {
+    case DIAG_STATIC_BLACK: return "static:black";
+    case DIAG_STATIC_WHITE: return "static:white";
+    case DIAG_STATIC_RAMP: return "static:ramp";
+    case DIAG_STATIC_CHECKER: return "static:checker";
+    case DIAG_MOTION_BINARY: return "motion:binary";
+    case DIAG_MOTION_GRADIENT: return "motion:gradient";
+    case DIAG_OFF:
+    default: return "off";
+  }
+}
 
 struct SuiteSerialCommand {
   SerialCmdKind kind = CMD_NONE;
@@ -389,6 +416,67 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
     }
     cmd.kind = CMD_ERR_MALFORMED;
     cmd.errCode = "bad_vibes_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "perf") == 0 && nTok == 2) {
+    if (std::strcmp(toks[1], "status") == 0) {
+      cmd.kind = CMD_PERF_STATUS;
+      return cmd;
+    }
+    if (std::strcmp(toks[1], "reset") == 0) {
+      cmd.kind = CMD_PERF_RESET;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_perf_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "perf") == 0) {
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_perf_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "diag") == 0) {
+    if (nTok == 2 && std::strcmp(toks[1], "off") == 0) {
+      cmd.kind = CMD_DIAG_MODE;
+      cmd.intArg0 = DIAG_OFF;
+      return cmd;
+    }
+    if (nTok == 3 && std::strcmp(toks[1], "static") == 0) {
+      cmd.kind = CMD_DIAG_MODE;
+      if (std::strcmp(toks[2], "black") == 0) cmd.intArg0 = DIAG_STATIC_BLACK;
+      else if (std::strcmp(toks[2], "white") == 0) cmd.intArg0 = DIAG_STATIC_WHITE;
+      else if (std::strcmp(toks[2], "ramp") == 0) cmd.intArg0 = DIAG_STATIC_RAMP;
+      else if (std::strcmp(toks[2], "checker") == 0) cmd.intArg0 = DIAG_STATIC_CHECKER;
+      else {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_diag_pat";
+      }
+      return cmd;
+    }
+    if (nTok == 3 && std::strcmp(toks[1], "motion") == 0) {
+      cmd.kind = CMD_DIAG_MODE;
+      if (std::strcmp(toks[2], "binary") == 0) cmd.intArg0 = DIAG_MOTION_BINARY;
+      else if (std::strcmp(toks[2], "gradient") == 0) cmd.intArg0 = DIAG_MOTION_GRADIENT;
+      else {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_diag_pat";
+      }
+      return cmd;
+    }
+    if (nTok == 3 && std::strcmp(toks[1], "resend") == 0) {
+      int v = 0;
+      if (!parseStrictInt(toks[2], v) || (v != 0 && v != 1)) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_diag_resend";
+        return cmd;
+      }
+      cmd.kind = CMD_DIAG_RESEND;
+      cmd.boolArg = (v == 1);
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_diag_cmd";
     return cmd;
   }
 
