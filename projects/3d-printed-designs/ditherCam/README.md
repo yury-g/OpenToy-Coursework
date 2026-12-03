@@ -119,3 +119,4 @@ For interactive step-by-step inspection, open the **[Public Assembly Webpage](ht
 | [`verification/`](verification/) | Independent geometry (`543` flip poses), `101`-step rigid pod insertion, `675`-ray OLED visibility, and `2,048`-case balance sensitivity reports |
 | [`source/THIRD-PARTY.md`](source/THIRD-PARTY.md) · [`source/THREE-LICENSE.txt`](source/THREE-LICENSE.txt) | Three.js `0.185.1` MIT attribution for offline HTML viewers |
 | [`reference-README.md`](reference-README.md) · [`reference-SOURCES.md`](reference-SOURCES.md) | Historical pre-wireless mechanical handoff notes |
+| [`../modular-accessory-mounts/`](../modular-accessory-mounts/README.md) | Optional `ModMount v0.1` vertical-print rear-sole section coupon & candidate sensor carriers (CAD/slicer checked; physical fit unproven; baseline `Camera.scad` unchanged) |

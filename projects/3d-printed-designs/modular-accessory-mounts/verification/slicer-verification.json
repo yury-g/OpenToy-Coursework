@@ -1,0 +1,463 @@
+{
+  "schema": "opentoy-modmount-slicer-verification-v0.1",
+  "date": "2026-12-03",
+  "slicer_cli": {
+    "binary_bundle": "/Applications/Snapmaker Orca.app/Contents/MacOS/Snapmaker_Orca",
+    "cli_version_banner": "Snapmaker_Orca-01.10.01.50",
+    "gcode_generator_header": "Snapmaker Orca 2.4.2",
+    "network_or_printer_actions": "NONE (strictly local temp-dir CLI slicing; G-code discarded after inspection)"
+  },
+  "u1_profiles": {
+    "machine": "Snapmaker U1 (0.4 nozzle).json",
+    "machine_sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a",
+    "base_process": "0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+    "base_process_sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908",
+    "filament": "Snapmaker PLA SnapSpeed @U1 0.4 nozzle.json",
+    "filament_sha256": "a7547c75a0a4ad76fa087c50bfae408da775dfe3e57f21ace959175105ed2ed4",
+    "applied_overrides": {
+      "layer_height_mm": 0.2,
+      "initial_layer_print_height_mm": 0.2,
+      "wall_loops": 4,
+      "sparse_infill_density": "20%",
+      "enable_support": 0,
+      "raft_layers": 0,
+      "brim_type": "no_brim"
+    }
+  },
+  "exported_3mf_plates": {
+    "first-print-coupons.3mf": {
+      "file": "print/first-print-coupons.3mf",
+      "sha256": "001695ef8f20a627b85fbb0de865e9d96ed7dd53b77c3b091e72c0e96e78e36b",
+      "bytes": 363604,
+      "object_count": 9,
+      "plate_bounds_min_mm": [
+        69.0,
+        79.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        206.8,
+        190.9,
+        10.1
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "case-section-coupons.3mf": {
+      "file": "print/case-section-coupons.3mf",
+      "sha256": "cc4ae25cac7449300fcb6de568c58a2b49c6d8270baa0ab95111f0e5fca61508",
+      "bytes": 82246,
+      "object_count": 2,
+      "plate_bounds_min_mm": [
+        70.5,
+        105.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        207.75,
+        165.0,
+        28.0
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "candidate-carriers.3mf": {
+      "file": "print/candidate-carriers.3mf",
+      "sha256": "8409a1a3db4d18daf674cd19f98268b2d5cc077a0f36b9cef6d5a94bcfe1c403",
+      "bytes": 311156,
+      "object_count": 6,
+      "plate_bounds_min_mm": [
+        80.39,
+        100.4,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        189.61,
+        166.2,
+        11.55
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    }
+  },
+  "plate_slice_results": {
+    "first-print-coupons.3mf": {
+      "layers": 51,
+      "max_z_mm": 10.2,
+      "filament_g": 18.7,
+      "estimated_time_normal": "1h 29m 31s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 126.547,
+      "overhang_wall_extrusion_e_mm": 21.984,
+      "outer_wall_extrusion_e_mm": 2622.39,
+      "inner_wall_extrusion_e_mm": 2783.92,
+      "feature_block_counts": {
+        "Bottom surface": 2,
+        "Bridge": 13,
+        "Custom": 2,
+        "Gap infill": 426,
+        "Inner wall": 718,
+        "Internal Bridge": 10,
+        "Internal solid infill": 318,
+        "Outer wall": 885,
+        "Overhang wall": 157,
+        "Sparse infill": 198,
+        "Top surface": 43
+      },
+      "slice_returncode": 0
+    },
+    "case-section-coupons.3mf": {
+      "layers": 138,
+      "max_z_mm": 28.0,
+      "filament_g": 16.05,
+      "estimated_time_normal": "54m 12s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 1337.93,
+      "inner_wall_extrusion_e_mm": 1857.6,
+      "feature_block_counts": {
+        "Bottom surface": 2,
+        "Custom": 2,
+        "Gap infill": 258,
+        "Inner wall": 520,
+        "Internal Bridge": 1,
+        "Internal solid infill": 208,
+        "Outer wall": 561,
+        "Sparse infill": 4,
+        "Top surface": 36
+      },
+      "slice_returncode": 0
+    },
+    "candidate-carriers.3mf": {
+      "layers": 58,
+      "max_z_mm": 11.6,
+      "filament_g": 11.06,
+      "estimated_time_normal": "1h 7m 32s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 72.643,
+      "overhang_wall_extrusion_e_mm": 21.086,
+      "outer_wall_extrusion_e_mm": 1840.46,
+      "inner_wall_extrusion_e_mm": 2218.51,
+      "feature_block_counts": {
+        "Bridge": 18,
+        "Custom": 2,
+        "Gap infill": 474,
+        "Inner wall": 527,
+        "Internal Bridge": 4,
+        "Internal solid infill": 262,
+        "Outer wall": 708,
+        "Overhang wall": 145,
+        "Sparse infill": 111,
+        "Top surface": 44
+      },
+      "slice_returncode": 0
+    }
+  },
+  "individual_part_slice_results": {
+    "coupon_substrate_3x3.stl": {
+      "layers": 34,
+      "max_z_mm": 6.8,
+      "filament_g": 2.75,
+      "estimated_time_normal": "10m 5s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.241,
+      "outer_wall_extrusion_e_mm": 268.12,
+      "inner_wall_extrusion_e_mm": 192.41,
+      "feature_block_counts": {
+        "Bottom surface": 1,
+        "Custom": 2,
+        "Gap infill": 44,
+        "Inner wall": 131,
+        "Internal Bridge": 1,
+        "Internal solid infill": 25,
+        "Outer wall": 144,
+        "Overhang wall": 3,
+        "Sparse infill": 3,
+        "Top surface": 13
+      },
+      "slice_returncode": 0
+    },
+    "coupon_foot_T1_tight.stl": {
+      "layers": 34,
+      "max_z_mm": 6.8,
+      "filament_g": 2.54,
+      "estimated_time_normal": "15m 25s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 20.063,
+      "overhang_wall_extrusion_e_mm": 7.21,
+      "outer_wall_extrusion_e_mm": 450.1,
+      "inner_wall_extrusion_e_mm": 487.49,
+      "feature_block_counts": {
+        "Bridge": 4,
+        "Custom": 2,
+        "Gap infill": 74,
+        "Inner wall": 126,
+        "Internal Bridge": 1,
+        "Internal solid infill": 72,
+        "Outer wall": 159,
+        "Overhang wall": 50,
+        "Sparse infill": 33,
+        "Top surface": 3
+      },
+      "slice_returncode": 0
+    },
+    "coupon_foot_T2_nominal.stl": {
+      "layers": 34,
+      "max_z_mm": 6.8,
+      "filament_g": 2.54,
+      "estimated_time_normal": "15m 25s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 20.063,
+      "overhang_wall_extrusion_e_mm": 7.247,
+      "outer_wall_extrusion_e_mm": 448.11,
+      "inner_wall_extrusion_e_mm": 480.09,
+      "feature_block_counts": {
+        "Bridge": 4,
+        "Custom": 2,
+        "Gap infill": 75,
+        "Inner wall": 127,
+        "Internal Bridge": 1,
+        "Internal solid infill": 69,
+        "Outer wall": 158,
+        "Overhang wall": 52,
+        "Sparse infill": 31,
+        "Top surface": 3
+      },
+      "slice_returncode": 0
+    },
+    "coupon_foot_T3_loose.stl": {
+      "layers": 34,
+      "max_z_mm": 6.8,
+      "filament_g": 2.53,
+      "estimated_time_normal": "15m 23s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 20.063,
+      "overhang_wall_extrusion_e_mm": 7.287,
+      "outer_wall_extrusion_e_mm": 449.02,
+      "inner_wall_extrusion_e_mm": 481.78,
+      "feature_block_counts": {
+        "Bridge": 4,
+        "Custom": 2,
+        "Gap infill": 71,
+        "Inner wall": 126,
+        "Internal Bridge": 1,
+        "Internal solid infill": 70,
+        "Outer wall": 158,
+        "Overhang wall": 52,
+        "Sparse infill": 29,
+        "Top surface": 3
+      },
+      "slice_returncode": 0
+    },
+    "modmount_clip.stl": {
+      "layers": 10,
+      "max_z_mm": 2.0,
+      "filament_g": 0.5,
+      "estimated_time_normal": "3m 11s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 63.56,
+      "inner_wall_extrusion_e_mm": 114.1,
+      "feature_block_counts": {
+        "Custom": 2,
+        "Gap infill": 22,
+        "Inner wall": 9,
+        "Internal solid infill": 16,
+        "Outer wall": 10,
+        "Sparse infill": 2,
+        "Top surface": 4
+      },
+      "slice_returncode": 0
+    },
+    "duplo_comparator_base_2x2.stl": {
+      "layers": 35,
+      "max_z_mm": 7.0,
+      "filament_g": 3.48,
+      "estimated_time_normal": "11m 45s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 239.86,
+      "inner_wall_extrusion_e_mm": 329.15,
+      "feature_block_counts": {
+        "Bottom surface": 1,
+        "Custom": 2,
+        "Gap infill": 6,
+        "Inner wall": 97,
+        "Internal Bridge": 6,
+        "Internal solid infill": 32,
+        "Outer wall": 101,
+        "Sparse infill": 79,
+        "Top surface": 5
+      },
+      "slice_returncode": 0
+    },
+    "duplo_comparator_plate_2x2.stl": {
+      "layers": 51,
+      "max_z_mm": 10.2,
+      "filament_g": 3.71,
+      "estimated_time_normal": "13m 57s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 66.356,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 606.44,
+      "inner_wall_extrusion_e_mm": 428.75,
+      "feature_block_counts": {
+        "Bridge": 1,
+        "Custom": 2,
+        "Gap infill": 86,
+        "Inner wall": 88,
+        "Internal solid infill": 3,
+        "Outer wall": 134,
+        "Top surface": 1
+      },
+      "slice_returncode": 0
+    },
+    "section_retromini_staggered.stl": {
+      "layers": 34,
+      "max_z_mm": 6.8,
+      "filament_g": 11.68,
+      "estimated_time_normal": "32m 13s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 755.69,
+      "inner_wall_extrusion_e_mm": 664.11,
+      "feature_block_counts": {
+        "Bottom surface": 1,
+        "Custom": 2,
+        "Gap infill": 157,
+        "Inner wall": 381,
+        "Internal Bridge": 1,
+        "Internal solid infill": 63,
+        "Outer wall": 421,
+        "Sparse infill": 3,
+        "Top surface": 35
+      },
+      "slice_returncode": 0
+    },
+    "section_dithercam_rear_sole.stl": {
+      "layers": 138,
+      "max_z_mm": 28.0,
+      "filament_g": 4.41,
+      "estimated_time_normal": "21m 48s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 566.63,
+      "inner_wall_extrusion_e_mm": 1123.9,
+      "feature_block_counts": {
+        "Bottom surface": 1,
+        "Custom": 2,
+        "Gap infill": 129,
+        "Inner wall": 138,
+        "Internal solid infill": 141,
+        "Outer wall": 138,
+        "Top surface": 1
+      },
+      "slice_returncode": 0
+    },
+    "carrier_imu_4503.stl": {
+      "layers": 58,
+      "max_z_mm": 11.6,
+      "filament_g": 3.72,
+      "estimated_time_normal": "21m 37s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 19.736,
+      "overhang_wall_extrusion_e_mm": 6.836,
+      "outer_wall_extrusion_e_mm": 603.14,
+      "inner_wall_extrusion_e_mm": 752.27,
+      "feature_block_counts": {
+        "Bridge": 6,
+        "Custom": 2,
+        "Gap infill": 138,
+        "Inner wall": 186,
+        "Internal Bridge": 2,
+        "Internal solid infill": 75,
+        "Outer wall": 230,
+        "Overhang wall": 46,
+        "Sparse infill": 36,
+        "Top surface": 14
+      },
+      "slice_returncode": 0
+    },
+    "carrier_haptic_rob17590.stl": {
+      "layers": 53,
+      "max_z_mm": 10.6,
+      "filament_g": 3.2,
+      "estimated_time_normal": "20m 7s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 27.909,
+      "overhang_wall_extrusion_e_mm": 7.009,
+      "outer_wall_extrusion_e_mm": 592.58,
+      "inner_wall_extrusion_e_mm": 525.23,
+      "feature_block_counts": {
+        "Bridge": 7,
+        "Custom": 2,
+        "Gap infill": 180,
+        "Inner wall": 175,
+        "Internal Bridge": 1,
+        "Internal solid infill": 74,
+        "Outer wall": 278,
+        "Overhang wall": 48,
+        "Sparse infill": 36,
+        "Top surface": 10
+      },
+      "slice_returncode": 0
+    },
+    "carrier_pressure_blank_open.stl": {
+      "layers": 39,
+      "max_z_mm": 7.8,
+      "filament_g": 2.86,
+      "estimated_time_normal": "17m 7s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 20.064,
+      "overhang_wall_extrusion_e_mm": 7.247,
+      "outer_wall_extrusion_e_mm": 502.04,
+      "inner_wall_extrusion_e_mm": 545.86,
+      "feature_block_counts": {
+        "Bridge": 4,
+        "Custom": 2,
+        "Gap infill": 91,
+        "Inner wall": 142,
+        "Internal Bridge": 1,
+        "Internal solid infill": 68,
+        "Outer wall": 176,
+        "Overhang wall": 52,
+        "Sparse infill": 31,
+        "Top surface": 5
+      },
+      "slice_returncode": 0
+    }
+  }
+}
