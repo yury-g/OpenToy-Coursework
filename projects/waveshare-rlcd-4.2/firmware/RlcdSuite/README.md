@@ -1,15 +1,15 @@
-# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.0`)
+# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.1`)
 
-**`v0.2.0` (`2026-12-03`, host-verified & target-compiled, installation pending) · Combines real `RoadChase` (`v0.2.1`), `Eyes 1` (`v0.2.1`), and `Dither Gallery` (`v0.1.0`) adapters behind one shared `ST7305` `400 × 300` display, dual-I2C controller bus (`0x20` + `0x50`) + `KEY` (`GPIO 18`), and ES8311 DAC audio lifecycle.**
+**`v0.2.1` (`2026-12-03`, revised performance candidate built & host-verified; not yet installed) · Combines real `RoadChase` (`v0.2.1`), `Eyes 1` (`v0.2.1`), and `Dither Gallery` (`v0.1.1`) adapters behind one shared `ST7305` `400 × 300` display, dual-I2C controller bus (`0x20` + `0x50`) + `KEY` (`GPIO 18`), and ES8311 DAC audio lifecycle.**
 
 > [!NOTE]
-> **Status boundary:** Standalone [`RoadChase v0.2.1`](../RoadChase/README.md) (`2bd93bd`) was the last installation verified prior to Dither Gallery ownership handoff. `RlcdSuite v0.2.0` is a compiled 3-app image verified offline on host (C++/ASan/UBSan + isolated preview); physical installation, live USB/I2C acceptance, speaker loudness, and optical RLCD contrast checks remain pending. Unavailable targets (`SketchToy`, music players) are not exposed as selectable entries.
+> **Status boundary:** Prior installed `RlcdSuite v0.2.0` (`630c5f2`, `2026-12-03`) passed app-only install/readback/I2C/PSRAM/audio telemetry, but live render timing (`~11–13.5 s` frames in Ocean/Spiral using `120k`-pixel software `double` trig + Core 1 priority `2` display task starving `loop()` serial ACKs) failed interactive acceptance. `RlcdSuite v0.2.1` (`Dither Gallery v0.1.1`) replaces per-pixel software `double` trig/divisions with separable/cached single-precision LUT pipelines, internal-SRAM scratch for `<= 16 KB` buffers, priority `1` display task + cooperative yield, separate `render_us`/`pack_send_us` + completed-frame epoch status fields, and read-only raw/normalized stick telemetry. `v0.2.1` is host-verified & target-compiled only (**not yet installed or live-measured**). Unavailable targets (`SketchToy`, music players) are excluded.
 
 ## Hosted apps
 
 1. **`ROADCHASE` (`0.2.1`, MIT / `AGENT RUN` MIT adaptation):** Hosted via unchanged `RoadChaseScheduler` + `renderDisplayFrame`. Default human `MODE_CREATIVE` + `30 s` idle protected 6-terrain `MODE_AUTO` tour + ES8311 DAC speaker music/SFX. Leaving `ROADCHASE` pauses active `MODE_CREATIVE` play (`ST_PAUSE`) and freezes `RoadChaseAdapter`'s virtual clock so timers/idle counters never jump while browsing Menu, `EYES 1`, or `DITHER`; returning via Menu `A`/`START` or `B` preserves paused score, distance, laps, and Pause audio settings without replaying stale voices/SFX.
 2. **`EYES 1` (`0.2.1`, MIT OpenToy `Companion` + `NativeEyes`):** Hosted via `EyesAdapter` calling canonical `feather_face::Companion` and `rlcd_eyes::renderNative(..., header=false)` decoded pixel-for-pixel into display-owned `SuiteRenderScratch` (`black` background, `white` eyes / 2× pupils), keeping audio quiet in Menu and `EYES 1`.
-3. **`DITHER` (`0.1.0`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-allocated `SuiteRenderScratch::ditherEngine` (~`1.08 MB`, checked explicitly on init with explicit `MEM ALLOC FAILED` fallback if allocation fails). Evaluates all 8 procedural effects across native `400 × 300` pixels with all 9 native 1-px dither algorithms, virtual-clock suspend/resume without catchup, preserved effect/algorithm/parameters/playing state across switches, and speaker audio muted (`ES8311` muted + PA gated quiet via audio generation sync).
+3. **`DITHER` (`0.1.1`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine` (~`1.08 MB` large buffers in OPI PSRAM, `<= 16 KB` line/dither scratch in internal SRAM; explicit `MEM ALLOC FAILED` fallback on OOM). Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, static polar/radius caching in `stateBuf_`, `1024`-entry `sin` LUT + octant `fastAtan2f`, single-precision hardware FPU native kernels (`128 × 64` JS exact parity untouched), virtual-clock suspend/resume without catchup, and speaker audio muted.
 
 ## Controls (`0x50` + `0x20` + `KEY` `GPIO 18`)
 
@@ -23,7 +23,7 @@
 | **`START`** | Launch highlighted app | Play / Pause / Resume | Lid squint modifier | Step / hold with `SELECT` for Menu |
 | **`SELECT`** | — | Help / Cycle gadget / Restart | Cycle personality (`CURIOUS`/`DREAMY`/`CHEEKY`) | Solo tap (centered sticks): open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) |
 | **`SELECT + START` (~`0.8 s`, centered)** | Return to active app (latched) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) |
-| **`Y`** | Toggle `RLCD SUITE V0.2.0` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.0` / `BAT --` HUD (global; no double toggle) |
+| **`Y`** | Toggle `RLCD SUITE V0.2.1` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.1` / `BAT --` HUD (global; no double toggle) |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next app · `0.8 s` hold: Launch | `0.8 s` hold: Open Suite Menu | `0.8 s` hold: Open Suite Menu | Short press: Next Effect · `0.8 s` hold: Open Suite Menu |
 
 - **Reserved recovery pins:** Hardware `BOOT` (`GPIO 0`) and `RESET` are never sampled. Seesaw `SELECT` (`kPinSelect = 0`) is on the I2C `0x50` expander, not MCU `GPIO 0`.
@@ -33,7 +33,8 @@
 
 These commands are **explicitly synthetic USB test hooks** (never physical controller evidence). Every command is newline-terminated, bounded (`<= 63` bytes via `SuiteSerialFramer`, max `48` bytes drained per loop), routed under `stateMutex`, and returns deterministic `ACK ...` or `ERR ...` (overlong lines discard the entire line with `ERR overflow` without prefix execution):
 
-- `?` / `status` — emits single-line telemetry (`RLCD_SUITE`, `route`, `dither` effect/algo/play/auto/params, `dg_psram_ok`, `free_psram`, I2C/display/audio stats).
+- **`?` / `status`** — emits single-line-per-section telemetry (`SUITE`, `DISPLAY` including `fps`, `frames` [`xfers+skip`], `render_us`, `max_ren_us`, `pack_send_us`, `max_tx_us`, completed `done_rt`/`done_eff`/`done_alg`/`done_ep` vs pending `dg_ep`, `CONTROLS` including read-only `stick_raw`/`stick_n` and `pad_raw`/`pad_n`, and `AUDIO`).
+- **`errno`-guarded integer validation:** Negative/out-of-range/huge-int overflow tokens (`errno == ERANGE`) are rejected completely as `ERR` without integer clamping.
 - `H` / `overlay [0|1|show|hide]` — toggles or sets global status/HUD overlay visibility.
 - `menu` — opens `ROUTE_MENU` safely (suspending any active app cleanly).
 - `app <roadchase|eyes1|dither>` — launches the named real app cleanly via `SuiteRouter`.

@@ -154,6 +154,7 @@ struct GallerySnapshot {
   bool padOnline = false;
   uint32_t effectEpoch = 0;
   uint32_t reinitEpoch = 0;
+  uint32_t stateEpoch = 0;
   uint32_t fps = 0;
   bool suiteHosted = false;
   uint8_t suiteAppCount = 0;
@@ -311,6 +312,7 @@ class DitherGalleryApp {
 
     effectEpoch_ = 1;
     reinitEpoch_ = 1;
+    stateEpoch_ = 1;
 
     latchedPadMask_ = kPadMask;
     latchedStickClick_ = true;
@@ -354,10 +356,27 @@ class DitherGalleryApp {
     fps_ = 0;
     transfers_ = 0;
     skipped_ = 0;
+    frames_ = 0;
+    lastRenderUs_ = 0;
+    maxRenderUs_ = 0;
+    lastPackSendUs_ = 0;
+    maxPackSendUs_ = 0;
+    completedEffect_ = EffectId::Plasma;
+    completedAlgo_ = AlgorithmId::Bayer4;
+    completedEffectEpoch_ = 0;
+    completedStateEpoch_ = 0;
   }
 
-  void setOverlayVisible(bool visible) { overlayVisible_ = visible; }
-  void toggleOverlay() { overlayVisible_ = !overlayVisible_; }
+  void setOverlayVisible(bool visible) {
+    if (overlayVisible_ != visible) {
+      overlayVisible_ = visible;
+      ++stateEpoch_;
+    }
+  }
+  void toggleOverlay() {
+    overlayVisible_ = !overlayVisible_;
+    ++stateEpoch_;
+  }
 
   // Suite integration hooks (used when DitherGalleryApp is hosted inside RlcdSuite).
   void setSuiteHosted(bool hosted) { suiteHosted_ = hosted; }
@@ -415,12 +434,14 @@ class DitherGalleryApp {
     resetCurrentParams();
     selectedParam_ = 0;
     ++effectEpoch_;
+    ++stateEpoch_;
     autoplayTimerMs_ = 0;
     return true;
   }
   bool setAlgorithmIndex(int idx) {
     if (idx < 0 || idx >= int(AlgorithmId::Count)) return false;
     algorithm_ = AlgorithmId(idx);
+    ++stateEpoch_;
     autoplayTimerMs_ = 0;
     return true;
   }
@@ -431,15 +452,18 @@ class DitherGalleryApp {
     if (value < pd.minVal || value > pd.maxVal) return false;
     params_[idx] = value;
     selectedParam_ = uint8_t(idx);
+    ++stateEpoch_;
     autoplayTimerMs_ = 0;
     return true;
   }
   void setPlaying(bool playing) {
     isPlaying_ = playing;
+    ++stateEpoch_;
     autoplayTimerMs_ = 0;
   }
   void setAutoplay(bool enabled) {
     autoplay_ = enabled;
+    ++stateEpoch_;
     autoplayTimerMs_ = 0;
   }
   void randomizeNow() { randomizeParams(); }
@@ -455,6 +479,7 @@ class DitherGalleryApp {
   void closeMenu() {
     menuOpen_ = false;
     menuPage_ = MenuPage::Root;
+    ++stateEpoch_;
   }
   void syncSnapshotToRender(GallerySnapshot& out) const {
     out.suiteHosted = suiteHosted_;
@@ -476,7 +501,18 @@ class DitherGalleryApp {
   AlgorithmId algorithm() const { return algorithm_; }
   uint32_t transfers() const { return transfers_; }
   uint32_t skipped() const { return skipped_; }
+  uint32_t frames() const { return frames_; }
   uint32_t fps() const { return fps_; }
+  uint32_t effectEpoch() const { return effectEpoch_; }
+  uint32_t stateEpoch() const { return stateEpoch_; }
+  uint32_t lastRenderUs() const { return lastRenderUs_; }
+  uint32_t maxRenderUs() const { return maxRenderUs_; }
+  uint32_t lastPackSendUs() const { return lastPackSendUs_; }
+  uint32_t maxPackSendUs() const { return maxPackSendUs_; }
+  EffectId completedEffect() const { return completedEffect_; }
+  AlgorithmId completedAlgo() const { return completedAlgo_; }
+  uint32_t completedEffectEpoch() const { return completedEffectEpoch_; }
+  uint32_t completedStateEpoch() const { return completedStateEpoch_; }
 
   void onInputPoll(uint32_t nowMs,
                    const StickSample& rawStick,
@@ -593,6 +629,7 @@ class DitherGalleryApp {
 
     if ((pressed & (1u << kPinA)) != 0u) {
       isPlaying_ = !isPlaying_;
+      ++stateEpoch_;
       autoplayTimerMs_ = 0;
     }
 
@@ -603,6 +640,7 @@ class DitherGalleryApp {
 
     if ((pressed & (1u << kPinX)) != 0u) {
       autoplay_ = !autoplay_;
+      ++stateEpoch_;
       autoplayTimerMs_ = 0;
     }
 
@@ -614,6 +652,7 @@ class DitherGalleryApp {
     if (clickEdge) {
       resetCurrentParams();
       ++reinitEpoch_;
+      ++stateEpoch_;
       autoplayTimerMs_ = 0;
     }
 
@@ -685,6 +724,7 @@ class DitherGalleryApp {
           params_[selectedParam_] = std::max(pd.minVal, std::min(pd.maxVal, params_[selectedParam_] + adjDir * step));
           rightAxisXDir_ = adjDir;
           rightXRepeatAtMs_ = nowMs + kParamAdjustRepeatMs;
+          ++stateEpoch_;
           autoplayTimerMs_ = 0;
         }
       }
@@ -741,6 +781,7 @@ class DitherGalleryApp {
     out.padOnline = padOnline_;
     out.effectEpoch = effectEpoch_;
     out.reinitEpoch = reinitEpoch_;
+    out.stateEpoch = stateEpoch_;
     out.fps = fps_;
     syncSnapshotToRender(out);
 
@@ -756,7 +797,11 @@ class DitherGalleryApp {
     }
   }
 
-  void completeDisplayFrame(uint32_t doneMs, bool transferred) {
+  void completeDisplayFrame(uint32_t doneMs,
+                            bool transferred,
+                            const GallerySnapshot* completedSnap = nullptr,
+                            uint32_t renderUs = 0,
+                            uint32_t packSendUs = 0) {
     const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
     if (int32_t(behind) >= 0) {
       if (behind > 1000u) {
@@ -766,6 +811,18 @@ class DitherGalleryApp {
           nextDisplayDeadlineMs_ += kDisplayPeriodMs;
         }
       }
+    }
+
+    ++frames_;
+    lastRenderUs_ = renderUs;
+    if (renderUs > maxRenderUs_) maxRenderUs_ = renderUs;
+    lastPackSendUs_ = packSendUs;
+    if (packSendUs > maxPackSendUs_) maxPackSendUs_ = packSendUs;
+    if (completedSnap) {
+      completedEffect_ = completedSnap->effect;
+      completedAlgo_ = completedSnap->algorithm;
+      completedEffectEpoch_ = completedSnap->effectEpoch;
+      completedStateEpoch_ = completedSnap->stateEpoch;
     }
 
     if (transferred) {
@@ -795,14 +852,22 @@ class DitherGalleryApp {
                                (lastEffectEpoch && *lastEffectEpoch != snap.effectEpoch);
     const bool reinitChanged = (lastReinitEpoch && *lastReinitEpoch != snap.reinitEpoch);
     if (effectChanged) {
-      engine.selectEffect(snap.effect, false);
+      engine.selectEffect(snap.effect, false, false);
     }
     const uint8_t pCount = effectDescriptor(snap.effect).paramCount;
+    bool paramChanged = false;
     for (uint8_t i = 0; i < pCount; ++i) {
-      engine.setParam(i, snap.params[i]);
+      if (engine.getParam(i) != snap.params[i]) {
+        engine.setParam(i, snap.params[i]);
+        paramChanged = true;
+      }
     }
     if (effectChanged || reinitChanged) {
       engine.effects().initEffectState();
+    } else if (paramChanged && !snap.isPlaying &&
+               (snap.effect == EffectId::Ocean || snap.effect == EffectId::Plasma ||
+                snap.effect == EffectId::Spiral)) {
+      engine.effects().stepExact(0);
     }
     engine.selectAlgorithm(snap.algorithm);
     if (snap.isPlaying) {
@@ -829,6 +894,7 @@ class DitherGalleryApp {
 
   uint32_t effectEpoch_ = 1;
   uint32_t reinitEpoch_ = 1;
+  uint32_t stateEpoch_ = 1;
   uint32_t inlineSyncEffectEpoch_ = 0;
   uint32_t inlineSyncReinitEpoch_ = 0;
   bool suiteHosted_ = false;
@@ -880,6 +946,15 @@ class DitherGalleryApp {
   uint32_t fps_ = 0;
   uint32_t transfers_ = 0;
   uint32_t skipped_ = 0;
+  uint32_t frames_ = 0;
+  uint32_t lastRenderUs_ = 0;
+  uint32_t maxRenderUs_ = 0;
+  uint32_t lastPackSendUs_ = 0;
+  uint32_t maxPackSendUs_ = 0;
+  EffectId completedEffect_ = EffectId::Plasma;
+  AlgorithmId completedAlgo_ = AlgorithmId::Bayer4;
+  uint32_t completedEffectEpoch_ = 0;
+  uint32_t completedStateEpoch_ = 0;
 
   void resetCurrentParams() {
     const auto& desc = effectDescriptor(effect_);
@@ -898,6 +973,7 @@ class DitherGalleryApp {
     }
     if (!isPlaying_) isPlaying_ = true;
     ++reinitEpoch_;
+    ++stateEpoch_;
   }
 
   void cycleEffect(int delta) {
@@ -906,11 +982,13 @@ class DitherGalleryApp {
     resetCurrentParams();
     selectedParam_ = 0;
     ++effectEpoch_;
+    ++stateEpoch_;
   }
 
   void cycleAlgorithm(int delta) {
     const int n = int(AlgorithmId::Count);
     algorithm_ = AlgorithmId((int(algorithm_) + delta % n + n) % n);
+    ++stateEpoch_;
   }
 
   void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
@@ -1141,7 +1219,9 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
       }
       drawMenuRow(by + 168, "BACK", snap.menuCursor == snap.suiteAppCount);
     } else {
-      drawMenuRow(by + 40, "DITHER V0.1.0 ACTIVE", snap.menuCursor == 0);
+      char selfLbl[40];
+      std::snprintf(selfLbl, sizeof(selfLbl), "DITHER V%s ACTIVE", version);
+      drawMenuRow(by + 40, selfLbl, snap.menuCursor == 0);
       drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
       drawTextRaw(out, bx + 18, by + 90, "NO UNAVAILABLE APPS SHOWN.", false, 1);
       drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
@@ -1210,7 +1290,9 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
   // MenuPage::About
   drawTextRaw(out, bx + 16, by + 12, "ABOUT", false, 2);
   fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-  drawTextRaw(out, bx + 18, by + 36, "DITHER GALLERY V0.1.0 (2026-12-03)", false, 1);
+  char verHdr[48];
+  std::snprintf(verHdr, sizeof(verHdr), "DITHER GALLERY V%s (%s)", version, created);
+  drawTextRaw(out, bx + 18, by + 36, verHdr, false, 1);
   drawTextRaw(out, bx + 18, by + 50, "ORIGIN: OLED DITHER BROWSER", false, 1);
   drawTextRaw(out, bx + 18, by + 64, "AUTHOR: YURY GITMAN (FEB 2026)", false, 1);
   drawTextRaw(out, bx + 18, by + 78, "EFFECTS: OCEAN PLASMA NOISE RAIN", false, 1);
@@ -1252,9 +1334,20 @@ inline void renderGalleryFrame(const GallerySnapshot& snap,
   }
   engine.renderBinary(scratch);
   for (int y = 0; y < kHeight; ++y) {
-    const int rowOff = y * kWidth;
-    for (int x = 0; x < kWidth; ++x) {
-      out.setWhite(x, y, scratch[rowOff + x] != 0);
+    const uint8_t* sRow = scratch + size_t(y) * size_t(kWidth);
+    uint8_t* dstRow = out.bytes + size_t(y) * DisplayFrame::kBytesPerRow;
+    for (size_t bx = 0; bx < DisplayFrame::kBytesPerRow; ++bx) {
+      const uint8_t* s = sRow + bx * 8u;
+      uint8_t b = 0u;
+      if (s[0]) b |= 0x01u;
+      if (s[1]) b |= 0x02u;
+      if (s[2]) b |= 0x04u;
+      if (s[3]) b |= 0x08u;
+      if (s[4]) b |= 0x10u;
+      if (s[5]) b |= 0x20u;
+      if (s[6]) b |= 0x40u;
+      if (s[7]) b |= 0x80u;
+      dstRow[bx] = b;
     }
   }
 

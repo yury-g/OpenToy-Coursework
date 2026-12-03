@@ -67,6 +67,16 @@ class SuiteRouter {
     maxRenderMs_ = 0;
     transfers_ = 0;
     skipped_ = 0;
+    frames_ = 0;
+    lastRenderUs_ = 0;
+    maxRenderUs_ = 0;
+    lastPackSendUs_ = 0;
+    maxPackSendUs_ = 0;
+    completedRoute_ = ROUTE_MENU;
+    completedDitherEff_ = dither_gallery::EffectId::Plasma;
+    completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
+    completedDitherEffEp_ = 0;
+    completedDitherStateEp_ = 0;
 
     latchedPadMask_ = road_chase::kPadMask;  // Wait for clean release if anything pressed on reset/boot.
     latchedStickClick_ = true;
@@ -340,11 +350,15 @@ class SuiteRouter {
         uint32_t vms = 0;
         dither_.takeSnapshot(nowMs, overlayVisible_, dg, vms);
         std::snprintf(reply, replyCap,
-                      "DITHER effect=%s algo=%s playing=%d autoplay=%d p0=%d p1=%d p2=%d vms=%lu\n",
+                      "DITHER effect=%s algo=%s playing=%d autoplay=%d p0=%d p1=%d p2=%d ep=%lu,%lu done_ep=%lu,%lu vms=%lu\n",
                       dither_gallery::effectDescriptor(dg.effect).idStr,
                       dither_gallery::algorithmDescriptor(dg.algorithm).idStr,
                       dg.isPlaying ? 1 : 0, dg.autoplay ? 1 : 0,
                       dg.params[0], dg.params[1], dg.params[2],
+                      static_cast<unsigned long>(dg.effectEpoch),
+                      static_cast<unsigned long>(dg.stateEpoch),
+                      static_cast<unsigned long>(completedDitherEffEp_),
+                      static_cast<unsigned long>(completedDitherStateEp_),
                       static_cast<unsigned long>(vms));
         return true;
       }
@@ -413,7 +427,9 @@ class SuiteRouter {
   void completeDisplayFrame(uint32_t doneMs,
                             uint32_t renderDurationMs,
                             bool transferred,
-                            const SuiteSnapshot& snap) {
+                            const SuiteSnapshot& snap,
+                            uint32_t renderUs = 0,
+                            uint32_t packSendUs = 0) {
     if (route_ == ROUTE_ROADCHASE) {
       roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
     }
@@ -432,6 +448,19 @@ class SuiteRouter {
           nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
         }
       }
+    }
+
+    ++frames_;
+    lastRenderUs_ = renderUs;
+    if (renderUs > maxRenderUs_) maxRenderUs_ = renderUs;
+    lastPackSendUs_ = packSendUs;
+    if (packSendUs > maxPackSendUs_) maxPackSendUs_ = packSendUs;
+    completedRoute_ = snap.route;
+    if (snap.route == ROUTE_DITHER) {
+      completedDitherEff_ = snap.dither.effect;
+      completedDitherAlg_ = snap.dither.algorithm;
+      completedDitherEffEp_ = snap.dither.effectEpoch;
+      completedDitherStateEp_ = snap.dither.stateEpoch;
     }
 
     if (transferred) {
@@ -472,7 +501,17 @@ class SuiteRouter {
   void setAudioStats(const road_chase::AudioStats& s) { roadChase_.setAudioStats(s); }
   uint32_t transfers() const { return transfers_; }
   uint32_t skipped() const { return skipped_; }
+  uint32_t frames() const { return frames_; }
   uint32_t fps() const { return fps_; }
+  uint32_t lastRenderUs() const { return lastRenderUs_; }
+  uint32_t maxRenderUs() const { return maxRenderUs_; }
+  uint32_t lastPackSendUs() const { return lastPackSendUs_; }
+  uint32_t maxPackSendUs() const { return maxPackSendUs_; }
+  SuiteRoute completedRoute() const { return completedRoute_; }
+  dither_gallery::EffectId completedDitherEffect() const { return completedDitherEff_; }
+  dither_gallery::AlgorithmId completedDitherAlgorithm() const { return completedDitherAlg_; }
+  uint32_t completedDitherEffectEpoch() const { return completedDitherEffEp_; }
+  uint32_t completedDitherStateEpoch() const { return completedDitherStateEp_; }
 
  private:
   RoadChaseAdapter roadChase_{};
@@ -524,6 +563,16 @@ class SuiteRouter {
   uint32_t maxRenderMs_ = 0;
   uint32_t transfers_ = 0;
   uint32_t skipped_ = 0;
+  uint32_t frames_ = 0;
+  uint32_t lastRenderUs_ = 0;
+  uint32_t maxRenderUs_ = 0;
+  uint32_t lastPackSendUs_ = 0;
+  uint32_t maxPackSendUs_ = 0;
+  SuiteRoute completedRoute_ = ROUTE_MENU;
+  dither_gallery::EffectId completedDitherEff_ = dither_gallery::EffectId::Plasma;
+  dither_gallery::AlgorithmId completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
+  uint32_t completedDitherEffEp_ = 0;
+  uint32_t completedDitherStateEp_ = 0;
 
   void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
     shortOut = false;

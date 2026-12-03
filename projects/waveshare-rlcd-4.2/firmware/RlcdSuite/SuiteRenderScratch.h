@@ -40,11 +40,13 @@ struct SuiteRenderScratch {
           dither_gallery::DitherEffectEngine::defaultAlloc,
       dither_gallery::DitherEffectEngine::FreeFn freeFn =
           dither_gallery::DitherEffectEngine::defaultFree,
-      uint32_t seed = 0xD174E201u) {
+      uint32_t seed = 0xD174E201u,
+      dither_gallery::YieldFn yieldFn = nullptr,
+      void* yieldCtx = nullptr) {
     if (ditherInitAttempted) return ditherAllocOk;
     ditherInitAttempted = true;
     ditherAllocOk = ditherEngine.init(
-        dither_gallery::kWidth, dither_gallery::kHeight, seed, allocFn, freeFn);
+        dither_gallery::kWidth, dither_gallery::kHeight, seed, allocFn, freeFn, yieldFn, yieldCtx);
     return ditherAllocOk;
   }
 };

@@ -2,8 +2,9 @@
 #pragma once
 
 #include "SuiteMetadata.h"
-#include <cerrno>
 #include <cctype>
+#include <cerrno>
+#include <cstdarg>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -299,6 +300,62 @@ class SuiteSerialFramer {
  private:
   char line_[kMaxLineLen + 1]{};
   size_t len_ = 0;
+  bool overflowed_ = false;
+};
+
+// Bounded non-blocking serial output buffer (default 2048 B) sized so full multi-line
+// SUITE+DISPLAY+APPS+CONTROLS+AUDIO telemetry never silently drops trailing lines at max values.
+template <size_t Capacity = 2048>
+class BoundedTelemetry {
+ public:
+  static constexpr size_t kCapacity = Capacity;
+
+  bool pending() const { return sent_ < used_; }
+  size_t usedBytes() const { return used_; }
+  bool overflowed() const { return overflowed_; }
+  const char* data() const { return bytes_; }
+
+  void clear() {
+    used_ = 0;
+    sent_ = 0;
+    overflowed_ = false;
+    bytes_[0] = '\0';
+  }
+
+  bool append(const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    const int n = std::vsnprintf(bytes_ + used_, Capacity - used_, format, args);
+    va_end(args);
+    if (n >= 0 && size_t(n) < (Capacity - used_)) {
+      used_ += size_t(n);
+      return true;
+    }
+    overflowed_ = true;
+    return false;
+  }
+
+  template <class Port>
+  void pump(Port& port) {
+    if (!port) {
+      clear();
+      return;
+    }
+    if (!pending()) return;
+    const int space = port.availableForWrite();
+    if (space <= 0) return;
+    size_t n = used_ - sent_;
+    if (n > size_t(space)) n = size_t(space);
+    sent_ += port.write(reinterpret_cast<const unsigned char*>(bytes_ + sent_), n);
+    if (sent_ == used_) {
+      clear();
+    }
+  }
+
+ private:
+  char bytes_[Capacity]{};
+  size_t used_ = 0;
+  size_t sent_ = 0;
   bool overflowed_ = false;
 };
 

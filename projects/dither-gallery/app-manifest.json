@@ -3,7 +3,7 @@
   "app_id": "dither-gallery",
   "display_name": "Dither Gallery",
   "display_name_short": "DITHER",
-  "firmware_version": "0.1.0",
+  "firmware_version": "0.1.1",
   "version_created": "2026-12-03",
   "hardware_target": "waveshare-esp32-s3-rlcd-4.2",
   "display": {
@@ -35,7 +35,7 @@
   "status": {
     "host_verified": true,
     "target_compiled": true,
-    "suite_integrated": "RlcdSuite 0.2.0 (host-verified & target-compiled; install pending)",
+    "suite_integrated": "RlcdSuite 0.2.1 (host-verified & target-compiled; install pending; 0.2.0/630c5f2 perf rejected)",
     "installed": false,
     "live_verified": false,
     "optical_verified": false

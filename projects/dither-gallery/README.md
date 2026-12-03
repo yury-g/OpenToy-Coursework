@@ -1,4 +1,4 @@
-# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.0`)
+# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.1`)
 
 [All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.0](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 
@@ -14,10 +14,10 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 
 ## Status & Evidence Boundary
 
-- **Version & Date:** `v0.1.0` (`2026-12-03`) — distinct from the original web source (**February 2026**).
-- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle using `double`-intermediate arithmetic matching JS `Float32Array`), native `400 × 300` all-72-pair engine/bounds/pause/OOM checks under `ASan`/`UBSan`, and standalone + 3-app suite preview `--self-test`.
-- **Target Builds:** **PASS** — Compiles both standalone (`380,530` B flash / `43,348` B RAM) and inside 3-app [`RlcdSuite v0.2.0`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`486,166` B flash / `78,828` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`).
-- **Installed / Live / Optical Verification:** **Pending** — Not yet flashed, live-tested over USB/I2C, or optically inspected on physical RLCD hardware. Multi-app `RlcdSuite v0.2.0` integration is complete in source/build and awaits coordinator installation & live acceptance (see [Architecture Plan](PLAN.md) and [Integration Notes](INTEGRATION-NOTES.md)).
+- **Version & Date:** `v0.1.1` (`2026-12-03`) — distinct from the original web source (**February 2026**).
+- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle using exact `double`-intermediate arithmetic), native `400 × 300` double-oracle error-bound checks (`max < 0.08/255`, `mean < 0.01/255`), all-72-pair engine/bounds/pause/OOM/epoch checks under `ASan`/`UBSan`, and standalone + 3-app suite preview `--self-test`.
+- **Target Builds:** **PASS** — Compiles standalone (`388,306` B flash / `48,580` B RAM) and inside 3-app [`RlcdSuite v0.2.1`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`493,094` B flash / `84,100` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`).
+- **Installed / Live / Optical Verification:** **Pending** — Prior suite `0.2.0` (`630c5f2`) initial performance was rejected on hardware (`~11–13.5 s` per-pixel `double` trig frames + Core 1 prio `2` starving serial); `v0.1.1` / `RlcdSuite v0.2.1` resolves those offline and awaits coordinator installation, live USB/I2C/serial acceptance, and optical checks (see [Architecture Plan](PLAN.md) and [Integration Notes](INTEGRATION-NOTES.md)).
 
 ---
 
@@ -49,7 +49,7 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 - **Preserved original quirks:**
   - Ordered dither compares `(gray / 255.0) > (v / mVal)` with strict `>`, so `gray == 255` produces `0` (black) at the maximum matrix cell (`v == mVal`), matching the original JS.
   - `Blue Noise 8×8` preserves the exact original matrix verbatim, including duplicate `4` at `(0,2)` and `(5,7)` (`44` omitted).
-- **PSRAM & memory safety:** Buffers (`~1.08 MB` total) are allocated once in OPI PSRAM via `heap_caps_malloc(..., MALLOC_CAP_SPIRAM)` with zero per-frame allocations (`Floyd-Steinberg` and `Atkinson` use a 3-row rolling scratch buffer). If allocation fails, the display renders an explicit `MEM ALLOC FAILED` card instead of a silent blank screen.
+- **PSRAM, internal SRAM & cooperative scheduling (`v0.1.1`):** Large `400 × 300` buffers (`~1.08 MB`) live in OPI PSRAM while `<= 16 KB` scratch (`errScratch`, `rainDrops`, `lifeCells`, separable line tables) prefer internal SRAM; `Ocean`, `Plasma`, and `Spiral` use separable/cached single-precision LUT pipelines (keeping `128 × 64` `double` exact mode intact for JS golden parity), `Rain`/`Life` scan PSRAM row-major, and `displayTask` runs at Core 1 priority `1` with `4 ms` cooperative yields so serial commands never starve. If PSRAM allocation fails, `MEM ALLOC FAILED` renders instead of a blank screen.
 
 ---
 
@@ -72,7 +72,7 @@ Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#
 | **Solo `Select` tap (centered sticks)** | **In `RlcdSuite`:** Open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) | Toggle / step menu |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next Effect · `0.8 s` hold: Open Common Menu (or Suite Menu in `RlcdSuite`) | Short press: Next item · `0.8 s` hold: Select |
 
-- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.0 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
+- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.1 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
 - **Common Menu (`docs/CONTROLS.md`):** `Return to play · Apps · Personality · Sound · Display · Controls · About`. Standalone `Apps` lists `DITHER V0.1.0 ACTIVE` and honestly states `MORE APPS REQUIRE INSTALLATION`; inside `RlcdSuite`, `Apps` switches directly between real `ROADCHASE`, `EYES 1`, and `DITHER`.
 
 ---
@@ -100,4 +100,5 @@ python3 projects/dither-gallery/tools/build.py --build-path /private/path/dither
 
 ## Version History
 
-- **`v0.1.0` (`2026-12-03`):** Initial standalone `400 × 300` monochrome RLCD port of Yury Gitman's February 2026 *OLED Dither Browser* (`8` effects, `9` native 1-px algorithms, dual-I2C + `KEY` controls, Common Menu, haloed `BAT --` overlay, host preview, and `RlcdSuite`-compatible adapter hook). Host checks and target compile pass; physical install/live/optical checks pending.
+- **`v0.1.1` (`2026-12-03`):** Native `400 × 300` performance & responsiveness release (candidate, not installed). Eliminates `120k`-pixel software `double` trig/divisions on ESP32-S3 via separable trig precomputation, PSRAM-cached `Plasma` radii/`Spiral` phases, `1024`-entry `sin` LUT + octant `fastAtan2f`, row-major PSRAM shifts, internal-SRAM `<= 16 KB` scratch, Core 1 priority `1` display task + cooperative yield, separated `render_us`/`pack_send_us` + completed-frame epochs, and read-only raw/normalized stick telemetry.
+- **`v0.1.0` (`2026-12-03`):** Initial `400 × 300` monochrome RLCD port (`630c5f2`, physically installed inside `RlcdSuite v0.2.0`; initial render performance rejected on hardware).

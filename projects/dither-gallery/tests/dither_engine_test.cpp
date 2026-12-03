@@ -4,6 +4,7 @@
 #include "../engine/DitherGalleryUI.h"
 
 #include <cassert>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -168,6 +169,385 @@ void testNativePackingRoundTrip() {
   checkPixel(1, 0, true);
 }
 
+// Independent pure-double 400x300 mathematical oracle (must NOT mirror DitherEffects/Algorithms impl).
+void oracleOcean400x300(double t, double freq, double amp, std::vector<double>& out) {
+  out.assign(kWidth * kHeight, 0.0);
+  const double sx = 128.0 / double(kWidth);
+  const double sy = 64.0 / double(kHeight);
+  for (int y = 0; y < kHeight; ++y) {
+    const double yy = (double(y) - double(kHeight) * 0.5) * sy;
+    for (int x = 0; x < kWidth; ++x) {
+      const double nx = double(x) * sx;
+      const double v = std::sin(nx * (freq / 100.0) + t) * amp;
+      const double v2 = std::sin(nx * (freq / 150.0) - t * 1.5) * (amp * 0.5);
+      out[size_t(y) * kWidth + size_t(x)] = std::max(0.0, std::min(255.0, (yy - (v + v2)) * 10.0 + 128.0));
+    }
+  }
+}
+
+void oraclePlasma400x300(double t, double scale, std::vector<double>& out) {
+  out.assign(kWidth * kHeight, 0.0);
+  const double s = 128.0 / double(kWidth);
+  const double k = scale / 100.0;
+  for (int y = 0; y < kHeight; ++y) {
+    const double ny = double(y) * s;
+    for (int x = 0; x < kWidth; ++x) {
+      const double nx = double(x) * s;
+      const double v1 = std::sin(nx * k + t);
+      const double v2 = std::sin(ny * k + t);
+      const double v3 = std::sin((nx + ny + t) * k);
+      const double v4 = std::sin(std::sqrt(nx * nx + ny * ny) * k + t);
+      out[size_t(y) * kWidth + size_t(x)] = ((v1 + v2 + v3 + v4 + 4.0) / 8.0) * 255.0;
+    }
+  }
+}
+
+void oracleSpiral400x300(double ang, double turns, double widthParam, std::vector<double>& out) {
+  out.assign(kWidth * kHeight, 0.0);
+  const double cx = double(kWidth) * 0.5;
+  const double cy = double(kHeight) * 0.5;
+  const double iso = 64.0 / double(kHeight);
+  for (int y = 0; y < kHeight; ++y) {
+    const double dy = (double(y) - cy) * iso;
+    for (int x = 0; x < kWidth; ++x) {
+      const double dx = (double(x) - cx) * iso;
+      const double dist = std::sqrt(dx * dx + dy * dy);
+      const double a = std::atan2(dy, dx);
+      const double val = std::sin(a * turns + dist / widthParam + ang);
+      out[size_t(y) * kWidth + size_t(x)] = ((val + 1.0) / 2.0) * 255.0;
+    }
+  }
+}
+
+void countYield(void* ctx) {
+  ++(*static_cast<int*>(ctx));
+}
+
+void testNative400x300DoubleOracleAndYield() {
+  int yieldHits = 0;
+  DitherEngine engine;
+  assert(engine.init(kWidth, kHeight, 0xCAFEu, DitherEffectEngine::defaultAlloc,
+                     DitherEffectEngine::defaultFree, countYield, &yieldHits));
+
+  auto checkGrayErr = [&](const std::vector<double>& oracle, const float* actual,
+                          double maxTol, double meanTol, const char* label) {
+    double sumAbs = 0.0;
+    double maxAbs = 0.0;
+    for (size_t i = 0; i < oracle.size(); ++i) {
+      const double err = std::fabs(double(actual[i]) - oracle[i]);
+      sumAbs += err;
+      if (err > maxAbs) maxAbs = err;
+    }
+    const double meanAbs = sumAbs / double(oracle.size());
+    if (maxAbs > maxTol || meanAbs > meanTol) {
+      std::fprintf(stderr, "Oracle mismatch %s: maxAbs=%.6f meanAbs=%.6f\n", label, maxAbs, meanAbs);
+      assert(false);
+    }
+  };
+
+  std::vector<double> oracle;
+  // 1. Ocean accuracy vs double oracle after 0 and 10 steps
+  engine.selectEffect(EffectId::Ocean, true);
+  oracleOcean400x300(0.0, 5.0, 16.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.05, 0.01, "Ocean t=0");
+  for (int f = 0; f < 10; ++f) engine.step(40);
+  oracleOcean400x300(10.0 * (3.0 / 100.0) * 40.0, 5.0, 16.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.05, 0.01, "Ocean stepped");
+
+  // 2. Plasma accuracy vs double oracle
+  engine.selectEffect(EffectId::Plasma, true);
+  oraclePlasma400x300(0.0, 10.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.05, 0.01, "Plasma t=0");
+  for (int f = 0; f < 10; ++f) engine.step(40);
+  oraclePlasma400x300(10.0 * (5.0 / 50.0) * 40.0, 10.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.05, 0.01, "Plasma stepped");
+
+  // 3. Spiral accuracy vs double oracle (initial build + cached frames + param change)
+  engine.selectEffect(EffectId::Spiral, true);
+  oracleSpiral400x300(0.0, 3.0, 5.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.08, 0.01, "Spiral t=0");
+  for (int f = 0; f < 10; ++f) engine.step(40);
+  oracleSpiral400x300(10.0 * (2.0 / 10.0) * (40.0 / 50.0), 3.0, 5.0, oracle);
+  checkGrayErr(oracle, engine.effects().gray(), 0.08, 0.01, "Spiral stepped");
+
+  // 4. Native dither kernels vs independent double oracle on Plasma image + preserved quirks
+  oraclePlasma400x300(1.25, 10.0, oracle);
+  engine.selectEffect(EffectId::Plasma, true);
+  engine.setParam(0, 5);
+  engine.setParam(1, 10);
+  engine.step(25);  // t = 2.5? Keep testing with engine's own gray against double ordered/ED oracle
+  const float* srcGray = engine.effects().gray();
+  std::vector<uint8_t> bin(kWidth * kHeight);
+
+  auto checkOrderedOracle = [&](AlgorithmId alg, const uint8_t (&mat)[8][8], int mVal) {
+    engine.selectAlgorithm(alg);
+    engine.renderBinary(bin.data());
+    size_t diffs = 0;
+    for (int y = 0; y < kHeight; ++y) {
+      for (int x = 0; x < kWidth; ++x) {
+        const uint8_t ref =
+            ((double(srcGray[y * kWidth + x]) / 255.0) > (double(mat[y % 8][x % 8]) / double(mVal)))
+                ? 1u
+                : 0u;
+        if (bin[size_t(y) * kWidth + size_t(x)] != ref) ++diffs;
+      }
+    }
+    assert(diffs < 60u);  // < 0.05% across 120,000 native pixels
+  };
+  checkOrderedOracle(AlgorithmId::Bayer8, kBayer8, 63);
+  checkOrderedOracle(AlgorithmId::BlueNoise, kBlueNoise8, 63);
+  checkOrderedOracle(AlgorithmId::Halftone, kHalftone8, 63);
+  assert(kBlueNoise8[0][2] == 4 && kBlueNoise8[5][7] == 4);  // Duplicate 4 preserved
+
+  // Strict '>' endpoint check at native 400x300: 255.0f must output 0 where m == mVal
+  std::vector<float> whiteGray(kWidth * kHeight, 255.0f);
+  uint32_t dummyRng = 1u;
+  std::vector<float> edScratch(kWidth * 3u, 0.0f);
+  applyAlgorithm(AlgorithmId::Bayer4, whiteGray.data(), bin.data(), kWidth, kHeight, dummyRng,
+                 edScratch.data(), false);
+  assert(bin[size_t(3) * kWidth + 0u] == 0u);  // kBayer4[3][0] == 15 == mVal -> 0
+
+  // Verify Floyd & Atkinson native float32 preserves mean tone closely vs independent double reference
+  for (int algoIdx : {int(AlgorithmId::Floyd), int(AlgorithmId::Atkinson)}) {
+    const bool atk = (algoIdx == int(AlgorithmId::Atkinson));
+    engine.selectAlgorithm(AlgorithmId(algoIdx));
+    engine.renderBinary(bin.data());
+    std::vector<double> dErr(kWidth * kHeight);
+    for (int i = 0; i < kWidth * kHeight; ++i) dErr[i] = double(srcGray[i]);
+    double sumRef = 0.0, sumAct = 0.0;
+    for (int y = 0; y < kHeight; ++y) {
+      for (int x = 0; x < kWidth; ++x) {
+        const double oldpx = dErr[size_t(y) * kWidth + size_t(x)];
+        const double newpx = (oldpx >= 128.0) ? 255.0 : 0.0;
+        const double e = oldpx - newpx;
+        sumRef += (newpx != 0.0) ? 1.0 : 0.0;
+        sumAct += double(bin[size_t(y) * kWidth + size_t(x)]);
+        if (!atk) {
+          if (x + 1 < kWidth) dErr[y * kWidth + x + 1] += e * 7.0 / 16.0;
+          if (y + 1 < kHeight) {
+            if (x > 0) dErr[(y + 1) * kWidth + x - 1] += e * 3.0 / 16.0;
+            dErr[(y + 1) * kWidth + x] += e * 5.0 / 16.0;
+            if (x + 1 < kWidth) dErr[(y + 1) * kWidth + x + 1] += e * 1.0 / 16.0;
+          }
+        } else {
+          const double e8 = e / 8.0;
+          if (x + 1 < kWidth) dErr[y * kWidth + x + 1] += e8;
+          if (x + 2 < kWidth) dErr[y * kWidth + x + 2] += e8;
+          if (y + 1 < kHeight) {
+            if (x > 0) dErr[(y + 1) * kWidth + x - 1] += e8;
+            dErr[(y + 1) * kWidth + x] += e8;
+            if (x + 1 < kWidth) dErr[(y + 1) * kWidth + x + 1] += e8;
+          }
+          if (y + 2 < kHeight) dErr[(y + 2) * kWidth + x] += e8;
+        }
+      }
+    }
+    const double meanDiff = std::fabs(sumAct - sumRef) / double(kWidth * kHeight);
+    assert(meanDiff < 0.002);
+  }
+
+  assert(yieldHits > 0);
+  engine.release();
+}
+
+void testPausedMenuStochasticGrainFreeze() {
+  DitherEngine engine;
+  assert(engine.init(kWidth, kHeight, 0x998877u));
+  DitherGalleryApp app;
+  app.reset(0, 0x998877u);
+  app.setEffectIndex(int(EffectId::Plasma));
+  app.setAlgorithmIndex(int(AlgorithmId::Stochastic));
+
+  GallerySnapshot snap{};
+  DisplayFrame f0, f1, f2, f3, f4, f5;
+  app.takeSnapshot(40, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  engine.step(40);
+  renderGalleryFrame(snap, engine, f0);
+  const uint32_t h0 = f0.fnv1aHash();
+
+  // Pause playback: repeated renders MUST NOT advance Stochastic RNG grain.
+  app.setPlaying(false);
+  app.takeSnapshot(80, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, f0);
+  const uint32_t hPaused0 = f0.fnv1aHash();
+  const uint32_t countPaused0 = engine.ditherRenderCount();
+
+  for (int i = 0; i < 5; ++i) {
+    app.takeSnapshot(uint32_t(120 + i * 40), snap);
+    DitherGalleryApp::syncEngine(snap, engine);
+    renderGalleryFrame(snap, engine, f1);
+    assert(f1.fnv1aHash() == hPaused0);
+    assert(engine.ditherRenderCount() == countPaused0);
+  }
+
+  // Toggle overlay hide -> show while paused: exact same stochastic frame hash restores!
+  app.setOverlayVisible(false);
+  app.takeSnapshot(360, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, f2);
+  app.setOverlayVisible(true);
+  app.takeSnapshot(400, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, f3);
+  assert(f3.fnv1aHash() == hPaused0);
+  assert(engine.ditherRenderCount() == countPaused0);
+
+  // Open Menu -> render while menu open -> close Menu while paused: grain remains frozen.
+  app.setSuiteHosted(true);
+  StickSample neutralS{}; neutralS.online = true;
+  PadEvents selTap{}; selTap.online = true;
+  for (int i = 0; i < 3; ++i) app.onInputPoll(uint32_t(420 + i * 20), neutralS, selTap, false);
+  selTap.select = true;
+  app.onInputPoll(500, neutralS, selTap, false);
+  assert(app.menuOpen());
+  app.takeSnapshot(520, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, f4);
+  assert(engine.ditherRenderCount() == countPaused0);
+  app.closeMenu();
+  app.takeSnapshot(560, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, f4);
+  assert(f4.fnv1aHash() == hPaused0);
+  assert(engine.ditherRenderCount() == countPaused0);
+
+  // Resume playback and step next frame: Stochastic grain resumes updating!
+  app.setPlaying(true);
+  app.takeSnapshot(600, snap);
+  DitherGalleryApp::syncEngine(snap, engine);
+  engine.step(40);
+  renderGalleryFrame(snap, engine, f5);
+  assert(engine.ditherRenderCount() == countPaused0 + 1u);
+  assert(f5.fnv1aHash() != h0 || f5.fnv1aHash() != hPaused0);
+  assert(f5.fnv1aHash() != hPaused0);
+  engine.release();
+}
+
+void testNativeOrderedExactnessAndErrorDiffusionPrecision() {
+  const int W = kWidth;
+  const int H = kHeight;
+  const int N = W * H;
+  std::vector<float> testGray(N);
+  std::vector<float> scratchExact(size_t(W) * 3u, 0.0f);
+  std::vector<float> scratchFast(size_t(W) * 3u, 0.0f);
+  std::vector<uint8_t> outExact(N), outFast(N);
+
+  // Build deterministic adversarial+smooth test image with boundary floats, ramp, and seeded noise.
+  uint32_t rng = 0x13572468u;
+  for (int i = 0; i < N; ++i) {
+    if (i < 64) {
+      testGray[i] = float(double(i) * (255.0 / 63.0));
+    } else if (i < 128) {
+      testGray[i] = std::nextafter(float(double(i - 64) * (255.0 / 63.0)), -1.0f);
+    } else if (i < 192) {
+      testGray[i] = std::nextafter(float(double(i - 128) * (255.0 / 63.0)), 300.0f);
+    } else if ((i % 97) == 0) {
+      testGray[i] = 255.0f;
+    } else if ((i % 97) == 1) {
+      testGray[i] = 0.0f;
+    } else {
+      const float ramp = (float(i % W) / float(W - 1)) * 255.0f;
+      testGray[i] = std::max(0.0f, std::min(255.0f, ramp * 0.7f + float(nextRand01(rng) * 76.5)));
+    }
+  }
+
+  // Ordered dithers with std::nextafter cutoff table must be 100% BIT-EXACT (0 mismatches) across all floats.
+  for (AlgorithmId alg : {AlgorithmId::Bayer2, AlgorithmId::Bayer4, AlgorithmId::Bayer8,
+                          AlgorithmId::BlueNoise, AlgorithmId::Halftone}) {
+    uint32_t r1 = 1u, r2 = 1u;
+    applyAlgorithm(alg, testGray.data(), outExact.data(), W, H, r1, scratchExact.data(), true);
+    applyAlgorithm(alg, testGray.data(), outFast.data(), W, H, r2, scratchFast.data(), false);
+    size_t mismatches = 0;
+    for (int i = 0; i < N; ++i) {
+      if (outExact[i] != outFast[i]) ++mismatches;
+    }
+    assert(mismatches == 0u);
+  }
+
+  // Native float32+FMA Floyd & Atkinson vs double-intermediate exact reference: quantify mismatches & tone.
+  for (AlgorithmId alg : {AlgorithmId::Floyd, AlgorithmId::Atkinson}) {
+    uint32_t r1 = 1u, r2 = 1u;
+    applyAlgorithm(alg, testGray.data(), outExact.data(), W, H, r1, scratchExact.data(), true);
+    applyAlgorithm(alg, testGray.data(), outFast.data(), W, H, r2, scratchFast.data(), false);
+    size_t mismatches = 0;
+    double sumExact = 0.0, sumFast = 0.0;
+    for (int i = 0; i < N; ++i) {
+      if (outExact[i] != outFast[i]) ++mismatches;
+      sumExact += outExact[i];
+      sumFast += outFast[i];
+    }
+    const double meanDiff = std::fabs(sumFast - sumExact) / double(N);
+    std::printf("KERNEL_CHECK algo=%s mismatches=%zu/%d mean_tone_diff=%.6f\n",
+                algorithmDescriptor(alg).idStr, mismatches, N, meanDiff);
+    assert(meanDiff < 0.002);
+    assert(mismatches < size_t(N / 200));
+  }
+
+  // Adversarial near-128 & random-float stress trials (quantify worst-case FMA vs double rounding delta).
+  for (AlgorithmId alg : {AlgorithmId::Floyd, AlgorithmId::Atkinson}) {
+    size_t maxMis = 0;
+    double maxToneDiff = 0.0;
+    std::vector<float> trialGray(N);
+    for (int tr = 0; tr < 10; ++tr) {
+      for (int i = 0; i < N; ++i) {
+        trialGray[i] = float(126.0 + nextRand01(rng) * 4.0);
+      }
+      uint32_t r1 = 1u, r2 = 1u;
+      applyAlgorithm(alg, trialGray.data(), outExact.data(), W, H, r1, scratchExact.data(), true);
+      applyAlgorithm(alg, trialGray.data(), outFast.data(), W, H, r2, scratchFast.data(), false);
+      size_t mis = 0;
+      double sE = 0.0, sF = 0.0;
+      for (int i = 0; i < N; ++i) {
+        if (outExact[i] != outFast[i]) ++mis;
+        sE += outExact[i];
+        sF += outFast[i];
+      }
+      maxMis = std::max(maxMis, mis);
+      maxToneDiff = std::max(maxToneDiff, std::fabs(sF - sE) / double(N));
+    }
+    std::printf("KERNEL_STRESS_128 algo=%s max_mismatches=%zu/%d max_tone_diff=%.6f\n",
+                algorithmDescriptor(alg).idStr, maxMis, N, maxToneDiff);
+    assert(maxToneDiff < 0.002);
+  }
+}
+
+void testCompletedEpochAndFrameCounters() {
+  DitherEngine engine;
+  assert(engine.init(kWidth, kHeight, 0x42u));
+  DitherGalleryApp app;
+  app.reset(0, 0x42u);
+  assert(app.completedStateEpoch() == 0);
+  assert(app.frames() == 0);
+
+  app.setEffectIndex(int(EffectId::Spiral));
+  app.setAlgorithmIndex(int(AlgorithmId::Floyd));
+  const uint32_t pendingEffEp = app.effectEpoch();
+  const uint32_t pendingStateEp = app.stateEpoch();
+  assert(app.completedStateEpoch() < pendingStateEp);
+
+  GallerySnapshot snap{};
+  app.takeSnapshot(40, snap);
+  DisplayFrame df;
+  DitherGalleryApp::syncEngine(snap, engine);
+  renderGalleryFrame(snap, engine, df);
+  app.completeDisplayFrame(40, true, &snap, 1234u, 567u);
+  assert(app.frames() == 1);
+  assert(app.transfers() == 1 && app.skipped() == 0);
+  assert(app.lastRenderUs() == 1234u && app.lastPackSendUs() == 567u);
+  assert(app.completedEffect() == EffectId::Spiral);
+  assert(app.completedAlgo() == AlgorithmId::Floyd);
+  assert(app.completedEffectEpoch() == pendingEffEp);
+  assert(app.completedStateEpoch() == pendingStateEp);
+
+  // Skipped identical frame still increments total frames count
+  app.completeDisplayFrame(80, false, &snap, 900u, 0u);
+  assert(app.frames() == 2 && app.transfers() == 1 && app.skipped() == 1);
+  assert(app.maxRenderUs() == 1234u && app.lastRenderUs() == 900u);
+  engine.release();
+}
+
 }  // namespace
 
 int main() {
@@ -176,6 +556,10 @@ int main() {
   testDeterministicReplayPauseAndNoCatchup();
   testAllocationFailureNotBlank();
   testNativePackingRoundTrip();
-  std::printf("PASS all 400x300 engine, bounds, pause/no-catchup, OOM, and packing checks\n");
+  testNative400x300DoubleOracleAndYield();
+  testPausedMenuStochasticGrainFreeze();
+  testNativeOrderedExactnessAndErrorDiffusionPrecision();
+  testCompletedEpochAndFrameCounters();
+  std::printf("PASS all 400x300 engine, bounds, pause/no-catchup, OOM, oracle, epoch, and packing checks\n");
   return 0;
 }

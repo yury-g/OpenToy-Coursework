@@ -116,7 +116,8 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.0");
+  assert(std::string(suiteVersion) == "0.2.1");
+  assert(std::string(dither_gallery::version) == "0.1.1");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 3);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
@@ -782,12 +783,19 @@ void testSerialDeveloperProtocol() {
       "app roadchase extra\n",
       "dither effect -1\n",
       "dither effect 8\n",
+      "dither effect 99999999999999999999\n",
+      "dither effect -99999999999999999999\n",
       "dither effect unknown\n",
       "dither algo -1\n",
       "dither algo 9\n",
+      "dither algo 99999999999999999999\n",
       "dither param -1 5\n",
+      "dither param 99999999999999999999 5\n",
       "dither param 2 5\n",   // Plasma only has 2 params (0, 1)
       "dither param 0 999\n", // Out of bounds [1..10]
+      "dither param 0 2147483648\n",
+      "dither param 0 99999999999999999999\n",
+      "dither param 0 -99999999999999999999\n",
       "dither param 0 abc\n",
       "dither autoplay 2\n",
       "overlay 2\n",
@@ -830,7 +838,95 @@ void testSerialDeveloperProtocol() {
   assert(feedLine("dither play\n", reply, sizeof(reply), wantStatus));
   assert(router.route() == ROUTE_DITHER && router.dither().app().isPlaying());
 
-  std::puts("PASS bounded serial command protocol (ACK/ERR, overflow/malformed/negative rejection & switching)");
+  // Verify completed-frame snapshot distinguishes command ACK from actual completed display render.
+  SuiteRenderScratch scratch;
+  assert(scratch.ensureDitherInitialized());
+  DisplayFrame df;
+  assert(feedLine("dither effect ocean\n", reply, sizeof(reply), wantStatus));
+  assert(feedLine("dither algo bayer2\n", reply, sizeof(reply), wantStatus));
+  SuiteSnapshot snap0{};
+  router.takeSnapshot(nowMs, snap0);
+  renderSuiteFrame(snap0, df, scratch);
+  router.completeDisplayFrame(nowMs, 5u, true, snap0, 4200u, 800u);
+  assert(router.frames() == 1u && router.transfers() == 1u && router.skipped() == 0u);
+  assert(router.completedRoute() == ROUTE_DITHER);
+  assert(router.completedDitherEffect() == dither_gallery::EffectId::Ocean);
+  assert(router.completedDitherAlgorithm() == dither_gallery::AlgorithmId::Bayer2);
+  const uint32_t doneBeforeCmd = router.completedDitherStateEpoch();
+
+  // Issue new effect+algo command; ACK is immediate, completedDither still reflects prior render!
+  assert(feedLine("dither effect waveform\n", reply, sizeof(reply), wantStatus));
+  assert(feedLine("dither algo floyd\n", reply, sizeof(reply), wantStatus));
+  assert(router.completedDitherEffect() == dither_gallery::EffectId::Ocean);
+  assert(router.completedDitherStateEpoch() == doneBeforeCmd);
+  assert(router.dither().app().stateEpoch() > doneBeforeCmd);
+
+  // After display loop renders new snapshot, completed fields advance cleanly.
+  nowMs += 40;
+  SuiteSnapshot snap1{};
+  router.takeSnapshot(nowMs, snap1);
+  renderSuiteFrame(snap1, df, scratch);
+  router.completeDisplayFrame(nowMs, 6u, false, snap1, 5100u, 0u);
+  assert(router.frames() == 2u && router.transfers() == 1u && router.skipped() == 1u);
+  assert(router.lastRenderUs() == 5100u && router.maxRenderUs() == 5100u);
+  assert(router.lastPackSendUs() == 0u && router.maxPackSendUs() == 800u);
+  assert(router.completedDitherEffect() == dither_gallery::EffectId::Waveform);
+  assert(router.completedDitherAlgorithm() == dither_gallery::AlgorithmId::Floyd);
+  assert(router.completedDitherStateEpoch() >= router.dither().app().stateEpoch());
+
+  // Verify paused Stochastic dither freezes frame hash across repeated renders and Y overlay toggles.
+  assert(feedLine("dither algo stochastic\n", reply, sizeof(reply), wantStatus));
+  assert(feedLine("dither play\n", reply, sizeof(reply), wantStatus));
+  nowMs += 40;
+  SuiteSnapshot stochPlay{};
+  router.takeSnapshot(nowMs, stochPlay);
+  renderSuiteFrame(stochPlay, df, scratch);
+  assert(feedLine("dither pause\n", reply, sizeof(reply), wantStatus));
+  SuiteSnapshot stochPaused{};
+  router.takeSnapshot(nowMs + 40, stochPaused);
+  renderSuiteFrame(stochPaused, df, scratch);
+  const uint32_t frozenStochHash = df.fnv1aHash();
+  assert(feedLine("overlay 0\n", reply, sizeof(reply), wantStatus));
+  router.takeSnapshot(nowMs + 80, stochPaused);
+  renderSuiteFrame(stochPaused, df, scratch);
+  assert(feedLine("overlay 1\n", reply, sizeof(reply), wantStatus));
+  router.takeSnapshot(nowMs + 120, stochPaused);
+  renderSuiteFrame(stochPaused, df, scratch);
+  assert(df.fnv1aHash() == frozenStochHash);
+
+  // Verify BoundedTelemetry<2048> holds the entire max-field 5-line status burst without dropping AUDIO!
+  BoundedTelemetry<2048> tel;
+  assert(tel.append(
+      "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
+      suiteAppId, suiteVersion, suiteCreated, "abcdef12", "ROADCHASE", "ROADCHASE", "ROADCHASE", 1,
+      rlcd_suite::batteryText, 0x110000UL, 1, 4294967295UL));
+  assert(tel.append(
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx\n",
+      1, 400, 300, 1, 25UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
+      0x12345678UL));
+  assert(tel.append(
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
+      "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
+      4294967295UL, 4294967295UL, 1, 1, 255, 100, 50, 1, 4294967295UL));
+  assert(tel.append(
+      "CONTROLS stick_on=%d pad_on=%d stick_raw=%u,%u stick_n=%.2f,%.2f pad_raw=%u,%u pad_n=%.2f,%.2f stick_err=%lu pad_err=%lu key=%d boot=res\n",
+      1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
+      4294967295UL, 18));
+  assert(tel.append(
+      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
+      1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL));
+  assert(!tel.overflowed());
+  assert(tel.usedBytes() > 0 && tel.usedBytes() < BoundedTelemetry<2048>::kCapacity);
+  assert(std::string(tel.data()).find("\nAUDIO ready=1 pa=1 active_app=QUIET") != std::string::npos);
+
+  // Confirm intentional overfill flags overflowed() cleanly without corrupting tail
+  BoundedTelemetry<64> smallTel;
+  assert(smallTel.append("OK 123\n"));
+  assert(!smallTel.append("%s", std::string(100, 'x').c_str()));
+  assert(smallTel.overflowed());
+
+  std::puts("PASS bounded serial command protocol (ACK/ERR, overflow/malformed/hugeint rejection & switching)");
 }
 
 }  // namespace

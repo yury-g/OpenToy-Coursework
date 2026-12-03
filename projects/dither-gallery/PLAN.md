@@ -1,6 +1,6 @@
 # Dither Gallery — Architecture & Integration Plan
 
-Created: `2026-12-03` (`Dither Gallery v0.1.0`, `RlcdSuite v0.2.0` on Waveshare ESP32-S3-RLCD-4.2).
+Created: `2026-12-03` (`Dither Gallery v0.1.1`, `RlcdSuite v0.2.1` on Waveshare ESP32-S3-RLCD-4.2; `0.1.0`/`0.2.0` commit `630c5f2` initial performance rejected, `0.1.1`/`0.2.1` revised candidate not yet installed).
 
 ## Scope & Provenance
 
@@ -11,14 +11,19 @@ Created: `2026-12-03` (`Dither Gallery v0.1.0`, `RlcdSuite v0.2.0` on Waveshare 
 
 - **Portable C++14 core (`projects/dither-gallery/engine/`):** Zero Arduino dependencies so the identical engine compiles in target firmware, ASan/UBSan host unit tests, the standalone preview bridge (`--port 8773`), the `RlcdSuite` host preview bridge, and downstream projects (see [`INTEGRATION-NOTES.md`](INTEGRATION-NOTES.md)).
 - **Native `400 × 300` evaluation:** All eight procedural effects (`ocean`, `plasma`, `noise`, `rain`, `stars`, `spiral`, `life`, `waveform`) evaluate across native `400 × 300` pixels with deliberate normalized/aspect-aware coordinates rather than scaling a finished `128 × 64` 1-bit buffer. All nine dither kernels (`bayer2`, `bayer4`, `bayer8`, `floyd`, `atkinson`, `stochastic`, `bluenoise`, `halftone`, `threshold`) run at native `1 px` pitch.
-- **Preserved original quirks & parity:**
-  - `bluenoise` preserves the original duplicate value `4` in the 8×8 matrix; original parameter defaults, bounds, and peculiar endpoints are preserved verbatim.
-  - Ordered dither and rolling error diffusion (`floyd`, `atkinson`) compute weighted products and additions in `double` before storing back into `float` error rows, matching ECMAScript `Float32Array +=` IEEE-754 rounding semantics verified against JavaScriptCore (`jsc --useJIT=false`) on `128 × 64` fixtures and random-gray oracles.
+- **Preserved original quirks, dual precision mode & native error bounds:**
+  - `bluenoise` preserves the original duplicate value `4` in the 8×8 matrix; original parameter defaults, bounds, ordered strict `>` (`255` -> `0` at `m == mVal`), and error-diffusion semantics are preserved verbatim.
+  - **`128 × 64` parity mode:** Ordered dither and rolling error diffusion (`floyd`, `atkinson`) preserve exact `double`-intermediate arithmetic (`Float32Array +=`), verified bit-exact (`0` diffs) against JavaScriptCore (`jsc --useJIT=false`) on `128 × 64` fixtures and 5-trial random-gray oracles.
+  - **Native `400 × 300` optimization & error bounds (`v0.1.1`):** ESP32-S3 has a single-precision hardware FPU (software-emulated `double`), so running `120,000` pixels/frame through `double std::sin`/`sqrt`/`atan2` caused ~`10–13.5 s` frames on `630c5f2`. `v0.1.1` uses:
+    1. Separable 1D trig precomputation (`Ocean`, `Plasma` `v1`/`v2` + angle-addition `v3`), PSRAM-cached static radial distances (`Plasma` `r` and `Spiral` polar phase `a*turns + dist/width` in idle `stateBuf_`), a `1024`-entry periodic `sin` LUT (`4.1 KB`, max linear-interp error `< 5e-6`), and octant minimax `fastAtan2f` (`< 3e-5 rad`). Native grayscale error vs an independent pure-`double` `400 × 300` oracle stays `< 0.08` out of `255` (`mean < 0.01`).
+    2. Ordered dither precomputes exact `std::nextafter`-adjusted `float32` threshold tables (`thr[Dim][Dim]`, 0 divisions; mathematically bit-exact with `(double(g)/255.0) > (double(m)/double(mVal))` for all finite `float32` inputs). Native `Floyd` and `Atkinson` use hardware `std::fmaf` (`madd.s` on ESP32-S3, `0` double rounding in multiplications, while double-rounding tie edge cases vs 53-bit `double` are explicitly bounded rather than claimed bit-exact on all arbitrary floats). Paused/menu `Stochastic` rendering caches `binaryBuf_` by `(contentEpoch, algo)` so redraws and `Y`/menu toggles do not advance RNG grain.
+    3. Row-major PSRAM shifts/expansions (`Rain`, `Life`) avoiding 1,600-byte PSRAM cache misses, direct `stateBuf_` gray output for stateful effects (`Noise`, `Rain`, `Stars`, `Life`, `Waveform`, skipping `480 KB` trailing `memcpy`), `BoundedTelemetry<2048>` status buffer (preserving trailing `AUDIO` line at max field widths), and internal SRAM placement (`<= 16 KB` scratch via `heap_caps_malloc(..., MALLOC_CAP_INTERNAL)`).
 
-## Memory, Threading & Suspend Ownership
+## Memory, Threading, Cooperative Yield & Diagnostics
 
-- **Single hardware owner in `RlcdSuite` (`v0.2.0`):** `inputTask` polls dual I2C controllers + `KEY` (`GPIO 18`), serial commands enter `handleSerial` (bounded to `48` bytes/tick and max line length `63` bytes via `SuiteSerialFramer`), and state updates happen under short `stateMutex` locks (~100 B snapshots).
-- **PSRAM scratch off stack and mutex:** `SuiteRenderScratch` (display-task-owned in `RlcdSuiteMain.cpp`, and `DisplayScratch` in standalone firmware) allocates the ~`1.08 MB` `ditherEngine` buffer once via `suitePsramAlloc` outside `stateMutex`, never per frame and never on task stacks. Failed allocation surfaces an explicit `MEM ALLOC FAILED` banner instead of a silent blank screen.
+- **Single hardware owner in `RlcdSuite` (`v0.2.1`):** `inputTask` (Core 0 prio `3`) polls dual I2C controllers + `KEY` (`GPIO 18`); `audioTask` (Core 0 prio `2`) drives ES8311 DAC (muted outside `RoadChase`); `displayTask` runs on Core 1 at **priority `1`** (matching Arduino `loopTask` so serial ACKs and `telemetry.pump()` are never starved during first-frame regeneration) with a throttled `4 ms` cooperative `vTaskDelay(1)` yield (`YieldFn`) every `64` rows.
+- **Completed-frame telemetry & stick diagnostics:** Status output separates `render_us` and `pack_send_us`, counts total display cycles (`frames = xfers + skip`), exposes completed-frame epoch/IDs (`done_route`, `done_eff`, `done_alg`, `done_ep` vs pending `dg_ep`), and reports read-only raw + normalized controller sticks (`stick_raw`, `stick_n`, `pad_raw`, `pad_n`).
+- **PSRAM scratch off stack and mutex:** `SuiteRenderScratch` (display-task-owned in `RlcdSuiteMain.cpp`, and `DisplayScratch` in standalone firmware) allocates the ~`1.08 MB` large arrays once in OPI PSRAM (and `<= 16 KB` scratch in internal SRAM) outside `stateMutex`, never per frame and never on task stacks. Failed allocation surfaces an explicit `MEM ALLOC FAILED` banner instead of a silent blank screen.
 - **Pause, suspend & no catchup:** Both standalone pause and `RlcdSuite` route switching use a virtual simulation clock: time accumulated while paused or inside the suite menu / another app is discarded on resume (`onSuiteSuspend` / `onSuiteEnter`) so animations resume cleanly without catchup jumps.
 
 ## Control Mapping & Status Overlay Contract
@@ -31,4 +36,4 @@ Created: `2026-12-03` (`Dither Gallery v0.1.0`, `RlcdSuite v0.2.0` on Waveshare 
 
 ## Bounded Serial Developer Hooks (`RlcdSuite`)
 
-- `SuiteSerialCmd.h` implements non-blocking `SuiteSerialFramer` (`kMaxLineLen = 63`, full-line overflow discard returning `ERR overflow` without prefix execution) and strict parser validation with deterministic `ACK` / `ERR` replies across `?`, `status`, `H`, `overlay`, `menu`, `app`, and `dither {effect, algo, param, play, pause, autoplay, randomize, status}`. All serial inputs are treated strictly as synthetic USB test hooks.
+- **Bounded Serial Developer Hooks (`SuiteSerialCmd.h`):** Strictly synthetic USB test hooks (`<= 63` B line limit, `errno = ERANGE` huge-int overflow rejection, `<= 48` B/tick non-blocking drain) routed under `stateMutex`. Supports `?`, `status`, `H`, `overlay`, `menu`, `app`, and `dither {effect, algo, param, play, pause, autoplay, randomize, status}`.
