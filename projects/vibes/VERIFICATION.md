@@ -2,6 +2,12 @@
 
 ## Browser and host
 
+The browser bridge reconciled to firmware core `34a19ea` uses the same portable `ContentFpsTracker` and gauge. A separate monotonic clock measures main-canvas submissions after `putImageData`; the clamped simulation step is not the FPS clock. Thumbnail generation and gauge-only redraws do not increase the changed-content count. Browser compositor timing, physical refresh and target SPI completion are not measured by this counter.
+
+New bridge sanitizer checks cover a controlled 25 FPS stream, pause/resume, window aging, idle Browse, static stochastic redraws (including zero-time steps), hold states and counter isolation from HUD changes. Browser checks additionally require automatic requestAnimationFrame motion, preventing the former per-callback elapsed-time reset from silently stopping animation on ordinary refresh rates. All 108 combinations, controls, credits, mobile layout and reduced-motion checks pass. These browser results do not promote the candidate to installed or optically accepted status.
+
+Hands-on Chrome review confirmed the live gauge with ordinary overlays hidden, readable paused/static labels, parameter changes, and paginated credits with return navigation. No warning or error was recorded in that browser session. Physical panel appearance remains a separate acceptance step.
+
 The static browser app executes the portable C++ Vibes engine through WebAssembly, including the original Gallery renderer. It does not play prerecorded animation. The separate JavaScript lenticular study on The Vibes Are People is an illustrative reference model, not this firmware renderer.
 
 - C++ engine/UI checks and ASan/UBSan bridge checks pass: parameter bounds, source parity, pause determinism, odd-pitch interlacing, animated view scanning, UTF-8 credit pagination and overlay-independent credit access.

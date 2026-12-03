@@ -6,6 +6,8 @@ if (!Module._vibes_init(400, 300)) {
   throw new Error('Failed to initialize Vibes WASM core');
 }
 
+Module._vibes_clock(Math.floor(performance.now()));
+
 const catalog = JSON.parse(Module.UTF8ToString(Module._vibes_catalog_json()));
 const W = Module._vibes_width();
 const H = Module._vibes_height();
@@ -44,6 +46,7 @@ function paintCanvas() {
   const bytes = Module.HEAPU8.subarray(ptr, ptr + W * H * 4);
   imageData.data.set(bytes);
   ctx.putImageData(imageData, 0, 0);
+  Module._vibes_present(Math.floor(performance.now()));
 }
 
 let lastParamScene = -1;
@@ -446,19 +449,51 @@ document.addEventListener('keydown', (e) => {
 buildContactSheet();
 syncUI();
 
+// Accumulate elapsed time across requestAnimationFrame callbacks. Resetting the
+// clock on every 60/120 Hz callback would never reach the 30 Hz step threshold.
 let lastTick = performance.now();
+let lastIdlePaint = lastTick;
+let lastRaf = lastTick;
+let accumulatedMs = 0;
 function tick(now) {
-  const dt = Math.min(200, Math.max(0, Math.round(now - lastTick)));
-  lastTick = now;
-  const st = getState();
-  if (st.playing && !document.hidden && !infoDialog.open && !st.menuOpen && st.mode !== 'info') {
-    if (dt >= 30) {
+  accumulatedMs += Math.max(0, now - lastRaf);
+  lastRaf = now;
+  Module._vibes_clock(Math.floor(now));
+  if (!document.hidden) {
+    const st = getState();
+    const active = st.playing && !infoDialog.open && !st.menuOpen &&
+                   (st.mode === 'live' || st.mode === 'parameter');
+    if (active && accumulatedMs >= 1000 / 30) {
+      const dt = Math.min(200, Math.max(0, Math.round(now - lastTick)));
+      lastTick = now;
+      accumulatedMs %= 1000 / 30;
       Module._vibes_step(dt);
       paintCanvas();
+      lastIdlePaint = now;
+    } else if (!active) {
+      lastTick = now;
+      accumulatedMs = 0;
+      if (now - lastIdlePaint >= 250) {
+        Module._vibes_render_now();
+        paintCanvas();
+        lastIdlePaint = now;
+      }
     }
+  } else {
+    lastTick = now;
+    accumulatedMs = 0;
   }
   requestAnimationFrame(tick);
 }
+document.addEventListener('visibilitychange', () => {
+  lastTick = lastRaf = performance.now();
+  accumulatedMs = 0;
+  Module._vibes_clock(Math.floor(lastTick));
+  if (!document.hidden) {
+    Module._vibes_render_now();
+    paintCanvas();
+  }
+});
 requestAnimationFrame(tick);
 
 window.__VIBES_VIEWER__ = {
