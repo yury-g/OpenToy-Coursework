@@ -307,34 +307,108 @@ inline void errDiffImplFast(const float* gray,
     const bool hasNext2 = (y + 2 < height);
 
     if (!atkinson) {
-      for (int x = 0; x < width; ++x) {
-        const float oldpx = r0[x];
-        const bool white = (oldpx >= 128.0f);
-        outRow[x] = white ? 1u : 0u;
-        const float err = oldpx - (white ? 255.0f : 0.0f);
-        // Hardware FMA (madd.s on ESP32-S3) gives single-round multiply-add precision.
-        if (x + 1 < width) r0[x + 1] = std::fmaf(err, 0.4375f, r0[x + 1]);
-        if (hasNext1) {
-          if (x > 0) r1[x - 1] = std::fmaf(err, 0.1875f, r1[x - 1]);
+      if (hasNext1 && width >= 2) {
+        // x = 0
+        {
+          const float oldpx = r0[0];
+          const bool white = (oldpx >= 128.0f);
+          outRow[0] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          r0[1] = std::fmaf(err, 0.4375f, r0[1]);
+          r1[0] = std::fmaf(err, 0.3125f, r1[0]);
+          r1[1] = std::fmaf(err, 0.0625f, r1[1]);
+        }
+        // interior x = 1 .. width - 2 (branch-free)
+        for (int x = 1; x < width - 1; ++x) {
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          r0[x + 1] = std::fmaf(err, 0.4375f, r0[x + 1]);
+          r1[x - 1] = std::fmaf(err, 0.1875f, r1[x - 1]);
           r1[x] = std::fmaf(err, 0.3125f, r1[x]);
-          if (x + 1 < width) r1[x + 1] = std::fmaf(err, 0.0625f, r1[x + 1]);
+          r1[x + 1] = std::fmaf(err, 0.0625f, r1[x + 1]);
+        }
+        // x = width - 1
+        {
+          const int x = width - 1;
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          r1[x - 1] = std::fmaf(err, 0.1875f, r1[x - 1]);
+          r1[x] = std::fmaf(err, 0.3125f, r1[x]);
+        }
+      } else {
+        for (int x = 0; x < width; ++x) {
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          // Hardware FMA (madd.s on ESP32-S3) gives single-round multiply-add precision.
+          if (x + 1 < width) r0[x + 1] = std::fmaf(err, 0.4375f, r0[x + 1]);
+          if (hasNext1) {
+            if (x > 0) r1[x - 1] = std::fmaf(err, 0.1875f, r1[x - 1]);
+            r1[x] = std::fmaf(err, 0.3125f, r1[x]);
+            if (x + 1 < width) r1[x + 1] = std::fmaf(err, 0.0625f, r1[x + 1]);
+          }
         }
       }
     } else {
-      for (int x = 0; x < width; ++x) {
-        const float oldpx = r0[x];
-        const bool white = (oldpx >= 128.0f);
-        outRow[x] = white ? 1u : 0u;
-        const float err = oldpx - (white ? 255.0f : 0.0f);
-        if (x + 1 < width) r0[x + 1] = std::fmaf(err, 0.125f, r0[x + 1]);
-        if (x + 2 < width) r0[x + 2] = std::fmaf(err, 0.125f, r0[x + 2]);
-        if (hasNext1) {
-          if (x > 0) r1[x - 1] = std::fmaf(err, 0.125f, r1[x - 1]);
+      if (hasNext1 && hasNext2 && width >= 3) {
+        // x = 0
+        {
+          const float oldpx = r0[0];
+          const bool white = (oldpx >= 128.0f);
+          outRow[0] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          r0[1] = std::fmaf(err, 0.125f, r0[1]);
+          r0[2] = std::fmaf(err, 0.125f, r0[2]);
+          r1[0] = std::fmaf(err, 0.125f, r1[0]);
+          r1[1] = std::fmaf(err, 0.125f, r1[1]);
+          r2[0] = std::fmaf(err, 0.125f, r2[0]);
+        }
+        // interior x = 1 .. width - 3 (branch-free)
+        for (int x = 1; x < width - 2; ++x) {
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          r0[x + 1] = std::fmaf(err, 0.125f, r0[x + 1]);
+          r0[x + 2] = std::fmaf(err, 0.125f, r0[x + 2]);
+          r1[x - 1] = std::fmaf(err, 0.125f, r1[x - 1]);
+          r1[x] = std::fmaf(err, 0.125f, r1[x]);
+          r1[x + 1] = std::fmaf(err, 0.125f, r1[x + 1]);
+          r2[x] = std::fmaf(err, 0.125f, r2[x]);
+        }
+        for (int x = width - 2; x < width; ++x) {
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          if (x + 1 < width) r0[x + 1] = std::fmaf(err, 0.125f, r0[x + 1]);
+          if (x + 2 < width) r0[x + 2] = std::fmaf(err, 0.125f, r0[x + 2]);
+          r1[x - 1] = std::fmaf(err, 0.125f, r1[x - 1]);
           r1[x] = std::fmaf(err, 0.125f, r1[x]);
           if (x + 1 < width) r1[x + 1] = std::fmaf(err, 0.125f, r1[x + 1]);
-        }
-        if (hasNext2) {
           r2[x] = std::fmaf(err, 0.125f, r2[x]);
+        }
+      } else {
+        for (int x = 0; x < width; ++x) {
+          const float oldpx = r0[x];
+          const bool white = (oldpx >= 128.0f);
+          outRow[x] = white ? 1u : 0u;
+          const float err = oldpx - (white ? 255.0f : 0.0f);
+          if (x + 1 < width) r0[x + 1] = std::fmaf(err, 0.125f, r0[x + 1]);
+          if (x + 2 < width) r0[x + 2] = std::fmaf(err, 0.125f, r0[x + 2]);
+          if (hasNext1) {
+            if (x > 0) r1[x - 1] = std::fmaf(err, 0.125f, r1[x - 1]);
+            r1[x] = std::fmaf(err, 0.125f, r1[x]);
+            if (x + 1 < width) r1[x + 1] = std::fmaf(err, 0.125f, r1[x + 1]);
+          }
+          if (hasNext2) {
+            r2[x] = std::fmaf(err, 0.125f, r2[x]);
+          }
         }
       }
     }

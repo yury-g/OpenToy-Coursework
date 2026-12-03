@@ -1,4 +1,6 @@
-# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.3`)
+# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.4`)
+
+Source candidate **Gallery 0.1.4 / Suite 0.2.5** adds rendering optimizations, larger controls/help text and the suite battery-node voltage badge. Installation and physical acceptance for this candidate are pending; the installed evidence below still records Gallery 0.1.3 / Suite 0.2.4.
 
 [All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.4](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 

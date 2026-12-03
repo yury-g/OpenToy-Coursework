@@ -36,8 +36,10 @@ enum SerialCmdKind : uint8_t {
   CMD_VIBES_RETURN = 19,
   CMD_VIBES_STATUS = 20,
   CMD_DITHER_ZOOM = 21,
-  CMD_ERR_OVERFLOW = 22,
-  CMD_ERR_MALFORMED = 23,
+  CMD_PERF_STATUS = 22,
+  CMD_PERF_RESET = 23,
+  CMD_ERR_OVERFLOW = 24,
+  CMD_ERR_MALFORMED = 25,
 };
 
 struct SuiteSerialCommand {
@@ -389,6 +391,24 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
     }
     cmd.kind = CMD_ERR_MALFORMED;
     cmd.errCode = "bad_vibes_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "perf") == 0 && nTok == 2) {
+    if (std::strcmp(toks[1], "status") == 0) {
+      cmd.kind = CMD_PERF_STATUS;
+      return cmd;
+    }
+    if (std::strcmp(toks[1], "reset") == 0) {
+      cmd.kind = CMD_PERF_RESET;
+      return cmd;
+    }
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_perf_cmd";
+    return cmd;
+  }
+  if (std::strcmp(t0, "perf") == 0) {
+    cmd.kind = CMD_ERR_MALFORMED;
+    cmd.errCode = "bad_perf_cmd";
     return cmd;
   }
 

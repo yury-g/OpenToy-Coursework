@@ -159,6 +159,12 @@ inline void buildInfoPages(size_t sceneIdx,
   detail::appendWrappedParagraph(
       std::string("TECH: ") + meta.name + " [" + meta.family + "]", cols, lines);
   detail::appendWrappedParagraph(std::string("MECH: ") + meta.mechanism, cols, lines);
+  if (sceneIdx == VibesEngine::kLenticularIndex) {
+    detail::appendWrappedParagraph(
+        "MODES: 0:SCAN VIEW  1:INTERLACE (STATIC PRINT-PREP)  2:SLIT BARRIER",
+        cols,
+        lines);
+  }
   detail::appendWrappedParagraph(std::string("NOTE: ") + meta.teachingNote, cols, lines);
   detail::appendWrappedParagraph(std::string("HIST: ") + meta.histCredit, cols, lines);
   detail::appendWrappedParagraph(std::string("REF: ") + meta.algoRef, cols, lines);
@@ -232,10 +238,13 @@ struct VibesSnapshot {
   uint8_t suiteAppCount = 0;
   int8_t suiteSelfIndex = -1;
   const char* suiteAppNames[4] = {nullptr, nullptr, nullptr, nullptr};
+  char batteryVoltageText[12]{};
 };
 
 class VibesApp {
  public:
+  static constexpr int kInfoCols = 31;
+  static constexpr int kInfoRows = 10;
   static constexpr uint32_t kMenuChordHoldMs = 800;
   static constexpr uint32_t kKeyHoldMs = 800;
   static constexpr uint32_t kKeyDebounceMs = 30;
@@ -929,29 +938,20 @@ class VibesApp {
   static void syncEngine(const VibesSnapshot& snap,
                          VibesEngine& engine,
                          uint32_t* lastSceneEpoch = nullptr,
-                         uint32_t* lastReinitEpoch = nullptr) {
+                         uint32_t* lastReinitEpoch = nullptr,
+                         bool deferStepEvaluate = false) {
     if (!engine.valid()) return;
     const bool sceneChanged = (engine.sceneIndex() != snap.sceneIndex) ||
                               (lastSceneEpoch && *lastSceneEpoch != snap.sceneEpoch);
     const bool reinitChanged = (lastReinitEpoch && *lastReinitEpoch != snap.reinitEpoch);
-    if (sceneChanged) {
-      engine.selectScene(snap.sceneIndex, false, false);
-    }
     const uint8_t pCount = catalog::sceneMeta(snap.sceneIndex).paramCount;
-    for (uint8_t i = 0; i < pCount; ++i) {
-      if (engine.getParam(i) != snap.params[i]) {
-        engine.setParam(i, snap.params[i]);
-      }
-    }
-    if (sceneChanged || reinitChanged) {
-      engine.selectScene(snap.sceneIndex, false, true);
-      for (uint8_t i = 0; i < pCount; ++i) {
-        engine.setParam(i, snap.params[i]);
-      }
-    }
-    engine.selectAlgorithm(dither_gallery::AlgorithmId(snap.algoIndex));
-    if (snap.isPlaying) engine.play();
-    else engine.pause();
+    engine.applySyncBatch(snap.sceneIndex,
+                          snap.params,
+                          pCount,
+                          dither_gallery::AlgorithmId(snap.algoIndex),
+                          snap.isPlaying,
+                          sceneChanged || reinitChanged,
+                          deferStepEvaluate);
     if (lastSceneEpoch) *lastSceneEpoch = snap.sceneEpoch;
     if (lastReinitEpoch) *lastReinitEpoch = snap.reinitEpoch;
   }
@@ -959,7 +959,7 @@ class VibesApp {
  private:
   void rebuildInfoPageCount() {
     std::vector<InfoPageText> pages;
-    buildInfoPages(sceneIdx_, size_t(algo_), 42, 10, pages);
+    buildInfoPages(sceneIdx_, size_t(algo_), kInfoCols, kInfoRows, pages);
     infoPageCount_ = uint8_t(std::min<size_t>(255, pages.size()));
     if (infoPage_ >= infoPageCount_) infoPage_ = 0;
   }
@@ -1257,35 +1257,35 @@ class VibesApp {
 
 inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::DisplayFrame& out) {
   using namespace dither_gallery::ui_detail;
-  constexpr int bx = 28;
-  constexpr int by = 28;
-  constexpr int bw = 344;
-  constexpr int bh = 242;
+  constexpr int bx = 8;
+  constexpr int by = 22;
+  constexpr int bw = 384;
+  constexpr int bh = 272;
   drawCardBox(out, bx, by, bw, bh);
 
   auto drawMenuRow = [&](int rowY, const char* label, bool selected) {
     if (selected) {
-      fillRect(out, bx + 12, rowY - 3, bw - 24, 17, false);
-      drawTextRaw(out, bx + 18, rowY, ">", true, 2);
-      drawTextRaw(out, bx + 32, rowY, label, true, 2);
+      fillRect(out, bx + 10, rowY - 3, bw - 20, 21, false);
+      drawTextRaw(out, bx + 18, rowY, ">", true, 3);
+      drawTextRaw(out, bx + 36, rowY, label, true, 3);
     } else {
-      drawTextRaw(out, bx + 32, rowY, label, false, 2);
+      drawTextRaw(out, bx + 36, rowY, label, false, 3);
     }
   };
 
   if (snap.menuPage == MenuPage::Root) {
-    drawTextRaw(out, bx + 16, by + 12, "COMMON MENU", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 16, by + 8, "COMMON MENU", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     for (uint8_t i = 0; i < 7; ++i) {
-      drawMenuRow(by + 36 + int(i) * 24, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
+      drawMenuRow(by + 35 + int(i) * 26, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
     }
-    drawTextRaw(out, bx + 16, by + bh - 16, "UP/DN:MOVE  A:OPEN  B:PLAY", false, 1);
+    drawTextRaw(out, bx + 16, by + bh - 26, "UP/DN:MOVE A:OPEN B:PLAY", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Apps) {
-    drawTextRaw(out, bx + 16, by + 12, "APPS", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 16, by + 8, "APPS", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     if (snap.suiteAppCount > 0) {
       for (uint8_t i = 0; i < snap.suiteAppCount; ++i) {
         char rowLbl[40];
@@ -1295,97 +1295,101 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
         } else {
           std::snprintf(rowLbl, sizeof(rowLbl), "%s", nm);
         }
-        drawMenuRow(by + 38 + int(i) * 26, rowLbl, snap.menuCursor == i);
+        drawMenuRow(by + 36 + int(i) * 28, rowLbl, snap.menuCursor == i);
       }
-      drawMenuRow(by + 168, "BACK", snap.menuCursor == snap.suiteAppCount);
+      drawMenuRow(by + 206, "BACK", snap.menuCursor == snap.suiteAppCount);
     } else {
       char selfLbl[40];
       std::snprintf(selfLbl, sizeof(selfLbl), "VIBES V%s ACTIVE", version);
-      drawMenuRow(by + 40, selfLbl, snap.menuCursor == 0);
-      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
-      drawTextRaw(out, bx + 18, by + 90, "RLCD SUITE HOOK READY IN ADAPTER.", false, 1);
-      drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
+      drawMenuRow(by + 36, selfLbl, snap.menuCursor == 0);
+      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 2);
+      drawTextRaw(out, bx + 18, by + 98, "RLCD SUITE HOOK READY IN ADAPTER.", false, 2);
+      drawMenuRow(by + 206, "BACK", snap.menuCursor == 1);
     }
-    drawTextRaw(out, bx + 16, by + bh - 16, "A:SELECT  B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A:SELECT  B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Personality) {
-    drawTextRaw(out, bx + 16, by + 12, "PERSONALITY", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 44, "NOT USED IN VIBES APP", false, 2);
-    drawTextRaw(out, bx + 18, by + 74, "12 TECHNIQUES + 9 DITHER KERNELS", false, 1);
-    drawTextRaw(out, bx + 18, by + 88, "USE BROWSE / X:INFO FOR CREDITS", false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 8, "PERSONALITY", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 40, "NOT USED IN VIBES APP", false, 3);
+    drawTextRaw(out, bx + 18, by + 74, "12 TECHNIQUES + 9 DITHER KERNELS", false, 2);
+    drawTextRaw(out, bx + 18, by + 98, "USE BROWSE / X:INFO FOR CREDITS", false, 2);
+    drawMenuRow(by + 206, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Sound) {
-    drawTextRaw(out, bx + 16, by + 12, "SOUND", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 44, "AUDIO OFF (QUIET)", false, 2);
-    drawTextRaw(out, bx + 18, by + 74, "SPEAKER PA GPIO46 HELD LOW.", false, 1);
-    drawTextRaw(out, bx + 18, by + 88, "NO MIC OR AUDIO RECORDING USED.", false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 8, "SOUND", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 40, "AUDIO OFF (QUIET)", false, 3);
+    drawTextRaw(out, bx + 18, by + 74, "SPEAKER PA GPIO46 HELD LOW.", false, 2);
+    drawTextRaw(out, bx + 18, by + 98, "NO MIC OR AUDIO RECORDING USED.", false, 2);
+    drawMenuRow(by + 206, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Display) {
-    drawTextRaw(out, bx + 16, by + 12, "DISPLAY", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawMenuRow(by + 42,
+    drawTextRaw(out, bx + 16, by + 8, "DISPLAY", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
+    drawMenuRow(by + 38,
                 snap.overlayVisible ? "PERFORMANCE (HIDE HUD)" : "SHOW OVERLAYS",
                 snap.menuCursor == 0);
-    drawMenuRow(by + 74,
+    drawMenuRow(by + 68,
                 snap.autoplay ? "AUTOPLAY: ON" : "AUTOPLAY: OFF",
                 snap.menuCursor == 1);
-    drawTextRaw(out, bx + 18, by + 112, "REFLECTIVE 400X300 MONO (NO BACKLIGHT)", false, 1);
-    drawTextRaw(out, bx + 18, by + 126, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 1);
-    drawMenuRow(by + 168, "BACK", snap.menuCursor == 2);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A:TOGGLE  B:BACK", false, 1);
+    drawTextRaw(out, bx + 18, by + 106, "REFLECTIVE 400X300 MONO (NO BACKLIGHT)", false, 2);
+    drawTextRaw(out, bx + 18, by + 128, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 2);
+    drawMenuRow(by + 206, "BACK", snap.menuCursor == 2);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A:TOGGLE  B:BACK", false, 3);
     return;
   }
 
   if (snap.menuPage == MenuPage::Controls) {
-    drawTextRaw(out, bx + 16, by + 12, "CONTROLS HELP", false, 2);
-    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
-    drawTextRaw(out, bx + 18, by + 38, "BROWSE: UP/DN SELECT  A:OPEN LIVE", false, 1);
-    drawTextRaw(out, bx + 18, by + 52, "LIVE: L-STK L/R SCENE  U/D ALGO", false, 1);
-    drawTextRaw(out, bx + 18, by + 66, "R-STICK: PARAM SELECT & ADJUST", false, 1);
-    drawTextRaw(out, bx + 18, by + 80, "A:PLAY/PAUSE  B:RETURN  X:INFO", false, 1);
-    drawTextRaw(out, bx + 18, by + 94, "Y:PERFORMANCE MODE (HIDE HUD)", false, 1);
-    drawTextRaw(out, bx + 18, by + 108, "INFO WORKS EVEN IN PERFORMANCE", false, 1);
-    drawTextRaw(out, bx + 18, by + 122, "KEY SHORT:NEXT  HOLD 0.8S:MENU", false, 1);
-    drawMenuRow(by + 168, "BACK", true);
-    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    drawTextRaw(out, bx + 16, by + 8, "CONTROLS HELP", false, 3);
+    fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
+    drawTextRaw(out, bx + 18, by + 36, "BROWSE: UP/DN SELECT  A:OPEN LIVE", false, 2);
+    drawTextRaw(out, bx + 18, by + 58, "LIVE: L-STK L/R SCENE  U/D ALGO", false, 2);
+    drawTextRaw(out, bx + 18, by + 80, "R-STICK: PARAM SELECT & ADJUST", false, 2);
+    drawTextRaw(out, bx + 18, by + 102, "A:PLAY/PAUSE  B:RETURN  X:INFO", false, 2);
+    drawTextRaw(out, bx + 18, by + 124, "Y:PERFORMANCE MODE (HIDE HUD)", false, 2);
+    drawTextRaw(out, bx + 18, by + 146, "INFO WORKS EVEN IN PERFORMANCE", false, 2);
+    drawTextRaw(out, bx + 18, by + 168, "KEY SHORT:NEXT  HOLD 0.8S:MENU", false, 2);
+    drawMenuRow(by + 208, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
   }
 
-  drawTextRaw(out, bx + 16, by + 12, "ABOUT", false, 2);
-  fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+  drawTextRaw(out, bx + 16, by + 8, "ABOUT", false, 3);
+  fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
   char verHdr[48];
   std::snprintf(verHdr, sizeof(verHdr), "VIBES APP V%s (%s)", version, created);
-  drawTextRaw(out, bx + 18, by + 36, verHdr, false, 1);
-  drawTextRaw(out, bx + 18, by + 50, "REF: THEVIBESAREPEOPLE.COM", false, 1);
-  drawTextRaw(out, bx + 18, by + 64, "CORE: DITHER GALLERY + VIBES STUDIES", false, 1);
-  drawTextRaw(out, bx + 18, by + 78, "NO BLANKET VIBES LICENSE ASSERTED", false, 1);
-  drawTextRaw(out, bx + 18, by + 92, "PORT CODE: MIT / DRIVER: APACHE-2.0", false, 1);
-  drawTextRaw(out, bx + 18, by + 106, "TARGET: WAVESHARE RLCD 4.2 | BAT --", false, 1);
-  drawMenuRow(by + 168, "BACK", true);
-  drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+  drawTextRaw(out, bx + 18, by + 38, verHdr, false, 2);
+  drawTextRaw(out, bx + 18, by + 60, "REF: THEVIBESAREPEOPLE.COM", false, 2);
+  drawTextRaw(out, bx + 18, by + 82, "CORE: DITHER GALLERY + VIBES STUDIES", false, 2);
+  drawTextRaw(out, bx + 18, by + 104, "NO BLANKET VIBES LICENSE ASSERTED", false, 2);
+  drawTextRaw(out, bx + 18, by + 126, "PORT CODE: MIT / DRIVER: APACHE-2.0", false, 2);
+  drawTextRaw(out, bx + 18, by + 148, "TARGET: WAVESHARE RLCD 4.2", false, 2);
+  char batLine[48];
+  const char* batVal = snap.batteryVoltageText[0] ? snap.batteryVoltageText : "--";
+  std::snprintf(batLine, sizeof(batLine), "BAT NODE:%s | CHG/SOC: ? (UNKNOWN)", batVal);
+  drawTextRaw(out, bx + 18, by + 170, batLine, false, 2);
+  drawMenuRow(by + 208, "BACK", true);
+  drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
 }
 
 inline void renderVibesBrowseCard(const VibesSnapshot& snap, dither_gallery::DisplayFrame& out) {
   using namespace dither_gallery::ui_detail;
-  constexpr int bx = 26;
-  constexpr int by = 32;
-  constexpr int bw = 348;
-  constexpr int bh = 232;
+  constexpr int bx = 8;
+  constexpr int by = 22;
+  constexpr int bw = 384;
+  constexpr int bh = 272;
   drawCardBox(out, bx, by, bw, bh);
-  drawTextRaw(out, bx + 16, by + 12, "BROWSE TECHNIQUES", false, 2);
-  fillRect(out, bx + 14, by + 28, bw - 28, 1, false);
+  drawTextRaw(out, bx + 16, by + 8, "BROWSE TECHNIQUES", false, 3);
+  fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
 
   const size_t total = catalog::kSceneCount;
   const size_t window = 6;
@@ -1393,32 +1397,36 @@ inline void renderVibesBrowseCard(const VibesSnapshot& snap, dither_gallery::Dis
   for (size_t i = 0; i < window && (start + i) < total; ++i) {
     const size_t idx = start + i;
     const auto& meta = catalog::sceneMeta(idx);
-    const int rowY = by + 38 + int(i) * 24;
+    const int rowY = by + 35 + int(i) * 22;
     char row[48];
     std::snprintf(row, sizeof(row), "%02u %s", unsigned(idx + 1), meta.shortName);
     if (idx == snap.sceneIndex) {
-      fillRect(out, bx + 14, rowY - 3, bw - 28, 17, false);
-      drawTextRaw(out, bx + 18, rowY, ">", true, 2);
-      drawTextRaw(out, bx + 32, rowY, row, true, 2);
+      fillRect(out, bx + 12, rowY - 2, bw - 24, 19, false);
+      drawTextRaw(out, bx + 18, rowY, ">", true, 3);
+      drawTextRaw(out, bx + 36, rowY, row, true, 3);
     } else {
-      drawTextRaw(out, bx + 32, rowY, row, false, 2);
+      drawTextRaw(out, bx + 36, rowY, row, false, 3);
     }
   }
+  fillRect(out, bx + 12, by + 168, bw - 24, 1, false);
   const auto& sel = catalog::sceneMeta(snap.sceneIndex);
-  detail::drawVibesText(out, bx + 16, by + bh - 36, sel.name, false, 1);
-  drawTextRaw(out, bx + 16, by + bh - 20, "A:LIVE   X:INFO/CREDITS   KEY:NEXT", false, 1);
+  detail::drawVibesText(out, bx + 16, by + 176, sel.name, false, 3);
+  fillRect(out, bx + 12, by + 196, bw - 24, 1, false);
+  drawTextRaw(out, bx + 16, by + 203, "A:LIVE  X:INFO/CREDITS", false, 3);
+  drawTextRaw(out, bx + 16, by + 225, "UP/DN:SELECT  KEY:NEXT", false, 3);
+  drawTextRaw(out, bx + 16, by + 249, "HOLD SEL+STR OR KEY 0.8S: MENU", false, 2);
 }
 
 inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::DisplayFrame& out) {
   using namespace dither_gallery::ui_detail;
-  constexpr int bx = 18;
-  constexpr int by = 28;
-  constexpr int bw = 364;
-  constexpr int bh = 242;
+  constexpr int bx = 5;
+  constexpr int by = 22;
+  constexpr int bw = 390;
+  constexpr int bh = 272;
   drawCardBox(out, bx, by, bw, bh);
 
   std::vector<InfoPageText> pages;
-  buildInfoPages(snap.sceneIndex, snap.algoIndex, 42, 10, pages);
+  buildInfoPages(snap.sceneIndex, snap.algoIndex, VibesApp::kInfoCols, VibesApp::kInfoRows, pages);
   const size_t pgIdx = (snap.infoPage < pages.size()) ? size_t(snap.infoPage) : 0u;
   const auto& pg = pages[pgIdx];
 
@@ -1426,13 +1434,13 @@ inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::Displ
   std::snprintf(hdr, sizeof(hdr), "INFO %u/%u: %s",
                 unsigned(pgIdx + 1), unsigned(pages.size()),
                 catalog::sceneMeta(snap.sceneIndex).shortName);
-  drawTextRaw(out, bx + 14, by + 12, hdr, false, 2);
-  fillRect(out, bx + 12, by + 28, bw - 24, 1, false);
+  drawTextRaw(out, bx + 12, by + 6, hdr, false, 3);
+  fillRect(out, bx + 10, by + 24, bw - 20, 1, false);
 
   for (int r = 0; r < pg.lineCount; ++r) {
-    detail::drawVibesText(out, bx + 14, by + 38 + r * 17, pg.lines[r], false, 1);
+    detail::drawVibesText(out, bx + 10, by + 28 + r * 20, pg.lines[r], false, 3);
   }
-  drawTextRaw(out, bx + 14, by + bh - 18, "L/R OR A:PAGE   B:RETURN", false, 1);
+  drawTextRaw(out, bx + 12, by + bh - 23, "L/R OR A:PAGE   B:BACK", false, 3);
 }
 
 inline void renderVibesFrame(const VibesSnapshot& snap,
@@ -1442,17 +1450,18 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
   using namespace dither_gallery::ui_detail;
   constexpr int W = dither_gallery::kWidth;
   constexpr int H = dither_gallery::kHeight;
+  const char* batVal = snap.batteryVoltageText[0] ? snap.batteryVoltageText : "--";
 
   if (!engine.valid() || engine.width() != W || engine.height() != H) {
     out.clearWhite();
     drawCardBox(out, 24, 72, 352, 148);
-    drawTextRaw(out, 44, 96, "MEM ALLOC FAILED", false, 2);
-    drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 1);
-    drawTextRaw(out, 44, 142, "VIBES BUFFERS. CHECK PSRAM=OPI.", false, 1);
+    drawTextRaw(out, 44, 92, "MEM ALLOC FAILED", false, 3);
+    drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 2);
+    drawTextRaw(out, 44, 148, "VIBES BUFFERS. CHECK PSRAM=OPI.", false, 2);
     char hdr[48];
     std::snprintf(hdr, sizeof(hdr), "%s V%s %s", appName, version, created);
     drawHaloText(out, 8, 6, hdr, 2);
-    drawHaloText(out, W - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+    drawBatteryUnknownBadge(out, W - 8, 4, batVal, 3, false);
     return;
   }
 
@@ -1460,7 +1469,7 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
   if (!scratch) {
     out.clearWhite();
     drawCardBox(out, 24, 72, 352, 148);
-    drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 2);
+    drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 3);
     return;
   }
 
@@ -1470,16 +1479,9 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
     uint8_t* dstRow = out.bytes + size_t(y) * dither_gallery::DisplayFrame::kBytesPerRow;
     for (size_t bx = 0; bx < dither_gallery::DisplayFrame::kBytesPerRow; ++bx) {
       const uint8_t* s = sRow + bx * 8u;
-      uint8_t b = 0u;
-      if (s[0]) b |= 0x01u;
-      if (s[1]) b |= 0x02u;
-      if (s[2]) b |= 0x04u;
-      if (s[3]) b |= 0x08u;
-      if (s[4]) b |= 0x10u;
-      if (s[5]) b |= 0x20u;
-      if (s[6]) b |= 0x40u;
-      if (s[7]) b |= 0x80u;
-      dstRow[bx] = b;
+      dstRow[bx] = uint8_t(((s[0] != 0) << 0) | ((s[1] != 0) << 1) | ((s[2] != 0) << 2) |
+                           ((s[3] != 0) << 3) | ((s[4] != 0) << 4) | ((s[5] != 0) << 5) |
+                           ((s[6] != 0) << 6) | ((s[7] != 0) << 7));
     }
   }
 
@@ -1495,26 +1497,34 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
     char topLeft[48];
     std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", appName, version, created);
     drawHaloText(out, 8, 6, topLeft, 2);
-    drawHaloText(out, W - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+    drawBatteryUnknownBadge(out, W - 8, 4, batVal, 3, false);
 
     if (!snap.menuOpen && (snap.mode == VibesMode::Live || snap.mode == VibesMode::Parameter)) {
       const auto& meta = catalog::sceneMeta(snap.sceneIndex);
       const auto& kmeta = catalog::kernelMeta(snap.algoIndex);
-      char row1[72];
-      std::snprintf(row1, sizeof(row1), "%s [%u/%u]  %s [%u/9]  %s%s",
+      const bool lenticM1Static =
+          (snap.sceneIndex == VibesEngine::kLenticularIndex) && (snap.params[2] == 1);
+      const char* playTag = lenticM1Static ? (snap.isPlaying ? "M1:STATIC" : "M1:PAUSE")
+                                           : (snap.isPlaying ? "PLAY" : "PAUSE");
+      char row1[64];
+      std::snprintf(row1, sizeof(row1), "%s [%u/%u] %s [%u/9] %s%s",
                     meta.shortName, unsigned(snap.sceneIndex + 1), unsigned(catalog::kSceneCount),
                     kmeta.shortName, unsigned(snap.algoIndex + 1),
-                    snap.isPlaying ? "PLAY" : "PAUSE",
-                    (snap.mode == VibesMode::Parameter) ? " PARAM" : "");
-      drawHaloText(out, 8, 276, row1, 1);
+                    playTag,
+                    (snap.mode == VibesMode::Parameter) ? " PRM" : "");
+      drawHaloText(out, 8, 270, row1, 2);
 
       if (meta.paramCount > 0) {
         const uint8_t pIdx = (snap.selectedParam < meta.paramCount) ? snap.selectedParam : 0;
         const auto& pd = meta.params[pIdx];
-        char row2[72];
-        std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d]  A:PP B:BROWSE X:INFO Y:HUD",
-                      pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
-        drawHaloText(out, 8, 288, row2, 1);
+        char row2[64];
+        if (lenticM1Static && pIdx == 2) {
+          std::snprintf(row2, sizeof(row2), ">MODE:1 [0..2] STATIC/PREP A:PP B:LIST X:INFO");
+        } else {
+          std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d] A:PP B:LIST X:INFO Y:HUD",
+                        pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
+        }
+        drawHaloText(out, 8, 285, row2, 2);
       }
     }
   }

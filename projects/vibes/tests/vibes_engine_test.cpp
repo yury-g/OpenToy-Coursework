@@ -188,6 +188,128 @@ int main() {
     std::printf("BENCH_CPU_HOST res=%dx%d plasma_bayer4_avg_ms=%.3f\n", d[0], d[1], avgMs);
   }
 
-  std::printf("PASS all VibesEngine bounds, parity, pause/no-jump, lenticular, and CPU benchmark checks\n");
+  // 8. Regressions: custom scene cache invalidations (WaveInterf sep/freq, Lenticular M0/M1/M2, Lissajous damp),
+  // batched sync phase preservation, paused stochastic freeze, shared external gallery, yields, and ClockUsFn.
+  {
+    struct HookState {
+      uint32_t yields = 0;
+      uint32_t fakeUs = 1000;
+    } hs;
+    auto countYield = [](void* ctx) {
+      auto* st = static_cast<HookState*>(ctx);
+      ++st->yields;
+    };
+    auto fakeClock = [](void* ctx) -> uint32_t {
+      auto* st = static_cast<HookState*>(ctx);
+      st->fakeUs += 137u;
+      return st->fakeUs;
+    };
+
+    dither_gallery::DitherEngine sharedGallery;
+    assert(sharedGallery.init(400, 300, 0x7777u));
+    VibesEngine ve;
+    assert(ve.init(400, 300, 0x561B3501u, DitherEffectEngine::defaultAlloc,
+                   DitherEffectEngine::defaultFree, countYield, &hs, &sharedGallery));
+    assert(ve.usingExternalGallery());
+    ve.setClockCallback(fakeClock, &hs);
+
+    // Cooperative yield fires inside every heavy custom scene loop + Lenticular/WaveInterf cache builds.
+    for (size_t sc : {size_t(8), size_t(9), size_t(10), size_t(11)}) {
+      const uint32_t yBefore = hs.yields;
+      ve.beginFrameTimings();
+      ve.selectScene(sc, true, true);
+      ve.step(40);
+      ve.renderBinary(b1.data());
+      assert(hs.yields > yBefore);
+      const auto tm = ve.lastTimingsUs();
+      assert(tm.grayUs > 0 && tm.ditherUs > 0);
+    }
+
+    // WaveInterference cache invalidates cleanly when sep or freq changes.
+    ve.selectScene(9, true, true);
+    ve.setParam(1, 20);
+    ve.renderBinary(b1.data());
+    const uint32_t waveH1 = hashBuf(b1.data(), b1.size());
+    ve.setParam(1, 140);
+    ve.renderBinary(b2.data());
+    assert(hashBuf(b2.data(), b2.size()) != waveH1);
+    ve.setParam(0, 28);
+    ve.renderBinary(b2.data());
+    assert(hashBuf(b2.data(), b2.size()) != waveH1);
+
+    // Paused batched sync preserves phase when editing param vs resetting phase when switching scene.
+    ve.selectScene(8, true, true);  // Moire
+    ve.play();
+    for (int i = 0; i < 6; ++i) ve.step(40);
+    ve.selectAlgorithm(AlgorithmId::Stochastic);
+    ve.pause();
+    ve.renderBinary(b1.data());
+    const uint32_t mPaused = hashBuf(b1.data(), b1.size());
+    ve.renderBinary(b2.data());
+    assert(hashBuf(b2.data(), b2.size()) == mPaused);  // Redundant redraw freezes Stochastic!
+
+    // Editing a param via applySyncBatch while paused re-evaluates once without resetting phase.
+    const int pKeepPhase[3] = {15, 8, 2};
+    assert(ve.applySyncBatch(8, pKeepPhase, 3, AlgorithmId::Bayer4, false, false, false));
+    ve.renderBinary(b1.data());
+    const uint32_t afterParamPaused = hashBuf(b1.data(), b1.size());
+    assert(afterParamPaused != mPaused);
+
+    // Same param at reset phase must differ from phase-preserved paused edit (proves phase was preserved!).
+    assert(ve.applySyncBatch(8, pKeepPhase, 3, AlgorithmId::Bayer4, false, true, false));
+    ve.renderBinary(b2.data());
+    assert(hashBuf(b2.data(), b2.size()) != afterParamPaused);
+
+    // Lissajous damp=0 vs damp>0 produces distinct bounded output, and external gallery remains valid.
+    ve.selectScene(10, true, true);
+    ve.setParam(2, 0);
+    ve.renderBinary(b1.data());
+    ve.setParam(2, 16);
+    ve.renderBinary(b2.data());
+    assert(hashBuf(b1.data(), b1.size()) != hashBuf(b2.data(), b2.size()));
+    assert(sharedGallery.valid());
+    ve.release();
+    sharedGallery.release();
+  }
+
+  // 9. Lissajous disk/crescent buffer bounds across r=4 (480x480, 29+ taps) and r=5 fallback (600x600),
+  // plus full 81-pair (fx=1..9, fy=1..9) damp=0 validation and Lenticular M1 static invariants.
+  for (int dim : {480, 600}) {
+    VibesEngine hi;
+    assert(hi.init(dim, dim, 0x561B3501u));
+    std::vector<uint8_t> bin(size_t(dim) * size_t(dim));
+    hi.selectScene(VibesEngine::kLissajousIndex, true, true);
+    hi.setParam(0, 7);
+    hi.setParam(1, 6);
+    hi.setParam(2, 0);
+    hi.play();
+    hi.step(40);
+    hi.renderBinary(bin.data());
+    assert(hashBuf(bin.data(), bin.size()) != 0u);
+    hi.setParam(2, 5);
+    hi.step(40);
+    hi.renderBinary(bin.data());
+    hi.release();
+  }
+  {
+    VibesEngine sweepEng;
+    assert(sweepEng.init(400, 300, 0x561B3501u));
+    sweepEng.selectScene(VibesEngine::kLissajousIndex, true, true);
+    sweepEng.setParam(2, 0);
+    for (int fx = 1; fx <= 9; ++fx) {
+      for (int fy = 1; fy <= 9; ++fy) {
+        sweepEng.setParam(0, fx);
+        sweepEng.setParam(1, fy);
+        sweepEng.step(40);
+        const float* g = sweepEng.grayBuffer();
+        for (size_t i = 0; i < 400u * 300u; ++i) {
+          assert(g[i] >= 0.0f && g[i] <= 255.0f);
+        }
+      }
+    }
+    sweepEng.release();
+  }
+
+  std::printf("PASS all VibesEngine bounds, parity, pause/no-jump, lenticular, 480x480 Lissajous, cache/batch/yield, and CPU benchmark checks\n");
   return 0;
 }

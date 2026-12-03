@@ -28,12 +28,14 @@ inline const uint8_t* glyph3x5Ext(char c) {
   static const uint8_t kLt[5] = {1, 2, 4, 2, 1};
   static const uint8_t kGt[5] = {4, 2, 1, 2, 4};
   static const uint8_t kPipe[5] = {2, 2, 2, 2, 2};
+  static const uint8_t kQuestion[5] = {7, 1, 2, 0, 2};
   switch (c) {
     case '!': return kBang;
     case '+': return kPlus;
     case '<': return kLt;
     case '>': return kGt;
     case '|': return kPipe;
+    case '?': return kQuestion;
     default: return opentoy_tiny_ui::glyph3x5(c);
   }
 }
@@ -100,6 +102,56 @@ inline void drawHaloText(DisplayFrame& frame,
 inline void drawCenteredHaloText(DisplayFrame& frame, int y, const char* text, int scale = 2) {
   const int w = textWidth(text, scale);
   drawHaloText(frame, (kWidth - w) / 2, y, text, scale);
+}
+
+// Draws a crisp battery outline containing '?' (honest unknown SOC/charging) + voltage text.
+inline void drawBatteryUnknownBadge(DisplayFrame& frame,
+                                    int rightX,
+                                    int y,
+                                    const char* voltText,
+                                    int textScale = 2,
+                                    bool whiteInk = false) {
+  const char* label = (voltText && voltText[0]) ? voltText : "--";
+  const int tw = textWidth(label, textScale);
+  constexpr int kIconW = 22;
+  constexpr int kIconH = 14;
+  constexpr int kGap = 5;
+  const int textY = y;
+  const int iconY = (textScale >= 3) ? (y + 1) : (y - 2);
+  const int totalW = kIconW + kGap + tw;
+  const int iconX = rightX - totalW;
+  const bool haloWhite = !whiteInk;
+
+  // Solid contrast backing + 1-px halo behind battery shell so '?' stays crisp over noisy scenes.
+  sprites::fillRect(frame, iconX - 1, iconY - 1, kIconW + 2, kIconH + 2, haloWhite);
+  sprites::drawRectOutline(frame, iconX, iconY, 20, kIconH, whiteInk, 1);
+  sprites::fillRect(frame, iconX + 20, iconY + 4, 2, 6, whiteInk);
+  // Center 6x10 '?' glyph cleanly inside the 18x12 interior.
+  const uint8_t* qg = glyph3x5Ext('?');
+  for (int r = 0; r < 5; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (!(qg[r] & (4u >> c))) continue;
+      sprites::fillRect(frame, iconX + 7 + c * 2, iconY + 2 + r * 2, 2, 2, whiteInk);
+    }
+  }
+
+  // Draw contrasting halo around voltage string, then foreground glyphs.
+  const int pad = (textScale >= 2) ? 2 : 1;
+  int curX = iconX + kIconW + kGap;
+  for (size_t i = 0; label[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(label[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        const int x0 = curX + c * textScale;
+        const int y0 = textY + r * textScale;
+        sprites::fillRect(frame, x0 - pad, y0 - pad, textScale + 2 * pad, textScale + 2 * pad, haloWhite);
+      }
+    }
+    curX += 4 * textScale;
+  }
+  drawTextRaw(frame, iconX + kIconW + kGap, textY, label, whiteInk, textScale);
 }
 
 inline void drawCardBox(DisplayFrame& f, int x, int y, int w, int h) {
@@ -472,8 +524,12 @@ inline void drawAppStatusOverlay(const RoadChaseSnapshot& snap, DisplayFrame& ou
   std::snprintf(row1Left, sizeof(row1Left), "%s V%s %s", appName, version, created);
   drawHaloText(out, 8, 6, row1Left, 2);
 
-  const int batW = opentoy_tiny_ui::textWidth3x5(batteryText, 2);
-  drawHaloText(out, kWidth - 8 - batW, 6, batteryText, 2);
+  if (snap.batteryOverride[0] != '\0') {
+    drawBatteryUnknownBadge(out, kWidth - 8, 6, snap.batteryOverride, 2, false);
+  } else {
+    const int batW = opentoy_tiny_ui::textWidth3x5(batteryText, 2);
+    drawHaloText(out, kWidth - 8 - batW, 6, batteryText, 2);
+  }
 
   char bottomLeft[48];
   std::snprintf(bottomLeft, sizeof(bottomLeft), "PAD:%s STK:%s %s T%d Y:HUD",

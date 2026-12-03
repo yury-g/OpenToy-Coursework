@@ -116,7 +116,9 @@ class VibesSuiteAdapter {
                                    road_chase::DisplayFrame& out,
                                    SuiteRenderScratch& scratch) {
     scratch.ensureVibesInitialized();
+    scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
     if (scratch.vibesEngine.valid()) {
+      scratch.vibesEngine.beginFrameTimings();
       if (scratch.lastActiveRenderer != 2u) {
         scratch.vibesLastSceneEpoch = 0u;
         scratch.vibesLastReinitEpoch = 0u;
@@ -125,16 +127,21 @@ class VibesSuiteAdapter {
         scratch.ditherEngine.invalidateBinaryCache();
         scratch.lastActiveRenderer = 2u;
       }
-      vibes_app::VibesApp::syncEngine(
-          snap, scratch.vibesEngine, &scratch.vibesLastSceneEpoch, &scratch.vibesLastReinitEpoch);
       const uint32_t dt = uint32_t(virtualMs - scratch.vibesLastVirtualMs);
       scratch.vibesLastVirtualMs = virtualMs;
-      if (!snap.menuOpen && snap.mode != vibes_app::VibesMode::Info && snap.isPlaying && dt > 0) {
+      const bool willStep =
+          (!snap.menuOpen && snap.mode != vibes_app::VibesMode::Info && snap.isPlaying && dt > 0);
+      vibes_app::VibesApp::syncEngine(
+          snap, scratch.vibesEngine, &scratch.vibesLastSceneEpoch, &scratch.vibesLastReinitEpoch, willStep);
+      if (willStep) {
         scratch.vibesEngine.step(dt);
       }
     }
     vibes_app::renderVibesFrame(
         snap, scratch.vibesEngine, scratch.ditherFrame, scratch.ditherEngine.binaryScratch());
+    if (scratch.vibesEngine.valid()) {
+      scratch.lastFrameTimings = scratch.vibesEngine.lastTimingsUs();
+    }
     static_assert(sizeof(out.bytes) == sizeof(scratch.ditherFrame.bytes),
                   "400x300 1-bit DisplayFrame layout mismatch");
     std::memcpy(out.bytes, scratch.ditherFrame.bytes, sizeof(out.bytes));

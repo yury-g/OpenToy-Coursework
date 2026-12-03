@@ -18,7 +18,7 @@ namespace dither_gallery {
 constexpr char appId[] = "dither-gallery";
 constexpr char appName[] = "DITHER";
 constexpr char displayName[] = "Dither Gallery";
-constexpr char version[] = "0.1.3";
+constexpr char version[] = "0.1.4";
 constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
@@ -292,6 +292,19 @@ inline const AlgorithmDescriptor& algorithmDescriptor(AlgorithmId id) {
   const int idx = (int(id) >= 0 && int(id) < int(AlgorithmId::Count)) ? int(id) : 0;
   return algorithmDescriptors()[idx];
 }
+
+// Optional portable telemetry callbacks (nullptr when timing instrumentation is off).
+using ClockUsFn = uint32_t (*)(void*);
+
+struct RenderPhaseTimingsUs {
+  uint32_t grayUs = 0;        // Procedural gray evaluation (step / eval / cache rebuild)
+  uint32_t zoomUs = 0;        // Pre-dither bilinear viewport transform (0 at 1x)
+  uint32_t ditherUs = 0;      // 1-px dither kernel execution (0 on cached reuse)
+  uint32_t rasterPackUs = 0;  // Bitpack + HUD overlay raster + panel R1 pack
+  uint32_t spiSendUs = 0;     // Panel SPI transfer (0 when frame hash unchanged)
+  uint32_t yields = 0;        // Cooperative yield invocations during render
+  uint32_t maxYieldGapUs = 0; // Longest uninterrupted phase span across yield points
+};
 
 // Explicit portable suite descriptor matching RlcdSuite's AppSuiteDescriptor contract.
 struct AppSuiteDescriptor {

@@ -53,6 +53,7 @@ class DitherEngine {
     binaryDirty_ = true;
     renderedContentEpoch_ = 0;
     renderedAlgo_ = algo_;
+    lastTimings_ = RenderPhaseTimingsUs{};
     return true;
   }
 
@@ -69,11 +70,19 @@ class DitherEngine {
     binaryDirty_ = true;
     renderedContentEpoch_ = 0;
     renderedZoom_ = kZoomDefault;
+    lastTimings_ = RenderPhaseTimingsUs{};
   }
 
   void setYieldCallback(YieldFn yieldFn, void* yieldCtx = nullptr) {
     effects_.setYieldCallback(yieldFn, yieldCtx);
   }
+
+  void setClockCallback(ClockUsFn clockFn, void* clockCtx = nullptr) {
+    clockFn_ = clockFn;
+    clockCtx_ = clockCtx;
+  }
+  void beginFrameTimings() { lastTimings_ = RenderPhaseTimingsUs{}; }
+  const RenderPhaseTimingsUs& lastTimingsUs() const { return lastTimings_; }
 
   const uint8_t* binaryScratch() const { return binaryBuf_; }
   uint8_t* binaryScratch() { return binaryBuf_; }
@@ -151,7 +160,11 @@ class DitherEngine {
 
   void step(uint32_t dtMs) {
     if (!effects_.valid() || !isPlaying_) return;
+    const uint32_t t0 = clockFn_ ? clockFn_(clockCtx_) : 0u;
     effects_.stepClamped(dtMs);
+    if (clockFn_) {
+      lastTimings_.grayUs += uint32_t(clockFn_(clockCtx_) - t0);
+    }
     ++frameCounter_;
   }
 
@@ -169,6 +182,7 @@ class DitherEngine {
       const bool parityExact = (effects_.width() == 128 && effects_.height() == 64);
       const float* srcGray = effects_.gray();
       if (zoomActive) {
+        const uint32_t tz0 = clockFn_ ? clockFn_(clockCtx_) : 0u;
         sampleCenteredViewport(effects_.gray(),
                                zoomGray_,
                                effects_.width(),
@@ -176,8 +190,14 @@ class DitherEngine {
                                effZoom,
                                effects_.yieldCallback(),
                                effects_.yieldContext());
+        if (clockFn_) {
+          lastTimings_.zoomUs = uint32_t(clockFn_(clockCtx_) - tz0);
+        }
         srcGray = zoomGray_;
+      } else {
+        lastTimings_.zoomUs = 0u;
       }
+      const uint32_t td0 = clockFn_ ? clockFn_(clockCtx_) : 0u;
       applyAlgorithm(algo_,
                      srcGray,
                      binaryBuf_,
@@ -188,6 +208,9 @@ class DitherEngine {
                      parityExact,
                      effects_.yieldCallback(),
                      effects_.yieldContext());
+      if (clockFn_) {
+        lastTimings_.ditherUs = uint32_t(clockFn_(clockCtx_) - td0);
+      }
       binaryDirty_ = false;
       renderedContentEpoch_ = ce;
       renderedAlgo_ = algo_;
@@ -215,6 +238,55 @@ class DitherEngine {
     const float yOrigin = cy * (1.0f - invZoom);
     const int xMax = width - 1;
     const int yMax = height - 1;
+    if (width <= 512) {
+      int16_t x0Tbl[512];
+      float fxTbl[512];
+      for (int x = 0; x < width; ++x) {
+        const float sx = xOrigin + float(x) * invZoom;
+        int x0 = (xMax > 0) ? int(sx) : 0;
+        if (x0 < 0) x0 = 0;
+        if (xMax > 0 && x0 >= xMax) x0 = xMax - 1;
+        x0Tbl[x] = int16_t(x0);
+        fxTbl[x] = (xMax > 0) ? std::max(0.0f, std::min(1.0f, sx - float(x0))) : 0.0f;
+      }
+      for (int y = 0; y < height; ++y) {
+        const float sy = yOrigin + float(y) * invZoom;
+        int y0 = (yMax > 0) ? int(sy) : 0;
+        if (y0 < 0) y0 = 0;
+        if (yMax > 0 && y0 >= yMax) y0 = yMax - 1;
+        const int y1 = (yMax > 0) ? (y0 + 1) : 0;
+        const float fy = (yMax > 0) ? std::max(0.0f, std::min(1.0f, sy - float(y0))) : 0.0f;
+
+        const float* row0 = src + size_t(y0) * size_t(width);
+        const float* row1 = src + size_t(y1) * size_t(width);
+        float* outRow = dst + size_t(y) * size_t(width);
+
+        if (xMax > 0) {
+          for (int x = 0; x < width; ++x) {
+            const int x0 = x0Tbl[x];
+            const float fx = fxTbl[x];
+            const float a = row0[x0];
+            const float b = row0[x0 + 1];
+            const float c = row1[x0];
+            const float d = row1[x0 + 1];
+            const float top = a + (b - a) * fx;
+            const float bot = c + (d - c) * fx;
+            outRow[x] = top + (bot - top) * fy;
+          }
+        } else {
+          for (int x = 0; x < width; ++x) {
+            const float a = row0[0];
+            const float c = row1[0];
+            outRow[x] = a + (c - a) * fy;
+          }
+        }
+        if (yieldFn && (y & 31) == 31) {
+          yieldFn(yieldCtx);
+        }
+      }
+      return;
+    }
+
     for (int y = 0; y < height; ++y) {
       const float sy = yOrigin + float(y) * invZoom;
       int y0 = (yMax > 0) ? int(sy) : 0;
@@ -253,6 +325,9 @@ class DitherEngine {
   uint8_t* binaryBuf_ = nullptr;
   float* zoomGray_ = nullptr;
   DitherEffectEngine::FreeFn freeFn_ = DitherEffectEngine::defaultFree;
+  ClockUsFn clockFn_ = nullptr;
+  void* clockCtx_ = nullptr;
+  RenderPhaseTimingsUs lastTimings_{};
   AlgorithmId algo_ = AlgorithmId::Bayer4;
   float zoom_ = kZoomDefault;
   bool isPlaying_ = true;

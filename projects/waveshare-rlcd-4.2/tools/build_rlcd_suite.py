@@ -50,10 +50,10 @@ def main() -> None:
     for subdir in ('audio', 'controls', 'core', 'panel', 'renderer'):
       shutil.copytree(rc_root / subdir, rc_dst / subdir)
 
-    # Stage RlcdEyes presentation headers under eyes/ (without competing Board.cpp / Rlcd.cpp).
+    # Stage RlcdEyes presentation & battery headers under eyes/ (without competing Board.cpp / Rlcd.cpp).
     eyes_dst = sketch / 'eyes'
     eyes_dst.mkdir()
-    for eye_hdr in ('Display.h', 'NativeEyes.h', 'Metadata.h'):
+    for eye_hdr in ('Display.h', 'NativeEyes.h', 'Metadata.h', 'Battery.h'):
       shutil.copy2(eyes_rlcd_root / eye_hdr, eyes_dst / eye_hdr)
 
     # Stage portable header-only Dither Gallery engine under dg/.

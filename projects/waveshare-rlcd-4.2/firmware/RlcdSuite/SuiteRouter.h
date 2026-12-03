@@ -4,6 +4,7 @@
 #include "DitherSuiteAdapter.h"
 #include "EyesAdapter.h"
 #include "RoadChaseAdapter.h"
+#include "SuiteBattery.h"
 #include "SuiteMetadata.h"
 #include "SuiteRenderScratch.h"
 #include "SuiteSerialCmd.h"
@@ -35,6 +36,7 @@ struct SuiteSnapshot {
   bool padOnline = false;
   uint32_t fps = 0;
   uint32_t lastRenderMs = 0;
+  char batteryText[12]{};
 
   road_chase::RoadChaseSnapshot roadChase{};
   feather_face::CompanionPose eyesPose{};
@@ -43,6 +45,29 @@ struct SuiteSnapshot {
   uint32_t ditherVirtualMs = 0;
   vibes_app::VibesSnapshot vibes{};
   uint32_t vibesVirtualMs = 0;
+};
+
+struct SuitePerfSnapshot {
+  uint32_t grayUs = 0;
+  uint32_t zoomUs = 0;
+  uint32_t ditherUs = 0;
+  uint32_t rasterPackUs = 0;
+  uint32_t spiSendUs = 0;
+  uint32_t yields = 0;
+  uint32_t maxYieldGapUs = 0;
+
+  uint32_t maxGrayUs = 0;
+  uint32_t maxZoomUs = 0;
+  uint32_t maxDitherUs = 0;
+  uint32_t maxRasterPackUs = 0;
+  uint32_t maxSpiSendUs = 0;
+  uint32_t maxYieldGapUsPeak = 0;
+
+  uint32_t inputPolls = 0;
+  uint32_t lastInputGapMs = 0;
+  uint32_t maxInputGapMs = 0;
+  uint32_t lastInputAtMs = 0;
+  bool hasInput = false;
 };
 
 // Portable single-device RLCD suite router, navigation, chord gate, audio muting, and renderer.
@@ -85,6 +110,7 @@ class SuiteRouter {
     completedVibesAlg_ = size_t(dither_gallery::AlgorithmId::Bayer4);
     completedVibesSceneEp_ = 0;
     completedVibesStateEp_ = 0;
+    perf_ = SuitePerfSnapshot{};
 
     latchedPadMask_ = road_chase::kPadMask;  // Wait for clean release if anything pressed on reset/boot.
     latchedStickClick_ = true;
@@ -108,6 +134,7 @@ class SuiteRouter {
 
     stickOnline_ = false;
     padOnline_ = false;
+    battery_ = BatteryReading{};
 
     roadChase_.reset(nowMs, seed);
     roadChase_.suspend(nowMs);
@@ -129,6 +156,8 @@ class SuiteRouter {
   }
 
   bool overlayVisible() const { return overlayVisible_; }
+  void setBatteryReading(const BatteryReading& reading) { battery_ = reading; }
+  const BatteryReading& batteryReading() const { return battery_; }
   SuiteRoute route() const { return route_; }
   AppSlot selectedSlot() const { return selected_; }
   int selectedIndex() const { return int(selected_); }
@@ -147,6 +176,15 @@ class SuiteRouter {
                    const road_chase::StickSample& rawStick,
                    const road_chase::PadEvents& rawPad,
                    bool keyPhysicalDown = false) {
+    ++perf_.inputPolls;
+    if (perf_.hasInput) {
+      const uint32_t gap = uint32_t(nowMs - perf_.lastInputAtMs);
+      perf_.lastInputGapMs = gap;
+      if (gap > perf_.maxInputGapMs) perf_.maxInputGapMs = gap;
+    }
+    perf_.lastInputAtMs = nowMs;
+    perf_.hasInput = true;
+
     const bool connectionChanged = rawStick.online != stickOnline_ ||
                                    rawPad.online != padOnline_ || rawStick.justConnected ||
                                    rawPad.justConnected;
@@ -478,6 +516,13 @@ class SuiteRouter {
                       static_cast<unsigned long>(vms));
         return true;
       }
+      case CMD_PERF_STATUS:
+        formatPerfLine(reply, replyCap);
+        return true;
+      case CMD_PERF_RESET:
+        resetPerfWindow();
+        std::snprintf(reply, replyCap, "ACK perf_reset=1\n");
+        return true;
       case CMD_ERR_OVERFLOW:
       case CMD_ERR_MALFORMED:
       default:
@@ -518,17 +563,30 @@ class SuiteRouter {
     out.padOnline = padOnline_;
     out.fps = fps_;
     out.lastRenderMs = lastRenderMs_;
+    formatBatteryVoltage(battery_, snapNowMs, out.batteryText, sizeof(out.batteryText));
 
     if (route_ == ROUTE_ROADCHASE) {
       roadChase_.takeSnapshot(snapNowMs, out.roadChase);
       out.roadChase.overlayVisible = overlayVisible_;
+      std::snprintf(out.roadChase.batteryOverride,
+                    sizeof(out.roadChase.batteryOverride),
+                    "%s",
+                    out.batteryText);
     } else if (route_ == ROUTE_EYES1) {
       out.eyesPose = eyes_.pose();
       out.eyesVirtualMs = eyes_.virtualNow(snapNowMs);
     } else if (route_ == ROUTE_DITHER) {
       dither_.takeSnapshot(snapNowMs, overlayVisible_, out.dither, out.ditherVirtualMs);
+      std::snprintf(out.dither.batteryVoltageText,
+                    sizeof(out.dither.batteryVoltageText),
+                    "%s",
+                    out.batteryText);
     } else if (route_ == ROUTE_VIBES) {
       vibes_.takeSnapshot(snapNowMs, overlayVisible_, out.vibes, out.vibesVirtualMs);
+      std::snprintf(out.vibes.batteryVoltageText,
+                    sizeof(out.vibes.batteryVoltageText),
+                    "%s",
+                    out.batteryText);
     }
 
     const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
@@ -548,7 +606,8 @@ class SuiteRouter {
                             bool transferred,
                             const SuiteSnapshot& snap,
                             uint32_t renderUs = 0,
-                            uint32_t packSendUs = 0) {
+                            uint32_t packSendUs = 0,
+                            const dither_gallery::RenderPhaseTimingsUs* phases = nullptr) {
     if (route_ == ROUTE_ROADCHASE) {
       roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
     }
@@ -574,6 +633,23 @@ class SuiteRouter {
     if (renderUs > maxRenderUs_) maxRenderUs_ = renderUs;
     lastPackSendUs_ = packSendUs;
     if (packSendUs > maxPackSendUs_) maxPackSendUs_ = packSendUs;
+    if (phases) {
+      perf_.grayUs = phases->grayUs;
+      perf_.zoomUs = phases->zoomUs;
+      perf_.ditherUs = phases->ditherUs;
+      perf_.rasterPackUs = phases->rasterPackUs;
+      perf_.spiSendUs = phases->spiSendUs;
+      perf_.yields = phases->yields;
+      perf_.maxYieldGapUs = phases->maxYieldGapUs;
+      if (phases->grayUs > perf_.maxGrayUs) perf_.maxGrayUs = phases->grayUs;
+      if (phases->zoomUs > perf_.maxZoomUs) perf_.maxZoomUs = phases->zoomUs;
+      if (phases->ditherUs > perf_.maxDitherUs) perf_.maxDitherUs = phases->ditherUs;
+      if (phases->rasterPackUs > perf_.maxRasterPackUs) perf_.maxRasterPackUs = phases->rasterPackUs;
+      if (phases->spiSendUs > perf_.maxSpiSendUs) perf_.maxSpiSendUs = phases->spiSendUs;
+      if (phases->maxYieldGapUs > perf_.maxYieldGapUsPeak) {
+        perf_.maxYieldGapUsPeak = phases->maxYieldGapUs;
+      }
+    }
     completedRoute_ = snap.route;
     if (snap.route == ROUTE_DITHER) {
       completedDitherEff_ = snap.dither.effect;
@@ -640,6 +716,56 @@ class SuiteRouter {
   size_t completedVibesAlgorithm() const { return completedVibesAlg_; }
   uint32_t completedVibesSceneEpoch() const { return completedVibesSceneEp_; }
   uint32_t completedVibesStateEpoch() const { return completedVibesStateEp_; }
+  const SuitePerfSnapshot& perf() const { return perf_; }
+
+  void resetPerfWindow() {
+    maxRenderMs_ = 0;
+    maxRenderUs_ = 0;
+    maxPackSendUs_ = 0;
+    perf_.maxGrayUs = 0;
+    perf_.maxZoomUs = 0;
+    perf_.maxDitherUs = 0;
+    perf_.maxRasterPackUs = 0;
+    perf_.maxSpiSendUs = 0;
+    perf_.maxYieldGapUsPeak = 0;
+    perf_.maxInputGapMs = 0;
+  }
+
+  void formatPerfLine(char* buf, size_t cap) const {
+    if (!buf || cap == 0) return;
+    uint32_t ep0 = 0;
+    uint32_t ep1 = 0;
+    if (completedRoute_ == ROUTE_DITHER) {
+      ep0 = completedDitherEffEp_;
+      ep1 = completedDitherStateEp_;
+    } else if (completedRoute_ == ROUTE_VIBES) {
+      ep0 = completedVibesSceneEp_;
+      ep1 = completedVibesStateEp_;
+    }
+    std::snprintf(
+        buf, cap,
+        "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu\n",
+        routeLabel(completedRoute_),
+        static_cast<unsigned long>(ep0),
+        static_cast<unsigned long>(ep1),
+        static_cast<unsigned long>(perf_.grayUs),
+        static_cast<unsigned long>(perf_.zoomUs),
+        static_cast<unsigned long>(perf_.ditherUs),
+        static_cast<unsigned long>(perf_.rasterPackUs),
+        static_cast<unsigned long>(perf_.spiSendUs),
+        static_cast<unsigned long>(lastRenderUs_),
+        static_cast<unsigned long>(maxRenderUs_),
+        static_cast<unsigned long>(perf_.maxGrayUs),
+        static_cast<unsigned long>(perf_.maxDitherUs),
+        static_cast<unsigned long>(perf_.maxSpiSendUs),
+        static_cast<unsigned long>(perf_.yields),
+        static_cast<unsigned long>(perf_.maxYieldGapUs),
+        static_cast<unsigned long>(perf_.maxYieldGapUsPeak),
+        static_cast<unsigned long>(perf_.inputPolls),
+        static_cast<unsigned long>(perf_.maxInputGapMs),
+        static_cast<unsigned long>(lastDisplayCycleMs_),
+        static_cast<unsigned long>(lastTransferMs_));
+  }
 
  private:
   RoadChaseAdapter roadChase_{};
@@ -679,6 +805,7 @@ class SuiteRouter {
 
   bool stickOnline_ = false;
   bool padOnline_ = false;
+  BatteryReading battery_{};
 
   uint32_t nextDisplayDeadlineMs_ = 0;
   uint32_t lastDisplayCycleMs_ = 0;
@@ -706,6 +833,7 @@ class SuiteRouter {
   size_t completedVibesAlg_ = size_t(dither_gallery::AlgorithmId::Bayer4);
   uint32_t completedVibesSceneEp_ = 0;
   uint32_t completedVibesStateEp_ = 0;
+  SuitePerfSnapshot perf_{};
 
   void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
     shortOut = false;
@@ -886,62 +1014,61 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
   using namespace road_chase::render_detail;
   namespace sp = road_chase::sprites;
 
-  drawCenteredHaloText(out, 32, "SELECT RLCD APP", 3);
-  drawCenteredHaloText(out, 58, "CHOOSE AN APP", 1);
+  drawCenteredHaloText(out, 24, "SELECT RLCD APP", 4);
 
   for (size_t i = 0; i < kAppCount; ++i) {
     const auto& entry = kAppRegistry[i];
-    const int cardY = 66 + int(i) * 42;
+    const int cardY = 50 + int(i) * 48;
     const bool isSel = (int(i) == int(snap.selected));
     const bool isResumeTarget = (snap.hasReturnApp && entry.slot == snap.lastApp);
 
+    char verLine[32];
+    std::snprintf(verLine, sizeof(verLine), "V%s%s",
+                  entry.version, isResumeTarget ? " ACTIVE" : "");
+    const int verW = textWidth(verLine, 2);
+
     if (isSel) {
-      sp::fillRect(out, 28, cardY, 344, 37, false);
-      sp::drawRectOutline(out, 31, cardY + 2, 338, 33, true, 1);
-      drawTextRaw(out, 42, cardY + 6, ">", true, 2);
-      drawTextRaw(out, 60, cardY + 6, entry.displayName, true, 2);
-      char verLine[32];
-      std::snprintf(verLine, sizeof(verLine), "V%s%s",
-                    entry.version, isResumeTarget ? " ACTIVE" : "");
-      const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 6, verLine, true, 2);
-      drawTextRaw(out, 60, cardY + 23, entry.subtitle, true, 1);
+      sp::fillRect(out, 12, cardY, 376, 44, false);
+      sp::drawRectOutline(out, 15, cardY + 2, 370, 40, true, 1);
+      drawTextRaw(out, 22, cardY + 5, ">", true, 3);
+      drawTextRaw(out, 40, cardY + 5, entry.displayName, true, 3);
+      drawTextRaw(out, 378 - verW, cardY + 8, verLine, true, 2);
+      drawTextRaw(out, 40, cardY + 25, entry.subtitle, true, 2);
     } else {
-      drawCardBox(out, 28, cardY, 344, 37);
-      drawTextRaw(out, 60, cardY + 6, entry.displayName, false, 2);
-      char verLine[32];
-      std::snprintf(verLine, sizeof(verLine), "V%s%s",
-                    entry.version, isResumeTarget ? " ACTIVE" : "");
-      const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 6, verLine, false, 2);
-      drawTextRaw(out, 60, cardY + 23, entry.subtitle, false, 1);
+      drawCardBox(out, 12, cardY, 376, 44);
+      drawTextRaw(out, 40, cardY + 5, entry.displayName, false, 3);
+      drawTextRaw(out, 378 - verW, cardY + 8, verLine, false, 2);
+      drawTextRaw(out, 40, cardY + 25, entry.subtitle, false, 2);
     }
   }
 
-  drawCenteredHaloText(out, 240, "STK UP/DN: SELECT    A/START: LAUNCH", 1);
+  drawCenteredHaloText(out, 246, "UP/DN:SELECT  A/STR:OPEN", 3);
   if (snap.hasReturnApp) {
-    drawCenteredHaloText(out, 254, "B: BACK TO ACTIVE APP   Y: TOGGLE HUD", 1);
+    drawCenteredHaloText(out, 271, "B:RESUME ACTIVE  Y:HUD  KEY:NEXT", 2);
   } else {
-    drawCenteredHaloText(out, 254, "IN APP HOLD SEL+STR OR KEY 0.8S: MENU", 1);
+    drawCenteredHaloText(out, 271, "IN APP HOLD SEL+STR OR KEY 0.8S: MENU", 2);
   }
 
   if (snap.overlayVisible) {
     char topLeft[48];
     std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", suiteName, suiteVersion, suiteCreated);
     drawHaloText(out, 8, 6, topLeft, 2);
-    const int batW = textWidth(batteryText, 2);
-    drawHaloText(out, road_chase::kWidth - 8 - batW, 6, batteryText, 2);
+    drawBatteryUnknownBadge(
+        out, road_chase::kWidth - 8, 4, snap.batteryText[0] ? snap.batteryText : "--", 3, false);
   }
 }
 
 inline void renderSuiteFrame(const SuiteSnapshot& snap,
                              road_chase::DisplayFrame& out,
                              SuiteRenderScratch& scratch) {
+  // Non-dither apps must not inherit the previous renderer's phase measurements.
+  scratch.lastFrameTimings = dither_gallery::RenderPhaseTimingsUs{};
   if (snap.route == ROUTE_ROADCHASE) {
     road_chase::renderDisplayFrame(snap.roadChase, out);
   } else if (snap.route == ROUTE_EYES1) {
     EyesAdapter::renderToDisplayFrame(
-        snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch);
+        snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch,
+        snap.batteryText[0] ? snap.batteryText : "--");
   } else if (snap.route == ROUTE_DITHER) {
     DitherSuiteAdapter::renderToDisplayFrame(snap.dither, snap.ditherVirtualMs, out, scratch);
   } else if (snap.route == ROUTE_VIBES) {

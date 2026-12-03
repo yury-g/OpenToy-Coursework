@@ -144,7 +144,9 @@ class EyesAdapter {
   static void renderToDisplayFrame(const feather_face::CompanionPose& pose,
                                    uint32_t virtualMs,
                                    bool overlayVisible,
-                                   road_chase::DisplayFrame& out, SuiteRenderScratch& scratch) {
+                                   road_chase::DisplayFrame& out,
+                                   SuiteRenderScratch& scratch,
+                                   const char* batteryLabel = "--") {
     auto& nativeBuf = scratch.eyes;
     // Render with header=false so eyes stay full-screen and stationary across Y overlay toggles.
     rlcd_eyes::renderNative(pose, virtualMs, nativeBuf, false);
@@ -168,17 +170,17 @@ class EyesAdapter {
       std::snprintf(leftRow, sizeof(leftRow), "EYES 1 V%s %s", rlcd_eyes::version, rlcd_eyes::created);
       drawDarkHaloWhiteText(out, 8, 6, leftRow, 2);
 
-      const int batW = road_chase::render_detail::textWidth("BAT --", 2);
-      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - batW, 6, "BAT --", 2);
+      road_chase::render_detail::drawBatteryUnknownBadge(
+          out, road_chase::kWidth - 8, 4, batteryLabel, 3, true);
 
       char subLeft[44];
-      std::snprintf(subLeft, sizeof(subLeft), "%s  SEL:STYLE  A/X:MOOD  Y:HUD",
+      std::snprintf(subLeft, sizeof(subLeft), "%s SEL:STYLE A/X:MOOD",
                     feather_face::personality(pose.personality).name);
-      drawDarkHaloWhiteText(out, 8, 289, subLeft, 1);
+      drawDarkHaloWhiteText(out, 8, 284, subLeft, 2);
 
-      const char* subRight = "SEL+STR 0.8S:MENU";
-      const int rW = road_chase::render_detail::textWidth(subRight, 1);
-      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - rW, 289, subRight, 1);
+      const char* subRight = "Y:HUD SEL+STR:MENU";
+      const int rW = road_chase::render_detail::textWidth(subRight, 2);
+      drawDarkHaloWhiteText(out, road_chase::kWidth - 8 - rW, 284, subRight, 2);
     }
   }
 

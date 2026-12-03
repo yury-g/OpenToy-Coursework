@@ -8,6 +8,7 @@
 #include <freertos/task.h>
 
 #include "SuiteAudioGate.h"
+#include "SuiteBattery.h"
 #include "SuiteMetadata.h"
 #include "SuiteRouter.h"
 #include "SuiteSerialCmd.h"
@@ -86,12 +87,45 @@ void* suitePsramAlloc(size_t bytes) {
   return heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 }
 
+struct DisplayYieldTracker {
+  uint32_t lastYieldUs = 0;
+  uint32_t gapStartUs = 0;
+  uint32_t yields = 0;
+  uint32_t maxGapUs = 0;
+};
+
+DisplayYieldTracker displayYieldTracker{};
+
+uint32_t suiteClockUs(void*) {
+  return micros();
+}
+
+void suiteYieldBeginFrame() {
+  const uint32_t now = micros();
+  displayYieldTracker.lastYieldUs = now;
+  displayYieldTracker.gapStartUs = now;
+  displayYieldTracker.yields = 0u;
+  displayYieldTracker.maxGapUs = 0u;
+}
+
 void suiteDisplayYield(void*) {
-  static uint32_t lastYieldUs = 0;
   const uint32_t nowUs = micros();
-  if (uint32_t(nowUs - lastYieldUs) >= 4000u) {
-    lastYieldUs = nowUs;
+  if (uint32_t(nowUs - displayYieldTracker.lastYieldUs) >= 4000u) {
+    const uint32_t gap = uint32_t(nowUs - displayYieldTracker.gapStartUs);
+    if (gap > displayYieldTracker.maxGapUs) {
+      displayYieldTracker.maxGapUs = gap;
+    }
+    ++displayYieldTracker.yields;
+    displayYieldTracker.lastYieldUs = nowUs;
     vTaskDelay(1);
+    displayYieldTracker.gapStartUs = micros();
+  }
+}
+
+void suiteYieldEndFrame() {
+  const uint32_t gap = uint32_t(micros() - displayYieldTracker.gapStartUs);
+  if (gap > displayYieldTracker.maxGapUs) {
+    displayYieldTracker.maxGapUs = gap;
   }
 }
 
@@ -105,6 +139,7 @@ ST7305_U8g2 lcd(kLcdSckPin, kLcdMosiPin, kLcdDcPin, kLcdCsPin, kLcdRstPin);
 U8G2* u8g2 = nullptr;
 SuiteWireI2cBus i2cBus;
 RoadChaseControllers controllers;
+SuiteBatteryAdc batteryAdc;
 SuiteRouter router;
 RcldEs8311Port audioPort;
 AudioSessionManager audioSession;
@@ -177,7 +212,15 @@ void reportStatus(uint32_t nowMs) {
   const auto audStat = router.roadChase().scheduler().audioStats();
   const auto dSnap = sharedDiag;
   const uint32_t hashSnap = sharedFrameHash;
+  const BatteryReading batSnap = router.batteryReading();
+  char perfLineBuf[384] = {};
+  router.formatPerfLine(perfLineBuf, sizeof(perfLineBuf));
   xSemaphoreGive(stateMutex);
+
+  char batTextBuf[12] = "--";
+  formatBatteryVoltage(batSnap, nowMs, batTextBuf, sizeof(batTextBuf));
+  const unsigned long batAgeMs =
+      batSnap.hasSample ? static_cast<unsigned long>(uint32_t(nowMs - batSnap.sampleMs)) : 0UL;
 
   const float stickVx = dSnap.stickOnline ? -RoadChaseControllers::decodeAxis(dSnap.stickRawY) : 0.0f;
   const float stickVy = dSnap.stickOnline ? RoadChaseControllers::decodeAxis(dSnap.stickRawX) : 0.0f;
@@ -190,7 +233,7 @@ void reportStatus(uint32_t nowMs) {
       "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
       suiteAppId, suiteVersion, suiteCreated, rlcd_suite::revision,
       SuiteRouter::routeLabel(rt), appShortLabel(sel), appShortLabel(last), hasRet ? 1 : 0,
-      rlcd_suite::batteryText, slotAddr, tasksReady ? 1 : 0, static_cast<unsigned long>(nowMs));
+      batTextBuf, slotAddr, tasksReady ? 1 : 0, static_cast<unsigned long>(nowMs));
   telemetry.append(
       "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx\n",
       lcdReady ? 1 : 0, kWidth, kHeight, ov ? 1 : 0,
@@ -232,6 +275,13 @@ void reportStatus(uint32_t nowMs) {
       unsigned(dSnap.padRawX), unsigned(dSnap.padRawY), padVx, padVy,
       static_cast<unsigned long>(dSnap.stickErrors),
       static_cast<unsigned long>(dSnap.padErrors), kSuiteKeyButtonPin);
+  telemetry.append("%s", perfLineBuf);
+  telemetry.append(
+      "BATTERY mv=%d pin_mv=%d cal=%d n=%lu err=%lu age_ms=%lu disp=%s soc=unknown charge=unknown presence=unknown src=gpio4_adc1_3to1\n",
+      batSnap.batteryMv, batSnap.pinMv, batSnap.calibrated ? 1 : 0,
+      static_cast<unsigned long>(batSnap.samples),
+      static_cast<unsigned long>(batSnap.errors),
+      batAgeMs, batTextBuf);
   telemetry.append(
       "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
       audStat.ready ? 1 : 0, audStat.paEnabled ? 1 : 0,
@@ -258,7 +308,7 @@ void handleSerial(uint32_t nowMs) {
       telemetry.append("ERR mutex_timeout\n");
       continue;
     }
-    char reply[192] = {};
+    char reply[384] = {};
     bool wantStatus = false;
     router.applySerialCommand(nowMs, cmd, reply, sizeof(reply), wantStatus);
     xSemaphoreGive(stateMutex);
@@ -275,16 +325,21 @@ void handleSerial(uint32_t nowMs) {
 void inputTask(void*) {
   TickType_t lastWake = xTaskGetTickCount();
   const TickType_t periodTicks = std::max<TickType_t>(1, pdMS_TO_TICKS(kInputPeriodMs));
+  BatteryReading localBattery{};
   for (;;) {
     vTaskDelayUntil(&lastWake, periodTicks);
     const uint32_t nowMs = millis();
     StickSample stick;
     PadEvents pad;
     const bool polled = controllers.poll(nowMs, i2cBus, stick, pad);
+    const bool batUpdated = batteryAdc.pollIfDue(nowMs, localBattery);
     const bool keyDown = (digitalRead(kSuiteKeyButtonPin) == LOW);
     const ControllerDiagnostics diag = controllers.diagnostics();
     if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
       sharedDiag = diag;
+      if (batUpdated) {
+        router.setBatteryReading(localBattery);
+      }
       if (polled) {
         router.onInputPoll(nowMs, stick, pad, keyDown);
       }
@@ -311,26 +366,41 @@ void displayTask(void*) {
       uint32_t renderDurationMs = 0;
       uint32_t renderUs = 0;
       uint32_t packSendUs = 0;
+      dither_gallery::RenderPhaseTimingsUs phases{};
       bool transferred = false;
       if (lcdReady && u8g2) {
         const uint32_t t0Ms = millis();
+        suiteYieldBeginFrame();
         const uint32_t r0Us = micros();
         renderSuiteFrame(displaySnap, frame, renderScratch);
         const uint32_t hash = frame.fnv1aHash();
         renderUs = uint32_t(micros() - r0Us);
+        suiteYieldEndFrame();
+        phases = renderScratch.lastFrameTimings;
+        const uint32_t knownSubUs = phases.grayUs + phases.zoomUs + phases.ditherUs;
+        const uint32_t rasterOnlyUs = (renderUs > knownSubUs) ? (renderUs - knownSubUs) : 0u;
+        uint32_t panelPackUs = 0;
+        uint32_t spiUs = 0;
         if (!havePresented || hash != displayFrameHash) {
           const uint32_t s0Us = micros();
           uint8_t* buf = u8g2->getBufferPtr();
           if (buf) {
             std::memset(buf, 0xFF, size_t(kSt7305BufferBytes));
             packToU8g2R1(frame, buf, size_t(kSt7305BufferBytes));
+            const uint32_t p1Us = micros();
+            panelPackUs = uint32_t(p1Us - s0Us);
             u8g2->sendBuffer();
+            spiUs = uint32_t(micros() - p1Us);
             displayFrameHash = hash;
             havePresented = true;
             transferred = true;
           }
           packSendUs = uint32_t(micros() - s0Us);
         }
+        phases.rasterPackUs = rasterOnlyUs + panelPackUs;
+        phases.spiSendUs = spiUs;
+        phases.yields = displayYieldTracker.yields;
+        phases.maxYieldGapUs = displayYieldTracker.maxGapUs;
         doneMs = millis();
         renderDurationMs = uint32_t(doneMs - t0Ms);
       }
@@ -339,7 +409,7 @@ void displayTask(void*) {
           sharedFrameHash = displayFrameHash;
         }
         router.completeDisplayFrame(
-            doneMs, renderDurationMs, transferred, displaySnap, renderUs, packSendUs);
+            doneMs, renderDurationMs, transferred, displaySnap, renderUs, packSendUs, &phases);
         xSemaphoreGive(stateMutex);
       }
     }
@@ -410,6 +480,7 @@ void setup() {
   }
 
   i2cBus.begin();
+  batteryAdc.begin();
   synth.reset(0x9E3779B9u);
   const bool audioPrimed = audioSession.initAndPrime(i2cBus, audioPort, audioStats);
 
@@ -419,6 +490,8 @@ void setup() {
       suitePsramFree,
       (seed ^ 0xD174E201u) ? (seed ^ 0xD174E201u) : 0xD174E201u,
       suiteDisplayYield,
+      nullptr,
+      suiteClockUs,
       nullptr);
   if (!dgPsramOk) {
     telemetry.append("ERROR suite_dither_psram_alloc_failed free_psram=%lu\n",
@@ -429,6 +502,8 @@ void setup() {
         suitePsramFree,
         (seed ^ 0x561B3501u) ? (seed ^ 0x561B3501u) : 0x561B3501u,
         suiteDisplayYield,
+        nullptr,
+        suiteClockUs,
         nullptr);
     if (!vibesPsramOk) {
       telemetry.append("ERROR suite_vibes_psram_alloc_failed free_psram=%lu\n",

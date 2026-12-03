@@ -129,7 +129,7 @@ function renderControls(state) {
 function renderInfoDialog(state) {
   const sceneMeta = catalog.scenes[state.sceneIndex];
   const kernelMeta = catalog.kernels[state.algoIndex];
-  const pages = getInfoPages(42, 10);
+  const pages = getInfoPages(31, 10);
   const pgIdx = Math.min(state.infoPage, Math.max(0, pages.length - 1));
   document.getElementById('info-page-badge').textContent =
     `PAGE ${pgIdx + 1} / ${pages.length}`;

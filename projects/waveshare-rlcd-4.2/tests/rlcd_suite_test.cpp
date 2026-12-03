@@ -116,9 +116,9 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.4");
-  assert(std::string(dither_gallery::version) == "0.1.3");
-  assert(std::string(vibes_app::version) == "0.1.0");
+  assert(std::string(suiteVersion) == "0.2.5");
+  assert(std::string(dither_gallery::version) == "0.1.4");
+  assert(std::string(vibes_app::version) == "0.1.1");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 4);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
@@ -923,7 +923,7 @@ void testSerialDeveloperProtocol() {
     return emitted;
   };
 
-  char reply[192]{};
+  char reply[384]{};
   bool wantStatus = false;
 
   // Reject overlong line completely without executing prefix ("app dither ...")!
@@ -976,6 +976,10 @@ void testSerialDeveloperProtocol() {
       "vibes infopage -1\n",
       "vibes infopage 99\n",
       "vibes bogus\n",
+      "perf\n",
+      "perf bogus\n",
+      "perf status extra\n",
+      "perf reset 1\n",
   };
   for (const char* bad : badCmds) {
     assert(feedLine(bad, reply, sizeof(reply), wantStatus));
@@ -1106,7 +1110,64 @@ void testSerialDeveloperProtocol() {
   renderSuiteFrame(stochPaused, df, scratch);
   assert(df.fnv1aHash() == frozenStochHash);
 
-  // Verify BoundedTelemetry<2048> holds the entire max-field 5-line status burst without dropping AUDIO!
+  // Verify phase-breakdown perf telemetry + input gap tracking + perf status / perf reset commands.
+  {
+    dither_gallery::RenderPhaseTimingsUs pt{};
+    pt.grayUs = 12345u;
+    pt.zoomUs = 2345u;
+    pt.ditherUs = 3456u;
+    pt.rasterPackUs = 456u;
+    pt.spiSendUs = 7890u;
+    pt.yields = 4u;
+    pt.maxYieldGapUs = 3900u;
+    SuiteSnapshot vibSnap{};
+    assert(feedLine("app vibes\n", reply, sizeof(reply), wantStatus));
+    assert(feedLine("vibes scene lissajous\n", reply, sizeof(reply), wantStatus));
+    nowMs += 40;
+    router.takeSnapshot(nowMs, vibSnap);
+    renderSuiteFrame(vibSnap, df, scratch);
+    const uint32_t completedAt = nowMs;
+    router.completeDisplayFrame(nowMs, 27u, true, vibSnap, 18602u, 8346u, &pt);
+
+    StickSample ps{}; ps.online = true;
+    PadEvents pp{}; pp.online = true;
+    router.onInputPoll(nowMs + 10, ps, pp, false);
+    router.onInputPoll(nowMs + 28, ps, pp, false);
+    assert(router.perf().inputPolls >= 2u);
+    assert(router.perf().maxInputGapMs >= 18u);
+
+    assert(feedLine("perf status\n", reply, sizeof(reply), wantStatus));
+    const std::string pLine(reply);
+    assert(pLine.find("PERF rt=VIBES") == 0);
+    assert(pLine.find("gray_us=12345") != std::string::npos);
+    assert(pLine.find("zoom_us=2345") != std::string::npos);
+    assert(pLine.find("dither_us=3456") != std::string::npos);
+    assert(pLine.find("pack_us=456") != std::string::npos);
+    assert(pLine.find("spi_us=7890") != std::string::npos);
+    assert(pLine.find("yields=4") != std::string::npos);
+    assert(pLine.find("ygap_us=3900") != std::string::npos);
+    assert(pLine.find("done_ms=" + std::to_string(completedAt)) != std::string::npos);
+    assert(pLine.find("tx_ms=" + std::to_string(completedAt)) != std::string::npos);
+    const uint32_t skippedAt = nowMs + 40;
+    router.completeDisplayFrame(skippedAt, 27u, false, vibSnap, 18602u, 0u, &pt);
+    assert(feedLine("perf status\n", reply, sizeof(reply), wantStatus));
+    assert(std::string(reply).find("done_ms=" + std::to_string(skippedAt)) != std::string::npos);
+    assert(std::string(reply).find("tx_ms=" + std::to_string(completedAt)) != std::string::npos);
+    assert(feedLine("perf reset\n", reply, sizeof(reply), wantStatus));
+    assert(std::string(reply) == "ACK perf_reset=1\n");
+    assert(router.perf().maxGrayUs == 0u && router.perf().maxSpiSendUs == 0u && router.perf().maxInputGapMs == 0u);
+    for (const SuiteRoute route : {ROUTE_MENU, ROUTE_ROADCHASE, ROUTE_EYES1}) {
+      SuiteSnapshot other = vibSnap;
+      other.route = route;
+      scratch.lastFrameTimings = pt;
+      renderSuiteFrame(other, df, scratch);
+      assert(scratch.lastFrameTimings.grayUs == 0u);
+      assert(scratch.lastFrameTimings.zoomUs == 0u);
+      assert(scratch.lastFrameTimings.ditherUs == 0u);
+    }
+  }
+
+  // Verify BoundedTelemetry<2048> holds the entire max-field 6-line status burst (PERF before AUDIO!).
   BoundedTelemetry<2048> tel;
   assert(tel.append(
       "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
@@ -1126,11 +1187,25 @@ void testSerialDeveloperProtocol() {
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
       4294967295UL, 18));
   assert(tel.append(
+      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu\n",
+      "ROADCHASE", 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      4294967295UL, 4294967295UL));
+  assert(tel.append(
+      "BATTERY mv=%d pin_mv=%d cal=%d n=%lu err=%lu age_ms=%lu disp=%s soc=unknown charge=unknown presence=unknown src=gpio4_adc1_3to1\n",
+      4120, 1373, 1, 4294967295UL, 0UL, 5000UL, "4.12V"));
+  assert(tel.append(
       "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
       1, 1, "QUIET", 10U, 1, 1, 4294967295UL, 4294967295UL));
   assert(!tel.overflowed());
   assert(tel.usedBytes() > 0 && tel.usedBytes() < BoundedTelemetry<2048>::kCapacity);
-  assert(std::string(tel.data()).find("\nAUDIO ready=1 pa=1 active_app=QUIET") != std::string::npos);
+  const std::string telStr(tel.data());
+  const size_t perfPos = telStr.find("\nPERF rt=");
+  const size_t batPos = telStr.find("\nBATTERY mv=");
+  const size_t audioPos = telStr.find("\nAUDIO ready=1 pa=1 active_app=QUIET");
+  assert(perfPos != std::string::npos && batPos != std::string::npos &&
+         audioPos != std::string::npos && perfPos < batPos && batPos < audioPos);
 
   // Confirm intentional overfill flags overflowed() cleanly without corrupting tail
   BoundedTelemetry<64> smallTel;
@@ -1139,6 +1214,118 @@ void testSerialDeveloperProtocol() {
   assert(smallTel.overflowed());
 
   std::puts("PASS bounded serial command protocol (ACK/ERR, overflow/malformed/hugeint rejection & switching)");
+}
+
+void testBatteryAndUiLayout() {
+  // 1. Calibrated GPIO4 / ADC1_CH3 (3:1 divider) math, validation bounds, and 5s staleness.
+  BatteryReading br{};
+  char txt[12]{};
+  formatBatteryVoltage(br, 1000, txt, sizeof(txt));
+  assert(std::string(txt) == "--");  // No sample yet
+
+  // 4 samples summing 5493 mV -> avg pin 1373 mV * 3 = 4119 mV -> "4.11V"
+  applyBatteryRawSample(br, 2000, 5493, 4, true, true);
+  assert(br.batteryMv == 4119);
+  assert(br.pinMv == 1373);
+  assert(br.errors == 0u);
+  formatBatteryVoltage(br, 6999, txt, sizeof(txt));
+  assert(std::string(txt) == "4.11V");  // 4999 ms age -> fresh
+  formatBatteryVoltage(br, 7000, txt, sizeof(txt));
+  assert(std::string(txt) == "4.11V");  // 5000 ms boundary -> fresh
+  formatBatteryVoltage(br, 7001, txt, sizeof(txt));
+  assert(std::string(txt) == "--");     // > 5000 ms -> stale "--"
+
+  // Uncalibrated or out-of-range divider readings reject honestly to "--" and count errors.
+  applyBatteryRawSample(br, 8000, 5493, 4, false, true);
+  assert(br.batteryMv < 0 && br.errors == 1u);
+  formatBatteryVoltage(br, 8010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  applyBatteryRawSample(br, 9000, 1000, 4, true, true);  // 750 mV < 2500 mV min
+  assert(br.batteryMv < 0 && br.errors == 2u);
+  formatBatteryVoltage(br, 9010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  applyBatteryRawSample(br, 10000, 6500, 4, true, true);  // 4875 mV > 4500 mV max
+  assert(br.batteryMv < 0 && br.errors == 3u);
+  formatBatteryVoltage(br, 10010, txt, sizeof(txt));
+  assert(std::string(txt) == "--");
+
+  // Restore valid reading and verify SuiteRouter propagation & 400x300 UI rendering bounds.
+  applyBatteryRawSample(br, 12000, 5496, 4, true, true);  // 4122 mV -> "4.12V"
+  SuiteRouter router;
+  uint32_t nowMs = 12100;
+  router.reset(nowMs, 0x12345u);
+  router.setBatteryReading(br);
+
+  SuiteSnapshot menuSnap{};
+  router.takeSnapshot(nowMs, menuSnap);
+  assert(std::string(menuSnap.batteryText) == "4.12V");
+  assert(std::string(menuSnap.batteryText).find('%') == std::string::npos);
+
+  DisplayFrame menuFrame{};
+  SuiteRenderScratch scratch;
+  renderSuiteFrame(menuSnap, menuFrame, scratch);
+  // Check outer 1px border of SuiteMenu stays clean white (no clipped text or widgets).
+  for (int x = 0; x < road_chase::kWidth; ++x) {
+    assert(menuFrame.isWhite(x, 0));
+    assert(menuFrame.isWhite(x, road_chase::kHeight - 1));
+  }
+  for (int y = 0; y < road_chase::kHeight; ++y) {
+    assert(menuFrame.isWhite(0, y));
+    assert(menuFrame.isWhite(road_chase::kWidth - 1, y));
+  }
+  // Check top-right battery icon outline pixel & '?' ink exist inside [300..392, 4..20].
+  int batInk = 0;
+  for (int y = 4; y <= 20; ++y) {
+    for (int x = 300; x <= 392; ++x) {
+      if (!menuFrame.isWhite(x, y)) ++batInk;
+    }
+  }
+  assert(batInk > 40);
+
+  // Verify Dither Gallery Common Menu pages + About battery unknown state render without clipping.
+  dither_gallery::DisplayFrame dgMenu{};
+  for (dither_gallery::MenuPage pg : {dither_gallery::MenuPage::Root,
+                                      dither_gallery::MenuPage::Apps,
+                                      dither_gallery::MenuPage::Personality,
+                                      dither_gallery::MenuPage::Sound,
+                                      dither_gallery::MenuPage::Display,
+                                      dither_gallery::MenuPage::Controls,
+                                      dither_gallery::MenuPage::About}) {
+    dither_gallery::GallerySnapshot gs{};
+    gs.menuOpen = true;
+    gs.menuPage = pg;
+    gs.suiteHosted = true;
+    gs.suiteAppCount = 4;
+    gs.suiteSelfIndex = 2;
+    gs.suiteAppNames[0] = "ROADCHASE";
+    gs.suiteAppNames[1] = "EYES 1";
+    gs.suiteAppNames[2] = "DITHER";
+    gs.suiteAppNames[3] = "VIBES";
+    std::snprintf(gs.batteryVoltageText, sizeof(gs.batteryVoltageText), "4.12V");
+    dgMenu.clearWhite();
+    renderCommonMenu(gs, dgMenu);
+    for (int x = 0; x < dither_gallery::kWidth; ++x) {
+      assert(dgMenu.isWhite(x, 0));
+      assert(dgMenu.isWhite(x, dither_gallery::kHeight - 1));
+    }
+  }
+
+  // Verify DitherEngine 4x zoom sampleCenteredViewport optimization preserves exact output bounds.
+  assert(scratch.ensureDitherInitialized());
+  scratch.ditherEngine.selectEffect(dither_gallery::EffectId::Plasma, true);
+  scratch.ditherEngine.setZoom(4.0f);
+  std::vector<uint8_t> zoomBin(size_t(dither_gallery::kWidth) * size_t(dither_gallery::kHeight));
+  scratch.ditherEngine.renderBinary(zoomBin.data());
+  size_t zoomOnes = 0;
+  for (uint8_t b : zoomBin) {
+    assert(b == 0u || b == 1u);
+    zoomOnes += b;
+  }
+  assert(zoomOnes > 1000u && zoomOnes < zoomBin.size() - 1000u);
+
+  std::puts("PASS qualified GPIO4 battery divider/staleness/icon/? and 400x300 Suite/Menu layout checks");
 }
 
 }  // namespace
@@ -1153,6 +1340,7 @@ int main() {
   testDitherGallerySuiteIntegration();
   testVibesSuiteIntegration();
   testSerialDeveloperProtocol();
+  testBatteryAndUiLayout();
   std::puts("PASS all RlcdSuite checks");
   return 0;
 }
