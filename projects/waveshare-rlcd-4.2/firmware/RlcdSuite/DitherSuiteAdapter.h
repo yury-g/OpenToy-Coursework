@@ -28,10 +28,10 @@ namespace rlcd_suite {
 class DitherSuiteAdapter {
  public:
   void reset(uint32_t nowMs, uint32_t seed = 0xD174E201u) {
-    static const char* const kSuiteAppLabels[3] = {"ROADCHASE", "EYES 1", "DITHER"};
+    static const char* const kSuiteAppLabels[4] = {"ROADCHASE", "EYES 1", "DITHER", "VIBES"};
     app_.reset(nowMs, seed);
     app_.setSuiteHosted(true);
-    app_.setSuiteApps(kSuiteAppLabels, 3, 2);
+    app_.setSuiteApps(kSuiteAppLabels, 4, 2);
     suspended_ = false;
     suspendStartMs_ = nowMs;
     suspendedOffsetMs_ = 0;
@@ -119,6 +119,13 @@ class DitherSuiteAdapter {
                                    SuiteRenderScratch& scratch) {
     scratch.ensureDitherInitialized();
     if (scratch.ditherEngine.valid()) {
+      if (scratch.lastActiveRenderer != 1u) {
+        scratch.ditherLastEffectEpoch = 0u;
+        scratch.ditherLastReinitEpoch = 0u;
+        scratch.ditherLastVirtualMs = virtualMs;
+        scratch.ditherEngine.invalidateBinaryCache();
+        scratch.lastActiveRenderer = 1u;
+      }
       dither_gallery::DitherGalleryApp::syncEngine(
           snap, scratch.ditherEngine, &scratch.ditherLastEffectEpoch, &scratch.ditherLastReinitEpoch);
       const uint32_t dt = uint32_t(virtualMs - scratch.ditherLastVirtualMs);

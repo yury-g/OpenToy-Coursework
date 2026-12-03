@@ -46,10 +46,10 @@ Select a preview to open its guide. Nearby Buddy and Battery Faces source snapsh
 | [<img src="hardware/xiao/previews/base-model-thumb.png" width="300" alt="CAD render of the bare XIAO ESP32-S3">](projects/xiao-toy/README.md) | [<img src="docs/images/v1-eyes.png" width="300" alt="Gallery of eye poses rendered for the original OLED">](projects/xiao-class/README.md) | [<img src="docs/design-archive/four-concepts-v01/comparison-motion.gif" width="300" alt="Animated comparison of four mechanical concepts">](docs/DESIGN-HISTORY.md) |
 | Archived starting point for the Bluetooth toy. Board model shown. | Archived OLED and touch build. Open the sketch and classroom setup. | Compare plant, arm, giraffe and swan motion studies in CAD. |
 
-| [RoadChase · 1-bit road action](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) |
-| --- |
-| [<img src="projects/waveshare-rlcd-4.2/docs/images/roadchase-preview.png" width="300" alt="Simulated 400x300 1-bit top-down LAKESIDE tour scene with haloed overlay">](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) |
-| Top-down RLCD adaptation of AGENT RUN with 6 endless 1-bit terrains and dual I2C sticks. Native C++ renderer preview. |
+| [RoadChase · 1-bit road action](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) | [The Vibes Are People · Technique Library](projects/vibes/README.md) |
+| --- | --- |
+| [<img src="projects/waveshare-rlcd-4.2/docs/images/roadchase-preview.png" width="300" alt="Simulated 400x300 1-bit top-down LAKESIDE tour scene with haloed overlay">](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) | [<img src="projects/vibes/docs/images/vibes-demo.gif" width="300" alt="HOST SIMULATED Vibes app cycling browse, Moire, Wave Interference, Lissajous, Lenticular view model, and paginated credits">](projects/vibes/README.md) |
+| Top-down RLCD adaptation of AGENT RUN with 6 endless 1-bit terrains and dual I2C sticks. Native C++ renderer preview. | 12 grounded visual techniques (8 Dither Gallery scenes + Moiré, Wave Interference, Lissajous, Lenticular model) with offline credits, WASM browser app, and RLCD 400×300 target build. |
 
 <!-- project-gallery:end -->
 
@@ -90,6 +90,7 @@ Snapshot: **2026-11-17**. Hardware capability, installed firmware and owner-conf
 | [<img src="docs/images/projects/copy-face.png" width="110" alt="Simulated gaze and lip contours in the Copy-Face renderer">](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/copy-face)<br>[Copy-Face](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/copy-face) | Not targeted yet | Not targeted yet | Not targeted yet | Not targeted yet | Installed prototype/simulation; real camera and mouth copying unverified |
 | [<img src="projects/dither-gallery/docs/images/dither-gallery-hero.png" width="110" alt="HOST SIMULATED Dither Gallery Plasma Bayer 4x4 on 400x300 RLCD">](projects/dither-gallery/README.md)<br>[Dither Gallery](projects/dither-gallery/README.md) | Not targeted (portable C++ engine reusable) | Not targeted yet | Not targeted yet | **0.1.2 installed** in Suite 0.2.2; [USB verified, optical pending](projects/dither-gallery/VERIFICATION.md) | Not targeted yet |
 | [<img src="projects/waveshare-rlcd-4.2/docs/images/roadchase-preview.png" width="110" alt="Simulated 400x300 1-bit RoadChase top-down LAKESIDE scene">](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md)<br>[RoadChase](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) | Not targeted yet | Not targeted yet | Not targeted yet | **0.2.1** hosted in installed Suite 0.2.2 with Eyes 1 and Dither Gallery; [USB switching verified](projects/dither-gallery/VERIFICATION.md), optical/physical/audio acceptance pending | Not targeted yet |
+| [<img src="projects/vibes/docs/images/vibes-hero.png" width="110" alt="HOST SIMULATED The Vibes Are People app Live Moire on 400x300 RLCD">](projects/vibes/README.md)<br>[The Vibes Are People](projects/vibes/README.md) | Proposed (`240×135`, `D1`/`D2`; [roadmap](library/visual-techniques/PORTING-ROADMAP.md)) | Proposed (`135×240`) | Proposed (`360×360` round) | **`target_built` `0.1.0`** (`2026-12-03`, not installed): reuses `DitherEngine` (`d554f55`) + 4 Vibes studies + paginated offline info; WASM host-tested; install & optical pending | Proposed (`1024×600`) |
 
 ### Waveshare 1.69 touch
 

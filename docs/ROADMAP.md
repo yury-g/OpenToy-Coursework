@@ -1,5 +1,11 @@
 # OpenToy family roadmap
 
+## December 3 — Visual Techniques Library & *The Vibes Are People* standalone app
+
+[Visual Techniques Library](../library/visual-techniques/README.md) + [standalone Vibes app](../projects/vibes/README.md) (`0.1.0`, `2026-12-03`, host-tested WASM + compiled RLCD `400 × 300` candidate, install pending) reuse `projects/dither-gallery/engine/` directly (`d554f55`), add 4 grounded Vibes studies (`Moiré`, `Wave Interference`, `Lissajous`, conceptual `Lenticular`), deterministic C++ offline attribution/source pagination, six-session [class outline](../library/visual-techniques/CLASS.md), and 10-device capability roadmap ([`devices.json`](../library/visual-techniques/devices.json)). Browser checks cover all 108 scene/dither combinations. Next: reviewed four-app RLCD installation and acceptance via the sole operator, and secondary Feather `#5691` (`240 × 135`, `D1`/`D2`) port.
+
+**Simulator follow-up (proposed):** Add a Three.js device model around the live Vibes framebuffer, reusing the [existing device viewer](../devices/README.md). Local development and GitHub Pages hosting; [scope and acceptance](../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed).
+
 ## December 3 — Dither Gallery on Waveshare RLCD 4.2
 
 [Dither Gallery](../projects/dither-gallery/README.md) 0.1.2 and [Suite 0.2.2](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) are installed and USB verified. All 72 combinations, pause/overlay restoration, autoplay and three-app switching pass. [Measured timing and evidence](../projects/dither-gallery/VERIFICATION.md) are recorded separately from pending optical/physical acceptance. The reviewed portable engine is available to the Vibes app.

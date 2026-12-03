@@ -7,6 +7,7 @@
 #include "SuiteMetadata.h"
 #include "SuiteRenderScratch.h"
 #include "SuiteSerialCmd.h"
+#include "VibesSuiteAdapter.h"
 
 #include <cmath>
 #include <cstdint>
@@ -19,6 +20,7 @@ enum SuiteRoute : uint8_t {
   ROUTE_ROADCHASE = 1,
   ROUTE_EYES1 = 2,
   ROUTE_DITHER = 3,
+  ROUTE_VIBES = 4,
 };
 
 struct SuiteSnapshot {
@@ -39,6 +41,8 @@ struct SuiteSnapshot {
   uint32_t eyesVirtualMs = 0;
   dither_gallery::GallerySnapshot dither{};
   uint32_t ditherVirtualMs = 0;
+  vibes_app::VibesSnapshot vibes{};
+  uint32_t vibesVirtualMs = 0;
 };
 
 // Portable single-device RLCD suite router, navigation, chord gate, audio muting, and renderer.
@@ -77,6 +81,10 @@ class SuiteRouter {
     completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
     completedDitherEffEp_ = 0;
     completedDitherStateEp_ = 0;
+    completedVibesScene_ = 0;
+    completedVibesAlg_ = size_t(dither_gallery::AlgorithmId::Bayer4);
+    completedVibesSceneEp_ = 0;
+    completedVibesStateEp_ = 0;
 
     latchedPadMask_ = road_chase::kPadMask;  // Wait for clean release if anything pressed on reset/boot.
     latchedStickClick_ = true;
@@ -107,6 +115,8 @@ class SuiteRouter {
     eyes_.suspend(nowMs);
     dither_.reset(nowMs, seed ^ 0xD174E201u);
     dither_.suspend(nowMs);
+    vibes_.reset(nowMs, seed ^ 0x561B3501u);
+    vibes_.suspend(nowMs);
   }
 
   void toggleOverlay() { setOverlayVisible(!overlayVisible_); }
@@ -115,6 +125,7 @@ class SuiteRouter {
     overlayVisible_ = visible;
     roadChase_.setOverlayVisible(visible);
     dither_.setOverlayVisible(visible);
+    vibes_.setOverlayVisible(visible);
   }
 
   bool overlayVisible() const { return overlayVisible_; }
@@ -129,6 +140,8 @@ class SuiteRouter {
   const EyesAdapter& eyes() const { return eyes_; }
   DitherSuiteAdapter& dither() { return dither_; }
   const DitherSuiteAdapter& dither() const { return dither_; }
+  VibesSuiteAdapter& vibes() { return vibes_; }
+  const VibesSuiteAdapter& vibes() const { return vibes_; }
 
   void onInputPoll(uint32_t nowMs,
                    const road_chase::StickSample& rawStick,
@@ -270,6 +283,16 @@ class SuiteRouter {
       if (switchRequested && switchSlot >= 0 && switchSlot < int(kAppCount)) {
         enterApp(AppSlot(switchSlot), nowMs, rawDown, rawStickDown);
       }
+    } else if (route_ == ROUTE_VIBES) {
+      int switchSlot = -1;
+      const bool switchRequested =
+          vibes_.onInputPoll(nowMs, appStick, appPad, keyShortEdge, switchSlot);
+      if (vibes_.app().overlayVisible() != overlayVisible_) {
+        setOverlayVisible(vibes_.app().overlayVisible());
+      }
+      if (switchRequested && switchSlot >= 0 && switchSlot < int(kAppCount)) {
+        enterApp(AppSlot(switchSlot), nowMs, rawDown, rawStickDown);
+      }
     }
   }
 
@@ -362,6 +385,91 @@ class SuiteRouter {
                       static_cast<unsigned long>(vms));
         return true;
       }
+      case CMD_VIBES_SCENE:
+        if (!vibes_.app().selectSceneIndex(size_t(cmd.intArg0))) {
+          std::snprintf(reply, replyCap, "ERR bad_scene\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK vibes_scene=%s idx=%d\n",
+                      vibes_app::catalog::sceneMeta(vibes_.app().sceneIndex()).id,
+                      cmd.intArg0);
+        return true;
+      case CMD_VIBES_ALGO:
+        if (!vibes_.app().selectAlgorithmIndex(size_t(cmd.intArg0))) {
+          std::snprintf(reply, replyCap, "ERR bad_algo\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK vibes_algo=%s idx=%d\n",
+                      dither_gallery::algorithmDescriptor(
+                          dither_gallery::AlgorithmId(vibes_.app().algorithmIndex())).idStr,
+                      cmd.intArg0);
+        return true;
+      case CMD_VIBES_PARAM: {
+        const auto& meta = vibes_app::catalog::sceneMeta(vibes_.app().sceneIndex());
+        if (cmd.intArg0 < 0 || cmd.intArg0 >= int(meta.paramCount)) {
+          std::snprintf(reply, replyCap, "ERR bad_param\n");
+          return false;
+        }
+        const auto& pd = meta.params[cmd.intArg0];
+        if (cmd.intArg1 < pd.minVal || cmd.intArg1 > pd.maxVal) {
+          std::snprintf(reply, replyCap, "ERR range\n");
+          return false;
+        }
+        vibes_.app().setParamValue(cmd.intArg0, cmd.intArg1);
+        std::snprintf(reply, replyCap, "ACK vibes_param=%d val=%d\n", cmd.intArg0, cmd.intArg1);
+        return true;
+      }
+      case CMD_VIBES_PLAY:
+        vibes_.app().setPlaying(cmd.boolArg);
+        std::snprintf(reply, replyCap, "ACK vibes_playing=%d\n", cmd.boolArg ? 1 : 0);
+        return true;
+      case CMD_VIBES_MODE:
+        if (cmd.intArg0 == 0) vibes_.app().enterBrowseMode();
+        else if (cmd.intArg0 == 1) vibes_.app().enterLiveMode();
+        else if (cmd.intArg0 == 2) vibes_.app().enterParameterMode();
+        else vibes_.app().openInfo();
+        std::snprintf(reply, replyCap, "ACK vibes_mode=%s\n",
+                      vibes_app::VibesApp::modeLabel(vibes_.app().mode()));
+        return true;
+      case CMD_VIBES_INFO_PAGE:
+        if (cmd.intArg0 > 0) {
+          vibes_.app().nextInfoPage();
+        } else if (cmd.intArg0 < 0) {
+          vibes_.app().prevInfoPage();
+        } else if (!vibes_.app().setInfoPageIndex(cmd.intArg1)) {
+          std::snprintf(reply, replyCap, "ERR bad_infopage\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK vibes_infopage=%u/%u\n",
+                      unsigned(vibes_.app().infoPage() + 1),
+                      unsigned(vibes_.app().infoPageCount()));
+        return true;
+      case CMD_VIBES_RETURN:
+        vibes_.app().returnBack();
+        std::snprintf(reply, replyCap, "ACK vibes_mode=%s\n",
+                      vibes_app::VibesApp::modeLabel(vibes_.app().mode()));
+        return true;
+      case CMD_VIBES_STATUS: {
+        vibes_app::VibesSnapshot vs{};
+        uint32_t vms = 0;
+        vibes_.takeSnapshot(nowMs, overlayVisible_, vs, vms);
+        std::snprintf(reply, replyCap,
+                      "VIBES scene=%s algo=%s mode=%s page=%u/%u play=%d ov=%d p=%d,%d,%d ep=%lu,%lu done=%lu,%lu,%lu vms=%lu\n",
+                      vibes_app::catalog::sceneMeta(vs.sceneIndex).id,
+                      dither_gallery::algorithmDescriptor(
+                          dither_gallery::AlgorithmId(vs.algoIndex)).idStr,
+                      vibes_app::VibesApp::modeLabel(vs.mode),
+                      unsigned(vs.infoPage + 1), unsigned(vs.infoPageCount),
+                      vs.isPlaying ? 1 : 0, vs.overlayVisible ? 1 : 0,
+                      vs.params[0], vs.params[1], vs.params[2],
+                      static_cast<unsigned long>(vs.sceneEpoch),
+                      static_cast<unsigned long>(vs.stateEpoch),
+                      static_cast<unsigned long>(completedVibesScene_),
+                      static_cast<unsigned long>(completedVibesSceneEp_),
+                      static_cast<unsigned long>(completedVibesStateEp_),
+                      static_cast<unsigned long>(vms));
+        return true;
+      }
       case CMD_ERR_OVERFLOW:
       case CMD_ERR_MALFORMED:
       default:
@@ -376,6 +484,7 @@ class SuiteRouter {
       case ROUTE_ROADCHASE: return "ROADCHASE";
       case ROUTE_EYES1: return "EYES1";
       case ROUTE_DITHER: return "DITHER";
+      case ROUTE_VIBES: return "VIBES";
       default: return "UNKNOWN";
     }
   }
@@ -410,6 +519,8 @@ class SuiteRouter {
       out.eyesVirtualMs = eyes_.virtualNow(snapNowMs);
     } else if (route_ == ROUTE_DITHER) {
       dither_.takeSnapshot(snapNowMs, overlayVisible_, out.dither, out.ditherVirtualMs);
+    } else if (route_ == ROUTE_VIBES) {
+      vibes_.takeSnapshot(snapNowMs, overlayVisible_, out.vibes, out.vibesVirtualMs);
     }
 
     const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
@@ -461,6 +572,11 @@ class SuiteRouter {
       completedDitherAlg_ = snap.dither.algorithm;
       completedDitherEffEp_ = snap.dither.effectEpoch;
       completedDitherStateEp_ = snap.dither.stateEpoch;
+    } else if (snap.route == ROUTE_VIBES) {
+      completedVibesScene_ = snap.vibes.sceneIndex;
+      completedVibesAlg_ = snap.vibes.algoIndex;
+      completedVibesSceneEp_ = snap.vibes.sceneEpoch;
+      completedVibesStateEp_ = snap.vibes.stateEpoch;
     }
 
     if (transferred) {
@@ -512,11 +628,16 @@ class SuiteRouter {
   dither_gallery::AlgorithmId completedDitherAlgorithm() const { return completedDitherAlg_; }
   uint32_t completedDitherEffectEpoch() const { return completedDitherEffEp_; }
   uint32_t completedDitherStateEpoch() const { return completedDitherStateEp_; }
+  size_t completedVibesScene() const { return completedVibesScene_; }
+  size_t completedVibesAlgorithm() const { return completedVibesAlg_; }
+  uint32_t completedVibesSceneEpoch() const { return completedVibesSceneEp_; }
+  uint32_t completedVibesStateEpoch() const { return completedVibesStateEp_; }
 
  private:
   RoadChaseAdapter roadChase_{};
   EyesAdapter eyes_{};
   DitherSuiteAdapter dither_{};
+  VibesSuiteAdapter vibes_{};
 
   uint32_t audioGeneration_ = 0;
   SuiteRoute route_ = ROUTE_MENU;
@@ -573,6 +694,10 @@ class SuiteRouter {
   dither_gallery::AlgorithmId completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
   uint32_t completedDitherEffEp_ = 0;
   uint32_t completedDitherStateEp_ = 0;
+  size_t completedVibesScene_ = 0;
+  size_t completedVibesAlg_ = size_t(dither_gallery::AlgorithmId::Bayer4);
+  uint32_t completedVibesSceneEp_ = 0;
+  uint32_t completedVibesStateEp_ = 0;
 
   void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
     shortOut = false;
@@ -619,18 +744,27 @@ class SuiteRouter {
     if (target == APP_ROADCHASE) {
       eyes_.suspend(nowMs);
       dither_.suspend(nowMs);
+      vibes_.suspend(nowMs);
       roadChase_.enter(nowMs, overlayVisible_);
       route_ = ROUTE_ROADCHASE;
     } else if (target == APP_EYES1) {
       roadChase_.suspend(nowMs);
       dither_.suspend(nowMs);
+      vibes_.suspend(nowMs);
       eyes_.enter(nowMs);
       route_ = ROUTE_EYES1;
+    } else if (target == APP_DITHER) {
+      roadChase_.suspend(nowMs);
+      eyes_.suspend(nowMs);
+      vibes_.suspend(nowMs);
+      dither_.enter(nowMs, overlayVisible_);
+      route_ = ROUTE_DITHER;
     } else {
       roadChase_.suspend(nowMs);
       eyes_.suspend(nowMs);
-      dither_.enter(nowMs, overlayVisible_);
-      route_ = ROUTE_DITHER;
+      dither_.suspend(nowMs);
+      vibes_.enter(nowMs, overlayVisible_);
+      route_ = ROUTE_VIBES;
     }
     ++audioGeneration_;
     lastApp_ = target;
@@ -646,6 +780,8 @@ class SuiteRouter {
       eyes_.suspend(nowMs);
     } else if (route_ == ROUTE_DITHER) {
       dither_.suspend(nowMs);
+    } else if (route_ == ROUTE_VIBES) {
+      vibes_.suspend(nowMs);
     }
     ++audioGeneration_;
     selected_ = lastApp_;
@@ -747,30 +883,30 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
 
   for (size_t i = 0; i < kAppCount; ++i) {
     const auto& entry = kAppRegistry[i];
-    const int cardY = 74 + int(i) * 52;
+    const int cardY = 66 + int(i) * 42;
     const bool isSel = (int(i) == int(snap.selected));
     const bool isResumeTarget = (snap.hasReturnApp && entry.slot == snap.lastApp);
 
     if (isSel) {
-      sp::fillRect(out, 28, cardY, 344, 46, false);
-      sp::drawRectOutline(out, 31, cardY + 3, 338, 40, true, 1);
-      drawTextRaw(out, 42, cardY + 9, ">", true, 2);
-      drawTextRaw(out, 60, cardY + 9, entry.displayName, true, 2);
+      sp::fillRect(out, 28, cardY, 344, 37, false);
+      sp::drawRectOutline(out, 31, cardY + 2, 338, 33, true, 1);
+      drawTextRaw(out, 42, cardY + 6, ">", true, 2);
+      drawTextRaw(out, 60, cardY + 6, entry.displayName, true, 2);
       char verLine[32];
       std::snprintf(verLine, sizeof(verLine), "V%s%s",
                     entry.version, isResumeTarget ? " ACTIVE" : "");
       const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 9, verLine, true, 2);
-      drawTextRaw(out, 60, cardY + 29, entry.subtitle, true, 1);
+      drawTextRaw(out, 360 - verW, cardY + 6, verLine, true, 2);
+      drawTextRaw(out, 60, cardY + 23, entry.subtitle, true, 1);
     } else {
-      drawCardBox(out, 28, cardY, 344, 46);
-      drawTextRaw(out, 60, cardY + 9, entry.displayName, false, 2);
+      drawCardBox(out, 28, cardY, 344, 37);
+      drawTextRaw(out, 60, cardY + 6, entry.displayName, false, 2);
       char verLine[32];
       std::snprintf(verLine, sizeof(verLine), "V%s%s",
                     entry.version, isResumeTarget ? " ACTIVE" : "");
       const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 9, verLine, false, 2);
-      drawTextRaw(out, 60, cardY + 29, entry.subtitle, false, 1);
+      drawTextRaw(out, 360 - verW, cardY + 6, verLine, false, 2);
+      drawTextRaw(out, 60, cardY + 23, entry.subtitle, false, 1);
     }
   }
 
@@ -800,6 +936,8 @@ inline void renderSuiteFrame(const SuiteSnapshot& snap,
         snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch);
   } else if (snap.route == ROUTE_DITHER) {
     DitherSuiteAdapter::renderToDisplayFrame(snap.dither, snap.ditherVirtualMs, out, scratch);
+  } else if (snap.route == ROUTE_VIBES) {
+    VibesSuiteAdapter::renderToDisplayFrame(snap.vibes, snap.vibesVirtualMs, out, scratch);
   } else {
     renderSuiteMenu(snap, out);
   }

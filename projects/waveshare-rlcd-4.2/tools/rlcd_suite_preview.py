@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RLCD Suite v0.2.2 — Local Host Simulator (HOST / SYNTHETIC)</title>
+<title>RLCD Suite v0.2.3 — Local Host Simulator (HOST / SYNTHETIC)</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
@@ -34,7 +34,7 @@ HTML_PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<div class="banner"><strong>HOST / SYNTHETIC 3-APP SUITE PREVIEW</strong> — Native C++ <code>SuiteRouter</code> hosting real <code>RoadChase</code> + canonical <code>Eyes 1</code> + <code>Dither Gallery</code>. Not physical device telemetry.</div>
+<div class="banner"><strong>HOST / SYNTHETIC 4-APP SUITE PREVIEW</strong> — Native C++ <code>SuiteRouter</code> hosting real <code>RoadChase</code> + canonical <code>Eyes 1</code> + <code>Dither Gallery</code> + <code>Vibes</code>. Not physical device telemetry.</div>
 <canvas id="lcd" width="400" height="300"></canvas>
 <div class="row">
   <button onclick="act(3)">Up</button>
@@ -326,14 +326,34 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
     _, st_dg_r = bridge.step(40)
     assert st_dg_r['dgPlaying'] is True
 
-    # Open Dither Common Menu via solo SELECT -> Apps -> exit directly to ROADCHASE (score preserved!)
+    # 6. Switch to VIBES via Dither Apps menu -> Browse -> Live -> Info -> Return -> RoadChase
     bridge.action(7)  # Solo SELECT
     for _ in range(5):
       _, st_dgm = bridge.step(40)
     assert st_dgm['dgMenuOpen'] is True
     bridge.action(2)  # Down to Apps
     bridge.action(1)  # Enter Apps
-    bridge.action(1)  # Select ROADCHASE (index 0)
+    for _ in range(3):
+      bridge.action(2)  # Down to index 3 (VIBES)
+    bridge.action(1)  # Launch VIBES
+    _, st_vb = bridge.step(40)
+    assert st_vb['route'] == 'VIBES'
+    assert st_vb['vibesMode'] == 'browse'
+    bridge.action(1)  # A -> Live
+    _, st_vb2 = bridge.step(40)
+    assert st_vb2['vibesMode'] == 'live'
+    bridge.action(14)  # X -> Info
+    _, st_vb_info = bridge.step(40)
+    assert st_vb_info['vibesMode'] == 'info'
+    bridge.action(5)  # B -> Return to Live
+    _, st_vb_live = bridge.step(40)
+    assert st_vb_live['vibesMode'] == 'live'
+    bridge.action(4)  # Menu chord -> select ROADCHASE (idx 0)
+    _, st_m4 = bridge.step(40)
+    assert st_m4['route'] == 'MENU'
+    for _ in range(3):
+      bridge.action(3)  # Up to ROADCHASE
+    bridge.action(1)  # Launch ROADCHASE
     _, st_res = bridge.step(40)
     assert st_res['route'] == 'ROADCHASE'
     assert st_res['rcState'] == 'PAUSE'
