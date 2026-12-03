@@ -1,0 +1,137 @@
+{
+  "design": "OpenToy Retro Mini — Current Reference Enclosure (07 Rounded Unibody + 08 Curved Front Cover)",
+  "task_snapshot_date": "2026-12-03",
+  "units": "mm",
+  "case_coordinate_frame": {
+    "+X": "Right (-65.0 to +65.0 mm on 07 unibody)",
+    "+Y": "Rear (+5.0 to +133.0 mm on 07 unibody; +3.127 mm front lip on 08 cover)",
+    "+Z": "Up (0.0 mm desk base to 106.586 mm on 07 unibody; 119.283 mm top of 08 bezel)",
+    "deck_tilt_deg": 12.0,
+    "deck_origin_mm": [0.0, 3.0, 28.0],
+    "screen_tilt_deg": 60.0,
+    "screen_origin_mm": [0.0, 61.6889, 40.4747]
+  },
+  "published_reference_cad": [
+    {
+      "id": "print-07-unibody-rounded-step",
+      "role": "frozen_reference_cad",
+      "path": "cad/Retro-Mini-Original-Unibody-Rounded.step",
+      "source_date": "2026-12-02",
+      "step_header_timestamp": "2026-12-02T12:09:36",
+      "snapshot_retrieved_date": "2026-12-03",
+      "bytes": 519613,
+      "sha256": "710243468fe371c17e774491d1e734467db921cebe1966710e5d382b2798022d",
+      "units": "mm",
+      "solids": 1,
+      "volume_mm3": 193085.53,
+      "bounds_mm": {
+        "min": [-65.0, 5.0, 0.0],
+        "max": [65.0, 133.0, 106.586],
+        "extent": [130.0, 128.0, 106.586]
+      },
+      "origin": "Owner-created FreeCAD/OCCT 7.8 STEP (Print 07); byte-for-byte unmodified, verified free of personal paths, serials, or third-party vendor solids.",
+      "license": "MIT (OpenToy owner CAD)",
+      "physical_status": "Owner printed and assembled 2026-12-02; remains the active unibody base for modular-covers-v0.1. Base corners and RLCD slide-rail fit under long-term use remain under observation."
+    },
+    {
+      "id": "print-08-front-cover-rounded-step",
+      "role": "frozen_reference_cad",
+      "path": "cad/Retro-Mini-Rounded-Front-Cover.step",
+      "source_date": "2026-12-02",
+      "step_header_timestamp": "2026-12-02T12:12:16",
+      "snapshot_retrieved_date": "2026-12-03",
+      "bytes": 250818,
+      "sha256": "334da04cfbc19790767997a79c44666e2a634912a3cb0a2d77e0e552c1c5f006",
+      "units": "mm",
+      "solids": 1,
+      "volume_mm3": 32173.46,
+      "bounds_mm": {
+        "min": [-64.5, 3.127, 16.346],
+        "max": [64.5, 109.527, 119.283],
+        "extent": [129.0, 106.4, 102.937]
+      },
+      "origin": "Owner-created FreeCAD/OCCT 7.8 STEP in assembled pose (Print 08); byte-for-byte unmodified, verified free of personal paths, serials, or third-party vendor solids.",
+      "license": "MIT (OpenToy owner CAD)",
+      "physical_status": "Historical one-piece baseline (printed 2026-12-02). Owner physical report (2026-12-03): 08 fails full seating, X/Y/A/B sit flush without adequate finger access/travel, and smaller buttons require a tool (gamepad connector/body interference suspected, not confirmed). Retained frozen and recoverable; retained; modular-covers-v0.1 remains an unprinted successor candidate."
+    },
+    {
+      "id": "print-07-08-assembly-step",
+      "role": "frozen_reference_cad",
+      "path": "cad/Retro-Mini-Rounded-Assembly.step",
+      "source_date": "2026-12-02",
+      "step_header_timestamp": "2026-12-02T12:12:16",
+      "snapshot_retrieved_date": "2026-12-03",
+      "bytes": 781341,
+      "sha256": "194c28973d0db78b459bbf4391d6f37f6f26ef121ae0e6b27a14f16833ca470b",
+      "units": "mm",
+      "solids": 2,
+      "volume_mm3": 225258.98,
+      "bounds_mm": {
+        "min": [-65.0, 3.127, 0.0],
+        "max": [65.0, 133.0, 119.283],
+        "extent": [130.0, 129.873, 119.283]
+      },
+      "origin": "Owner-created FreeCAD compound of Print 07 unibody + Print 08 front cover in assembled coordinates (electronics omitted); byte-for-byte unmodified.",
+      "license": "MIT (OpenToy owner CAD)",
+      "physical_status": "Reference enclosure compound only; not a single-piece print."
+    }
+  ],
+  "historical_construction_provenance_not_redistributed": {
+    "note": "Original owner build scripts are not published as runnable generators because they hardcode macOS /Applications/FreeCAD.app paths and depend on intermediate STEP files absent from the public repository. Treat the three STEP files above as frozen editable reference geometry.",
+    "missing_upstream_construction_inputs": [
+      "outputs/Retro-Mini-Unibody-Fit-Test.step (Print 03 bare unibody STEP consumed by rounded-original/build.py to cut quintic corners for Print 07)",
+      "work/retro-assembly/Retro-Mini-Hybrid-v01/cad/Retro_Mini_Hybrid.step (consumed by rounded-original/front.py solid[2] for control aperture openings; Hybrid build.py requires CadQuery 2.7.0)",
+      "work/retro-assembly/hardware/gamepad.step and ESP32-S3-RLCD-4.2-20261010.stp (local workspace paths in front.py; canonical public mirrors live under hardware/qwiic-oled/source/5743-mini-gamepad-qt.step and hardware/waveshare-rlcd/source/ESP32-S3-RLCD-4.2-V2.zip)"
+    ],
+    "recorded_snapshot_hashes": [
+      {
+        "snapshot_path": "outputs/Retro-Mini-Design-Log.md",
+        "source_date": "2026-12-02",
+        "bytes": 6156,
+        "sha256": "2be7b9dfb50f014e81366db6614041c2e4ccb7e3aae202d18fa6a73ea6e526fb"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/rounded-original/build.py",
+        "source_date": "2026-12-02",
+        "bytes": 2547,
+        "sha256": "9a41b5ce5a06f0bfaf06b193db68a7441a40c91776cef5dfe241cdbb9b68a94a"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/rounded-original/front.py",
+        "source_date": "2026-12-02",
+        "bytes": 4628,
+        "sha256": "61a69cf1eccc89595d42da20a3e5da65a6fa216733145cf1e817c011b92005a0"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/rounded-original/render.py",
+        "source_date": "2026-12-02",
+        "bytes": 1978,
+        "sha256": "210787365a070d3c78038b5c4207cf0d5deee65960a3500741a44a861a4760bd"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/Retro-Mini-Hybrid-v01/README.md",
+        "source_date": "2026-12-01",
+        "bytes": 9258,
+        "sha256": "123ad46271d60cf16a7831ef987df37dec7dc4650a3c2ed409fdf8b41aab42f2"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/Retro-Mini-Hybrid-v01/build.py",
+        "source_date": "2026-12-01",
+        "bytes": 9298,
+        "sha256": "2d7c81393ff344b29df4f331b5efabe4dc4b980628c3ec286091cf6ac6c09d20"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/chassis-geometry.json",
+        "source_date": "2026-12-02",
+        "bytes": 352592,
+        "sha256": "038112107b3e03457b720078135c2c63b7aae3e8bf746e8563c6b86f6aba7d0f"
+      },
+      {
+        "snapshot_path": "work/retro-assembly/unibody-through-pins-check.json",
+        "source_date": "2026-12-02",
+        "bytes": 163,
+        "sha256": "5da0333b8f03213d5fd373d42d59f65933662cbd8341b17fe4c4c900e50baa91"
+      }
+    ]
+  }
+}

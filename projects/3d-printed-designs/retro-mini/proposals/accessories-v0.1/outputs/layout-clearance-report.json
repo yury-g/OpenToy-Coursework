@@ -1,0 +1,382 @@
+{
+  "schema": "opentoy-retro-mini-layout-clearance-v0.1",
+  "status": "CAD-only v0.1 reference/candidate layout; gated on owner hardware verification AND separate reusable pop-in mount-system design task; NOT a printable production release",
+  "task_source_date": "2026-12-03",
+  "units": "mm",
+  "verified_input_sha256": {
+    "07_unibody": "710243468fe371c17e774491d1e734467db921cebe1966710e5d382b2798022d",
+    "08_cover": "334da04cfbc19790767997a79c44666e2a634912a3cb0a2d77e0e552c1c5f006",
+    "rlcd_v2_zip": "ab85e39730fd467f23ade45df6c56eae9fdfca92faab0e0bbd3249d9280a4ccc",
+    "gamepad_5743_step": "c84550993d7740e57f057b335a8558e85cfa81d69e756fd3b18b01c47fdc7142"
+  },
+  "exported_layout_step": {
+    "path": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/outputs/retro-mini-accessories-v0.1-layout.step",
+    "bytes": 2661322,
+    "sha256": "3ff09a6b8b98f0bbf884da25b71044f2d3f653205fd4dca41f65999f0e97aa70"
+  },
+  "case_coordinate_convention": {
+    "+X": "Right (-65.0 to +65.0 mm on 07 unibody)",
+    "+Y": "Rear (front at Y = 5.0 mm, open back lip at Y = 133.0 mm)",
+    "+Z": "Up / vertical insertion lift (desk bottom at Z = 0.0 mm, interior rear floor top at Z = 4.20 mm)"
+  },
+  "mount_system_handoff_datum": {
+    "ownership_gate": "The separate accessory-mount design task owns the reusable pop-in accessory grid, carriers, tolerance coupons, and cross-platform interface spec (comparing 16 mm DUPLO-like vs 8 mm compact pitches across Retro Mini and ditherCam). Fixed-post sleds in this STEP are reference/candidate envelopes only, not a competing production mount.",
+    "unchanged_07_rear_floor_surface": {
+      "floor_top_z_mm": 4.2,
+      "base_slab_thickness_mm": 4.2,
+      "existing_floor_holes_count": 0,
+      "x_between_uprights_mm": [
+        -45.0,
+        45.0
+      ],
+      "x_wall_to_wall_width_mm": 90.0,
+      "x_nominal_clear_width_mm": 89.0,
+      "y_aft_of_lower_screen_crossbar_mm": [
+        89.1,
+        131.0
+      ],
+      "y_conservative_flat_strip_depth_mm": 32.0,
+      "y_max_before_rear_base_lip_mm": 133.0,
+      "y_forward_under_screen_crossbar_mm": [
+        60.8,
+        89.1
+      ],
+      "z_under_screen_crossbar_ceiling_mm": 32.01
+    },
+    "carrier_width_budget_warning": "Three 32.0 mm-wide carriers side-by-side require 96.0 mm > 90.0 mm wall-to-wall (89.0 mm nominal clear). Do NOT promise all three accessories fit side-by-side from bare PCB silhouettes; reserve carrier wall margins, Qwiic cable bend cells, and finger removal clearance explicitly.",
+    "overhead_keepout_ceilings_case_mm": {
+      "rlcd_18650_holder_and_cell": {
+        "min": [
+          -43.5,
+          76.262,
+          42.416
+        ],
+        "max": [
+          43.5,
+          99.976,
+          68.29
+        ],
+        "extent": [
+          87.0,
+          23.714,
+          25.873
+        ]
+      },
+      "rlcd_gpio_i2c_header_and_jumper": {
+        "min": [
+          -10.6,
+          89.324,
+          61.44
+        ],
+        "max": [
+          10.4,
+          111.676,
+          78.156
+        ],
+        "extent": [
+          21.0,
+          22.353,
+          16.716
+        ]
+      },
+      "rlcd_right_edge_usbc_socket_and_plug": {
+        "min": [
+          38.7,
+          84.836,
+          67.567
+        ],
+        "max": [
+          62.7,
+          98.764,
+          83.691
+        ],
+        "extent": [
+          24.0,
+          13.928,
+          16.124
+        ]
+      },
+      "rlcd_right_edge_microsd_socket_idx255": {
+        "min": [
+          30.213,
+          96.745,
+          85.248
+        ],
+        "max": [
+          45.216,
+          106.364,
+          99.532
+        ],
+        "extent": [
+          15.003,
+          9.619,
+          14.285
+        ]
+      },
+      "rlcd_right_edge_microsd_card_and_finger_corridor": {
+        "min": [
+          30.2,
+          94.212,
+          82.106
+        ],
+        "max": [
+          68.0,
+          109.081,
+          101.661
+        ],
+        "extent": [
+          37.8,
+          14.869,
+          19.554
+        ]
+      }
+    }
+  },
+  "verified_deck_control_references": {
+    "left_gamepad_5743_posed_bounds_mm": {
+      "min": [
+        -57.0,
+        23.713,
+        25.213
+      ],
+      "max": [
+        -6.2,
+        46.4,
+        41.395
+      ],
+      "extent": [
+        50.8,
+        22.687,
+        16.181
+      ]
+    },
+    "right_joystick_15168_transform": "Rz(+90 deg) then translate(56.0, 20.0, -15.6) in 12-deg deck frame; EAGLE (0, 50.8) -> deck (5.2, 20.0)",
+    "right_joystick_15168_deck_bounds_mm": {
+      "min": [
+        5.2,
+        20.0,
+        -15.6
+      ],
+      "max": [
+        56.0,
+        45.4,
+        5.5
+      ],
+      "extent": [
+        50.8,
+        25.4,
+        21.1
+      ]
+    },
+    "right_joystick_15168_posed_bounds_mm": {
+      "min": [
+        5.2,
+        22.593,
+        16.899
+      ],
+      "max": [
+        56.0,
+        50.651,
+        42.57
+      ],
+      "extent": [
+        50.8,
+        28.058,
+        25.67
+      ]
+    },
+    "right_joystick_overlap_vs_07_mm3": 0.0,
+    "right_joystick_overlap_vs_08_mm3": 0.0
+  },
+  "candidate_imu_placement": {
+    "board": "Adafruit LSM6DS3TR-C (#4503) \u2014 CANDIDATE ONLY, unverified on hardware",
+    "pose": "Zone R Left Island, component side +Z up, rotated +90 deg CCW about +Z",
+    "pcb_bounds_mm": {
+      "min": [
+        -38.0,
+        99.0,
+        9.5
+      ],
+      "max": [
+        -20.22,
+        124.4,
+        14.05
+      ],
+      "extent": [
+        17.78,
+        25.4,
+        4.55
+      ]
+    },
+    "mounting_holes_case_xy_mm": [
+      {
+        "element": "U$1",
+        "x_mm": -35.46,
+        "y_mm": 101.54,
+        "drill_mm": 2.5
+      },
+      {
+        "element": "U$17",
+        "x_mm": -35.46,
+        "y_mm": 121.86,
+        "drill_mm": 2.5
+      }
+    ],
+    "opposite_edge_support": "Flat insulating ledge under bare PCB edge X in [-21.32, -20.22] mm (clears JP1 PTH pads at X=-21.49 mm and bottom SJ1/SJ2 jumpers)",
+    "candidate_R_case_from_pcb": [
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "theoretical_R_pcb_from_silicon_adafruit_4503": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "silicon_to_pcb_citation": "Derived from ST LSM6DS3TR-C datasheet DocID030071 Rev 3 (Fig. 1 p. 18, Fig. 15 p. 45, Fig. 17 p. 111: LGA-14L Pin 1 top-left, +X_silicon right, +Y_silicon up, +Z_silicon out of top) combined with 4503-lsm6ds3tr-c.brd U1 at (12.70, 8.89) mm rot=R0 (Pin 1 at (-1.1625, +0.75) mm, matching layer-21 silkscreen arrows).",
+    "installed_sensor_axis_calibration_status": "PENDING \u2014 candidate_R_case_from_pcb (+X_pcb -> +Y_case rear, +Y_pcb -> -X_case left, +Z_pcb -> +Z_case up) is NOT an installed sensor calibration; physical IMU SKU, PCB revision, mount pose, and live 1g/gyro sign check remain unverified."
+  },
+  "candidate_pressure_placement": {
+    "board": "Owner note 'MP BPM 3090' (possibly BMP390, e.g. Adafruit #4816 or other breakout) \u2014 UNKNOWN SKU",
+    "pose": "Zone R Center Ambient-Air Bay (X in [-12, +12] mm, Y in [97, 126.5] mm)",
+    "placeholder_bounds_mm": {
+      "min": [
+        -9.25,
+        104.0,
+        9.5
+      ],
+      "max": [
+        9.25,
+        119.5,
+        15.0
+      ],
+      "extent": [
+        18.5,
+        15.5,
+        5.5
+      ]
+    },
+    "metric_collision_claim": "OMITTED \u2014 placeholder is conspicuously NOT TO SCALE with ZERO mounting pins until physical board SKU, outline, hole pitch, and barometric port position are measured."
+  },
+  "candidate_haptic_placement": {
+    "board": "SparkFun Qwiic Haptic Driver DA7280 (ROB-17590) with OWNER-CONFIRMED FACTORY-ATTACHED LRA",
+    "pose": "Zone R Right Island, component side +Z up, rotated -90 deg CW about +Z so M1 LRA tongue sits adjacent to rigid +X=45.0 mm upright",
+    "pcb_bounds_mm": {
+      "min": [
+        14.8,
+        98.0,
+        9.5
+      ],
+      "max": [
+        44.01,
+        123.4,
+        15.15
+      ],
+      "extent": [
+        29.21,
+        25.4,
+        5.65
+      ]
+    },
+    "mounting_holes_case_xy_mm": [
+      {
+        "element": "H4",
+        "x_mm": 17.34,
+        "y_mm": 120.86,
+        "drill_mm": 3.048
+      },
+      {
+        "element": "H2",
+        "x_mm": 37.66,
+        "y_mm": 120.86,
+        "drill_mm": 3.048
+      },
+      {
+        "element": "H1",
+        "x_mm": 37.66,
+        "y_mm": 100.54,
+        "drill_mm": 3.048
+      }
+    ],
+    "missing_fourth_hole_note": "Corner (X=17.34, Y=100.54) has NO hole on ROB-17590 (occupied by J4 GPIO pads at X=16.07 mm); supported by flat corner rest without pin.",
+    "actuator_note": "Owner confirmed on 2026-12-03 that the SparkFun motor is factory-attached, not separately wired. Standard ROB-17590 integrates a soldered Jinlong G1040003D Z-axis coin LRA (\u00d810.0 x 4.05 mm, f0=170 Hz, <=0.5 kgf max press, internal magnet) on the M1 tongue, coupled from below at X=33.2..42.4 mm while clearing M1 1.3 mm PTH solder joints at X=31.02 mm. Exact physical PCB revision and mount orientation remain unverified."
+  },
+  "sled_to_own_board_checks_mm3": {
+    "sled_left_pins_vs_imu_4503_cut_board_mm3": 0.0,
+    "sled_left_pins_vs_imu_4503_underside_pth_jumpers_mm3": 0.0,
+    "sled_left_support_vs_imu_4503_cut_board_mm3": 0.0,
+    "sled_left_support_vs_imu_4503_underside_pth_jumpers_mm3": 0.0,
+    "sled_right_pins_vs_haptic_rob17590_cut_board_mm3": 0.0,
+    "sled_right_pins_vs_haptic_rob17590_underside_pth_jumpers_mm3": 0.0,
+    "sled_right_support_vs_haptic_rob17590_cut_board_mm3": 0.0,
+    "sled_right_support_vs_haptic_rob17590_underside_pth_jumpers_mm3": 0.0
+  },
+  "measured_cad_clearances_mm": {
+    "unintended_metric_intersections_count": 0,
+    "rlcd_checked_solid_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      15,
+      213,
+      214,
+      255,
+      480,
+      481,
+      502,
+      842,
+      843,
+      850,
+      851,
+      852,
+      853
+    ],
+    "imu_4503_to_rlcd_18650_holder_min_mm": 31.64,
+    "haptic_rob17590_to_rlcd_18650_holder_min_mm": 31.56,
+    "imu_4503_to_rlcd_esp32s3_wroom_heat_min_mm": 64.8,
+    "center_pressure_bay_to_rlcd_esp32s3_wroom_heat_min_mm": 72.9,
+    "haptic_rob17590_to_rlcd_usbc_min_mm": 57.56,
+    "haptic_rob17590_to_rlcd_microsd_socket_min_mm": 70.56,
+    "haptic_rob17590_to_rlcd_microsd_service_keepout_min_mm": 67.24,
+    "imu_4503_to_haptic_rob17590_separation_mm": 35.02,
+    "left_imu_sled_to_right_haptic_sled_gap_mm": 30.7
+  },
+  "geometry_fidelity_and_assumptions": {
+    "simplified_component_solids": "Candidate #4503, ROB-17590, and COM-15168 3D packages (ICs, JST-SH receptacles, G1040003D LRA drum/tab, joystick housing/cap, and underside PTH/jumper keepouts) are simplified bounding prisms/cylinders built from EAGLE and datasheet dimensions, not full manufacturer component B-reps.",
+    "assumed_service_and_cable_envelopes": "Mated Qwiic/JST-SH plug + bend blocks (6.2 x 8.0 x 3.2 mm), GPIO jumper header keepout (22 mm depth), USB-C plug clearance, and microSD card + finger corridor (37.8 x 19.0 x 6.2 mm along +X_scr) are assumed engineering envelopes rather than measured physical harnesses.",
+    "partial_rlcd_solid_check_scope": "Direct boolean intersection checks against ESP32-S3-RLCD-4.2-20261010.stp test 19 structural, battery, header, WROOM-1, speaker, button, USB-C, and microSD solids (out of 854 total STEP solids, omitting ~835 small SMD passives on the tilted display board far above Z=40 mm). Do NOT cite as a blanket full-assembly proof.",
+    "missing_physical_measurements": [
+      "Installed Waveshare RLCD-4.2 mechanical revision (V1 13.50 mm vs V2 14.10 mm) and actual 18650 cell/wiring",
+      "Actual 'MP BPM 3090' pressure sensor vendor, SKU, PCB outline, mounting holes, and barometric port location",
+      "Exact physical PCB revisions, mount orientations, and Qwiic cable lengths of the IMU and factory-LRA haptic board",
+      "Printed seating, clip force, vibration crosstalk to IMU, and thermal/barometric drift on physical hardware"
+    ]
+  }
+}
