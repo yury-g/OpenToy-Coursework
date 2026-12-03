@@ -22,9 +22,9 @@
   "sourceSha256": {
     "library/visual-techniques/catalog.json": "8f48a71f142ba5368ec527c0fe6170232ed1d07237726abb5abc2079c2a7032e",
     "projects/animatronic-eyes/shared/TinyFont3x5.h": "294fd918aad35bb68f585715d490444fcf504916cf5df2fac0920d20d4e18c4b",
-    "projects/dither-gallery/engine/DitherAlgorithms.h": "12da8d3d21adac25f8cbbbc1c3346127d1f6465e7ee15afac0638231fb0471a5",
-    "projects/dither-gallery/engine/DitherEffects.h": "3ecd36a40672d69f658de566f3aba7533cde95b7d9c705c48a3334c790e959b9",
-    "projects/dither-gallery/engine/DitherEngine.h": "1cc11db95afae492104067b64388c7193b258182f529788aa695a95ae8f3778f",
+    "projects/dither-gallery/engine/DitherAlgorithms.h": "5a92f1b9b4d55df47524b66a47e3d8b77b5ada7b10a64edc52c9a69f6bda35f9",
+    "projects/dither-gallery/engine/DitherEffects.h": "53206a052fefe63f5e21df6d000a314a0725179083cb05199adcb2c0657c3fc2",
+    "projects/dither-gallery/engine/DitherEngine.h": "56340ab6671e3574e391b5ef8502b8792f07c87aab578ba1f314b7eaa65ccc4d",
     "projects/dither-gallery/engine/DitherGalleryUI.h": "f9af1fa6a5483b332202dde8b0de8b656d2ead5a88c89bc5199464c83fefc298",
     "projects/dither-gallery/engine/DitherMetadata.h": "2d87ecd4ad4859b39fcd54b3c99a910e1ff4d9f8bd01890afa2648cc7f2cc4e2",
     "projects/vibes/engine/VibesApp.h": "2ddb4f3358da43e9a92f7b10fc94fa83fdca7ac17cb6635bc967a461655fbe58",
@@ -41,8 +41,8 @@
       "sha256": "d4affdb1dd3551b14566502c2c6fb9faa0845971821b12f964f01e50eed12c19"
     },
     "vibes_sim.wasm": {
-      "bytes": 205166,
-      "sha256": "abcc0c1b67c938f9298eb37181d7944a201b9be6321b88935e16af1661eb58bd"
+      "bytes": 207294,
+      "sha256": "8c0d1b12db9973bbac70de6169f08852f3898a38e819d03e4b2776a8e0c6a003"
     }
   }
 }
