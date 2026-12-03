@@ -76,6 +76,7 @@ class DitherEffectEngine {
       release();
       return false;
     }
+    sinLut_ = sinLut1024();
     valid_ = true;
     activeGray_ = gray_;
     plasmaRadiusValid_ = false;
@@ -364,8 +365,9 @@ class DitherEffectEngine {
             }
           }
         } else {
-          // Separable precomputation: 800 sin calls instead of 240,000 per frame.
+          // Separable precomputation: 800 LUT calls instead of 240,000 per frame (guard-free LUT ptr).
           constexpr double kTwoPi = 6.28318530717958647692;
+          const float* lut = sinLut_ ? sinLut_ : sinLut1024();
           const float sx = 128.0f / float(W);
           const float sy = 64.0f / float(H);
           const float k1 = float(freq / 100.0);
@@ -375,8 +377,8 @@ class DitherEffectEngine {
           float* wave = lineScratch_;
           for (int x = 0; x < W; ++x) {
             const float nx = float(x) * sx;
-            wave[x] = fastSinRad(nx * k1 + tf) * ampf +
-                      fastSinRad(nx * k2 - tf * 1.5f) * (ampf * 0.5f);
+            wave[x] = fastSinRadWithLut(lut, nx * k1 + tf) * ampf +
+                      fastSinRadWithLut(lut, nx * k2 - tf * 1.5f) * (ampf * 0.5f);
           }
           const float halfH = float(H) * 0.5f;
           for (int y = 0; y < H; ++y) {
@@ -412,8 +414,9 @@ class DitherEffectEngine {
             }
           }
         } else {
-          // Separable v1(x), v2(y), angle-addition v3(x,y), and PSRAM-cached r(x,y) for v4.
+          // Separable v1(x), v2(y), angle-addition v3(x,y), and PSRAM-cached r(x,y) with hoisted LUT ptr.
           ensurePlasmaRadiusCache();
+          const float* lut = sinLut_ ? sinLut_ : sinLut1024();
           const float s = 128.0f / float(W);
           const float kf = float(k);
           const float tf = float(t_);
@@ -429,17 +432,17 @@ class DitherEffectEngine {
 
           for (int x = 0; x < W; ++x) {
             const float nkx = (float(x) * s) * kf;
-            vx[x] = fastSinCyc(nkx * kInvTwoPi + tCyc);
+            vx[x] = fastSinCycWithLut(lut, nkx * kInvTwoPi + tCyc);
             const float axCyc = nkx * kInvTwoPi;
-            sax[x] = fastSinCyc(axCyc);
-            cax[x] = fastSinCyc(axCyc + 0.25f);
+            sax[x] = fastSinCycWithLut(lut, axCyc);
+            cax[x] = fastSinCycWithLut(lut, axCyc + 0.25f);
           }
           for (int y = 0; y < H; ++y) {
             const float ny = float(y) * s;
-            vy[y] = fastSinCyc((ny * kf) * kInvTwoPi + tCyc);
+            vy[y] = fastSinCycWithLut(lut, (ny * kf) * kInvTwoPi + tCyc);
             const float byCyc = ((ny + tf) * kf) * kInvTwoPi;
-            sby[y] = fastSinCyc(byCyc);
-            cby[y] = fastSinCyc(byCyc + 0.25f);
+            sby[y] = fastSinCycWithLut(lut, byCyc);
+            cby[y] = fastSinCycWithLut(lut, byCyc + 0.25f);
           }
 
           constexpr float kOutScale = 255.0f / 8.0f;
@@ -452,7 +455,7 @@ class DitherEffectEngine {
             float* dst = gray_ + size_t(y) * size_t(W);
             for (int x = 0; x < W; ++x) {
               const float v3 = sax[x] * cb + cax[x] * sb;
-              const float v4 = fastSinCyc(rRow[x] * kCyc + tCyc);
+              const float v4 = fastSinCycWithLut(lut, rRow[x] * kCyc + tCyc);
               dst[x] = (vx[x] + rowBase + v3 + v4) * kOutScale;
             }
             maybeYieldRow(y);
@@ -622,17 +625,18 @@ class DitherEffectEngine {
             }
           }
         } else {
-          // Cache static polar phase a*turns + dist/width in stateBuf_; animated frames do 1 LUT sin per px.
+          // Cache static polar phase a*turns + dist/width in stateBuf_; animated frames do 1 guard-free LUT lookup per px.
           constexpr double kTwoPi = 6.28318530717958647692;
           constexpr float kInvTwoPi = 0.15915494309189535f;
           ang_ = std::fmod(ang_, kTwoPi);
           ensureSpiralBaseCache(params_[1], params_[2]);
+          const float* lut = sinLut_ ? sinLut_ : sinLut1024();
           const float angCyc = float(ang_) * kInvTwoPi;
           for (int y = 0; y < H; ++y) {
             const float* pRow = stateBuf_ + size_t(y) * size_t(W);
             float* dst = gray_ + size_t(y) * size_t(W);
             for (int x = 0; x < W; ++x) {
-              const float val = fastSinCyc(pRow[x] * kInvTwoPi + angCyc);
+              const float val = fastSinCycWithLut(lut, pRow[x] * kInvTwoPi + angCyc);
               dst[x] = (val + 1.0f) * 127.5f;
             }
             maybeYieldRow(y);
@@ -781,6 +785,7 @@ class DitherEffectEngine {
   uint8_t* rainDrops_ = nullptr;
   float* errScratch_ = nullptr;
   float* lineScratch_ = nullptr;
+  const float* sinLut_ = nullptr;
 
   int width_ = 0;
   int height_ = 0;

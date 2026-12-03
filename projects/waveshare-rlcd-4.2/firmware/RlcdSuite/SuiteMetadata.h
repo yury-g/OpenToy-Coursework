@@ -26,7 +26,7 @@ namespace rlcd_suite {
 
 constexpr char suiteAppId[] = "rlcd-suite";
 constexpr char suiteName[] = "RLCD SUITE";
-constexpr char suiteVersion[] = "0.2.1";
+constexpr char suiteVersion[] = "0.2.2";
 constexpr char suiteCreated[] = "2026-12-03";
 constexpr char suiteTarget[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";

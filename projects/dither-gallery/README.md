@@ -1,6 +1,6 @@
-# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.1`)
+# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.2`)
 
-[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.0](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
+[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.2](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 
 Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser** (*V6 Dither Contact Sheet*, February 2026) with all 8 procedural effects, 9 native 1-px dithering pipelines, dual-I2C gamepad/joystick parameter controls, Common Menu, and a host-simulated browser preview.
 
@@ -14,10 +14,10 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 
 ## Status & Evidence Boundary
 
-- **Version & Date:** `v0.1.1` (`2026-12-03`) — distinct from the original web source (**February 2026**).
-- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle using exact `double`-intermediate arithmetic), native `400 × 300` double-oracle error-bound checks (`max < 0.08/255`, `mean < 0.01/255`), all-72-pair engine/bounds/pause/OOM/epoch checks under `ASan`/`UBSan`, and standalone + 3-app suite preview `--self-test`.
-- **Target Builds:** **PASS** — Compiles standalone (`388,306` B flash / `48,580` B RAM) and inside 3-app [`RlcdSuite v0.2.1`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`493,094` B flash / `84,100` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`).
-- **Installed / Live / Optical Verification:** **Pending** — Prior suite `0.2.0` (`630c5f2`) initial performance was rejected on hardware (`~11–13.5 s` per-pixel `double` trig frames + Core 1 prio `2` starving serial); `v0.1.1` / `RlcdSuite v0.2.1` resolves those offline and awaits coordinator installation, live USB/I2C/serial acceptance, and optical checks (see [Architecture Plan](PLAN.md) and [Integration Notes](INTEGRATION-NOTES.md)).
+- **Version & Date:** `v0.1.2` (`2026-12-03`) — distinct from the original web source (**February 2026**).
+- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle), native `400 × 300` double-oracle (`max <= 0.08/255`), `std::nextafter` ordered cutoffs (`0/120,000` diffs), hardware `std::fmaf` Floyd/Atkinson checks, paused Stochastic grain freeze, all-72-pair ASan/UBSan checks, and standalone + 3-app preview `--self-test`.
+- **Target Builds:** **PASS** — Compiles standalone (`389,526` B flash / `48,580` B RAM) and inside 3-app [`RlcdSuite v0.2.2`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`494,382` B flash / `84,116` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`); compiled ELF `objdump` confirms zero `__cxa_guard_acquire` in pixel loops.
+- **Installed / Live / Optical Verification:** **Pending (`v0.1.2` / `v0.2.2` not yet installed)** — Prior `0.1.1` / `RlcdSuite 0.2.1` (`399a91e`) was physically installed and verified simple effects (`8–13 FPS`, `pack_send_us ~7800 us`), while `Plasma`/`Spiral` hit a C++14 local-static `__cxa_guard_acquire` bottleneck (`~650 ms` frame). `v0.1.2` / `v0.2.2` resolves that guard bottleneck and awaits coordinator install and optical inspection (see [`VERIFICATION.md`](../waveshare-rlcd-4.2/VERIFICATION.md)).
 
 ---
 
@@ -49,7 +49,7 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 - **Preserved original quirks:**
   - Ordered dither compares `(gray / 255.0) > (v / mVal)` with strict `>`, so `gray == 255` produces `0` (black) at the maximum matrix cell (`v == mVal`), matching the original JS.
   - `Blue Noise 8×8` preserves the exact original matrix verbatim, including duplicate `4` at `(0,2)` and `(5,7)` (`44` omitted).
-- **PSRAM, internal SRAM & cooperative scheduling (`v0.1.1`):** Large `400 × 300` buffers (`~1.08 MB`) live in OPI PSRAM while `<= 16 KB` scratch (`errScratch`, `rainDrops`, `lifeCells`, separable line tables) prefer internal SRAM; `Ocean`, `Plasma`, and `Spiral` use separable/cached single-precision LUT pipelines (keeping `128 × 64` `double` exact mode intact for JS golden parity), `Rain`/`Life` scan PSRAM row-major, and `displayTask` runs at Core 1 priority `1` with `4 ms` cooperative yields so serial commands never starve. If PSRAM allocation fails, `MEM ALLOC FAILED` renders instead of a blank screen.
+- **PSRAM, internal SRAM & cooperative scheduling (`v0.1.2`):** Large `400 × 300` buffers (`~1.08 MB`) live in OPI PSRAM while `<= 16 KB` scratch prefer internal SRAM; `Ocean`/`Plasma`/`Spiral` hoist the `1024`-entry `sin` LUT pointer (`sinLut_`) once in `init()` and run guard-free `fastSinCycWithLut`; `Stochastic` freezes paused/menu RNG grain via `contentEpoch_` + `binaryBuf_`; and `displayTask` runs at Core 1 priority `1` with `4 ms` cooperative yields. If PSRAM allocation fails, `MEM ALLOC FAILED` renders instead of a blank screen.
 
 ---
 
@@ -72,8 +72,8 @@ Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#
 | **Solo `Select` tap (centered sticks)** | **In `RlcdSuite`:** Open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) | Toggle / step menu |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next Effect · `0.8 s` hold: Open Common Menu (or Suite Menu in `RlcdSuite`) | Short press: Next item · `0.8 s` hold: Select |
 
-- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.1 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
-- **Common Menu (`docs/CONTROLS.md`):** `Return to play · Apps · Personality · Sound · Display · Controls · About`. Standalone `Apps` lists `DITHER V0.1.0 ACTIVE` and honestly states `MORE APPS REQUIRE INSTALLATION`; inside `RlcdSuite`, `Apps` switches directly between real `ROADCHASE`, `EYES 1`, and `DITHER`.
+- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.2 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
+- **Common Menu (`docs/CONTROLS.md`):** `Return to play · Apps · Personality · Sound · Display · Controls · About`. Standalone `Apps` lists `DITHER V0.1.2 ACTIVE` and honestly states `MORE APPS REQUIRE INSTALLATION`; inside `RlcdSuite`, `Apps` switches directly between real `ROADCHASE`, `EYES 1`, and `DITHER`.
 
 ---
 
@@ -100,5 +100,6 @@ python3 projects/dither-gallery/tools/build.py --build-path /private/path/dither
 
 ## Version History
 
-- **`v0.1.1` (`2026-12-03`):** Native `400 × 300` performance & responsiveness release (candidate, not installed). Eliminates `120k`-pixel software `double` trig/divisions on ESP32-S3 via separable trig precomputation, PSRAM-cached `Plasma` radii/`Spiral` phases, `1024`-entry `sin` LUT + octant `fastAtan2f`, row-major PSRAM shifts, internal-SRAM `<= 16 KB` scratch, Core 1 priority `1` display task + cooperative yield, separated `render_us`/`pack_send_us` + completed-frame epochs, and read-only raw/normalized stick telemetry.
-- **`v0.1.0` (`2026-12-03`):** Initial `400 × 300` monochrome RLCD port (`630c5f2`, physically installed inside `RlcdSuite v0.2.0`; initial render performance rejected on hardware).
+- **`v0.1.2` (`2026-12-03`):** LUT guard-removal fix (candidate, not yet installed). Hoists `sinLut1024()` once in `DitherEffectEngine::init()` into `sinLut_` and calls guard-free `fastSinCycWithLut`/`fastSinRadWithLut` in inner pixel loops, eliminating per-pixel `__cxa_guard_acquire` calls observed in `0.1.1` target disassembly.
+- **`v0.1.1` (`2026-12-03`):** Installed in `RlcdSuite v0.2.1` (`399a91e`); simple effects reached `8–13 FPS` (`pack_send_us ~7800 us`), `Plasma`/`Spiral` guard bottleneck found (~`650 ms`), plus paused Stochastic freeze, `std::nextafter`/`std::fmaf` kernels, and `2048`-byte telemetry fixes.
+- **`v0.1.0` (`2026-12-03`):** Initial `400 × 300` RLCD port (installed inside `RlcdSuite v0.2.0` `630c5f2`; initial `double`-trig performance rejected).

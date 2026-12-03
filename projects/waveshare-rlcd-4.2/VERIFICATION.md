@@ -1,6 +1,12 @@
 # RLCD verification
 
-## RlcdSuite v0.2.1 & Dither Gallery v0.1.1 — performance revision built & host-verified (2026-12-03; not yet installed)
+## RlcdSuite v0.2.2 & Dither Gallery v0.1.2 — LUT guard fix built & verified offline (2026-12-03; not yet installed)
+
+- **Installed `RlcdSuite v0.2.1` (`399a91e`, `Dither Gallery v0.1.1`) hardware evidence & guard finding:** Physically installed (`app-only`, flash readback and outside bytes verified). Simple Dither effects ran at `8–13 FPS` (`pack_send_us ~7800 us`), **but `Plasma` and `Spiral` remained at `~650,000 us` (`~1 FPS`)** because C++14 local-static initialization inside `sinLut1024()` emitted `__cxa_guard_acquire` inside `fastSinCyc` across all `120,000` pixels/frame (verified in target ELF disassembly).
+- **Guard-free LUT fix (`v0.2.2` / `v0.1.2` candidate, not yet installed):** Hoisted `sinLut1024()` once into `DitherEffectEngine::sinLut_` during `init()` and switched all `Ocean`, `Plasma`, and `Spiral` loops to `DITHER_FORCEINLINE` `fastSinCycWithLut` / `fastSinRadWithLut` (preserving identical `sin` LUT numerics, paused `Stochastic` grain freeze, `std::nextafter`/`std::fmaf` kernels, and `2048`-byte `BoundedTelemetry`). Compiled ESP32-S3 ELF `xtensa-esp32s3-elf-objdump -dC` confirms zero `__cxa_guard_acquire` calls inside pixel loops.
+- **Target builds & offline verification (`v0.2.2` / `v0.1.2`):** `RlcdSuite v0.2.2` compiles to **`494,382` B** flash (`15%`) / **`84,116` B** static RAM (`25%`); standalone `Dither Gallery v0.1.2` compiles to **`389,526` B** flash (`12%`) / **`48,580` B** static RAM (`14%`). Host `jsc`, native `400 × 300` double oracle, ASan/UBSan suite, and `--self-test` preview checks pass. Coordinator installation and live `Plasma`/`Spiral` timing & optical inspection remain pending.
+
+## RlcdSuite v0.2.1 & Dither Gallery v0.1.1 — prior installed revision (`399a91e`, guard bottleneck found)
 
 - **Prior `RlcdSuite v0.2.0` (`630c5f2`, `Dither Gallery v0.1.0`) hardware finding:** App-only installation, flash readback, outside bytes, dual-I2C online (`stick_err=0`, `pad_err=0`), PSRAM allocation (`~7.26 MB` free), and ES8311 audio stream succeeded physically on RLCD 4.2, **but live render cadence was unacceptable** (`ms=6615` menu `xfers=1`; `ms=17587` `ocean` `xfers=2`; `ms=31056` `spiral` `xfers=3`) and serial loop `ACK`s stalled behind the Core 1 priority `2` `displayTask` executing `120,000`-pixel software `double` trig/divisions. `RlcdSuite v0.2.0` initial performance is rejected.
 - **Performance & responsiveness corrections in `v0.2.1` / `v0.1.1` (offline candidate, not yet installed):**

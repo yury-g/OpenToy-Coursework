@@ -116,8 +116,8 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.1");
-  assert(std::string(dither_gallery::version) == "0.1.1");
+  assert(std::string(suiteVersion) == "0.2.2");
+  assert(std::string(dither_gallery::version) == "0.1.2");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 3);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");

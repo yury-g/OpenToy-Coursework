@@ -12,10 +12,10 @@
   "suite": {
     "app_id": "rlcd-suite",
     "display_name_short": "RLCD SUITE",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "created": "2026-12-03",
     "battery_text": "BAT --",
-    "status": "revised_3_app_candidate_not_installed_0_2_0_perf_rejected",
+    "status": "revised_lut_candidate_not_installed_0_2_1_399a91e_installed_guard_found",
     "installed": false,
     "live_verified": false,
     "host_verified": true,
@@ -91,7 +91,7 @@
         "last_verified_installed_source": "2bd93bd",
         "note": "Last RLCD installation verified in this workflow before hardware ownership passed to Dither Gallery; current device state must be re-verified before flashing."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_1_not_installed",
+      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
       "previews": [
         {
           "kind": "png",
@@ -118,7 +118,7 @@
       "target_canvas": "400x300-monochrome",
       "controllers": [
         "Exposed KEY (GPIO 18) in standalone build",
-        "Dual I2C sticks/pad (0x20 + 0x50) + KEY in RlcdSuite v0.2.0"
+        "Dual I2C sticks/pad (0x20 + 0x50) + KEY in RlcdSuite"
       ],
       "audio": {
         "required": false,
@@ -137,7 +137,7 @@
         "last_verified_installed_source": "aab1bba",
         "note": "Historical standalone Eyes 1 v0.2.0 installed 2026-11-17; v0.2.1 neutral BAT source candidate."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_1_not_installed",
+      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
       "previews": [
         {
           "kind": "png",
@@ -159,7 +159,7 @@
       "app_id": "dither-gallery",
       "display_name": "Dither Gallery",
       "display_name_short": "DITHER",
-      "firmware_version": "0.1.1",
+      "firmware_version": "0.1.2",
       "version_created": "2026-12-03",
       "target_canvas": "400x300-monochrome",
       "controllers": [
@@ -182,9 +182,9 @@
       "standalone_status": {
         "last_verified_installed_version": null,
         "last_verified_installed_source": null,
-        "note": "Standalone v0.1.1 host-verified and target-compiled; installation and physical verification pending."
+        "note": "Standalone v0.1.2 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_1_not_installed",
+      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
       "previews": [
         {
           "kind": "png",

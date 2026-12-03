@@ -1,15 +1,15 @@
-# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.1`)
+# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.2`)
 
-**`v0.2.1` (`2026-12-03`, revised performance candidate built & host-verified; not yet installed) · Combines real `RoadChase` (`v0.2.1`), `Eyes 1` (`v0.2.1`), and `Dither Gallery` (`v0.1.1`) adapters behind one shared `ST7305` `400 × 300` display, dual-I2C controller bus (`0x20` + `0x50`) + `KEY` (`GPIO 18`), and ES8311 DAC audio lifecycle.**
+**`v0.2.2` (`2026-12-03`, host-verified & target-compiled candidate; not yet installed) · Combines real `RoadChase` (`v0.2.1`), `Eyes 1` (`v0.2.1`), and `Dither Gallery` (`v0.1.2`) adapters behind one shared `ST7305` `400 × 300` display, dual-I2C controller bus (`0x20` + `0x50`) + `KEY` (`GPIO 18`), and ES8311 DAC audio lifecycle.**
 
 > [!NOTE]
-> **Status boundary:** Prior installed `RlcdSuite v0.2.0` (`630c5f2`, `2026-12-03`) passed app-only install/readback/I2C/PSRAM/audio telemetry, but live render timing (`~11–13.5 s` frames in Ocean/Spiral using `120k`-pixel software `double` trig + Core 1 priority `2` display task starving `loop()` serial ACKs) failed interactive acceptance. `RlcdSuite v0.2.1` (`Dither Gallery v0.1.1`) replaces per-pixel software `double` trig/divisions with separable/cached single-precision LUT pipelines, internal-SRAM scratch for `<= 16 KB` buffers, priority `1` display task + cooperative yield, separate `render_us`/`pack_send_us` + completed-frame epoch status fields, and read-only raw/normalized stick telemetry. `v0.2.1` is host-verified & target-compiled only (**not yet installed or live-measured**). Unavailable targets (`SketchToy`, music players) are excluded.
+> **Status boundary:** Prior `RlcdSuite v0.2.1` (`399a91e`, `Dither Gallery v0.1.1`) installed cleanly and ran simple Dither effects at `8–13 FPS` (`pack_send_us ~7800 us`), while `Plasma`/`Spiral` hit a C++14 local-static `__cxa_guard_acquire` LUT guard bottleneck (~`650 ms` render). `RlcdSuite v0.2.2` (`Dither Gallery v0.1.2`) hoists `sinLut1024()` into `sinLut_` once and runs guard-free `fastSinCycWithLut` per pixel (verified via ELF `objdump`), preserving paused `Stochastic` freeze, `std::nextafter`/`std::fmaf` kernels, and `2048`-byte `BoundedTelemetry`. `v0.2.2` is **not yet installed**. Unavailable targets (`SketchToy`, music players) are excluded.
 
 ## Hosted apps
 
 1. **`ROADCHASE` (`0.2.1`, MIT / `AGENT RUN` MIT adaptation):** Hosted via unchanged `RoadChaseScheduler` + `renderDisplayFrame`. Default human `MODE_CREATIVE` + `30 s` idle protected 6-terrain `MODE_AUTO` tour + ES8311 DAC speaker music/SFX. Leaving `ROADCHASE` pauses active `MODE_CREATIVE` play (`ST_PAUSE`) and freezes `RoadChaseAdapter`'s virtual clock so timers/idle counters never jump while browsing Menu, `EYES 1`, or `DITHER`; returning via Menu `A`/`START` or `B` preserves paused score, distance, laps, and Pause audio settings without replaying stale voices/SFX.
 2. **`EYES 1` (`0.2.1`, MIT OpenToy `Companion` + `NativeEyes`):** Hosted via `EyesAdapter` calling canonical `feather_face::Companion` and `rlcd_eyes::renderNative(..., header=false)` decoded pixel-for-pixel into display-owned `SuiteRenderScratch` (`black` background, `white` eyes / 2× pupils), keeping audio quiet in Menu and `EYES 1`.
-3. **`DITHER` (`0.1.1`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine` (~`1.08 MB` large buffers in OPI PSRAM, `<= 16 KB` line/dither scratch in internal SRAM; explicit `MEM ALLOC FAILED` fallback on OOM). Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, static polar/radius caching in `stateBuf_`, `1024`-entry `sin` LUT + octant `fastAtan2f`, single-precision hardware FPU native kernels (`128 × 64` JS exact parity untouched), virtual-clock suspend/resume without catchup, and speaker audio muted.
+3. **`DITHER` (`0.1.2`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine`. Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, cached `stateBuf_` radii/phases, hoisted guard-free `sinLut_` lookup + octant `fastAtan2f`, `std::nextafter` ordered cutoffs + hardware `std::fmaf` diffusion (`128 × 64` JS exact parity untouched), paused `Stochastic` freeze, and speaker audio muted.
 
 ## Controls (`0x50` + `0x20` + `KEY` `GPIO 18`)
 
@@ -23,7 +23,7 @@
 | **`START`** | Launch highlighted app | Play / Pause / Resume | Lid squint modifier | Step / hold with `SELECT` for Menu |
 | **`SELECT`** | — | Help / Cycle gadget / Restart | Cycle personality (`CURIOUS`/`DREAMY`/`CHEEKY`) | Solo tap (centered sticks): open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) |
 | **`SELECT + START` (~`0.8 s`, centered)** | Return to active app (latched) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) |
-| **`Y`** | Toggle `RLCD SUITE V0.2.1` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.1` / `BAT --` HUD (global; no double toggle) |
+| **`Y`** | Toggle `RLCD SUITE V0.2.2` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.2` / `BAT --` HUD (global; no double toggle) |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next app · `0.8 s` hold: Launch | `0.8 s` hold: Open Suite Menu | `0.8 s` hold: Open Suite Menu | Short press: Next Effect · `0.8 s` hold: Open Suite Menu |
 
 - **Reserved recovery pins:** Hardware `BOOT` (`GPIO 0`) and `RESET` are never sampled. Seesaw `SELECT` (`kPinSelect = 0`) is on the I2C `0x50` expander, not MCU `GPIO 0`.
@@ -48,5 +48,5 @@ These commands are **explicitly synthetic USB test hooks** (never physical contr
 ```sh
 CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/waveshare-rlcd-4.2/tools/check.py
 CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/waveshare-rlcd-4.2/tools/rlcd_suite_preview.py --self-test --capture-media ../previews-suite --build-dir ../build/suite-preview
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-gallery --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --revision local
 ```

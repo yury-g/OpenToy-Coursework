@@ -93,9 +93,15 @@ inline const float* sinLut1024() {
   return holder.table;
 }
 
-inline float fastSinCyc(float cyc) {
+#if defined(__GNUC__) || defined(__clang__)
+#define DITHER_FORCEINLINE inline __attribute__((always_inline))
+#else
+#define DITHER_FORCEINLINE inline
+#endif
+
+// Guard-free lookup helper for per-pixel loops (caller resolves sinLut1024() once).
+DITHER_FORCEINLINE float fastSinCycWithLut(const float* lut, float cyc) {
   if (!std::isfinite(cyc)) return 0.0f;
-  const float* lut = sinLut1024();
   float frac = 0.0f;
   if (cyc >= -10000000.0f && cyc <= 10000000.0f) {
     const int32_t q = int32_t(cyc);
@@ -107,6 +113,15 @@ inline float fastSinCyc(float cyc) {
   const int idx = int(pos) & 1023;
   const float f = pos - float(idx);
   return lut[idx] + f * (lut[idx + 1] - lut[idx]);
+}
+
+DITHER_FORCEINLINE float fastSinRadWithLut(const float* lut, float rad) {
+  constexpr float kInvTwoPi = 0.15915494309189535f;
+  return fastSinCycWithLut(lut, rad * kInvTwoPi);
+}
+
+inline float fastSinCyc(float cyc) {
+  return fastSinCycWithLut(sinLut1024(), cyc);
 }
 
 inline float fastSinRad(float rad) {

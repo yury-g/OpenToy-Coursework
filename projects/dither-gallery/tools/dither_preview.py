@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dither Gallery v0.1.1 — HOST SIMULATED RLCD Preview</title>
+<title>Dither Gallery v0.1.2 — HOST SIMULATED RLCD Preview</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 14px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
@@ -42,7 +42,7 @@ HTML_PAGE = """<!doctype html>
 <body>
 <div class="banner">
   <strong>HOST SIMULATED</strong> — Native 400×300 C++ <code>DitherEngine</code> + <code>DitherGalleryApp</code> preview (not hardware footage or live USB telemetry).
-  <br>Lineage: <em>OLED Dither Browser</em> (Yury Gitman, Feb 2026) → OpenToy RLCD port v0.1.0 (2026-12-03).
+  <br>Lineage: <em>OLED Dither Browser</em> (Yury Gitman, Feb 2026) → OpenToy RLCD port (2026-12-03).
 </div>
 <div class="wrap">
   <canvas id="lcd" width="400" height="300"></canvas>

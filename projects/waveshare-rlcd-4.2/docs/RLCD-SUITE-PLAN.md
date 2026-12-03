@@ -3,7 +3,7 @@
 Created: `2026-12-03`. Target: `Waveshare ESP32-S3-RLCD-4.2` (`400 × 300` 1-bit reflective `ST7305` LCD + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50` + exposed `KEY` `GPIO 18` + ES8311 DAC `0x18`).
 
 > [!NOTE]
-> **Status & ownership boundary:** `firmware/RlcdSuite` (`0.2.1`, `2026-12-03`) is a **host-verified & target-compiled** performance-revised 3-app switcher combining real **`RoadChase` (`0.2.1`)**, **`Eyes 1` (`0.2.1`)**, and **`Dither Gallery` (`0.1.1`)**. Prior installed `0.2.0` (`630c5f2`) passed app-only install/I2C/PSRAM checks but had `~11–13.5 s` frames from per-pixel software `double` trig and Core 1 priority `2` serial starvation; `0.2.1` resolves those offline and awaits coordinator installation & live hardware acceptance. Standalone [`firmware/RoadChase`](../firmware/RoadChase/README.md) (`0.2.1`), [`firmware/RlcdEyes`](../firmware/RlcdEyes/), and [`projects/dither-gallery/`](../../dither-gallery/README.md) remain intact.
+> **Status & ownership boundary:** `firmware/RlcdSuite` (`0.2.2`, `2026-12-03`) is a **host-verified & target-compiled** LUT-fixed 3-app candidate combining real **`RoadChase` (`0.2.1`)**, **`Eyes 1` (`0.2.1`)**, and **`Dither Gallery` (`0.1.2`)**. Prior `0.2.1` (`399a91e`) installed cleanly with simple Dither effects at `8–13 FPS`, while `Plasma`/`Spiral` hit per-pixel `__cxa_guard_acquire` overhead inside `sinLut1024()` now hoisted into `sinLut_` (`v0.2.2` not yet installed). Standalone [`firmware/RoadChase`](../firmware/RoadChase/README.md) (`0.2.1`), [`firmware/RlcdEyes`](../firmware/RlcdEyes/), and [`projects/dither-gallery/`](../../dither-gallery/README.md) remain intact.
 
 ---
 
@@ -34,7 +34,7 @@ Inspected existing sources under `projects/waveshare-rlcd-4.2/`, `projects/anima
 
 ## 3. Navigation, Hold-Chord Disambiguation, Latching & Suspend/Resume
 
-- **Boot state:** Opens `ROUTE_MENU` showing 3 cards: **`ROADCHASE`** (`0.2.1`), **`EYES 1`** (`0.2.1`), and **`DITHER`** (`0.1.1`), with `RLCD SUITE V0.2.1 2026-12-03` + `BAT --` overlay.
+- **Boot state:** Opens `ROUTE_MENU` showing 3 cards: **`ROADCHASE`** (`0.2.1`), **`EYES 1`** (`0.2.1`), and **`DITHER`** (`0.1.2`), with `RLCD SUITE V0.2.2 2026-12-03` + `BAT --` overlay.
 - **Suite menu & global controls:** Either stick Up/Down (`|vy| > 0.45f`, `240 ms` repeat) or short `KEY` tap selects apps; `A`, `START`, `KEY 0.8 s` hold, or Right Stick Click launches the selected app; `B` returns to `hasReturnApp`; global `Y` toggles `overlayVisible` in Menu and all 3 apps without mutating app state or double-toggling (`appPad.y = false`).
 - **Chord disambiguation (`SELECT+START` ~`0.8 s`, centered sticks, or `KEY 0.8 s`):** `SuiteRouter` delays solo `SELECT` / `START` edges `150 ms` when sticks are centered, suppresses both edges on chord completion across `uint32_t` rollover, cancels on stick deflection or disconnect, and release-latches buttons (plus Dither's deflected sticks via `latchedAxisUntilNeutral_`) across every transition.
 - **`Dither Gallery` integration & exit paths:** Inside `ROUTE_DITHER`, left/right sticks control effects/algorithms/params cleanly; solo `SELECT` tap opens Dither Gallery's in-app Common Menu whose `Apps` submenu switches directly to `ROADCHASE`, `EYES 1`, or `DITHER` (`consumeSuiteAppSwitch()` -> `launchApp`), matching suite-level `SELECT+START` switching. Suspends freeze Dither's virtual clock with zero catchup and preserve effect/algorithm/parameters/playing state.
