@@ -1,8 +1,8 @@
-# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.4` candidate; `v0.2.2` installed)
+# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.4`)
 
-**Prior installed baseline:** Suite `0.2.2` with Gallery `0.1.2` (`d554f55`, December 3, 2026) is USB verified on the enrolled RLCD. **`RlcdSuite v0.2.4` (`Dither Gallery v0.1.3`)** updates Qwiic `0x20` right-stick controls to Speed/`Noise` `FLICKER` (`X`), pre-dither `1.0x..4.0x` zoom (`Y`), `START` Advanced Params Mode, and `dither zoom`; candidate `0.2.4` is **not yet installed**. [Verification and measured timing](../../../dither-gallery/VERIFICATION.md) keep optical, physical-control and acoustic acceptance separate. SketchToy and music remain preserved standalone projects; they are not launcher entries.
+**Suite 0.2.4 is installed and USB verified**, source `4f13675` (December 3, 2026), with RoadChase 0.2.1, Eyes 1 0.2.1, Dither Gallery 0.1.3 and Vibes 0.1.0. Gallery adds Qwiic right-stick speed/flicker and pre-dither 1×–4× zoom; START opens advanced parameter editing. [Canonical verification and timing](../../../dither-gallery/VERIFICATION.md) records all 72 Gallery combinations, zoom checks, 108 Vibes combinations, offline credits and actual four-app switching. Optical, physical-control and acoustic acceptance remain separate. Previous Suite 0.2.2 recovery is preserved; SketchToy and music remain preserved standalone projects.
 
-This four-app candidate also includes The Vibes Are People 0.1.0, sharing the same renderer buffers.
+This four-app suite also includes The Vibes Are People 0.1.0, sharing the same renderer buffers.
 
 ## Hosted apps
 

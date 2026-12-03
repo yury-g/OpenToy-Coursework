@@ -1,5 +1,8 @@
 # RLCD compatibility and test matrix
 
+**Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
+
+
 Assessment: 2026-11-17; catalog reviewed through OpenToy main `fd90e20` (README-only sourcing update `09281db` retained during publication). Original behavior source baseline `484a2fd` remains unchanged. This is a capability assessment; unported projects have not been compiled for RLCD. Every row needs its own versioned target build. The shared ESP32-S3 does not make existing firmware interchangeable.
 
 | App / source | Required capabilities and RLCD adaptation | RLCD build / installed | Live / owner observation | Remaining checks |

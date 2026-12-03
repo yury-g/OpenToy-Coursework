@@ -1,5 +1,8 @@
 # Waveshare ESP32-S3-RLCD-4.2
 
+**Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
+
+
 Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family strategy](../../docs/DEVICE-FAMILY-ARCHITECTURE.md) and [status-bar standard](../../docs/APP-STATUS-BAR.md).
 
 **Historical Eyes 1 v0.2.0**, created 2026-11-17, adds native contours and the requested black background; the installed revision and live results are in the verification record. Owner confirms the v0.2.0 label and cleaner appearance. Live checks pass; physical KEY/menu confirmation is tracked separately. See [verification](VERIFICATION.md) for the actual installed/tested boundary and the [per-app compatibility matrix](COMPATIBILITY.md). This does not include a universal app launcher.
