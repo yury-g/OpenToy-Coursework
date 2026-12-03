@@ -1,15 +1,10 @@
 # RLCD verification
 
-## Candidate build — RlcdSuite 0.2.9 (December 3, 2026; source / host-tested / compiled ONLY)
-
-- **Not flashed or physically tested.** Supersedes `0.2.8` (`ccc09e2-O3`, where live IMU/BMP390 discovery, audio, and 60 s stationary tilt passed while opt-in `DA7280` `haptic low` configuration failed safely before output with `cfg=0 err=1`). Aligns `SuiteDa7280Haptic` + `SuiteWireI2cBus` with Renesas `DA7280` Rev 3.2 Section 5.6.4 / Table 19 / `da7280.c` (`STANDBY_EN = 1` non-driving SRAM unlock/upload/lock before returning to `IDLE`, reserved-bit-preserving read-modify-write, and Repeated START on `0x4A` zero-delay reads) and adds bounded first-failure diagnostics (`failKind`/`failStage`/`failReg`/`failExpected`/`failMask`/`failActual`) retained in `Status` and surfaced in `SENSORS` (`fk`/`fs`/`fr`/`fe`/`fm`/`fa`) and Page 0 without exceeding `kReplyCapacity` (`640`) or `kTelemetryCapacity` (`3584`). Preserves `RoadChase 0.2.1`, `Eyes 1 0.2.1`, `Dither Gallery 0.1.5`, and `Vibes 0.1.2` cores unchanged.
-
 ## Current experimental installation — December 3, 2026
 
-Suite **0.2.6**, Gallery **0.1.5**, Vibes **0.1.2**, source `34a19ea-O3`, supersedes the installed state in the historical sections below. The [canonical performance and acceptance record](docs/RENDER-PERFORMANCE.md) includes the exact image digest, app-only readback, 19 live measurement windows, startup diagnostics and separate host/browser results. Some animation modes remain below the owner's 12 FPS floor; optical, physical-control and acoustic acceptance remain pending. This is an installed experiment, not a completed performance qualification.
+**Suite 0.2.9**, source `057a8a2-O3`, hosts RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. [Accessory acceptance and measured limits](docs/ACCESSORIES.md) records the exact image, app-only readback, live chip IDs, 60-second stationary tilt, one bounded haptic sequence and four-app health checks. Physical/optical/tactile/acoustic acceptance remains separate, and several modes still miss 12 FPS.
 
-**Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
-
+The [0.2.6 rendering/browser acceptance](docs/RENDER-PERFORMANCE.md) remains the prior performance checkpoint; unchanged renderer/WASM dependencies preserve that browser gate. The [0.2.8 record](docs/accessories/ccc09e2-o3-summary.json) retains its failed haptic configuration before output. Older version records below are historical.
 
 ## RlcdSuite 0.2.2 / Dither Gallery 0.1.2 — installed and USB verified
 

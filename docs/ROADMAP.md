@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 3 — RLCD sensors, tilt and bounded haptics
+
+[Suite 0.2.9 acceptance](../projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md): installed and USB-tested BMP390/compatible ST IMU/DA7280 discovery, readable Sensors pages, optional gravity tilt with joystick priority, and one bounded haptic sequence. Physical controls, tactile/optical/acoustic behavior, module revisions and mounting axes remain pending. Gallery Plasma still misses 12 FPS; prioritize the existing performance and gradient/flicker work. Other device ports and battery charge/percentage sensing remain unqualified.
+
 ## December 3 — personal educational meme studies
 
 Two planned cultural-reference studies for a personal, one-off art/educational build, not a product for sale:
@@ -38,6 +42,8 @@ Later: an **offline SD firmware installer**, using the [update/recovery qualific
 - **[Internal I2C Accessories Proposal `v0.1`](../projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/README.md):** Source-backed EAGLE geometry extraction and reference/candidate Zone R clearance study (candidate `#4503` IMU, candidate `ROB-17590` haptic board with owner-confirmed factory-attached `G1040003D` LRA, and a `NOT-TO-SCALE` placeholder for the unidentified `"BMP3090"` pressure board) plus the measured `Z = 4.20 mm` (`90.0 mm` span) rear-floor datum. Next: owner hardware SKU/axis/cable verification and reusable pop-in grid/carrier/coupon qualification (`16 mm` vs `8 mm` across Retro Mini and `ditherCam`) in the dedicated mount-system track.
 
 ## December 3 — Visual Techniques Library & *The Vibes Are People* standalone app
+
+Historical initial source checkpoint; [current installed acceptance](../projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md) supersedes the installation-pending statement below.
 
 [Visual Techniques Library](../library/visual-techniques/README.md) + [standalone Vibes app](../projects/vibes/README.md) (`0.1.0`, `2026-12-03`, host-tested WASM + compiled RLCD `400 × 300` candidate, install pending) reuse `projects/dither-gallery/engine/` directly (`d554f55`), add 4 grounded Vibes studies (`Moiré`, `Wave Interference`, `Lissajous`, conceptual `Lenticular`), deterministic C++ offline attribution/source pagination, six-session [class outline](../library/visual-techniques/CLASS.md), and 10-device capability roadmap ([`devices.json`](../library/visual-techniques/devices.json)). Browser checks cover all 108 scene/dither combinations. Next: reviewed four-app RLCD installation and acceptance via the sole operator, and secondary Feather `#5691` (`240 × 135`, `D1`/`D2`) port.
 

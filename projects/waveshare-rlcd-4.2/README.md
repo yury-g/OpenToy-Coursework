@@ -9,11 +9,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
-[Accessory candidate and simulated Sensors page](docs/ACCESSORIES.md).
-
-**Current installed experimental suite:** [`RlcdSuite 0.2.6`](firmware/RlcdSuite/README.md), source `34a19ea-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. It retains joystick speed/zoom and adds readable menus, honest battery-node voltage and an always-visible actual/30 FPS gauge. [Live measurements](docs/RENDER-PERFORMANCE.md) show gains but several modes still miss the 12 FPS floor; optical/physical acceptance remains pending.
-
-**Candidate accessory integration (`RlcdSuite 0.2.9`, source / host-tested / compiled ONLY):** Updates `DA7280` waveform-memory/configuration sequencing (`STANDBY_EN` non-driving wakeup during `SNP_MEM` upload per Dialog `da7280.c` + Datasheet Section 5.6.4 order, reserved-bit-preserving read-modify-write, and I²C Repeated START on `0x4A`) and adds bounded first-failure diagnostics (`fk`/`fs`/`fr`/`fe`/`fm`/`fa` in `SENSORS` and Page 0) while leaving all four app render cores (`0.2.1`/`0.2.1`/`0.1.5`/`0.1.2`) untouched. On live `0.2.8` (`ccc09e2-O3`), sensor discovery and 60 s stationary tilt passed while opt-in `DA7280` `haptic low` configuration rejected before output (`cfg=0 err=1`); `0.2.9` is an uninstalled source candidate.
+**Current installed experimental suite:** [RlcdSuite 0.2.9](firmware/RlcdSuite/README.md), source `057a8a2-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. Joystick speed/zoom, readable menus, honest battery-node voltage and the persistent actual/30 FPS gauge remain. [Sensors, optional tilt and finite haptics](docs/ACCESSORIES.md) passed the documented electronic checks; physical/optical/tactile acceptance remains open. Several animation modes still miss 12 FPS.
 
 ## Hardware and presentation
 
@@ -62,7 +58,7 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 
 **Retro Mini enclosure & internal accessories (`2026-12-03`, CAD-only successor parts):** Frozen reference STEP geometry for the owner's `2026-12-02` printed `07` rounded unibody (`08` one-piece cover incomplete seating and flush/tool-only `#5743` buttons reported `2026-12-03`), reviewed **CAD-only / unprinted** interchangeable [`modular-covers-v0.1`](../3d-printed-designs/retro-mini/modular-covers-v0.1/README.md) (`Screen-Cover-v0.1` + enlarged-cutout `Lower-Control-Cover-v0.1` preserving right-edge microSD/USB-C service), and the integration-gated [`accessories-v0.1`](../3d-printed-designs/retro-mini/proposals/accessories-v0.1/README.md) rear-bay candidate layout live under [`projects/3d-printed-designs/retro-mini/`](../3d-printed-designs/retro-mini/README.md).
 
-## RlcdSuite (`v0.2.6` installed experimental) & RoadChase (`2bd93bd` last verified standalone install)
+## RlcdSuite (`v0.2.9` installed experimental) & RoadChase (`2bd93bd` last verified standalone install)
 
 ![RLCD Suite 1-bit app switcher preview](docs/images/rlcd-suite-menu.png) ![RoadChase 1-bit top-down LAKESIDE preview](docs/images/roadchase-preview.png)
 

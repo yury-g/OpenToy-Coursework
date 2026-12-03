@@ -426,7 +426,7 @@ class AccessoryMockBus final : public I2cBus {
           reg < uint8_t(SuiteDa7280Haptic::kRegSnpMemBase + SuiteDa7280Haptic::kSnpMemCapacity) &&
           hapticRequireStandbyForMem &&
           (hapticRegs[SuiteDa7280Haptic::kRegTopCtl1] & SuiteDa7280Haptic::kStandbyEnBit) == 0u) {
-        rx[0] = 0x00u;  // IDLE powers down SRAM readback unless STANDBY_EN=1!
+        rx[0] = 0x00u;  // Conservative fixture requires standby for SRAM access; not a measured chip power-state claim.
         return true;
       }
       if (reg == SuiteDa7280Haptic::kRegMemCtl1) {
@@ -1522,6 +1522,49 @@ void testSamePollSelectionIsolationBoundary() {
   std::puts("PASS same-poll selection/scene isolation, physical X intent, independent axes, and Dither Adv");
 }
 
+void testSparseAppFeedback() {
+  AccessoryMockBus bus; bus.imuPresent=true; bus.hapticPresent=true;
+  RoadChaseControllers ctrl; AccessoryManager acc; SuiteRouter router;
+  uint32_t now=1000; acc.reset(); router.reset(now,0x1234567u);
+  feedRestFrames(router,ctrl,acc,bus,now,40);
+  char reply[SuiteRouter::kReplyCapacity]{}; bool want=false;
+  auto cmd=[&](const char* s){assert(router.applySerialCommand(now,serial_detail::parseLine(s),reply,sizeof(reply),want));};
+  cmd("haptic low");feedRestFrames(router,ctrl,acc,bus,now,60);
+  assert(acc.haptic().status().configured);
+  const char* apps[]={"app dither","app vibes","app eyes1"};
+  for(int i=0;i<3;++i){
+    cmd(apps[i]); if(i==1) cmd("vibes live");
+    feedRestFrames(router,ctrl,acc,bus,now,70);
+    auto before=acc.haptic().status().pulses;
+    tapPad(router,ctrl,acc,bus,now,1u<<(i==2?kPinB:kPinA));
+    feedRestFrames(router,ctrl,acc,bus,now,10);
+    assert(acc.haptic().status().pulses==before+1);
+    feedRestFrames(router,ctrl,acc,bus,now,100);
+    assert(acc.haptic().status().pulses==before+1);
+    assert(!acc.haptic().isBusy());
+  }
+  cmd("app roadchase");feedRestFrames(router,ctrl,acc,bus,now,70);
+  router.roadChase().game().state=road_chase::ST_PLAY;
+  auto roadBefore=acc.haptic().status().pulses;
+  router.roadChase().game().audioEvents.push(road_chase::SFX_SCENE_CHIME);
+  feedRestFrames(router,ctrl,acc,bus,now,10);
+  assert(acc.haptic().status().pulses==roadBefore+1);
+  cmd("menu");feedRestFrames(router,ctrl,acc,bus,now,70);
+  assert(!acc.haptic().isBusy());
+  auto menuBefore=acc.haptic().status().pulses;
+  StickSample neutral{};neutral.online=true;
+  PadEvents select{};select.online=true;select.vy=-0.9f;
+  now+=20;bus.advanceClock(now);router.stepWithAccessories(now,neutral,select,false,acc,bus);
+  feedRestFrames(router,ctrl,acc,bus,now,10);
+  assert(acc.haptic().status().pulses==menuBefore+1);
+  cmd("haptic off");feedRestFrames(router,ctrl,acc,bus,now,60);
+  auto before=acc.haptic().status().pulses;
+  tapPad(router,ctrl,acc,bus,now,1u<<kPinB);
+  feedRestFrames(router,ctrl,acc,bus,now,100);
+  assert(acc.haptic().status().pulses==before);
+  std::puts("PASS Gallery/Vibes/Eyes button, RoadChase event and menu-selection feedback; no rest retrigger, transition stop and OFF suppression (host mock).");
+}
+
 }  // namespace
 
 int main() {
@@ -1533,6 +1576,7 @@ int main() {
   testDa7280RequirementAndAutonomousRtwmPulse();
   testSensorsTelemetryWorstCaseAndCapacity();
   testSamePollSelectionIsolationBoundary();
+  testSparseAppFeedback();
   std::puts("PASS all rlcd_accessories tests");
   return 0;
 }

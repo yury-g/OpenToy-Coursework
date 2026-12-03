@@ -2,7 +2,7 @@
 
 ## Current experimental installation — December 3, 2026
 
-Suite **0.2.6**, Gallery **0.1.5**, Vibes **0.1.2**, source `34a19ea-O3`, supersedes the installed state in the historical sections below. The [canonical performance and acceptance record](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md) includes the exact image digest, app-only readback, 19 live measurement windows, startup diagnostics and separate host/browser results. Some animation modes remain below the owner's 12 FPS floor; optical, physical-control and acoustic acceptance remain pending. This is an installed experiment, not a completed performance qualification.
+Suite **0.2.9**, Gallery **0.1.5**, Vibes **0.1.2**, source `057a8a2-O3`, is the current installed experiment. [Latest accessory acceptance](../waveshare-rlcd-4.2/docs/ACCESSORIES.md) records app-only readback, sensor IDs, stationary tilt and measured overhead. The [0.2.6 performance/browser record](../waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md) remains the prior full renderer checkpoint; core/WASM dependencies are unchanged. The 12 FPS floor remains unmet in several modes, and physical/optical/acoustic/tactile checks remain separate.
 
 ## Speed and zoom update — December 3, 2026
 

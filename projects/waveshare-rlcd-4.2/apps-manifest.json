@@ -15,14 +15,14 @@
     "version": "0.2.9",
     "created": "2026-12-03",
     "battery_text": "BAT --",
-    "status": "candidate_host_verified_0_2_6_installed",
-    "installed": false,
-    "live_verified": false,
+    "status": "installed_experimental_accessories_usb_verified",
+    "installed": true,
+    "live_verified": true,
     "host_verified": true,
     "target_compiled": true,
-    "verification_record": "projects/waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md",
-    "last_verified_installed_version": "0.2.6",
-    "last_verified_installed_source": "34a19ead732651dd4e1d0a4525049735c77e0111",
+    "verification_record": "projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md",
+    "last_verified_installed_version": "0.2.9",
+    "last_verified_installed_source": "057a8a2eaa59d3dcc290d064d63e5d1e9d165dfb",
     "unavailable_entries_excluded": [
       "SketchToy",
       "MusicPlayer"
@@ -65,7 +65,10 @@
       }
     ],
     "optical_verified": false,
-    "performance_record": "projects/waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md"
+    "performance_record": "projects/waveshare-rlcd-4.2/docs/RENDER-PERFORMANCE.md",
+    "installed_source": "057a8a2eaa59d3dcc290d064d63e5d1e9d165dfb",
+    "physical_controls_verified": false,
+    "tactile_verified": false
   },
   "apps": [
     {
