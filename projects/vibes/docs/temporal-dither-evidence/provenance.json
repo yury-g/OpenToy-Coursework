@@ -1,0 +1,24 @@
+{
+  "source": "e60b53d59dddd6660aed1e6ca72f64e68f8a17a6",
+  "sourceSha256": {
+    "projects/vibes/engine/VibesEngine.h": "9d03ee8348858679a2544491a15ac7d70f5429a3763891aa32fdfefaa80f1ab5",
+    "projects/vibes/engine/VibesMetadata.h": "2246b40854ac7ecd2011727727c296f67d8f953e4566457e4df484c1230694da",
+    "projects/vibes/engine/VibesCatalogGenerated.h": "6bfcb715bc14d1f112d8f23c31b5c533ff604c32257ff1a7918d47dee97a3b4d",
+    "projects/dither-gallery/engine/DitherAlgorithms.h": "12da8d3d21adac25f8cbbbc1c3346127d1f6465e7ee15afac0638231fb0471a5",
+    "projects/dither-gallery/engine/DitherEffects.h": "9d3d968b2eb9cbc3becf05b4513c4b6e2f62b1a41d51f0017a18dfa03a65c7d2",
+    "projects/dither-gallery/engine/DitherEngine.h": "19f029f20405bf6272849bebd4667dbe0f8e91f61abe4e6737f3fcb99675b44d",
+    "projects/dither-gallery/engine/DitherMetadata.h": "280a1234326763aaff2a44abf4c98e87cf0ab0f2762216155a8ae0c9f24fbad0"
+  },
+  "seed": "0x561B3501",
+  "step_ms": 40,
+  "transitions": 24,
+  "width": 400,
+  "height": 300,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "flags": [
+    "-std=c++14",
+    "-O2",
+    "-fsanitize=address,undefined"
+  ],
+  "hardware_access": false
+}
