@@ -1,5 +1,11 @@
 # OpenToy family roadmap
 
+## December 3 — optional SD cards and local-first storage
+
+[Offline storage plan and worked capacity examples](LOCAL-STORAGE.md): keep apps usable without a card; add removable photo albums, visual/sound packs, input replays and opt-in sensor recordings. First qualify a read-only content pack after the current rendering fix, then bounded logging that preserves responsive animation. Audit sockets, buses and card/filesystem support per device; test full/absent/removed cards and recovery before claiming support. Preserve card access in the modular enclosures.
+
+Later: an **offline SD firmware installer**, using the [update/recovery qualification](OTA-READINESS.md), copies a validated board-specific program into internal flash; it is distinct from running content off a card. Also add a **Raspberry Pi platform candidate**, pending the owner's exact model, screen and boot-media details. Its whole-system boot path is a separate qualification track. No new SD capability, Pi port or hardware test is claimed here.
+
 ## December 3 — modular mounts: Retro Mini + ditherCam
 
 **Planned; interface and printed fit are not yet qualified.** Develop one interchangeable accessory-carrier interface for [Retro Mini / RLCD](../projects/waveshare-rlcd-4.2/README.md) and [ditherCam](../projects/ditherCam/README.md). Start with the haptic driver/motor, temperature/pressure sensor and IMU; verify each actual module and mounting geometry before making an exact-fit carrier.
