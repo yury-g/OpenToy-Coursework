@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 2 — Waveshare RLCD RoadChase
+
+[RoadChase](../projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) `0.1.0` adapts MIT-licensed [`AGENT RUN`](https://github.com/williammorgansgrokbot/agent-run) (`13a8ee1011f7`) into a native `400 × 300` 1-bit top-down road action game for `Waveshare ESP32-S3-RLCD-4.2` with dual `100 kHz` I2C controllers (`0x20` SparkFun Qwiic Joystick + `0x50` Adafruit Gamepad `#5743`), post-scene haloed `ROADCHASE V0.1.0 2026-12-02` + `BAT --` status overlay (`Y` session toggle), localhost native C++ preview (`8771`), `2,010` host/sanitizer checks, and external `Arduino-ESP32 3.3.10` + `U8g2 2.35.30` build. Installed from `16c9a0a` at the owner’s request on December 2; app readback, preserved outside-flash regions, and live display/controller checks pass. Next: physical dual-stick orientation/feel (including left `#5743` ADC axes), active-game timing and render optimization toward the `25 Hz` target (initial title sample `13 fps`), optical motion contrast, and battery qualification.
+
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.

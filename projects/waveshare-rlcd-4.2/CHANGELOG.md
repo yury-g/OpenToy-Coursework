@@ -1,4 +1,8 @@
-# RLCD Eyes changes
+# RLCD Eyes and app changes
+
+## RoadChase 0.1.0 — 2026-12-02 (installed; source `16c9a0a`)
+
+Add `RoadChase` (`firmware/RoadChase/`), a `400 × 300` 1-bit top-down road action game adapted from MIT-licensed `AGENT RUN` (`cyd/main/game_core.h` at `13a8ee1011f79fd86026bbe8818a5b3eee9a68ae`, `Copyright (c) 2026 William Morgan`). Separates `10 ms` I2C input/simulation (`0x20` SparkFun Qwiic Joystick + `0x50` Adafruit Seesaw Gamepad `#5743`, disconnect neutralization, boot/reconnect held-button latching) from `40 ms` `ST7305_U8g2` (`U8G2_R1`) rendering/transfers, draws post-scene haloed `ROADCHASE V0.1.0 2026-12-02` + `BAT --` with session-only `Y` toggle (`APP-STATUS-BAR.md` `v1.1`), keeps `GPIO 46` speaker PA `LOW`, and adds `tools/build_roadchase.py`, `tools/roadchase_preview_server.py` (localhost `8771`), and `tests/roadchase_test.cpp`. Installed on December 2 with app-only readback, padding/outside-flash verification and live display/controller checks. SketchToy `0.1.2` is saved for restoration. Physical gameplay acceptance remains pending.
 
 ## 0.2.1 — 2026-11-17 (source candidate; parked hardware remains 0.2.0)
 
