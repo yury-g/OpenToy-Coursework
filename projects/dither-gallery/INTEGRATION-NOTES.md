@@ -26,7 +26,8 @@ All headers under [`engine/`](engine/) are pure C++14 with zero Arduino, ESP32, 
 - **Memory:** On `400x300`, `DitherEngine` allocates `~1.08 MB` once via `AllocFn` (`gray`, `stateBuf`, `lifeCells`, `lifeNext`, `rainDrops`, `errScratch`, `binaryBuf`) — use `heap_caps_malloc(..., MALLOC_CAP_SPIRAM)` on ESP32-S3 and check `engine.valid()`. Smaller targets (`128x64` or `240x135`) use proportionally less memory (`~80 KB` at `128x64`).
 - **Preserved Quirks:** Ordered dither uses strict `(gray / 255.0) > (v / mVal)` (`255` evaluates to `0` at `v == mVal`); `kBlueNoise8` preserves duplicate `4` at `(0,2)` and `(5,7)` with `44` omitted.
 
-## 4. Status of Multi-App `RlcdSuite` Integration
+## 4. Verified reuse checkpoint
 
-- **LUT guard fix built (`RlcdSuite v0.2.2` + `Dither Gallery v0.1.2`, `2026-12-03`; candidate not yet installed):** Hoists `sinLut1024()` into `sinLut_` once per engine init cleanly removing per-pixel `__cxa_guard_acquire` observed in installed `0.2.1` (`399a91e`), alongside paused `Stochastic` freeze (`contentEpoch_`), `std::nextafter` / `std::fmaf` kernels, internal-SRAM `<= 16 KB` scratch, priority `1` display task, and `BoundedTelemetry<2048>`.
-- **Host vs hardware boundary:** Host ASan/UBSan (`rlcd_suite_test.cpp`, `dither_engine_test.cpp`), native `400 × 300` double oracle, `jsc` `128 × 64` parity, 3-app preview self-tests, and `arduino-cli` + `objdump` verification pass; coordinator installation of `0.2.2` / `0.1.2`, live `Plasma`/`Spiral` timing, and optical checks remain pending. See [`PLAN.md`](PLAN.md).
+Portable engine source: `d554f5511c1f75e74aa0f368797d40fc3d205a38`. Gallery 0.1.2 is installed in Suite 0.2.2; all 72 combinations and app switching passed USB acceptance. [Verification](VERIFICATION.md) separates host, build, installation, live timing and pending optical checks.
+
+Existing `init` calls remain compatible; optional `YieldFn`/context lets embedded callers yield without Arduino dependencies in the core. Native effect loops use the cached LUT pointer. `renderBinary` caches output by effect content epoch, so paused stochastic grain stays still. A consumer that writes grayscale memory directly must call `invalidateBinaryCache()` before rendering. Keep the source hash and source/license metadata with browser/WASM adapters; use the same core rather than duplicating JavaScript algorithms.

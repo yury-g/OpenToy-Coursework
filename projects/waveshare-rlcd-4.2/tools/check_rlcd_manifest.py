@@ -41,8 +41,12 @@ def main() -> None:
   assert suite['app_id'] == extract_c_string(suite_meta, 'suiteAppId')
   assert suite['version'] == extract_c_string(suite_meta, 'suiteVersion')
   assert suite['created'] == extract_c_string(suite_meta, 'suiteCreated')
-  assert suite['installed'] is False
-  assert suite['live_verified'] is False
+  state = suite
+  assert isinstance(state['installed'], bool) and isinstance(state['live_verified'], bool)
+  assert not state['live_verified'] or state['installed']
+  if state['installed'] or state['live_verified']:
+    assert (checkout / state['verification_record']).is_file()
+    assert re.fullmatch(r'[0-9a-f]{40}', state['installed_source'])
 
   for field in ('guide', 'source_dir', 'build_tool'):
     assert (checkout / suite[field]).exists(), f'Missing suite path: {suite[field]}'

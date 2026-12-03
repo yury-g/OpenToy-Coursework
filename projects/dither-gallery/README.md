@@ -17,7 +17,7 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 - **Version & Date:** `v0.1.2` (`2026-12-03`) — distinct from the original web source (**February 2026**).
 - **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle), native `400 × 300` double-oracle (`max <= 0.08/255`), `std::nextafter` ordered cutoffs (`0/120,000` diffs), hardware `std::fmaf` Floyd/Atkinson checks, paused Stochastic grain freeze, all-72-pair ASan/UBSan checks, and standalone + 3-app preview `--self-test`.
 - **Target Builds:** **PASS** — Compiles standalone (`389,526` B flash / `48,580` B RAM) and inside 3-app [`RlcdSuite v0.2.2`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`494,382` B flash / `84,116` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`); compiled ELF `objdump` confirms zero `__cxa_guard_acquire` in pixel loops.
-- **Installed / Live / Optical Verification:** **Pending (`v0.1.2` / `v0.2.2` not yet installed)** — Prior `0.1.1` / `RlcdSuite 0.2.1` (`399a91e`) was physically installed and verified simple effects (`8–13 FPS`, `pack_send_us ~7800 us`), while `Plasma`/`Spiral` hit a C++14 local-static `__cxa_guard_acquire` bottleneck (`~650 ms` frame). `v0.1.2` / `v0.2.2` resolves that guard bottleneck and awaits coordinator install and optical inspection (see [`VERIFICATION.md`](../waveshare-rlcd-4.2/VERIFICATION.md)).
+- **Installed / live USB:** **PASS** — Gallery 0.1.2 in Suite 0.2.2, source `d554f55`. All 72 combinations and three-app switching verified. **Optical and physical-control acceptance pending.** See [verification](VERIFICATION.md).
 
 ---
 
@@ -55,7 +55,7 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 
 ## Controls & Status Overlay
 
-Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#5743`** at `0x50`, **SparkFun Qwiic Joystick** at `0x20`, I2C pins `SDA=13` / `SCL=14` at `100 kHz` / `4 ms` timeout) plus exposed user **`KEY`** (`GPIO 18`). `BOOT` (`GPIO 0`) and `RESET` are unused. Speaker PA (`GPIO 46`) is held `LOW` (quiet) with no microphone initialization.
+Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#5743`** at `0x50`, **SparkFun Qwiic Joystick** at `0x20`, I2C pins `SDA=13` / `SCL=14` at `100 kHz` / `4 ms` timeout) plus exposed user **`KEY`** (`GPIO 18`). `BOOT` (`GPIO 0`) and `RESET` are unused. Standalone firmware holds speaker PA (`GPIO 46`) LOW; the suite mutes its shared audio stream outside RoadChase. The microphone is unused.
 
 | Input | Action in Play | Action in Common Menu |
 | --- | --- | --- |
@@ -100,6 +100,6 @@ python3 projects/dither-gallery/tools/build.py --build-path /private/path/dither
 
 ## Version History
 
-- **`v0.1.2` (`2026-12-03`):** LUT guard-removal fix (candidate, not yet installed). Hoists `sinLut1024()` once in `DitherEffectEngine::init()` into `sinLut_` and calls guard-free `fastSinCycWithLut`/`fastSinRadWithLut` in inner pixel loops, eliminating per-pixel `__cxa_guard_acquire` calls observed in `0.1.1` target disassembly.
+- **`v0.1.2` (`2026-12-03`):** Installed and USB verified in Suite 0.2.2 (`d554f55`); [measured timing](VERIFICATION.md). Hoists `sinLut1024()` once in `DitherEffectEngine::init()` into `sinLut_` and calls guard-free `fastSinCycWithLut`/`fastSinRadWithLut` in inner pixel loops, eliminating per-pixel `__cxa_guard_acquire` calls observed in `0.1.1` target disassembly.
 - **`v0.1.1` (`2026-12-03`):** Installed in `RlcdSuite v0.2.1` (`399a91e`); simple effects reached `8–13 FPS` (`pack_send_us ~7800 us`), `Plasma`/`Spiral` guard bottleneck found (~`650 ms`), plus paused Stochastic freeze, `std::nextafter`/`std::fmaf` kernels, and `2048`-byte telemetry fixes.
 - **`v0.1.0` (`2026-12-03`):** Initial `400 × 300` RLCD port (installed inside `RlcdSuite v0.2.0` `630c5f2`; initial `double`-trig performance rejected).

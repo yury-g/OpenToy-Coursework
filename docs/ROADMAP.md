@@ -2,7 +2,7 @@
 
 ## December 3 — Dither Gallery on Waveshare RLCD 4.2
 
-[Dither Gallery](../projects/dither-gallery/README.md) `0.1.2` (`2026-12-03`, standalone `389,526` B flash, `48,580` B RAM) & [`RlcdSuite v0.2.2`](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`494,382` B flash, `84,116` B RAM; alongside real `RoadChase` `0.2.1` and `Eyes 1` `0.2.1`) hoist the 1024-entry LUT pointer out of per-pixel `__cxa_guard_acquire` guards (found in installed `0.1.1`/`0.2.1` `399a91e`), freeze paused `Stochastic` grain, and bound status responses at `2048` B. See [verification](../projects/waveshare-rlcd-4.2/VERIFICATION.md) and [`INTEGRATION-NOTES.md`](../projects/dither-gallery/INTEGRATION-NOTES.md). Coordinator installation of `0.2.2`/`0.1.2` and live `Plasma`/`Spiral`/optical checks remain pending.
+[Dither Gallery](../projects/dither-gallery/README.md) 0.1.2 and [Suite 0.2.2](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) are installed and USB verified. All 72 combinations, pause/overlay restoration, autoplay and three-app switching pass. [Measured timing and evidence](../projects/dither-gallery/VERIFICATION.md) are recorded separately from pending optical/physical acceptance. The reviewed portable engine is available to the Vibes app.
 ## December 3 — reliable OTA updates
 
 Owner priority: faster wireless iteration, followed by real hardware recovery testing and hardening. [OTA preparation and qualification](OTA-READINESS.md) records existing BLE evidence, a proposed Wi-Fi pilot, per-device readiness and fault tests. The [bench record template](OTA-BENCH-RECORD.md) is ready to copy. **Preparation only: no new updater installed and no new device qualified.**
@@ -11,7 +11,7 @@ Next: audit one ESP32-S3 pilot's actual partitions and rollback bootloader, prep
 
 ## December 2–3 — Waveshare RLCD RoadChase
 
-[RoadChase](../projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) `0.1.0` (`16c9a0a`) was installed on December 2 and `0.2.0` (`1ca817e`) on December 3; standalone **`0.2.1`** (`2026-12-03`, source `2bd93bd`, `416,474` B flash, `45,252` B RAM) remains the last standalone RoadChase installation. Compiled candidate [`RlcdSuite v0.2.2`](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`494,382` B flash, `84,116` B RAM, not yet installed) builds on installed `0.2.1` (`399a91e`) with guard-free LUT rendering for `Dither Gallery` (`0.1.2`). Next: coordinator installation of `0.2.2`, live `Plasma`/`Spiral`/audio/optical acceptance, future `SketchToy`/music ports, and battery qualification.
+[RoadChase](../projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) 0.2.1 remains available in installed Suite 0.2.2 alongside Eyes 1 and Dither Gallery. Prior standalone source `2bd93bd` and recovery artifacts are preserved. Remaining: physical controls/audio/optical checks, future SketchToy/music suite ports and battery qualification.
 
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 

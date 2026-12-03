@@ -41,8 +41,12 @@ def check_manifest(root: Path, checkout: Path) -> None:
   assert manifest['version_created'] == extract_c_string(meta, 'created')
   assert manifest['hardware_target'] == extract_c_string(meta, 'target')
   assert manifest['battery']['display_text'] == extract_c_string(meta, 'batteryText')
-  assert manifest['status']['installed'] is False
-  assert manifest['status']['live_verified'] is False
+  state = manifest['status']
+  assert isinstance(state['installed'], bool) and isinstance(state['live_verified'], bool)
+  assert not state['live_verified'] or state['installed']
+  if state['installed'] or state['live_verified']:
+    assert (checkout / state['verification_record']).is_file()
+    assert re.fullmatch(r'[0-9a-f]{40}', state['installed_source'])
   assert len(manifest['effects']) == 8
   assert len(manifest['algorithms']) == 9
 

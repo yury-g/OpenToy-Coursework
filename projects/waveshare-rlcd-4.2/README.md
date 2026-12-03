@@ -6,7 +6,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
-**[RlcdSuite v0.2.2](firmware/RlcdSuite/README.md)** (`2026-12-03`, host-verified & target-compiled candidate; **not yet installed**) switches real `RoadChase` (`0.2.1`), `Eyes 1` (`0.2.1`), and `Dither Gallery` (`0.1.2`) over one shared `ST7305` `400 × 300` display, `0x20`/`0x50` I2C + `KEY` (`GPIO 18`), and ES8311 DAC (muted outside `RoadChase`). Prior `0.2.1` (`399a91e`) installed cleanly with simple Dither effects at `8–13 FPS`, while `Plasma`/`Spiral` hit a per-pixel `__cxa_guard_acquire` LUT guard bottleneck resolved in `0.2.2`. See [`apps-manifest.json`](apps-manifest.json), [`docs/RLCD-SUITE-PLAN.md`](docs/RLCD-SUITE-PLAN.md), [verification](VERIFICATION.md), and [compatibility](COMPATIBILITY.md). Unavailable targets (`SketchToy`/music) are excluded.
+**[RlcdSuite v0.2.2](firmware/RlcdSuite/README.md)** is installed from `d554f55` with RoadChase 0.2.1, Eyes 1 0.2.1 and Dither Gallery 0.1.2. All 72 gallery combinations and three-app switching passed USB checks. [Verification](../dither-gallery/VERIFICATION.md) records measured timing and pending optical/physical acceptance.
 
 ## Hardware and presentation
 
@@ -51,9 +51,9 @@ Set `CXX` to a working C++14 compiler. On this Mac the CommandLineTools compiler
 
 Before installation, verify native USB mapping and ROM chip/MAC, security and flash capacity. Preserve two full matching reads with a hardware digest, inspect the actual partition table and boot selection, and verify the image fits the selected original slot. Write only that bounded app range, verify its digest and every byte outside the sector-aligned write range before reboot. Do not overwrite bootloader, partition table, OTA selection, NVS or assets. Vendor downloadable factory firmware is not a substitute for the unit's own original backup. Current original firmware already contains an RLCD-specific board label; it is not claimed to be factory firmware.
 
-[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.2`, compiled, install pending)](../dither-gallery/README.md)
+[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.2`, installed and USB verified)](../dither-gallery/README.md)
 
-## RlcdSuite (`v0.2.2` LUT-fixed candidate, not yet installed) & RoadChase (`2bd93bd` last verified standalone install)
+## RlcdSuite (`v0.2.2` installed and USB verified) & RoadChase (`2bd93bd` last verified standalone install)
 
 ![RLCD Suite 1-bit app switcher preview](docs/images/rlcd-suite-menu.png) ![RoadChase 1-bit top-down LAKESIDE preview](docs/images/roadchase-preview.png)
 

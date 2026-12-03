@@ -1,9 +1,6 @@
 # RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.2`)
 
-**`v0.2.2` (`2026-12-03`, host-verified & target-compiled candidate; not yet installed) · Combines real `RoadChase` (`v0.2.1`), `Eyes 1` (`v0.2.1`), and `Dither Gallery` (`v0.1.2`) adapters behind one shared `ST7305` `400 × 300` display, dual-I2C controller bus (`0x20` + `0x50`) + `KEY` (`GPIO 18`), and ES8311 DAC audio lifecycle.**
-
-> [!NOTE]
-> **Status boundary:** Prior `RlcdSuite v0.2.1` (`399a91e`, `Dither Gallery v0.1.1`) installed cleanly and ran simple Dither effects at `8–13 FPS` (`pack_send_us ~7800 us`), while `Plasma`/`Spiral` hit a C++14 local-static `__cxa_guard_acquire` LUT guard bottleneck (~`650 ms` render). `RlcdSuite v0.2.2` (`Dither Gallery v0.1.2`) hoists `sinLut1024()` into `sinLut_` once and runs guard-free `fastSinCycWithLut` per pixel (verified via ELF `objdump`), preserving paused `Stochastic` freeze, `std::nextafter`/`std::fmaf` kernels, and `2048`-byte `BoundedTelemetry`. `v0.2.2` is **not yet installed**. Unavailable targets (`SketchToy`, music players) are excluded.
+**Suite 0.2.2 is installed and USB verified** on the enrolled RLCD (source `d554f55`, December 3, 2026). It hosts RoadChase 0.2.1, Eyes 1 0.2.1 and Dither Gallery 0.1.2 over one display/controller/audio lifecycle. [Verification and measured timing](../../../dither-gallery/VERIFICATION.md) keep optical, physical-control and acoustic acceptance separate. SketchToy and music remain preserved standalone projects; they are not launcher entries.
 
 ## Hosted apps
 

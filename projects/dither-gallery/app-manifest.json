@@ -29,16 +29,19 @@
   "audio": {
     "required": false,
     "supported": false,
-    "hardware": "Speaker PA GPIO 46 held LOW (quiet); no ES7210 mic init",
+    "hardware": "Standalone: PA GPIO 46 LOW. Suite: shared ES8311 stream muted outside RoadChase; microphone unused.",
     "microphone_used": false
   },
   "status": {
     "host_verified": true,
     "target_compiled": true,
-    "suite_integrated": "RlcdSuite 0.2.2 (host-verified & target-compiled; install pending; 0.1.1/0.2.1 399a91e guard bottleneck found)",
-    "installed": false,
-    "live_verified": false,
-    "optical_verified": false
+    "suite_integrated": "RlcdSuite 0.2.2",
+    "installed": true,
+    "live_verified": true,
+    "optical_verified": false,
+    "verification_record": "projects/dither-gallery/VERIFICATION.md",
+    "installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
+    "installed_via": "rlcd-suite"
   },
   "original_source": {
     "title": "OLED Dither Browser",
@@ -66,9 +69,24 @@
       "name": "Ocean Waves",
       "fps": 20,
       "params": [
-        {"id": "speed", "min": 1, "max": 10, "default": 3},
-        {"id": "freq", "min": 1, "max": 20, "default": 5},
-        {"id": "amp", "min": 1, "max": 32, "default": 16}
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "freq",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "min": 1,
+          "max": 32,
+          "default": 16
+        }
       ]
     },
     {
@@ -76,8 +94,18 @@
       "name": "Plasma",
       "fps": 20,
       "params": [
-        {"id": "speed", "min": 1, "max": 10, "default": 5},
-        {"id": "scale", "min": 1, "max": 30, "default": 10}
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "id": "scale",
+          "min": 1,
+          "max": 30,
+          "default": 10
+        }
       ]
     },
     {
@@ -85,8 +113,18 @@
       "name": "Noise Field",
       "fps": 15,
       "params": [
-        {"id": "threshold", "min": 0, "max": 255, "default": 128},
-        {"id": "flicker", "min": 1, "max": 50, "default": 10}
+        {
+          "id": "threshold",
+          "min": 0,
+          "max": 255,
+          "default": 128
+        },
+        {
+          "id": "flicker",
+          "min": 1,
+          "max": 50,
+          "default": 10
+        }
       ]
     },
     {
@@ -94,8 +132,18 @@
       "name": "Digital Rain",
       "fps": 20,
       "params": [
-        {"id": "density", "min": 1, "max": 20, "default": 5},
-        {"id": "speed", "min": 1, "max": 5, "default": 2}
+        {
+          "id": "density",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 5,
+          "default": 2
+        }
       ]
     },
     {
@@ -103,9 +151,24 @@
       "name": "Starfield",
       "fps": 25,
       "params": [
-        {"id": "speed", "min": 1, "max": 10, "default": 3},
-        {"id": "count", "min": 10, "max": 100, "default": 50},
-        {"id": "blur", "min": 0, "max": 10, "default": 3}
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "count",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "blur",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
       ]
     },
     {
@@ -113,9 +176,24 @@
       "name": "Spiral",
       "fps": 20,
       "params": [
-        {"id": "speed", "min": -10, "max": 10, "default": 2},
-        {"id": "turns", "min": 1, "max": 10, "default": 3},
-        {"id": "width", "min": 1, "max": 20, "default": 5}
+        {
+          "id": "speed",
+          "min": -10,
+          "max": 10,
+          "default": 2
+        },
+        {
+          "id": "turns",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "width",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        }
       ]
     },
     {
@@ -123,9 +201,24 @@
       "name": "Game of Life",
       "fps": 10,
       "params": [
-        {"id": "speed", "min": 1, "max": 20, "default": 10},
-        {"id": "regen", "min": 0, "max": 50, "default": 5},
-        {"id": "glow", "min": 0, "max": 9, "default": 4}
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 20,
+          "default": 10
+        },
+        {
+          "id": "regen",
+          "min": 0,
+          "max": 50,
+          "default": 5
+        },
+        {
+          "id": "glow",
+          "min": 0,
+          "max": 9,
+          "default": 4
+        }
       ]
     },
     {
@@ -133,22 +226,83 @@
       "name": "Waveform",
       "fps": 25,
       "params": [
-        {"id": "speed", "min": 1, "max": 20, "default": 5},
-        {"id": "amp", "min": 10, "max": 100, "default": 50},
-        {"id": "decay", "min": 5, "max": 50, "default": 20}
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "decay",
+          "min": 5,
+          "max": 50,
+          "default": 20
+        }
       ]
     }
   ],
   "algorithms": [
-    {"id": "bayer2", "name": "Bayer 2x2", "matrix_size": 2, "stochastic": false},
-    {"id": "bayer4", "name": "Bayer 4x4", "matrix_size": 4, "stochastic": false},
-    {"id": "bayer8", "name": "Bayer 8x8", "matrix_size": 8, "stochastic": false},
-    {"id": "floyd", "name": "Floyd-Steinberg", "matrix_size": 0, "stochastic": false},
-    {"id": "atkinson", "name": "Atkinson", "matrix_size": 0, "stochastic": false},
-    {"id": "stochastic", "name": "Stochastic", "matrix_size": 0, "stochastic": true},
-    {"id": "bluenoise", "name": "Blue Noise 8x8", "matrix_size": 8, "stochastic": false, "quirk": "Preserves duplicate 4 at (0,2) and (5,7); 44 omitted"},
-    {"id": "halftone", "name": "Halftone 8x8", "matrix_size": 8, "stochastic": false},
-    {"id": "threshold", "name": "128 Threshold", "matrix_size": 0, "stochastic": false}
+    {
+      "id": "bayer2",
+      "name": "Bayer 2x2",
+      "matrix_size": 2,
+      "stochastic": false
+    },
+    {
+      "id": "bayer4",
+      "name": "Bayer 4x4",
+      "matrix_size": 4,
+      "stochastic": false
+    },
+    {
+      "id": "bayer8",
+      "name": "Bayer 8x8",
+      "matrix_size": 8,
+      "stochastic": false
+    },
+    {
+      "id": "floyd",
+      "name": "Floyd-Steinberg",
+      "matrix_size": 0,
+      "stochastic": false
+    },
+    {
+      "id": "atkinson",
+      "name": "Atkinson",
+      "matrix_size": 0,
+      "stochastic": false
+    },
+    {
+      "id": "stochastic",
+      "name": "Stochastic",
+      "matrix_size": 0,
+      "stochastic": true
+    },
+    {
+      "id": "bluenoise",
+      "name": "Blue Noise 8x8",
+      "matrix_size": 8,
+      "stochastic": false,
+      "quirk": "Preserves duplicate 4 at (0,2) and (5,7); 44 omitted"
+    },
+    {
+      "id": "halftone",
+      "name": "Halftone 8x8",
+      "matrix_size": 8,
+      "stochastic": false
+    },
+    {
+      "id": "threshold",
+      "name": "128 Threshold",
+      "matrix_size": 0,
+      "stochastic": false
+    }
   ],
   "previews": [
     {

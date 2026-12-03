@@ -1,5 +1,7 @@
 # Waveshare RLCD 4.2 App Suite (`RlcdSuite`) — Design & Integration Plan
 
+Current checkpoint: Gallery 0.1.2 / Suite 0.2.2 installed and USB verified from `d554f55`. [Completed acceptance record](../../dither-gallery/VERIFICATION.md); optical and physical-control checks remain pending. The implementation plan below records its development stages.
+
 Created: `2026-12-03`. Target: `Waveshare ESP32-S3-RLCD-4.2` (`400 × 300` 1-bit reflective `ST7305` LCD + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50` + exposed `KEY` `GPIO 18` + ES8311 DAC `0x18`).
 
 > [!NOTE]

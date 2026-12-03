@@ -15,9 +15,9 @@
     "version": "0.2.2",
     "created": "2026-12-03",
     "battery_text": "BAT --",
-    "status": "revised_lut_candidate_not_installed_0_2_1_399a91e_installed_guard_found",
-    "installed": false,
-    "live_verified": false,
+    "status": "installed_usb_verified_optical_pending",
+    "installed": true,
+    "live_verified": true,
     "host_verified": true,
     "target_compiled": true,
     "unavailable_entries_excluded": [
@@ -60,7 +60,10 @@
         "provenance": "HOST_SIMULATED",
         "note": "Native C++ SuiteRouter simulation cycling RoadChase, Menu, Eyes 1, and Dither Gallery."
       }
-    ]
+    ],
+    "optical_verified": false,
+    "installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
+    "verification_record": "projects/dither-gallery/VERIFICATION.md"
   },
   "apps": [
     {
@@ -91,7 +94,7 @@
         "last_verified_installed_source": "2bd93bd",
         "note": "Last RLCD installation verified in this workflow before hardware ownership passed to Dither Gallery; current device state must be re-verified before flashing."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
+      "suite_status": "installed_in_rlcd_suite_0_2_2_usb_verified_optical_pending",
       "previews": [
         {
           "kind": "png",
@@ -137,7 +140,7 @@
         "last_verified_installed_source": "aab1bba",
         "note": "Historical standalone Eyes 1 v0.2.0 installed 2026-11-17; v0.2.1 neutral BAT source candidate."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
+      "suite_status": "installed_in_rlcd_suite_0_2_2_usb_verified_optical_pending",
       "previews": [
         {
           "kind": "png",
@@ -184,7 +187,7 @@
         "last_verified_installed_source": null,
         "note": "Standalone v0.1.2 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "hosted_in_rlcd_suite_0_2_2_not_installed",
+      "suite_status": "installed_in_rlcd_suite_0_2_2_usb_verified_optical_pending",
       "previews": [
         {
           "kind": "png",
