@@ -518,10 +518,20 @@ class SuiteRouter {
       if (mgr) {
         const bool dgPlayActive = !bothHeld && !dither_.app().menuOpen();
         const bool dgAdv = dither_.app().advancedParamMode();
-        const bool allowTiltX = dgPlayActive && mgr->tilt().enabled();
-        const bool allowTiltY = dgPlayActive && !dgAdv && mgr->tilt().enabled();
+        const float padX = appPad.online ? appPad.vx : 0.0f;
         const float stkX = appStick.online ? appStick.vx : 0.0f;
         const float stkY = appStick.online ? appStick.vy : 0.0f;
+        const bool dgPhySelectPoll =
+            dgAdv && appStick.online &&
+            (std::fabs(stkY) > dither_gallery::DitherGalleryApp::kAxisThreshold);
+        const bool dgPhySceneOrModePoll =
+            appPad.online && (std::fabs(padX) > dither_gallery::DitherGalleryApp::kAxisThreshold ||
+                              appPad.start || appPad.select);
+        const bool allowTiltX =
+            dgPlayActive && !dgPhySelectPoll && !dgPhySceneOrModePoll && mgr->tilt().enabled();
+        const bool allowTiltY = dgPlayActive && !dgAdv &&
+                                !(appPad.online && (appPad.start || appPad.select)) &&
+                                mgr->tilt().enabled();
         const float effX = mgr->arbiterX().arbitrate(
             nowMs, 0.0f, stkX, false, appStick.online, allowTiltX,
             mgr->tilt().rawTiltX(), dither_gallery::DitherGalleryApp::kAxisThreshold);
@@ -561,9 +571,17 @@ class SuiteRouter {
                             (vb.mode() == vibes_app::VibesMode::Live ||
                              vb.mode() == vibes_app::VibesMode::Parameter);
         const bool contParam = AccessoryManager::vibesParamContinuous(vb.sceneIndex(), vb.selectedParam());
-        const bool allowTiltX = vbLive && contParam && mgr->tilt().enabled();
+        const float padX = appPad.online ? appPad.vx : 0.0f;
         const float stkX = appStick.online ? appStick.vx : 0.0f;
         const float stkY = appStick.online ? appStick.vy : 0.0f;
+        const bool phyParamSelectPoll =
+            appStick.online && (std::fabs(stkY) > vibes_app::VibesApp::kAxisThreshold);
+        const bool phySceneOrModePoll =
+            appPad.online && (std::fabs(padX) > vibes_app::VibesApp::kAxisThreshold ||
+                              appPad.b || appPad.x || appPad.start || appPad.select);
+        const bool allowTiltX =
+            vbLive && contParam && !phyParamSelectPoll && !phySceneOrModePoll &&
+            mgr->tilt().enabled();
         const float effX = mgr->arbiterX().arbitrate(
             nowMs, 0.0f, stkX, false, appStick.online, allowTiltX,
             mgr->tilt().rawTiltX(), vibes_app::VibesApp::kAxisThreshold);

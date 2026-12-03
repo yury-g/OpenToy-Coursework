@@ -116,7 +116,7 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.7");
+  assert(std::string(suiteVersion) == "0.2.8");
   assert(std::string(dither_gallery::version) == "0.1.5");
   assert(std::string(vibes_app::version) == "0.1.2");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");

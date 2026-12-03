@@ -12,7 +12,7 @@
   "suite": {
     "app_id": "rlcd-suite",
     "display_name_short": "RLCD SUITE",
-    "version": "0.2.7",
+    "version": "0.2.8",
     "created": "2026-12-03",
     "battery_text": "BAT --",
     "status": "candidate_host_verified_0_2_6_installed",
@@ -189,7 +189,7 @@
         "last_verified_installed_source": null,
         "note": "Standalone v0.1.5 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "installed_in_rlcd_suite_0_2_6_candidate_0_2_7",
+      "suite_status": "installed_in_rlcd_suite_0_2_6_candidate_0_2_8",
       "previews": [
         {
           "kind": "png",
@@ -236,7 +236,7 @@
         "last_verified_installed_source": null,
         "note": "Standalone v0.1.2 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "installed_in_rlcd_suite_0_2_6_candidate_0_2_7",
+      "suite_status": "installed_in_rlcd_suite_0_2_6_candidate_0_2_8",
       "previews": [
         {
           "kind": "png",

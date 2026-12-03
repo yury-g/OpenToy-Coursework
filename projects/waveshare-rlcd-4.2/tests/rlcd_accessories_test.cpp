@@ -1131,6 +1131,226 @@ void testSensorsTelemetryWorstCaseAndCapacity() {
   std::puts("PASS sensor telemetry flags, na-substitution, worst-case line, and full status capacity");
 }
 
+void testSamePollSelectionIsolationBoundary() {
+  AccessoryMockBus bus;
+  bus.imuPresent = true;
+  RoadChaseControllers ctrl;
+  AccessoryManager acc;
+  SuiteRouter router;
+  acc.reset();
+
+  uint32_t now = 1000;
+  router.reset(now, 0x1234567u);
+  feedRestFrames(router, ctrl, acc, bus, now, 30);
+
+  char reply[SuiteRouter::kReplyCapacity]{};
+  bool wantStatus = false;
+  auto cmd = [&](const char* c) {
+    assert(router.applySerialCommand(now, serial_detail::parseLine(c), reply, sizeof(reply), wantStatus));
+  };
+  cmd("tilt on");
+  feedRestFrames(router, ctrl, acc, bus, now, 15);
+  cmd("app vibes");
+  cmd("vibes scene lenticular");
+  cmd("vibes live");
+  feedRestFrames(router, ctrl, acc, bus, now, 15);
+
+  // Sustained tilt X in active Vibes Live session.
+  bus.setImuAccelG(-0.35f, 0.0f, 0.90f);
+  feedRestFrames(router, ctrl, acc, bus, now, 25);
+
+  // 1. Both selection directions with neutral physical X across 60 scheduled phases (mirrors boundary.cpp):
+  //    a) PITCH (1) -> MODE (2) via vy = -0.9 (selDir = +1)
+  //    b) MIX (0)   -> MODE (2) via vy = +0.9 (selDir = -1, wrapping)
+  for (int trial = 0; trial < 60; ++trial) {
+    for (int dirCase = 0; dirCase < 2; ++dirCase) {
+      const uint8_t startParam = (dirCase == 0) ? 1u : 0u;
+      const float selVy = (dirCase == 0) ? -0.9f : 0.9f;
+      router.vibes().app().setParamValue(2, 1);
+      router.vibes().app().setSelectedParamIndex(startParam);
+
+      now += 20;
+      bus.advanceClock(now);
+      StickSample neutral{};
+      neutral.online = true;
+      PadEvents pad{};
+      pad.online = true;
+      router.stepWithAccessories(now, neutral, pad, false, acc, bus);
+
+      StickSample y = neutral;
+      y.vy = selVy;
+      now += 20;
+      bus.advanceClock(now);
+      router.stepWithAccessories(now, y, pad, false, acc, bus);
+      assert(router.vibes().app().selectedParam() == 2u);
+      assert(router.vibes().app().paramValue(2) == 1);
+    }
+  }
+
+  // 2. Subsequent neutral-Y polls: already-selected MODE stays locked; continuous param resumes tilt!
+  for (int i = 0; i < 20; ++i) {
+    now += 20;
+    bus.advanceClock(now);
+    StickSample neutral{};
+    neutral.online = true;
+    PadEvents pad{};
+    pad.online = true;
+    router.stepWithAccessories(now, neutral, pad, false, acc, bus);
+    assert(router.vibes().app().paramValue(2) == 1);
+    assert(router.accessorySnapshot().ownerX == AxisOwner::None);
+  }
+
+  // Switch physically from MODE (2) -> PITCH (1) with vy = +0.9 (no edit on selection poll),
+  // then release Y back to neutral: subsequent polls must resume tiltX onto PITCH (1)!
+  router.vibes().app().setParamValue(1, 10);
+  router.vibes().app().setSelectedParamIndex(2);
+  {
+    StickSample y{};
+    y.online = true;
+    y.vy = 0.9f;
+    PadEvents pad{};
+    pad.online = true;
+    now += 20;
+    bus.advanceClock(now);
+    router.stepWithAccessories(now, y, pad, false, acc, bus);
+    assert(router.vibes().app().selectedParam() == 1u);
+    assert(router.vibes().app().paramValue(1) == 10);
+
+    StickSample neutral{};
+    neutral.online = true;
+    for (int i = 0; i < 20; ++i) {
+      now += 20;
+      bus.advanceClock(now);
+      router.stepWithAccessories(now, neutral, pad, false, acc, bus);
+    }
+    assert(router.vibes().app().paramValue(1) > 10);
+    assert(router.accessorySnapshot().ownerX == AxisOwner::Tilt);
+  }
+
+  // 3. Same-poll explicit physical X intent WITH physical Y selection preserves user X edit!
+  router.vibes().app().setParamValue(2, 1);
+  router.vibes().app().setSelectedParamIndex(1);
+  {
+    StickSample diag{};
+    diag.online = true;
+    diag.vy = -0.9f;  // selects PITCH (1) -> MODE (2)
+    diag.vx = 0.9f;   // deliberate physical +X edit
+    PadEvents pad{};
+    pad.online = true;
+    now += 20;
+    bus.advanceClock(now);
+    router.stepWithAccessories(now, diag, pad, false, acc, bus);
+    assert(router.vibes().app().selectedParam() == 2u);
+    assert(router.vibes().app().paramValue(2) == 2);
+    assert(router.accessorySnapshot().ownerX == AxisOwner::Stick);
+  }
+
+  // Release stick & settle past 250ms hold; test independent Pad Y algorithm cycling alongside tilt X
+  // AND same-poll Pad X scene switch isolating new scene param on the switch poll!
+  for (int i = 0; i < 20; ++i) {
+    now += 20;
+    bus.advanceClock(now);
+    StickSample neutral{};
+    neutral.online = true;
+    PadEvents pad{};
+    pad.online = true;
+    router.stepWithAccessories(now, neutral, pad, false, acc, bus);
+  }
+  router.vibes().app().setSelectedParamIndex(0);
+  router.vibes().app().setParamValue(0, 40);
+  {
+    const size_t algBefore = router.vibes().app().algorithmIndex();
+    StickSample neutral{};
+    neutral.online = true;
+    PadEvents padAlg{};
+    padAlg.online = true;
+    padAlg.vy = 0.9f;  // Independent Pad Y cycles algo without blocking Tilt X!
+    for (int i = 0; i < 15; ++i) {
+      now += 20;
+      bus.advanceClock(now);
+      router.stepWithAccessories(now, neutral, (i == 0) ? padAlg : PadEvents{true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, false, acc, bus);
+    }
+    assert(router.vibes().app().algorithmIndex() != algBefore);
+    assert(router.vibes().app().paramValue(0) > 40);
+
+    // Same-poll Pad X scene switch -> must NOT leak tilt pulse onto new scene's param 0 on that poll!
+    PadEvents padScene{};
+    padScene.online = true;
+    padScene.vx = -0.9f;
+    const size_t sceneBefore = router.vibes().app().sceneIndex();
+    now += 20;
+    bus.advanceClock(now);
+    router.stepWithAccessories(now, neutral, padScene, false, acc, bus);
+    assert(router.vibes().app().sceneIndex() != sceneBefore);
+    assert(router.accessorySnapshot().ownerX == AxisOwner::None);
+  }
+
+  // 4. Info / Browse / Common Menu locks + stale IMU freeze remain intact:
+  cmd("vibes info");
+  const int infoParam = router.vibes().app().paramValue(0);
+  const auto infoPg = router.vibes().app().infoPage();
+  for (int i = 0; i < 20; ++i) {
+    now += 20;
+    bus.advanceClock(now);
+    StickSample neutral{};
+    neutral.online = true;
+    PadEvents pad{};
+    pad.online = true;
+    router.stepWithAccessories(now, neutral, pad, false, acc, bus);
+  }
+  assert(router.vibes().app().mode() == vibes_app::VibesMode::Info);
+  assert(router.vibes().app().paramValue(0) == infoParam);
+  assert(router.vibes().app().infoPage() == infoPg);
+  assert(router.accessorySnapshot().ownerX == AxisOwner::None);
+
+  // 5. Dither Advanced Mode equivalent: physical Y param selection suppresses same-poll synthetic X!
+  cmd("app dither");
+  cmd("dither effect plasma");
+  bus.setImuAccelG(0.0f, 0.0f, 1.0f);
+  feedRestFrames(router, ctrl, acc, bus, now, 15);
+  assert(router.applySerialCommand(now, serial_detail::parseLine("dither play"), reply, sizeof(reply), wantStatus));
+  {
+    // Enter Advanced mode via solo START tap on Pad
+    StickSample neutralSt{true};
+    PadEvents padStart{true};
+    padStart.downMask = (1u << kPinStart);
+    now += 20;
+    bus.advanceClock(now);
+    router.stepWithAccessories(now, neutralSt, padStart, false, acc, bus);
+    now += 200;
+    bus.advanceClock(now);
+    router.stepWithAccessories(now, neutralSt, PadEvents{true}, false, acc, bus);
+    assert(router.dither().app().advancedParamMode());
+
+    bus.setImuAccelG(-0.35f, 0.0f, 0.90f);
+    feedRestFrames(router, ctrl, acc, bus, now, 20);
+    for (int trial = 0; trial < 30; ++trial) {
+      dither_gallery::GallerySnapshot before{};
+      dither_gallery::GallerySnapshot after{};
+      uint32_t vms = 0;
+      assert(router.dither().app().setParamValue(0, 5));
+      assert(router.dither().app().setParamValue(1, 15));
+      now += 20;
+      bus.advanceClock(now);
+      StickSample neutral{true};
+      router.stepWithAccessories(now, neutral, PadEvents{true}, false, acc, bus);
+      router.dither().takeSnapshot(now, true, before, vms);
+      const uint8_t targetParam = (before.selectedParam == 0u) ? 1u : 0u;
+      const int targetBefore = before.params[targetParam];
+      StickSample ySel{true};
+      ySel.vy = (before.selectedParam == 0u) ? -0.9f : 0.9f;
+      now += 20;
+      bus.advanceClock(now);
+      router.stepWithAccessories(now, ySel, PadEvents{true}, false, acc, bus);
+      router.dither().takeSnapshot(now, true, after, vms);
+      assert(after.selectedParam == targetParam);
+      assert(after.params[targetParam] == targetBefore);
+    }
+  }
+
+  std::puts("PASS same-poll selection/scene isolation, physical X intent, independent axes, and Dither Adv");
+}
+
 }  // namespace
 
 int main() {
@@ -1141,6 +1361,7 @@ int main() {
   testTiltOrientationRecenterVibesAndMenuLock();
   testDa7280RequirementAndAutonomousRtwmPulse();
   testSensorsTelemetryWorstCaseAndCapacity();
+  testSamePollSelectionIsolationBoundary();
   std::puts("PASS all rlcd_accessories tests");
   return 0;
 }
