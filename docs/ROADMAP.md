@@ -1,5 +1,11 @@
 # OpenToy family roadmap
 
+## December 3 — reliable OTA updates
+
+Owner priority: faster wireless iteration, followed by real hardware recovery testing and hardening. [OTA preparation and qualification](OTA-READINESS.md) records existing BLE evidence, a proposed Wi-Fi pilot, per-device readiness and fault tests. The [bench record template](OTA-BENCH-RECORD.md) is ready to copy. **Preparation only: no new updater installed and no new device qualified.**
+
+Next: audit one ESP32-S3 pilot's actual partitions and rollback bootloader, prepare authenticated updates with credentials separate from public application images, then coordinate USB enrollment and hardware tests. Prove interrupted-transfer rejection, wrong-image rejection, failed-boot/watchdog rollback and USB recovery before expanding across the family. Keep existing apps/recovery images, record versions and failures, and enable wireless only during update mode where practical. Device owners retain exclusive hardware access; parked boards remain parked.
+
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.
