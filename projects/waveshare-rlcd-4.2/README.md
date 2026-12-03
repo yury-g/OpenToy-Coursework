@@ -4,7 +4,7 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **Historical Eyes 1 v0.2.0**, created 2026-11-17, adds native contours and the requested black background; the installed revision and live results are in the verification record. Owner confirms the v0.2.0 label and cleaner appearance. Live checks pass; physical KEY/menu confirmation is tracked separately. See [verification](VERIFICATION.md) for the actual installed/tested boundary and the [per-app compatibility matrix](COMPATIBILITY.md). This does not include a universal app launcher.
 
-**[RoadChase v0.1.0](firmware/RoadChase/README.md)**, created 2026-12-02, was installed from source `16c9a0a` on December 2 (`400 × 300` 1-bit top-down road action game adapted from MIT [`AGENT RUN`](https://github.com/williammorgansgrokbot/agent-run) (`13a8ee1011f7`) for the dual-I2C RLCD pair `0x20` + `0x50`; SketchToy `0.1.2` and music sources/backups preserved). **Candidate `RoadChase v0.2.0` (`2026-12-03`)** adds default invincible Creative play (`SELECT` gadget cycling, unlimited weapons/fuel) and `30 s` idle `MODE_AUTO` autonomous driver; host/sanitizer/preview tests and target build pass, pending physical installation and gameplay acceptance.
+**[RoadChase v0.2.0](firmware/RoadChase/README.md)**, created December 3, is installed from source `1ca817e`. It adapts MIT AGENT RUN to the 400 × 300 monochrome screen and dual I2C controls, with invincible Creative play, unlimited selectable gadgets, 30-second idle AUTO, and speaker music/effects with volume controls. Previous RoadChase, SketchToy and music sources/backups are preserved. See [verification](VERIFICATION.md) for installation evidence and remaining physical acceptance checks.
 
 ## Hardware and presentation
 
@@ -51,7 +51,7 @@ Before installation, verify native USB mapping and ROM chip/MAC, security and fl
 
 [Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md)
 
-## RoadChase (`v0.2.0` candidate — built & host-verified; installed firmware remains `v0.1.0` at `16c9a0a`)
+## RoadChase (`v0.2.0` installed; source `1ca817e`)
 
 ![RoadChase 1-bit top-down preview](docs/images/roadchase-preview.png)
 

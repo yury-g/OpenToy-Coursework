@@ -1,9 +1,9 @@
 # RoadChase — Waveshare ESP32-S3-RLCD-4.2
 
-**`v0.2.0` candidate (`2026-12-03`; built & host-verified, not yet installed) · Physically installed: `v0.1.0` (source `16c9a0a`, `2026-12-02`) · Monochrome `400 × 300` top-down road action game for the OpenToy RLCD target (`Waveshare ESP32-S3-RLCD-4.2` + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).**
+**`v0.2.0` installed (`2026-12-03`; source `1ca817e`) · Monochrome `400 × 300` top-down road action game for the OpenToy RLCD target (`Waveshare ESP32-S3-RLCD-4.2` + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).**
 
 > [!NOTE]
-> **Verification boundary:** Hardware currently has `RoadChase v0.1.0` (`16c9a0a`) installed from December 2 (app readback, padding, outside-flash digests, live display/tasks ready, and `0x20`/`0x50` online with zero read errors passed). Source `v0.2.0` (`2026-12-03`) adds default invincible Creative mode (`MODE_CREATIVE`), idle `30 s` → autonomous `MODE_AUTO` driver (including usable W-van docking, bot special cooldown, and long-run coordinate/timer rebasing), built-in ES8311 DAC speaker audio (`16 kHz` stereo SFX + original chiptune music at default quiet volume `2/10` with Pause controls, linear multi-voice mix headroom, silence-before-PA startup gating, bounded short-write backoff/shutdown, and `UINT32_MAX` wrap-safe event sync), `918,085` host/sanitizer assertions (`30+ min` Creative & Auto sessions + WAV/synth/mute/driver tests), `jsc` preview-input queue tests, native local preview self-tests + WAV export, and `Arduino-ESP32 3.3.10` + `U8g2 2.35.30` target compilation (`414,898` B flash, `45,236` B RAM); `v0.2.0` installation, audible speaker output, physical display contrast, gameplay feel, and left-stick axis direction remain pending. See [hardware evidence](../../VERIFICATION.md).
+> **Verification boundary:** `RoadChase v0.2.0` (`1ca817e`) is installed with exact app readback, tail padding and all outside-flash digests verified. Host/sanitizer, long-run Creative/AUTO, synth/driver-failure, preview/WAV and ESP32-S3 build checks pass. Physical sound quality, control feel and optical motion remain owner acceptance checks. See [hardware evidence](../../VERIFICATION.md).
 
 ![RoadChase 1-bit top-down highway preview](../../docs/images/roadchase-demo.gif)
 
