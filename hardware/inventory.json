@@ -1,11 +1,11 @@
 {
-  "inventory_generated_at": "2026-12-03T11:15:21Z",
+  "inventory_generated_at": "2026-12-03T11:18:27Z",
   "scope": "Manufacturer hardware gallery local file index. Each device README and sources.json supplies upstream source URLs, retrieval/check timestamps, revisions, and license details. Checksums identify this repository copy, not independent certification.",
   "files": [
     {
       "path": ".gitattributes",
-      "bytes": 310,
-      "sha256": "91ba4f8780ad81cfe23363f831aa8d39f270fbb18b2990fde0f0e612f1212deb",
+      "bytes": 462,
+      "sha256": "10aeed2fa3fa80fadecb977b7304e66069c1e1379e9d07510737d1d22b293d46",
       "role": "other",
       "provenance": "README.md"
     },
@@ -194,7 +194,7 @@
     {
       "path": "nesso-n1/checksums.json",
       "bytes": 2308,
-      "sha256": "fea811c81e129bb81708c8346cab60519795bebc3926346b6220e15670c4dca9",
+      "sha256": "c1d8bd9814a1b3138e38e94dca4c0f043a40eef8b272d842c1a5440f5fab3b46",
       "role": "manifest",
       "provenance": "nesso-n1/README.md"
     },
@@ -509,7 +509,7 @@
     {
       "path": "uno-q/checksums.json",
       "bytes": 19257,
-      "sha256": "330e3d00c51d03885faae8c22ba43d26f7b6bea9d734c233ddfb1d38242c80f4",
+      "sha256": "7c8766d4d53b3a9bb448293b896a44844765bad73bec8e23bb53ef6e3d5fdc5d",
       "role": "manifest",
       "provenance": "uno-q/README.md"
     },
