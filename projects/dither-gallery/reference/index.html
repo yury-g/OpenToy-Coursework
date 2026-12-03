@@ -1,0 +1,664 @@
+<!-- Yury Gitman | gitmany@newschool.edu | parsons AMT -->
+<!-- b.parsons.edu/~gitmany/lab/ -->
+<!-- Made with Claude (Anthropic) + Gemini -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>V6 Dither Contact Sheet</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --border: #333;
+            --accent: #555;
+            --highlight: #777;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Share Tech Mono', monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            width: 270px;
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .toolbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .toolbar::-webkit-scrollbar-thumb {
+            background: var(--highlight);
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 3px;
+            margin-bottom: 5px;
+        }
+
+        button,
+        select {
+            background: #2a2a2a;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 7px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            transition: background 0.1s;
+        }
+
+        button:hover:not(:disabled),
+        select:hover {
+            background: #3a3a3a;
+        }
+
+        button.active {
+            background: var(--accent);
+            border-color: var(--highlight);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .row-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .row-buttons button {
+            flex: 1;
+            text-align: center;
+        }
+
+        .grid-area {
+            flex: 1;
+            background-color: #000;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 15px;
+            overflow: auto;
+        }
+
+        .grid-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            border: 1px solid #333;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .grid-title {
+            font-size: 0.85rem;
+            color: #aaa;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        canvas {
+            width: 256px;
+            height: 128px;
+            background-color: #000;
+            border: 1px solid #444;
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>V6 Dither Contact Sheet</h1>
+        <a href="dither-paint.html" style="color:#aaa; text-decoration:none; font-size:0.9rem;">&larr; Back to App</a>
+    </header>
+
+    <div class="main-container">
+        <div class="toolbar">
+            <div class="section" id="screensaver-panel">
+                <div class="section-title">Base Effect</div>
+                <select id="effect-select" onchange="selectEffect(this.value)">
+                    <option value="">-- Select Effect --</option>
+                    <option value="ocean">Ocean Waves</option>
+                    <option value="plasma" selected>Plasma</option>
+                    <option value="noise">Noise Field</option>
+                    <option value="rain">Digital Rain</option>
+                    <option value="stars">Starfield</option>
+                    <option value="spiral">Spiral</option>
+                    <option value="life">Game of Life</option>
+                    <option value="waveform">Waveform</option>
+                </select>
+
+                <div id="dynamic-sliders" style="display:flex; flex-direction:column; gap:8px; margin: 10px 0;"></div>
+
+                <div class="row-buttons">
+                    <button onclick="randomizeEffect()">Randomize</button>
+                    <button id="btn-playstop" onclick="togglePlay()">Play</button>
+                </div>
+            </div>
+
+            <div class="section" style="margin-top:20px;">
+                <p style="font-size:0.8rem; color:#777; line-height:1.4;">
+                    The selected effect generates a pure 128x64 Grayscale frame.<br><br>
+                    This single frame is then passed through 9 unique dithering pipelines concurrently and rendered onto
+                    the CSS grid.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid-area" id="contact-grid">
+            <!-- Generated by JS -->
+        </div>
+    </div>
+
+    <script>
+        const WIDTH = 128;
+        const HEIGHT = 64;
+
+        // --- MATRICES ---
+        const bayer2 = [
+            [0, 2],
+            [3, 1]
+        ];
+        const bayer4 = [
+            [0, 8, 2, 10],
+            [12, 4, 14, 6],
+            [3, 11, 1, 9],
+            [15, 7, 13, 5]
+        ];
+        const bayer8 = [
+            [0, 32, 8, 40, 2, 34, 10, 42],
+            [48, 16, 56, 24, 50, 18, 58, 26],
+            [12, 44, 4, 36, 14, 46, 6, 38],
+            [60, 28, 52, 20, 62, 30, 54, 22],
+            [3, 35, 11, 43, 1, 33, 9, 41],
+            [51, 19, 59, 27, 49, 17, 57, 25],
+            [15, 47, 7, 39, 13, 45, 5, 37],
+            [63, 31, 55, 23, 61, 29, 53, 21]
+        ];
+        const bluenoise8 = [
+            [59, 22, 4, 16, 45, 60, 26, 54],
+            [10, 43, 62, 32, 2, 35, 7, 18],
+            [29, 51, 13, 56, 49, 20, 46, 39],
+            [1, 37, 25, 8, 23, 58, 30, 5],
+            [41, 63, 48, 61, 42, 11, 52, 28],
+            [21, 15, 34, 19, 6, 36, 14, 4],
+            [55, 47, 3, 53, 38, 50, 0, 24],
+            [31, 9, 27, 57, 12, 40, 33, 17]
+        ];
+        let halftone8 = [];
+        function initHalftone() {
+            let pts = [];
+            for (let y = 0; y < 8; y++) {
+                for (let x = 0; x < 8; x++) {
+                    let dx = x - 3.5; let dy = y - 3.5;
+                    pts.push({ x, y, d: dx * dx + dy * dy });
+                }
+            }
+            pts.sort((a, b) => a.d - b.d);
+            halftone8 = Array(8).fill(0).map(() => Array(8).fill(0));
+            pts.forEach((p, i) => { halftone8[p.y][p.x] = i; });
+        }
+        initHalftone();
+
+        // --- ALGORITHMS ---
+        const ALGORITHMS = [
+            { id: 'bayer2', name: 'Bayer 2x2', fn: (gray, out) => orderedDither(gray, out, bayer2, 2, 3) },
+            { id: 'bayer4', name: 'Bayer 4x4', fn: (gray, out) => orderedDither(gray, out, bayer4, 4, 15) },
+            { id: 'bayer8', name: 'Bayer 8x8', fn: (gray, out) => orderedDither(gray, out, bayer8, 8, 63) },
+            { id: 'floyd', name: 'Floyd-Steinberg', fn: (gray, out) => errDiff(gray, out, 'floyd') },
+            { id: 'atkinson', name: 'Atkinson', fn: (gray, out) => errDiff(gray, out, 'atkinson') },
+            { id: 'stochastic', name: 'Stochastic', fn: (gray, out) => randomDither(gray, out) },
+            { id: 'bluenoise', name: 'Blue Noise 8x8', fn: (gray, out) => orderedDither(gray, out, bluenoise8, 8, 63) },
+            { id: 'halftone', name: 'Halftone 8x8', fn: (gray, out) => orderedDither(gray, out, halftone8, 8, 63) },
+            {
+                id: 'threshold', name: '128 Threshold', fn: (gray, out) => {
+                    for (let i = 0; i < gray.length; i++) out[i] = gray[i] >= 128 ? 1 : 0;
+                }
+            }
+        ];
+
+        function orderedDither(gray, out, matrix, dim, mVal) {
+            for (let y = 0; y < HEIGHT; y++) {
+                for (let x = 0; x < WIDTH; x++) {
+                    let v = matrix[y % dim][x % dim];
+                    out[y * WIDTH + x] = (gray[y * WIDTH + x] / 255) > (v / mVal) ? 1 : 0;
+                }
+            }
+        }
+
+        function randomDither(gray, out) {
+            for (let i = 0; i < gray.length; i++) out[i] = (gray[i] / 255) > Math.random() ? 1 : 0;
+        }
+
+        function errDiff(gray, out, type) {
+            let temp = new Float32Array(gray);
+            for (let y = 0; y < HEIGHT; y++) {
+                for (let x = 0; x < WIDTH; x++) {
+                    let oldpx = temp[y * WIDTH + x];
+                    let newpx = oldpx >= 128 ? 255 : 0;
+                    out[y * WIDTH + x] = newpx ? 1 : 0;
+                    let err = oldpx - newpx;
+
+                    if (type === 'floyd') {
+                        if (x + 1 < WIDTH) temp[y * WIDTH + x + 1] += err * 7 / 16;
+                        if (y + 1 < HEIGHT) {
+                            if (x - 1 >= 0) temp[(y + 1) * WIDTH + x - 1] += err * 3 / 16;
+                            temp[(y + 1) * WIDTH + x] += err * 5 / 16;
+                            if (x + 1 < WIDTH) temp[(y + 1) * WIDTH + x + 1] += err * 1 / 16;
+                        }
+                    } else if (type === 'atkinson') {
+                        let e8 = err / 8;
+                        if (x + 1 < WIDTH) temp[y * WIDTH + x + 1] += e8;
+                        if (x + 2 < WIDTH) temp[y * WIDTH + x + 2] += e8;
+                        if (y + 1 < HEIGHT) {
+                            if (x - 1 >= 0) temp[(y + 1) * WIDTH + x - 1] += e8;
+                            temp[(y + 1) * WIDTH + x] += e8;
+                            if (x + 1 < WIDTH) temp[(y + 1) * WIDTH + x + 1] += e8;
+                        }
+                        if (y + 2 < HEIGHT) temp[(y + 2) * WIDTH + x] += e8;
+                    }
+                }
+            }
+        }
+
+        // --- SETUP GRID ---
+        const gridArea = document.getElementById('contact-grid');
+        const ctxMap = {};
+        const imgDataMap = {};
+        const bufMap = {}; // Uint8Array(128*64) for each
+
+        ALGORITHMS.forEach(algo => {
+            let div = document.createElement('div');
+            div.className = 'grid-item';
+            div.innerHTML = `<div class="grid-title">${algo.name}</div>`;
+
+            let cvs = document.createElement('canvas');
+            cvs.width = WIDTH;
+            cvs.height = HEIGHT;
+            cvs.id = `cvs-${algo.id}`;
+
+            div.appendChild(cvs);
+            gridArea.appendChild(div);
+
+            let cx = cvs.getContext('2d', { alpha: false });
+            ctxMap[algo.id] = cx;
+            imgDataMap[algo.id] = cx.createImageData(WIDTH, HEIGHT);
+            bufMap[algo.id] = new Uint8Array(WIDTH * HEIGHT);
+        });
+
+        // --- ANIMATION ENGINE ---
+        let animId = null;
+        let isPlaying = false;
+        let lastFrameTime = 0;
+        let currentEffect = null;
+        let effectState = {};
+        let globalGray = new Float32Array(WIDTH * HEIGHT);
+
+        const EFFECTS = {
+            ocean: {
+                fps: 20,
+                params: { speed: { min: 1, max: 10, val: 3 }, freq: { min: 1, max: 20, val: 5 }, amp: { min: 1, max: 32, val: 16 } },
+                init: () => { effectState.t = 0; },
+                draw: (dt, p, gray) => {
+                    effectState.t += (p.speed / 100) * dt;
+                    for (let y = 0; y < HEIGHT; y++) {
+                        for (let x = 0; x < WIDTH; x++) {
+                            let v = Math.sin(x * (p.freq / 100) + effectState.t) * p.amp;
+                            let v2 = Math.sin(x * (p.freq / 150) - effectState.t * 1.5) * (p.amp * 0.5);
+                            let yy = y - HEIGHT / 2;
+                            let diff = yy - (v + v2);
+                            // Soft gradient for dithers to chew on
+                            let val = Math.max(0, Math.min(255, (diff * 10) + 128));
+                            gray[y * WIDTH + x] = val;
+                        }
+                    }
+                }
+            },
+            plasma: {
+                fps: 20,
+                params: { speed: { min: 1, max: 10, val: 5 }, scale: { min: 1, max: 30, val: 10 } },
+                init: () => { effectState.t = 0; },
+                draw: (dt, p, gray) => {
+                    effectState.t += (p.speed / 50) * dt;
+                    for (let y = 0; y < HEIGHT; y++) {
+                        for (let x = 0; x < WIDTH; x++) {
+                            let v1 = Math.sin(x * p.scale / 100 + effectState.t);
+                            let v2 = Math.sin(y * p.scale / 100 + effectState.t);
+                            let v3 = Math.sin((x + y + effectState.t) * p.scale / 100);
+                            let v4 = Math.sin(Math.sqrt(x * x + y * y) * p.scale / 100 + effectState.t);
+                            gray[y * WIDTH + x] = ((v1 + v2 + v3 + v4 + 4) / 8) * 255;
+                        }
+                    }
+                }
+            },
+            noise: {
+                fps: 15,
+                params: { threshold: { min: 0, max: 255, val: 128 }, flicker: { min: 1, max: 50, val: 10 } },
+                init: () => {
+                    // Initialize a soft cloudy noise base so dithers make sense
+                    if (!effectState.buf) effectState.buf = new Float32Array(WIDTH * HEIGHT).fill(128);
+                },
+                draw: (dt, p, gray) => {
+                    for (let i = 0; i < WIDTH * HEIGHT; i++) {
+                        if (Math.random() < (p.flicker / 100)) effectState.buf[i] = Math.random() * 255;
+                        // Tend softly toward threshold
+                        effectState.buf[i] += (p.threshold - effectState.buf[i]) * 0.1;
+                        gray[i] = effectState.buf[i];
+                    }
+                }
+            },
+            rain: {
+                fps: 20,
+                params: { density: { min: 1, max: 20, val: 5 }, speed: { min: 1, max: 5, val: 2 } },
+                init: () => {
+                    effectState.drops = Array(WIDTH).fill(0);
+                    effectState.buf = new Float32Array(WIDTH * HEIGHT);
+                },
+                draw: (dt, p, gray) => {
+                    const temp = new Float32Array(effectState.buf);
+                    for (let x = 0; x < WIDTH; x++) {
+                        for (let y = HEIGHT - 1; y >= p.speed; y--) effectState.buf[y * WIDTH + x] = temp[(y - p.speed) * WIDTH + x] * 0.8; // fade trail
+                        for (let y = 0; y < p.speed; y++) effectState.buf[y * WIDTH + x] = 0;
+                        if (Math.random() * 100 < p.density) effectState.drops[x] = Math.floor(Math.random() * 5) + 2;
+                        if (effectState.drops[x] > 0) {
+                            effectState.buf[x] = 255;
+                            effectState.drops[x]--;
+                        }
+                    }
+                    gray.set(effectState.buf);
+                }
+            },
+            stars: {
+                fps: 25,
+                params: { speed: { min: 1, max: 10, val: 3 }, count: { min: 10, max: 100, val: 50 }, blur: { min: 0, max: 10, val: 3 } },
+                init: () => {
+                    effectState.stars = [];
+                    for (let i = 0; i < 100; i++) effectState.stars.push({ x: Math.random() * WIDTH, y: Math.random() * HEIGHT, z: Math.random() * 3 + 1 });
+                    effectState.buf = new Float32Array(WIDTH * HEIGHT);
+                },
+                draw: (dt, p, gray) => {
+                    // fade 
+                    for (let i = 0; i < WIDTH * HEIGHT; i++) effectState.buf[i] *= (1.0 - (p.blur / 20.0));
+
+                    let count = Math.min(p.count, effectState.stars.length);
+                    for (let i = 0; i < count; i++) {
+                        let s = effectState.stars[i];
+                        s.x -= p.speed / s.z;
+                        if (s.x < 0) {
+                            s.x = WIDTH; s.y = Math.random() * HEIGHT; s.z = Math.random() * 3 + 1;
+                        }
+                        let ix = Math.floor(s.x), iy = Math.floor(s.y);
+                        if (ix >= 0 && ix < WIDTH && iy >= 0 && iy < HEIGHT) {
+                            effectState.buf[iy * WIDTH + ix] = 255 / (s.z * 0.5);
+                        }
+                    }
+                    gray.set(effectState.buf);
+                }
+            },
+            spiral: {
+                fps: 20,
+                params: { speed: { min: -10, max: 10, val: 2 }, turns: { min: 1, max: 10, val: 3 }, width: { min: 1, max: 20, val: 5 } },
+                init: () => { effectState.ang = 0; },
+                draw: (dt, p, gray) => {
+                    effectState.ang += (p.speed / 10) * (dt / 50);
+                    let cx = WIDTH / 2, cy = HEIGHT / 2;
+                    for (let y = 0; y < HEIGHT; y++) {
+                        for (let x = 0; x < WIDTH; x++) {
+                            let dx = x - cx, dy = y - cy;
+                            let dist = Math.sqrt(dx * dx + dy * dy);
+                            let a = Math.atan2(dy, dx);
+                            let val = Math.sin(a * p.turns + dist / (p.width) + effectState.ang);
+                            gray[y * WIDTH + x] = ((val + 1) / 2) * 255;
+                        }
+                    }
+                }
+            },
+            life: {
+                fps: 10,
+                params: { speed: { min: 1, max: 20, val: 10 }, regen: { min: 0, max: 50, val: 5 }, glow: { min: 0, max: 9, val: 4 } },
+                init: () => {
+                    effectState.cells = new Uint8Array(WIDTH * HEIGHT);
+                    effectState.buf = new Float32Array(WIDTH * HEIGHT);
+                    for (let i = 0; i < WIDTH * HEIGHT; i++) effectState.cells[i] = Math.random() < 0.2 ? 1 : 0;
+                    effectState.acc = 0;
+                },
+                draw: (dt, p, gray) => {
+                    effectState.acc += dt;
+                    if (effectState.acc >= (1000 / p.speed)) {
+                        effectState.acc = 0;
+                        const next = new Uint8Array(WIDTH * HEIGHT);
+                        for (let y = 0; y < HEIGHT; y++) {
+                            for (let x = 0; x < WIDTH; x++) {
+                                let alive = effectState.cells[y * WIDTH + x];
+                                let n = 0;
+                                for (let dy = -1; dy <= 1; dy++) {
+                                    for (let dx = -1; dx <= 1; dx++) {
+                                        if (dx === 0 && dy === 0) continue;
+                                        n += effectState.cells[((y + dy + HEIGHT) % HEIGHT) * WIDTH + ((x + dx + WIDTH) % WIDTH)];
+                                    }
+                                }
+                                if (alive && (n === 2 || n === 3)) next[y * WIDTH + x] = 1;
+                                else if (!alive && n === 3) next[y * WIDTH + x] = 1;
+                                if (Math.random() < p.regen / 1000) next[y * WIDTH + x] = 1;
+                            }
+                        }
+                        effectState.cells.set(next);
+                    }
+
+                    // Render cells to buffer with additive glow
+                    for (let i = 0; i < WIDTH * HEIGHT; i++) {
+                        effectState.buf[i] = Math.max(0, effectState.buf[i] - (10 - p.glow));
+                        if (effectState.cells[i]) effectState.buf[i] = 255;
+                    }
+                    gray.set(effectState.buf);
+                }
+            },
+            waveform: {
+                fps: 25,
+                params: { speed: { min: 1, max: 20, val: 5 }, amp: { min: 10, max: 100, val: 50 }, decay: { min: 5, max: 50, val: 20 } },
+                init: () => {
+                    effectState.t = 0;
+                    effectState.buf = new Float32Array(WIDTH * HEIGHT);
+                },
+                draw: (dt, p, gray) => {
+                    effectState.t += p.speed * dt * 0.001;
+                    for (let i = 0; i < WIDTH * HEIGHT; i++) effectState.buf[i] *= (1.0 - (p.decay / 100.0)); // Phosphor decay
+
+                    let cy = HEIGHT / 2;
+                    let lastY = cy;
+                    for (let x = 0; x < WIDTH; x++) {
+                        let y = cy + Math.sin(x * 0.1 + effectState.t) * (p.amp / 2 * Math.sin(effectState.t * 0.5 + x * 0.05));
+                        y = Math.floor(y);
+                        if (x > 0) {
+                            let dx = Math.abs(x - (x - 1)), dy = Math.abs(y - lastY);
+                            let sx = ((x - 1) < x) ? 1 : -1, sy = (lastY < y) ? 1 : -1;
+                            let err = dx - dy, tx = x - 1, ty = lastY;
+                            while (true) {
+                                if (tx >= 0 && tx < WIDTH && ty >= 0 && ty < HEIGHT) effectState.buf[ty * WIDTH + tx] = 255;
+                                if (tx === x && ty === y) break;
+                                let e2 = 2 * err;
+                                if (e2 > -dy) { err -= dy; tx += sx; }
+                                if (e2 < dx) { err += dx; ty += sy; }
+                            }
+                        }
+                        lastY = y;
+                    }
+                    gray.set(effectState.buf);
+                }
+            }
+        };
+
+        function selectEffect(effectId) {
+            stopAnim();
+            currentEffect = effectId ? EFFECTS[effectId] : null;
+            renderDynamicSliders();
+            if (currentEffect) {
+                if (currentEffect.init) currentEffect.init(getEffectParams());
+                playAnim();
+            }
+        }
+
+        function renderDynamicSliders() {
+            const container = document.getElementById('dynamic-sliders');
+            container.innerHTML = '';
+            if (!currentEffect) return;
+            for (const [key, prop] of Object.entries(currentEffect.params)) {
+                let div = document.createElement('div');
+                div.innerHTML = `
+          <div style="font-size:0.75rem; color:#aaa; display:flex; justify-content:space-between;">
+            <span>${key.toUpperCase()}</span>
+            <span id="val-${key}">${prop.val}</span>
+          </div>
+          <input type="range" id="param-${key}" min="${prop.min}" max="${prop.max}" value="${prop.val}" style="width:100%"
+            oninput="document.getElementById('val-${key}').innerText = this.value">
+        `;
+                container.appendChild(div);
+            }
+        }
+
+        function getEffectParams() {
+            if (!currentEffect) return {};
+            let p = {};
+            for (const key of Object.keys(currentEffect.params)) {
+                p[key] = parseFloat(document.getElementById(`param-${key}`).value);
+            }
+            return p;
+        }
+
+        function randomizeEffect() {
+            if (!currentEffect) return;
+            for (const [key, prop] of Object.entries(currentEffect.params)) {
+                let range = prop.max - prop.min;
+                let v = prop.min + Math.floor(Math.random() * (range + 1));
+                const el = document.getElementById(`param-${key}`);
+                if (el) {
+                    el.value = v;
+                    document.getElementById(`val-${key}`).innerText = v;
+                }
+            }
+            if (currentEffect.init) currentEffect.init(getEffectParams());
+            if (!isPlaying) playAnim();
+        }
+
+        function togglePlay() {
+            if (isPlaying) stopAnim();
+            else playAnim();
+        }
+
+        function playAnim() {
+            if (!currentEffect) return;
+            isPlaying = true;
+            document.getElementById('btn-playstop').innerText = "Stop";
+            document.getElementById('btn-playstop').classList.add('active');
+            lastFrameTime = performance.now();
+            animId = requestAnimationFrame(animLoop);
+        }
+
+        function stopAnim() {
+            isPlaying = false;
+            document.getElementById('btn-playstop').innerText = "Play";
+            document.getElementById('btn-playstop').classList.remove('active');
+            if (animId) cancelAnimationFrame(animId);
+            animId = null;
+        }
+
+        function animLoop(time) {
+            if (!isPlaying) return;
+            let dt = time - lastFrameTime;
+            let fps = currentEffect.fps || 20;
+            let targetDt = 1000 / fps;
+            if (dt >= targetDt) {
+
+                // 1. Generate Base Frame into globalGray
+                currentEffect.draw(dt, getEffectParams(), globalGray);
+
+                // 2. Dispatch to the 9 Algorithms
+                ALGORITHMS.forEach(algo => {
+                    let buf = bufMap[algo.id];
+                    algo.fn(globalGray, buf);
+                    renderBufferToCanvas(algo.id, buf);
+                });
+
+                lastFrameTime = time - (dt % targetDt);
+            }
+            if (isPlaying) animId = requestAnimationFrame(animLoop);
+        }
+
+        function renderBufferToCanvas(id, buf) {
+            let cx = ctxMap[id];
+            let imgData = imgDataMap[id];
+            for (let i = 0; i < buf.length; i++) {
+                let c = buf[i] ? 255 : 0;
+                imgData.data[i * 4] = c;
+                imgData.data[i * 4 + 1] = c;
+                imgData.data[i * 4 + 2] = c;
+                imgData.data[i * 4 + 3] = 255;
+            }
+            cx.putImageData(imgData, 0, 0);
+        }
+
+    
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('effect-select').value = 'plasma';
+            selectEffect('plasma');
+        });
+</script>
+<style>#dl-source-btn{position:fixed;bottom:18px;right:18px;z-index:9999;font-family:monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;background:#e8ff47;color:#000;padding:8px 14px;border:none;cursor:pointer;text-decoration:none;display:inline-block;font-weight:700;opacity:.85;transition:opacity .15s}#dl-source-btn:hover{opacity:1}</style><a id=dl-source-btn href=index.html download=index.html></body>#8595; source</a></body>
+
+</html>

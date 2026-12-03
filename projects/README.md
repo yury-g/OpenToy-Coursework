@@ -40,6 +40,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 **[ditherCam](ditherCam/README.md)** — active two-board wireless photos-only camera (Waveshare RLCD 4.2 + XIAO ESP32-S3 Sense on Expansion Base), with [captive flip enclosure](3d-printed-designs/ditherCam/README.md).
 
+**[Dither Gallery](dither-gallery/README.md)** — `0.1.0` (`2026-12-03`) native `400 × 300` monochrome RLCD port of Yury Gitman's February 2026 *OLED Dither Browser* (`8` procedural effects, `9` native 1-px dither algorithms, dual-I2C + `KEY` Common Menu, haloed `BAT --` status overlay, host preview, and portable C++ engine). Host parity/ASan checks and target compile pass; install, live, and optical checks pending.
+
 [Tab5](tab5/README.md) runs Camera Eye with remote snapshots. [UNO Q TFT Eyes](uno-q/README.md) runs on the bench shield. Readback and a post-flash Tab5 photo confirmed the Eyes build.
 
 [Copy-Face source](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/copy-face) — CrowPanel prototype; real camera/mouth work unfinished. [Vibe Coding Camera Eye](vibe-coding-camera-eye/README.md) — Tab5 camera helper with verified live captures of the round Waveshare and UNO Q TFT.
@@ -69,6 +71,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Animatronic Eyes 2 — doodle puppetry | Reverse TFT + QT gamepad | [Source + controls](animatronic-eyes/README.md) · [History](../docs/V2-FACE.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v2.0.0-face) |
 | Orange Face — one-piece printed faceplate | Reverse TFT Feather + MPR121 + LSM6DS3TR-C; first-fit prototype | [Visual guide, print files and CAD in this repository](3d-printed-designs/orange-face/README.md) |
 | ditherCam — two-board wireless flip camera | Waveshare ESP32-S3-RLCD-4.2 + XIAO ESP32-S3 Sense + Expansion Base | [Project guide & firmware in this repository](ditherCam/README.md) · [Captive flip enclosure & CAD](3d-printed-designs/ditherCam/README.md) |
+| Dither Gallery (`dither-gallery`) | Waveshare ESP32-S3-RLCD-4.2 + optional I2C Pad (`0x50`) & Stick (`0x20`) | [Project guide, portable C++ engine & firmware in this repository](dither-gallery/README.md) · [Original source reference](dither-gallery/reference/README.md) |
 | XIAO hardware / earlier mechanical projects | Historical targets | [Archive](../archive/README.md) |
 
 The browse folders organize links; implementation folders retain their existing

@@ -47,4 +47,4 @@ Set `CXX` to a working C++14 compiler. On this Mac the CommandLineTools compiler
 
 Before installation, verify native USB mapping and ROM chip/MAC, security and flash capacity. Preserve two full matching reads with a hardware digest, inspect the actual partition table and boot selection, and verify the image fits the selected original slot. Write only that bounded app range, verify its digest and every byte outside the sector-aligned write range before reboot. Do not overwrite bootloader, partition table, OTA selection, NVS or assets. Vendor downloadable factory firmware is not a substitute for the unit's own original backup. Current original firmware already contains an RLCD-specific board label; it is not claimed to be factory firmware.
 
-[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md)
+[Implementation plan](PLAN.md) · [Licenses/provenance](firmware/RlcdEyes/THIRD-PARTY.md) · [Dither Gallery (`0.1.0`, compiled, install pending)](../dither-gallery/README.md)

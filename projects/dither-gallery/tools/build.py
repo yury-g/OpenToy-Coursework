@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Compile Dither Gallery for Waveshare ESP32-S3-RLCD-4.2; never upload or touch partitions."""
+import argparse
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+FQBN = (
+    'esp32:esp32:esp32s3:'
+    'FlashSize=16M,FlashMode=qio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB'
+)
+
+
+def main() -> None:
+  p = argparse.ArgumentParser(description=__doc__)
+  p.add_argument('--build-path', type=Path, required=True)
+  p.add_argument('--revision', default='local')
+  p.add_argument('--cli', default='arduino-cli')
+  args = p.parse_args()
+
+  root = Path(__file__).resolve().parents[1]
+  checkout = root.parents[1]
+  build = args.build_path.resolve()
+  if build.is_relative_to(checkout):
+    p.error('Build output must be outside the Git checkout')
+  if not args.revision.replace('-', '').replace('.', '').isalnum():
+    p.error('Invalid revision')
+
+  build.mkdir(parents=True, exist_ok=True)
+  shared_dir = root.parent / 'animatronic-eyes/shared'
+  engine_dir = root / 'engine'
+
+  with tempfile.TemporaryDirectory(prefix='rlcd-dither-gallery-', dir=build.parent) as tmp:
+    sketch = Path(tmp) / 'DitherGallery'
+    shutil.copytree(root / 'firmware/DitherGallery', sketch)
+    for hdr in engine_dir.glob('*.h'):
+      shutil.copy2(hdr, sketch / hdr.name)
+    for header in ('TinyFont3x5.h', 'Telemetry.h'):
+      shutil.copy2(shared_dir / header, sketch / header)
+    (sketch / 'BuildRevision.h').write_text(
+        '#define OPENTOY_BUILD_REV "' + args.revision + '"\n',
+        encoding='utf-8',
+    )
+    subprocess.run(
+        [
+            args.cli,
+            'compile',
+            '--fqbn',
+            FQBN,
+            '--build-path',
+            str(build),
+            str(sketch),
+        ],
+        check=True,
+    )
+
+
+if __name__ == '__main__':
+  main()

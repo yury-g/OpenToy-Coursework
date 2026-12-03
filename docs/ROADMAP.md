@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 3 — Dither Gallery on Waveshare RLCD 4.2
+
+[Dither Gallery](../projects/dither-gallery/README.md) `0.1.0` (`2026-12-03`) ports Yury Gitman's February 2026 *OLED Dither Browser* to a portable C++14 engine and native `400 × 300` monochrome RLCD firmware (`8` procedural effects, `9` native 1-px dither algorithms, dual-I2C `0x50`/`0x20` + `KEY` `GPIO 18` Common Menu, haloed `BAT --` overlay, quiet speaker `GPIO 46` off, and `HOST SIMULATED` local preview). Host `jsc` `128 × 64` parity, `ASan`/`UBSan` checks, preview self-test, and `arduino-cli` target compile pass. Next: physical install/live/optical verification on RLCD 4.2, multi-app `RlcdSuite` integration once reviewed suite sources land on `main`, and downstream reuse of [`projects/dither-gallery/engine/`](../projects/dither-gallery/INTEGRATION-NOTES.md).
+
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.

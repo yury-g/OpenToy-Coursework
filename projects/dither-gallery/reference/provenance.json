@@ -1,0 +1,13 @@
+{
+  "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+  "index_url": "https://b.parsons.edu/~gitmany/lab/",
+  "title": "V6 Dither Contact Sheet / OLED Dither Browser",
+  "author": "Yury Gitman",
+  "original_date_evidence": "February 2026 as labeled on public lab index; exact original day unknown",
+  "retrieved_utc": "2026-12-03T12:01:53.870285+00:00",
+  "sha256": "1e784e051cbd844fbd18848cde05702201b870caeb4cae14afa7858988763635",
+  "license_notice": "No explicit license in retrieved HTML. Preserve original attribution; owner directed port/publication. Do not invent an upstream license.",
+  "assets": "Single HTML file; procedural examples; no student images or external bitmap assets.",
+  "server_last_modified": "2026-03-13T21:33:55Z",
+  "server_last_modified_note": "HTTP metadata observed2026-12-03, not asserted original creation date"
+}

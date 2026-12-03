@@ -1,0 +1,1134 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+#include "DitherEngine.h"
+#include "DitherMetadata.h"
+
+#if __has_include("TinyFont3x5.h")
+#include "TinyFont3x5.h"
+#else
+#include "../../animatronic-eyes/shared/TinyFont3x5.h"
+#endif
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+
+namespace dither_gallery {
+
+// 400x300 1-bit framebuffer: bit 1 = white/light reflective surface, bit 0 = dark ink.
+struct DisplayFrame {
+  static constexpr size_t kBytesPerRow = size_t(kWidth) / 8u;
+  static constexpr size_t kTotalBytes = kBytesPerRow * size_t(kHeight);
+
+  uint8_t bytes[kTotalBytes]{};
+
+  void clearWhite() { std::memset(bytes, 0xFF, sizeof(bytes)); }
+  void clearBlack() { std::memset(bytes, 0x00, sizeof(bytes)); }
+
+  bool isWhite(int x, int y) const {
+    if (x < 0 || x >= kWidth || y < 0 || y >= kHeight) return true;
+    const size_t idx = size_t(y) * kBytesPerRow + size_t(x >> 3);
+    return (bytes[idx] & uint8_t(1u << (x & 7))) != 0;
+  }
+
+  void setWhite(int x, int y, bool white) {
+    if (x < 0 || x >= kWidth || y < 0 || y >= kHeight) return;
+    const size_t idx = size_t(y) * kBytesPerRow + size_t(x >> 3);
+    const uint8_t mask = uint8_t(1u << (x & 7));
+    if (white) {
+      bytes[idx] |= mask;
+    } else {
+      bytes[idx] &= uint8_t(~mask);
+    }
+  }
+
+  uint32_t fnv1aHash() const {
+    uint32_t h = 2166136261u;
+    for (uint8_t b : bytes) {
+      h ^= b;
+      h *= 16777619u;
+    }
+    return h;
+  }
+};
+
+// Pack 400x300 DisplayFrame into ST7305_U8g2 U8G2_R1 buffer (15,200 bytes, stride 304).
+// Leaves padding columns 300..303 untouched.
+inline void packToU8g2R1(const DisplayFrame& frame, uint8_t* u8g2Buf, size_t bufBytes) {
+  if (!u8g2Buf || bufBytes < size_t(kSt7305BufferBytes)) return;
+  for (int tileRow = 0; tileRow < kSt7305TileHeight; ++tileRow) {
+    const int xBase = tileRow * 8;
+    uint8_t* dstRow = u8g2Buf + size_t(tileRow) * size_t(kSt7305RowStride);
+    for (int y = 0; y < kHeight; ++y) {
+      const int col = (kHeight - 1) - y;  // U8G2_R1: xx = 299 - y
+      const size_t srcOffset = size_t(y) * DisplayFrame::kBytesPerRow + size_t(xBase >> 3);
+      dstRow[col] = frame.bytes[srcOffset];
+    }
+  }
+}
+
+struct I2cBus {
+  virtual ~I2cBus() = default;
+  virtual bool write(uint8_t addr, const uint8_t* data, size_t len) = 0;
+  virtual bool writeRead(uint8_t addr,
+                         const uint8_t* tx,
+                         size_t txLen,
+                         uint8_t* rx,
+                         size_t rxLen,
+                         uint32_t delayUs) = 0;
+  virtual void delayUs(uint32_t us) = 0;
+};
+
+struct StickSample {
+  bool online = false;
+  bool justConnected = false;
+  bool buttonDown = false;
+  bool clickEdge = false;
+  uint16_t rawX = 512;
+  uint16_t rawY = 512;
+  uint8_t fwMajor = 0;
+  uint8_t fwMinor = 0;
+  float vx = 0.0f;
+  float vy = 0.0f;
+};
+
+struct PadEvents {
+  bool online = false;
+  bool justConnected = false;
+  bool a = false;
+  bool b = false;
+  bool x = false;
+  bool y = false;
+  bool select = false;
+  bool start = false;
+  uint32_t downMask = 0;
+  uint16_t rawX = 512;
+  uint16_t rawY = 512;
+  float vx = 0.0f;
+  float vy = 0.0f;
+};
+
+struct ControllerDiagnostics {
+  bool stickOnline = false;
+  uint8_t stickFwMajor = 0;
+  uint8_t stickFwMinor = 0;
+  uint16_t stickRawX = 512;
+  uint16_t stickRawY = 512;
+  bool stickButtonDown = false;
+  uint32_t stickErrors = 0;
+  bool padOnline = false;
+  uint16_t padProduct = 0;
+  uint16_t padRawX = 512;
+  uint16_t padRawY = 512;
+  uint32_t padErrors = 0;
+};
+
+enum class MenuPage : uint8_t {
+  Root = 0,
+  Apps = 1,
+  Personality = 2,
+  Sound = 3,
+  Display = 4,
+  Controls = 5,
+  About = 6,
+};
+
+struct GallerySnapshot {
+  EffectId effect = EffectId::Plasma;
+  AlgorithmId algorithm = AlgorithmId::Bayer4;
+  int params[3] = {5, 10, 0};
+  uint8_t selectedParam = 0;
+  bool isPlaying = true;
+  bool autoplay = false;
+  bool overlayVisible = true;
+  bool menuOpen = false;
+  MenuPage menuPage = MenuPage::Root;
+  uint8_t menuCursor = 0;
+  bool chordHolding = false;
+  float chordProgress = 0.0f;
+  bool stickOnline = false;
+  bool padOnline = false;
+  uint32_t effectEpoch = 0;
+  uint32_t reinitEpoch = 0;
+  uint32_t fps = 0;
+};
+
+namespace ui_detail {
+
+inline const uint8_t* glyph3x5Ext(char c) {
+  static const uint8_t kBang[5] = {2, 2, 2, 0, 2};
+  static const uint8_t kPlus[5] = {0, 2, 7, 2, 0};
+  static const uint8_t kLt[5] = {1, 2, 4, 2, 1};
+  static const uint8_t kGt[5] = {4, 2, 1, 2, 4};
+  static const uint8_t kPipe[5] = {2, 2, 2, 2, 2};
+  static const uint8_t kLBrk[5] = {6, 4, 4, 4, 6};
+  static const uint8_t kRBrk[5] = {3, 1, 1, 1, 3};
+  static const uint8_t kLPar[5] = {2, 4, 4, 4, 2};
+  static const uint8_t kRPar[5] = {2, 1, 1, 1, 2};
+  static const uint8_t kComma[5] = {0, 0, 0, 2, 4};
+  switch (c) {
+    case '!': return kBang;
+    case '+': return kPlus;
+    case '<': return kLt;
+    case '>': return kGt;
+    case '|': return kPipe;
+    case '[': return kLBrk;
+    case ']': return kRBrk;
+    case '(': return kLPar;
+    case ')': return kRPar;
+    case ',': return kComma;
+    default: return opentoy_tiny_ui::glyph3x5(c);
+  }
+}
+
+inline int textWidth(const char* text, int scale = 1) {
+  if (!text || !text[0]) return 0;
+  return int(std::strlen(text)) * 4 * scale - scale;
+}
+
+inline void fillRect(DisplayFrame& f, int x, int y, int w, int h, bool white) {
+  const int x0 = std::max(0, x);
+  const int y0 = std::max(0, y);
+  const int x1 = std::min(kWidth, x + w);
+  const int y1 = std::min(kHeight, y + h);
+  for (int py = y0; py < y1; ++py) {
+    for (int px = x0; px < x1; ++px) {
+      f.setWhite(px, py, white);
+    }
+  }
+}
+
+inline void drawRectOutline(DisplayFrame& f, int x, int y, int w, int h, bool white, int thick = 1) {
+  for (int t = 0; t < thick; ++t) {
+    fillRect(f, x + t, y + t, w - 2 * t, 1, white);
+    fillRect(f, x + t, y + h - 1 - t, w - 2 * t, 1, white);
+    fillRect(f, x + t, y + t, 1, h - 2 * t, white);
+    fillRect(f, x + w - 1 - t, y + t, 1, h - 2 * t, white);
+  }
+}
+
+inline void drawTextRaw(DisplayFrame& frame,
+                        int x,
+                        int y,
+                        const char* text,
+                        bool white,
+                        int scale = 1) {
+  if (!text || scale < 1) return;
+  int curX = x;
+  for (size_t i = 0; text[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(text[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        for (int sy = 0; sy < scale; ++sy) {
+          for (int sx = 0; sx < scale; ++sx) {
+            frame.setWhite(curX + c * scale + sx, y + r * scale + sy, white);
+          }
+        }
+      }
+    }
+    curX += 4 * scale;
+  }
+}
+
+// Contrast halo around dark glyphs (APP-STATUS-BAR.md compliant, no opaque full-width bar).
+inline void drawHaloText(DisplayFrame& frame,
+                         int x,
+                         int y,
+                         const char* text,
+                         int scale = 2) {
+  if (!text || scale < 1) return;
+  const int pad = 2;
+  int curX = x;
+  for (size_t i = 0; text[i] != '\0'; ++i) {
+    const uint8_t* g = glyph3x5Ext(text[i]);
+    for (int r = 0; r < 5; ++r) {
+      const uint8_t bits = g[r];
+      for (int c = 0; c < 3; ++c) {
+        if (!(bits & (4u >> c))) continue;
+        const int x0 = curX + c * scale;
+        const int y0 = y + r * scale;
+        for (int py = y0 - pad; py < y0 + scale + pad; ++py) {
+          for (int px = x0 - pad; px < x0 + scale + pad; ++px) {
+            frame.setWhite(px, py, true);
+          }
+        }
+      }
+    }
+    curX += 4 * scale;
+  }
+  drawTextRaw(frame, x, y, text, false, scale);
+}
+
+inline void drawCenteredHaloText(DisplayFrame& frame, int y, const char* text, int scale = 2) {
+  drawHaloText(frame, (kWidth - textWidth(text, scale)) / 2, y, text, scale);
+}
+
+inline void drawCardBox(DisplayFrame& f, int x, int y, int w, int h) {
+  fillRect(f, x - 2, y - 2, w + 4, h + 4, true);
+  drawRectOutline(f, x, y, w, h, false, 2);
+  fillRect(f, x + 2, y + 2, w - 4, h - 4, true);
+  drawRectOutline(f, x + 4, y + 4, w - 8, h - 8, false, 1);
+}
+
+}  // namespace ui_detail
+
+// Full navigation, Common Menu, chord gate, and display cadence state machine.
+class DitherGalleryApp {
+ public:
+  static constexpr uint32_t kMenuChordHoldMs = 800;
+  static constexpr uint32_t kKeyHoldMs = 800;
+  static constexpr uint32_t kKeyDebounceMs = 30;
+  static constexpr uint32_t kAxisRepeatMs = 260;
+  static constexpr uint32_t kParamAdjustRepeatMs = 170;
+  static constexpr uint32_t kParamAccelAfterMs = 600;
+  static constexpr uint32_t kMenuRepeatMs = 240;
+  static constexpr uint32_t kAutoplayEffectMs = 8000;
+  static constexpr float kCenterStickThreshold = 0.25f;
+  static constexpr float kAxisThreshold = 0.45f;
+
+  void reset(uint32_t nowMs, uint32_t seed = 0xD174E201u) {
+    rng_ = (seed != 0u) ? seed : 0xD174E201u;
+    effect_ = EffectId::Plasma;
+    algorithm_ = AlgorithmId::Bayer4;
+    resetCurrentParams();
+    selectedParam_ = 0;
+    isPlaying_ = true;
+    autoplay_ = false;
+    overlayVisible_ = true;
+    menuOpen_ = false;
+    menuPage_ = MenuPage::Root;
+    menuCursor_ = 0;
+
+    effectEpoch_ = 1;
+    reinitEpoch_ = 1;
+
+    latchedPadMask_ = kPadMask;
+    latchedStickClick_ = true;
+    prevPadDown_ = 0u;
+    prevStickClick_ = false;
+
+    chordArming_ = false;
+    chordTriggered_ = false;
+    chordBlocked_ = false;
+    chordStartMs_ = nowMs;
+
+    keyRawLast_ = false;
+    keyStable_ = false;
+    keyDebounceAtMs_ = nowMs;
+    keyPressedAtMs_ = nowMs;
+    keyHoldFired_ = false;
+    keyLatched_ = true;
+
+    leftAxisXDir_ = 0;
+    leftAxisYDir_ = 0;
+    rightAxisXDir_ = 0;
+    rightAxisYDir_ = 0;
+    leftXRepeatAtMs_ = nowMs;
+    leftYRepeatAtMs_ = nowMs;
+    rightXRepeatAtMs_ = nowMs;
+    rightXHeldSinceMs_ = nowMs;
+    rightYRepeatAtMs_ = nowMs;
+    menuAxisDir_ = 0;
+    menuAxisRepeatAtMs_ = nowMs;
+
+    autoplayTimerMs_ = 0;
+    autoplayStepCount_ = 0;
+    lastInputTickMs_ = nowMs;
+    hasInputTick_ = true;
+
+    stickOnline_ = false;
+    padOnline_ = false;
+    nextDisplayDeadlineMs_ = nowMs;
+    fpsWindowStartMs_ = nowMs;
+    fpsWindowTransfers_ = 0;
+    fps_ = 0;
+    transfers_ = 0;
+    skipped_ = 0;
+  }
+
+  void setOverlayVisible(bool visible) { overlayVisible_ = visible; }
+  void toggleOverlay() { overlayVisible_ = !overlayVisible_; }
+
+  bool overlayVisible() const { return overlayVisible_; }
+  bool autoplay() const { return autoplay_; }
+  bool isPlaying() const { return isPlaying_; }
+  bool menuOpen() const { return menuOpen_; }
+  MenuPage menuPage() const { return menuPage_; }
+  uint8_t menuCursor() const { return menuCursor_; }
+  uint8_t selectedParam() const { return selectedParam_; }
+  EffectId effect() const { return effect_; }
+  AlgorithmId algorithm() const { return algorithm_; }
+  uint32_t transfers() const { return transfers_; }
+  uint32_t skipped() const { return skipped_; }
+  uint32_t fps() const { return fps_; }
+
+  void onInputPoll(uint32_t nowMs,
+                   const StickSample& rawStick,
+                   const PadEvents& rawPad,
+                   bool keyPhysicalDown) {
+    stickOnline_ = rawStick.online;
+    padOnline_ = rawPad.online;
+
+    const uint32_t dtPoll = hasInputTick_ ? uint32_t(nowMs - lastInputTickMs_) : 0u;
+    lastInputTickMs_ = nowMs;
+    hasInputTick_ = true;
+
+    // 1. Handle controller disconnect/reconnect & boot/transition button latches.
+    if (!rawPad.online || rawPad.justConnected) {
+      chordArming_ = false;
+      chordTriggered_ = false;
+      chordBlocked_ = false;
+      leftAxisXDir_ = 0;
+      leftAxisYDir_ = 0;
+      if (!rawPad.online) {
+        prevPadDown_ = 0u;
+        latchedPadMask_ = 0u;
+      } else {
+        latchedPadMask_ |= rawPad.downMask;
+      }
+    }
+    if (!rawStick.online || rawStick.justConnected) {
+      chordArming_ = false;
+      chordTriggered_ = false;
+      chordBlocked_ = false;
+      rightAxisXDir_ = 0;
+      rightAxisYDir_ = 0;
+      if (!rawStick.online) {
+        prevStickClick_ = false;
+        latchedStickClick_ = false;
+      } else if (rawStick.buttonDown) {
+        latchedStickClick_ = true;
+      }
+    }
+
+    const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
+    latchedPadMask_ &= rawDown;
+    const uint32_t effDown = rawDown & ~latchedPadMask_;
+
+    const bool rawStickDown = rawStick.online && rawStick.buttonDown;
+    if (!rawStickDown) {
+      latchedStickClick_ = false;
+    }
+    const bool effStickDown = rawStickDown && !latchedStickClick_;
+
+    const uint32_t pressed = effDown & ~prevPadDown_;
+    const bool clickEdge = effStickDown && !prevStickClick_;
+    prevPadDown_ = effDown;
+    prevStickClick_ = effStickDown;
+
+    // 2. Debounce exposed user KEY (GPIO 18): short press on release, 0.8s hold once.
+    bool keyShortEdge = false;
+    bool keyHoldEdge = false;
+    stepKeyButton(nowMs, keyPhysicalDown, keyShortEdge, keyHoldEdge);
+
+    // 3. Evaluate Select+Start 0.8s neutral hold chord (requires both sticks centered & both controllers stable).
+    constexpr uint32_t kSelectBit = (1u << kPinSelect);
+    constexpr uint32_t kStartBit = (1u << kPinStart);
+    constexpr uint32_t kChordBits = kSelectBit | kStartBit;
+
+    const bool stickDeflected =
+        (rawStick.online && (std::fabs(rawStick.vx) > kCenterStickThreshold ||
+                             std::fabs(rawStick.vy) > kCenterStickThreshold)) ||
+        (rawPad.online && (std::fabs(rawPad.vx) > kCenterStickThreshold ||
+                           std::fabs(rawPad.vy) > kCenterStickThreshold));
+
+    const bool bothHeld = rawPad.online && ((effDown & kChordBits) == kChordBits);
+    if (!bothHeld) {
+      chordArming_ = false;
+      chordTriggered_ = false;
+      chordBlocked_ = false;
+    } else if (!chordTriggered_) {
+      if (stickDeflected) {
+        chordArming_ = false;
+        chordBlocked_ = true;
+      } else if (!chordArming_ && !chordBlocked_) {
+        chordArming_ = true;
+        chordStartMs_ = nowMs;
+      } else if (chordArming_ && uint32_t(nowMs - chordStartMs_) >= kMenuChordHoldMs) {
+        chordTriggered_ = true;
+        chordArming_ = false;
+        toggleMenuFromChord(rawDown, rawStickDown);
+        return;
+      }
+    }
+
+    if (menuOpen_) {
+      stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge, keyShortEdge, keyHoldEdge,
+                    rawDown, rawStickDown);
+      return;
+    }
+
+    // 4. Play Mode inputs (suppress chord bits while both Select+Start are held).
+    const bool suppressChord = bothHeld || chordTriggered_;
+
+    if ((pressed & (1u << kPinY)) != 0u) {
+      toggleOverlay();
+    }
+
+    if (keyHoldEdge) {
+      openMenu(rawDown, rawStickDown);
+      return;
+    }
+
+    if ((pressed & (1u << kPinA)) != 0u) {
+      isPlaying_ = !isPlaying_;
+      autoplayTimerMs_ = 0;
+    }
+
+    if ((pressed & (1u << kPinB)) != 0u) {
+      randomizeParams();
+      autoplayTimerMs_ = 0;
+    }
+
+    if ((pressed & (1u << kPinX)) != 0u) {
+      autoplay_ = !autoplay_;
+      autoplayTimerMs_ = 0;
+    }
+
+    if (keyShortEdge) {
+      cycleEffect(+1);
+      autoplayTimerMs_ = 0;
+    }
+
+    if (clickEdge) {
+      resetCurrentParams();
+      ++reinitEpoch_;
+      autoplayTimerMs_ = 0;
+    }
+
+    // Left Stick (0x50 pad): L/R cycles Effect, U/D cycles Algorithm.
+    if (rawPad.online && !suppressChord) {
+      const int dirX = (rawPad.vx > kAxisThreshold) ? 1 : ((rawPad.vx < -kAxisThreshold) ? -1 : 0);
+      if (dirX == 0) {
+        leftAxisXDir_ = 0;
+      } else if (dirX != leftAxisXDir_ || int32_t(nowMs - leftXRepeatAtMs_) >= 0) {
+        cycleEffect(dirX);
+        leftAxisXDir_ = dirX;
+        leftXRepeatAtMs_ = nowMs + kAxisRepeatMs;
+        autoplayTimerMs_ = 0;
+      }
+
+      // vy > 0 is Up (previous algorithm), vy < 0 is Down (next algorithm).
+      const int dirY = (rawPad.vy > kAxisThreshold) ? -1 : ((rawPad.vy < -kAxisThreshold) ? 1 : 0);
+      if (dirY == 0) {
+        leftAxisYDir_ = 0;
+      } else if (dirY != leftAxisYDir_ || int32_t(nowMs - leftYRepeatAtMs_) >= 0) {
+        cycleAlgorithm(dirY);
+        leftAxisYDir_ = dirY;
+        leftYRepeatAtMs_ = nowMs + kAxisRepeatMs;
+        autoplayTimerMs_ = 0;
+      }
+    }
+
+    // Right Stick (0x20 Qwiic Joystick): U/D selects parameter, L/R adjusts parameter with bounded repeat.
+    if (rawStick.online && !suppressChord) {
+      const uint8_t pCount = effectDescriptor(effect_).paramCount;
+      const int selDir = (rawStick.vy > kAxisThreshold) ? -1 : ((rawStick.vy < -kAxisThreshold) ? 1 : 0);
+      if (selDir == 0) {
+        rightAxisYDir_ = 0;
+      } else if (selDir != rightAxisYDir_ || int32_t(nowMs - rightYRepeatAtMs_) >= 0) {
+        if (pCount > 0) {
+          selectedParam_ = uint8_t((int(selectedParam_) + selDir + int(pCount)) % int(pCount));
+        }
+        rightAxisYDir_ = selDir;
+        rightYRepeatAtMs_ = nowMs + kMenuRepeatMs;
+        autoplayTimerMs_ = 0;
+      }
+
+      const int adjDir = (rawStick.vx > kAxisThreshold) ? 1 : ((rawStick.vx < -kAxisThreshold) ? -1 : 0);
+      if (adjDir == 0) {
+        rightAxisXDir_ = 0;
+      } else {
+        const bool fresh = (adjDir != rightAxisXDir_);
+        if (fresh) {
+          rightXHeldSinceMs_ = nowMs;
+        }
+        if (fresh || int32_t(nowMs - rightXRepeatAtMs_) >= 0) {
+          const auto& pd = effectDescriptor(effect_).params[selectedParam_];
+          const int range = pd.maxVal - pd.minVal;
+          const bool accel = !fresh && (range >= 50) &&
+                             (uint32_t(nowMs - rightXHeldSinceMs_) >= kParamAccelAfterMs);
+          const int step = accel ? 4 : 1;
+          params_[selectedParam_] = std::max(pd.minVal, std::min(pd.maxVal, params_[selectedParam_] + adjDir * step));
+          rightAxisXDir_ = adjDir;
+          rightXRepeatAtMs_ = nowMs + kParamAdjustRepeatMs;
+          autoplayTimerMs_ = 0;
+        }
+      }
+    }
+
+    // Optional Autoplay (default OFF): advances effect/algorithm cleanly when idle.
+    if (autoplay_ && isPlaying_) {
+      autoplayTimerMs_ += std::min<uint32_t>(dtPoll, kMaxStepMs);
+      if (autoplayTimerMs_ >= kAutoplayEffectMs) {
+        autoplayTimerMs_ = 0;
+        ++autoplayStepCount_;
+        cycleEffect(+1);
+        if ((autoplayStepCount_ % 2u) == 0u) {
+          cycleAlgorithm(+1);
+        }
+      }
+    }
+  }
+
+  // Convenience overload for single-threaded host tests & previews that immediately syncs `engine`.
+  void onInputPoll(uint32_t nowMs,
+                   const StickSample& rawStick,
+                   const PadEvents& rawPad,
+                   bool keyPhysicalDown,
+                   DitherEngine& engine) {
+    onInputPoll(nowMs, rawStick, rawPad, keyPhysicalDown);
+    GallerySnapshot snap;
+    takeSnapshot(nowMs, snap);
+    syncEngine(snap, engine, &inlineSyncEffectEpoch_, &inlineSyncReinitEpoch_);
+  }
+
+  bool shouldRunDisplay(uint32_t nowMs) const {
+    return int32_t(nowMs - nextDisplayDeadlineMs_) >= 0;
+  }
+
+  uint32_t nextDisplayDeadlineMs() const { return nextDisplayDeadlineMs_; }
+
+  void takeSnapshot(uint32_t snapNowMs, GallerySnapshot& out) {
+    out.effect = effect_;
+    out.algorithm = algorithm_;
+    for (int i = 0; i < 3; ++i) out.params[i] = params_[i];
+    out.selectedParam = selectedParam_;
+    out.isPlaying = isPlaying_;
+    out.autoplay = autoplay_;
+    out.overlayVisible = overlayVisible_;
+    out.menuOpen = menuOpen_;
+    out.menuPage = menuPage_;
+    out.menuCursor = menuCursor_;
+    out.chordHolding = chordArming_;
+    out.chordProgress = chordArming_
+                            ? std::min(1.0f, float(uint32_t(snapNowMs - chordStartMs_)) / float(kMenuChordHoldMs))
+                            : 0.0f;
+    out.stickOnline = stickOnline_;
+    out.padOnline = padOnline_;
+    out.effectEpoch = effectEpoch_;
+    out.reinitEpoch = reinitEpoch_;
+    out.fps = fps_;
+
+    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
+    if (int32_t(behind) >= 0) {
+      if (behind > 1000u) {
+        nextDisplayDeadlineMs_ = snapNowMs + kDisplayPeriodMs;
+      } else {
+        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
+          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
+        }
+      }
+    }
+  }
+
+  void completeDisplayFrame(uint32_t doneMs, bool transferred) {
+    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
+    if (int32_t(behind) >= 0) {
+      if (behind > 1000u) {
+        nextDisplayDeadlineMs_ = doneMs + kDisplayPeriodMs;
+      } else {
+        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
+          nextDisplayDeadlineMs_ += kDisplayPeriodMs;
+        }
+      }
+    }
+
+    if (transferred) {
+      ++transfers_;
+      ++fpsWindowTransfers_;
+    } else {
+      ++skipped_;
+    }
+
+    const uint32_t fpsElapsed = uint32_t(doneMs - fpsWindowStartMs_);
+    if (fpsElapsed >= 1000u) {
+      fps_ = (fpsWindowTransfers_ * 1000u + fpsElapsed / 2u) / fpsElapsed;
+      fpsWindowStartMs_ = doneMs;
+      fpsWindowTransfers_ = 0;
+    } else if (transfers_ > 0 && fps_ == 0 && fpsElapsed >= 200u) {
+      fps_ = (fpsWindowTransfers_ * 1000u + fpsElapsed / 2u) / fpsElapsed;
+    }
+  }
+
+  // Synchronizes display-task-owned DitherEngine with a snapshot safely outside stateMutex.
+  static void syncEngine(const GallerySnapshot& snap,
+                         DitherEngine& engine,
+                         uint32_t* lastEffectEpoch = nullptr,
+                         uint32_t* lastReinitEpoch = nullptr) {
+    if (!engine.valid()) return;
+    const bool effectChanged = (engine.effect() != snap.effect) ||
+                               (lastEffectEpoch && *lastEffectEpoch != snap.effectEpoch);
+    const bool reinitChanged = (lastReinitEpoch && *lastReinitEpoch != snap.reinitEpoch);
+    if (effectChanged) {
+      engine.selectEffect(snap.effect, false);
+    }
+    const uint8_t pCount = effectDescriptor(snap.effect).paramCount;
+    for (uint8_t i = 0; i < pCount; ++i) {
+      engine.setParam(i, snap.params[i]);
+    }
+    if (effectChanged || reinitChanged) {
+      engine.effects().initEffectState();
+    }
+    engine.selectAlgorithm(snap.algorithm);
+    if (snap.isPlaying) {
+      engine.play();
+    } else {
+      engine.pause();
+    }
+    if (lastEffectEpoch) *lastEffectEpoch = snap.effectEpoch;
+    if (lastReinitEpoch) *lastReinitEpoch = snap.reinitEpoch;
+  }
+
+ private:
+  uint32_t rng_ = 0xD174E201u;
+  EffectId effect_ = EffectId::Plasma;
+  AlgorithmId algorithm_ = AlgorithmId::Bayer4;
+  int params_[3] = {5, 10, 0};
+  uint8_t selectedParam_ = 0;
+  bool isPlaying_ = true;
+  bool autoplay_ = false;
+  bool overlayVisible_ = true;
+  bool menuOpen_ = false;
+  MenuPage menuPage_ = MenuPage::Root;
+  uint8_t menuCursor_ = 0;
+
+  uint32_t effectEpoch_ = 1;
+  uint32_t reinitEpoch_ = 1;
+  uint32_t inlineSyncEffectEpoch_ = 0;
+  uint32_t inlineSyncReinitEpoch_ = 0;
+
+  uint32_t latchedPadMask_ = 0;
+  bool latchedStickClick_ = false;
+  uint32_t prevPadDown_ = 0;
+  bool prevStickClick_ = false;
+
+  bool chordArming_ = false;
+  bool chordTriggered_ = false;
+  bool chordBlocked_ = false;
+  uint32_t chordStartMs_ = 0;
+
+  bool keyRawLast_ = false;
+  bool keyStable_ = false;
+  uint32_t keyDebounceAtMs_ = 0;
+  uint32_t keyPressedAtMs_ = 0;
+  bool keyHoldFired_ = false;
+  bool keyLatched_ = false;
+
+  int leftAxisXDir_ = 0;
+  int leftAxisYDir_ = 0;
+  int rightAxisXDir_ = 0;
+  int rightAxisYDir_ = 0;
+  uint32_t leftXRepeatAtMs_ = 0;
+  uint32_t leftYRepeatAtMs_ = 0;
+  uint32_t rightXRepeatAtMs_ = 0;
+  uint32_t rightXHeldSinceMs_ = 0;
+  uint32_t rightYRepeatAtMs_ = 0;
+  int menuAxisDir_ = 0;
+  uint32_t menuAxisRepeatAtMs_ = 0;
+
+  uint32_t autoplayTimerMs_ = 0;
+  uint32_t autoplayStepCount_ = 0;
+  uint32_t lastInputTickMs_ = 0;
+  bool hasInputTick_ = false;
+
+  bool stickOnline_ = false;
+  bool padOnline_ = false;
+  uint32_t nextDisplayDeadlineMs_ = 0;
+  uint32_t fpsWindowStartMs_ = 0;
+  uint32_t fpsWindowTransfers_ = 0;
+  uint32_t fps_ = 0;
+  uint32_t transfers_ = 0;
+  uint32_t skipped_ = 0;
+
+  void resetCurrentParams() {
+    const auto& desc = effectDescriptor(effect_);
+    for (uint8_t i = 0; i < 3; ++i) {
+      params_[i] = (i < desc.paramCount) ? desc.params[i].defaultVal : 0;
+    }
+  }
+
+  void randomizeParams() {
+    const auto& desc = effectDescriptor(effect_);
+    for (uint8_t i = 0; i < desc.paramCount; ++i) {
+      const auto& pd = desc.params[i];
+      const int range = pd.maxVal - pd.minVal;
+      const int v = pd.minVal + int(std::floor(nextRand01(rng_) * double(range + 1)));
+      params_[i] = std::max(pd.minVal, std::min(pd.maxVal, v));
+    }
+    if (!isPlaying_) isPlaying_ = true;
+    ++reinitEpoch_;
+  }
+
+  void cycleEffect(int delta) {
+    const int n = int(EffectId::Count);
+    effect_ = EffectId((int(effect_) + delta % n + n) % n);
+    resetCurrentParams();
+    selectedParam_ = 0;
+    ++effectEpoch_;
+  }
+
+  void cycleAlgorithm(int delta) {
+    const int n = int(AlgorithmId::Count);
+    algorithm_ = AlgorithmId((int(algorithm_) + delta % n + n) % n);
+  }
+
+  void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
+    shortOut = false;
+    holdOut = false;
+    if (rawDown != keyRawLast_) {
+      keyRawLast_ = rawDown;
+      keyDebounceAtMs_ = nowMs;
+    }
+    if (uint32_t(nowMs - keyDebounceAtMs_) < kKeyDebounceMs) {
+      return;
+    }
+    if (rawDown != keyStable_) {
+      keyStable_ = rawDown;
+      if (keyStable_) {
+        if (!keyLatched_) {
+          keyPressedAtMs_ = nowMs;
+          keyHoldFired_ = false;
+        }
+      } else {
+        if (!keyLatched_ && !keyHoldFired_) {
+          shortOut = true;
+        }
+        keyLatched_ = false;
+        keyHoldFired_ = false;
+      }
+    } else if (!keyStable_) {
+      keyLatched_ = false;
+    } else if (keyStable_ && !keyLatched_ && !keyHoldFired_) {
+      if (uint32_t(nowMs - keyPressedAtMs_) >= kKeyHoldMs) {
+        keyHoldFired_ = true;
+        holdOut = true;
+      }
+    }
+  }
+
+  void openMenu(uint32_t rawDown, bool rawStickDown) {
+    latchedPadMask_ |= rawDown;
+    latchedStickClick_ |= rawStickDown;
+    menuOpen_ = true;
+    menuPage_ = MenuPage::Root;
+    menuCursor_ = 0;
+    menuAxisDir_ = 0;
+    // Restoring overlays when entering Menu guarantees status bar visibility (CONTROLS.md).
+    overlayVisible_ = true;
+  }
+
+  void toggleMenuFromChord(uint32_t rawDown, bool rawStickDown) {
+    if (menuOpen_) {
+      latchedPadMask_ |= rawDown;
+      latchedStickClick_ |= rawStickDown;
+      menuOpen_ = false;
+      menuPage_ = MenuPage::Root;
+    } else {
+      openMenu(rawDown, rawStickDown);
+    }
+  }
+
+  uint8_t pageItemCount(MenuPage p) const {
+    switch (p) {
+      case MenuPage::Root: return 7;
+      case MenuPage::Apps: return 2;
+      case MenuPage::Display: return 3;
+      default: return 1;
+    }
+  }
+
+  void stepMenuInput(uint32_t nowMs,
+                     const StickSample& rawStick,
+                     const PadEvents& rawPad,
+                     uint32_t pressed,
+                     bool clickEdge,
+                     bool keyShortEdge,
+                     bool keyHoldEdge,
+                     uint32_t rawDown,
+                     bool rawStickDown) {
+    float vy = 0.0f;
+    if (rawPad.online && std::fabs(rawPad.vy) > std::fabs(vy)) vy = rawPad.vy;
+    if (rawStick.online && std::fabs(rawStick.vy) > std::fabs(vy)) vy = rawStick.vy;
+
+    const uint8_t count = pageItemCount(menuPage_);
+    const int dir = (vy > kAxisThreshold) ? -1 : ((vy < -kAxisThreshold) ? 1 : 0);
+    if (dir == 0) {
+      menuAxisDir_ = 0;
+    } else if (dir != menuAxisDir_ || int32_t(nowMs - menuAxisRepeatAtMs_) >= 0) {
+      menuCursor_ = uint8_t((int(menuCursor_) + dir + int(count)) % int(count));
+      menuAxisDir_ = dir;
+      menuAxisRepeatAtMs_ = nowMs + kMenuRepeatMs;
+    }
+
+    if (keyShortEdge) {
+      menuCursor_ = uint8_t((int(menuCursor_) + 1) % int(count));
+    }
+
+    if ((pressed & (1u << kPinB)) != 0u) {
+      if (menuPage_ == MenuPage::Root) {
+        latchedPadMask_ |= rawDown;
+        latchedStickClick_ |= rawStickDown;
+        menuOpen_ = false;
+      } else {
+        const uint8_t prevItem = uint8_t(menuPage_);
+        menuPage_ = MenuPage::Root;
+        menuCursor_ = prevItem;
+      }
+      return;
+    }
+
+    const bool activate =
+        ((pressed & ((1u << kPinA) | (1u << kPinStart))) != 0u) || clickEdge || keyHoldEdge;
+    if (!activate) return;
+
+    if (menuPage_ == MenuPage::Root) {
+      switch (menuCursor_) {
+        case 0:  // Return to play
+          latchedPadMask_ |= rawDown;
+          latchedStickClick_ |= rawStickDown;
+          menuOpen_ = false;
+          break;
+        case 1: menuPage_ = MenuPage::Apps; menuCursor_ = 0; break;
+        case 2: menuPage_ = MenuPage::Personality; menuCursor_ = 0; break;
+        case 3: menuPage_ = MenuPage::Sound; menuCursor_ = 0; break;
+        case 4: menuPage_ = MenuPage::Display; menuCursor_ = 0; break;
+        case 5: menuPage_ = MenuPage::Controls; menuCursor_ = 0; break;
+        case 6: menuPage_ = MenuPage::About; menuCursor_ = 0; break;
+        default: break;
+      }
+      return;
+    }
+
+    if (menuPage_ == MenuPage::Display) {
+      if (menuCursor_ == 0) {
+        overlayVisible_ = !overlayVisible_;
+        if (!overlayVisible_) {
+          latchedPadMask_ |= rawDown;
+          latchedStickClick_ |= rawStickDown;
+          menuOpen_ = false;
+          menuPage_ = MenuPage::Root;
+        }
+      } else if (menuCursor_ == 1) {
+        autoplay_ = !autoplay_;
+        autoplayTimerMs_ = 0;
+      } else {
+        menuPage_ = MenuPage::Root;
+        menuCursor_ = 4;
+      }
+      return;
+    }
+
+    if (menuPage_ == MenuPage::Apps) {
+      if (menuCursor_ == 0) {
+        latchedPadMask_ |= rawDown;
+        latchedStickClick_ |= rawStickDown;
+        menuOpen_ = false;
+        menuPage_ = MenuPage::Root;
+      } else {
+        menuPage_ = MenuPage::Root;
+        menuCursor_ = 1;
+      }
+      return;
+    }
+
+    // Personality, Sound, Controls, About: single Back entry.
+    const uint8_t backCursor = uint8_t(menuPage_);
+    menuPage_ = MenuPage::Root;
+    menuCursor_ = backCursor;
+  }
+};
+
+// Renders Common Menu dialog card cleanly inside 400x300 DisplayFrame.
+inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
+  using namespace ui_detail;
+  constexpr int bx = 28;
+  constexpr int by = 28;
+  constexpr int bw = 344;
+  constexpr int bh = 242;
+  drawCardBox(out, bx, by, bw, bh);
+
+  auto drawMenuRow = [&](int rowY, const char* label, bool selected) {
+    if (selected) {
+      fillRect(out, bx + 12, rowY - 3, bw - 24, 17, false);
+      drawTextRaw(out, bx + 18, rowY, ">", true, 2);
+      drawTextRaw(out, bx + 32, rowY, label, true, 2);
+    } else {
+      drawTextRaw(out, bx + 32, rowY, label, false, 2);
+    }
+  };
+
+  if (snap.menuPage == MenuPage::Root) {
+    drawTextRaw(out, bx + 16, by + 12, "COMMON MENU", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    for (uint8_t i = 0; i < 7; ++i) {
+      drawMenuRow(by + 36 + int(i) * 24, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
+    }
+    drawTextRaw(out, bx + 16, by + bh - 16, "UP/DN:MOVE  A:OPEN  B:PLAY", false, 1);
+    return;
+  }
+
+  if (snap.menuPage == MenuPage::Apps) {
+    drawTextRaw(out, bx + 16, by + 12, "APPS", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawMenuRow(by + 40, "DITHER V0.1.0 ACTIVE", snap.menuCursor == 0);
+    drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 1);
+    drawTextRaw(out, bx + 18, by + 90, "NO UNAVAILABLE APPS SHOWN.", false, 1);
+    drawMenuRow(by + 168, "BACK", snap.menuCursor == 1);
+    drawTextRaw(out, bx + 16, by + bh - 16, "A:SELECT  B:BACK", false, 1);
+    return;
+  }
+
+  if (snap.menuPage == MenuPage::Personality) {
+    drawTextRaw(out, bx + 16, by + 12, "PERSONALITY", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 18, by + 44, "NOT USED IN DITHER GALLERY", false, 2);
+    drawTextRaw(out, bx + 18, by + 74, "8 PROCEDURAL EFFECTS + 9 ALGORITHMS", false, 1);
+    drawTextRaw(out, bx + 18, by + 88, "USE L-STICK IN PLAY TO BROWSE", false, 1);
+    drawMenuRow(by + 168, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    return;
+  }
+
+  if (snap.menuPage == MenuPage::Sound) {
+    drawTextRaw(out, bx + 16, by + 12, "SOUND", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 18, by + 44, "AUDIO OFF (QUIET)", false, 2);
+    drawTextRaw(out, bx + 18, by + 74, "SPEAKER PA GPIO46 HELD LOW.", false, 1);
+    drawTextRaw(out, bx + 18, by + 88, "NO MIC OR AUDIO RECORDING USED.", false, 1);
+    drawMenuRow(by + 168, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    return;
+  }
+
+  if (snap.menuPage == MenuPage::Display) {
+    drawTextRaw(out, bx + 16, by + 12, "DISPLAY", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawMenuRow(by + 42,
+                snap.overlayVisible ? "PERFORMANCE (HIDE HUD)" : "SHOW OVERLAYS",
+                snap.menuCursor == 0);
+    drawMenuRow(by + 74,
+                snap.autoplay ? "AUTOPLAY: ON" : "AUTOPLAY: OFF",
+                snap.menuCursor == 1);
+    drawTextRaw(out, bx + 18, by + 112, "REFLECTIVE 400X300 MONO (NO BACKLIGHT)", false, 1);
+    drawTextRaw(out, bx + 18, by + 126, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 1);
+    drawMenuRow(by + 168, "BACK", snap.menuCursor == 2);
+    drawTextRaw(out, bx + 16, by + bh - 16, "A:TOGGLE  B:BACK", false, 1);
+    return;
+  }
+
+  if (snap.menuPage == MenuPage::Controls) {
+    drawTextRaw(out, bx + 16, by + 12, "CONTROLS HELP", false, 2);
+    fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+    drawTextRaw(out, bx + 18, by + 38, "L-STICK L/R : CYCLE 8 EFFECTS", false, 1);
+    drawTextRaw(out, bx + 18, by + 52, "L-STICK U/D : CYCLE 9 ALGORITHMS", false, 1);
+    drawTextRaw(out, bx + 18, by + 66, "R-STICK U/D : SELECT PARAMETER", false, 1);
+    drawTextRaw(out, bx + 18, by + 80, "R-STICK L/R : ADJUST VALUE", false, 1);
+    drawTextRaw(out, bx + 18, by + 94, "R-CLICK     : RESET PARAMS", false, 1);
+    drawTextRaw(out, bx + 18, by + 108, "A: PLAY/PAUSE   B: RANDOMIZE", false, 1);
+    drawTextRaw(out, bx + 18, by + 122, "X: AUTOPLAY     Y: HIDE OVERLAYS", false, 1);
+    drawTextRaw(out, bx + 18, by + 136, "SEL+STR 0.8S: MENU  KEY: NEXT/MENU", false, 1);
+    drawMenuRow(by + 168, "BACK", true);
+    drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+    return;
+  }
+
+  // MenuPage::About
+  drawTextRaw(out, bx + 16, by + 12, "ABOUT", false, 2);
+  fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
+  drawTextRaw(out, bx + 18, by + 36, "DITHER GALLERY V0.1.0 (2026-12-03)", false, 1);
+  drawTextRaw(out, bx + 18, by + 50, "ORIGIN: OLED DITHER BROWSER", false, 1);
+  drawTextRaw(out, bx + 18, by + 64, "AUTHOR: YURY GITMAN (FEB 2026)", false, 1);
+  drawTextRaw(out, bx + 18, by + 78, "EFFECTS: OCEAN PLASMA NOISE RAIN", false, 1);
+  drawTextRaw(out, bx + 18, by + 92, "         STARS SPIRAL LIFE WAVE", false, 1);
+  drawTextRaw(out, bx + 18, by + 106, "ALGOS: BAYER2/4/8 FLOYD ATKINSON", false, 1);
+  drawTextRaw(out, bx + 18, by + 120, "       STOCH BLUENOISE HALFTONE THR", false, 1);
+  drawTextRaw(out, bx + 18, by + 134, "TARGET: WAVESHARE RLCD 4.2 | BAT --", false, 1);
+  drawMenuRow(by + 168, "BACK", true);
+  drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
+}
+
+// Renders full 400x300 dithered canvas + haloed status & HUD overlays (never shrinks scene).
+// If `engine` failed buffer allocation, displays a high-contrast error card instead of blank screen.
+inline void renderGalleryFrame(const GallerySnapshot& snap,
+                               DitherEngine& engine,
+                               DisplayFrame& out,
+                               uint8_t* binaryScratch = nullptr) {
+  using namespace ui_detail;
+
+  if (!engine.valid() || engine.width() != kWidth || engine.height() != kHeight) {
+    out.clearWhite();
+    drawCardBox(out, 24, 72, 352, 148);
+    drawTextRaw(out, 44, 96, "MEM ALLOC FAILED", false, 2);
+    drawTextRaw(out, 44, 126, "PSRAM BUFFER UNAVAILABLE FOR 400X300", false, 1);
+    drawTextRaw(out, 44, 142, "DITHER BUFFERS. CHECK PSRAM=OPI.", false, 1);
+    char hdr[48];
+    std::snprintf(hdr, sizeof(hdr), "%s V%s %s", appName, version, created);
+    drawHaloText(out, 8, 6, hdr, 2);
+    drawHaloText(out, kWidth - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+    return;
+  }
+
+  uint8_t* scratch = binaryScratch ? binaryScratch : engine.binaryScratch();
+  if (!scratch) {
+    out.clearWhite();
+    drawCardBox(out, 24, 72, 352, 148);
+    drawTextRaw(out, 44, 96, "SCRATCH ALLOC FAILED", false, 2);
+    return;
+  }
+  engine.renderBinary(scratch);
+  for (int y = 0; y < kHeight; ++y) {
+    const int rowOff = y * kWidth;
+    for (int x = 0; x < kWidth; ++x) {
+      out.setWhite(x, y, scratch[rowOff + x] != 0);
+    }
+  }
+
+  if (snap.menuOpen) {
+    renderCommonMenu(snap, out);
+  }
+
+  if (snap.overlayVisible) {
+    char topLeft[48];
+    std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", appName, version, created);
+    drawHaloText(out, 8, 6, topLeft, 2);
+    drawHaloText(out, kWidth - 8 - textWidth(batteryText, 2), 6, batteryText, 2);
+
+    if (!snap.menuOpen) {
+      const auto& ed = effectDescriptor(snap.effect);
+      const auto& ad = algorithmDescriptor(snap.algorithm);
+
+      char row1[64];
+      std::snprintf(row1, sizeof(row1), "%s [%d/8]  %s [%d/9]  %s%s",
+                    ed.shortName, int(snap.effect) + 1,
+                    ad.shortName, int(snap.algorithm) + 1,
+                    snap.isPlaying ? "PLAY" : "PAUSE",
+                    snap.autoplay ? " AUTO" : "");
+      drawHaloText(out, 8, 276, row1, 1);
+
+      const uint8_t pIdx = (snap.selectedParam < ed.paramCount) ? snap.selectedParam : 0;
+      const auto& pd = ed.params[pIdx];
+      char row2[72];
+      std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d]  A:PP B:RND X:AUTO Y:HUD",
+                    pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
+      drawHaloText(out, 8, 288, row2, 1);
+    }
+  }
+
+  if (snap.chordHolding && snap.chordProgress > 0.0f) {
+    const int barW = 120;
+    const int bx = (kWidth - barW) / 2;
+    const int fillW = std::max(4, std::min(barW - 4, int(float(barW - 4) * snap.chordProgress)));
+    fillRect(out, bx - 2, 22, barW + 4, 16, true);
+    drawRectOutline(out, bx, 24, barW, 12, false, 1);
+    fillRect(out, bx + 2, 26, fillW, 8, false);
+  }
+}
+
+}  // namespace dither_gallery

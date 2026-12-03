@@ -1,0 +1,110 @@
+{
+  "width": 128,
+  "height": 64,
+  "ramp": {
+    "bayer2": "185a6213",
+    "bayer4": "45727b48",
+    "bayer8": "2ae44335",
+    "floyd": "e13d125d",
+    "atkinson": "6baae3b6",
+    "bluenoise": "4917e326",
+    "halftone": "cf8df8d4",
+    "threshold": "2c74ef35"
+  },
+  "effects": {
+    "ocean": {
+      "dt": 50,
+      "frames": 10,
+      "params": {
+        "speed": 3,
+        "freq": 5,
+        "amp": 16
+      },
+      "algos": {
+        "bayer2": "b435382a",
+        "bayer4": "b1373dd5",
+        "bayer8": "7abca652",
+        "floyd": "15686954",
+        "atkinson": "76a3e63e",
+        "bluenoise": "7966f159",
+        "halftone": "385c9aec",
+        "threshold": "5d5e3ea6"
+      }
+    },
+    "plasma": {
+      "dt": 50,
+      "frames": 10,
+      "params": {
+        "speed": 5,
+        "scale": 10
+      },
+      "algos": {
+        "bayer2": "0f978805",
+        "bayer4": "06319d35",
+        "bayer8": "10a3abfa",
+        "floyd": "32da66a1",
+        "atkinson": "0d1a513c",
+        "bluenoise": "002d8fcd",
+        "halftone": "7a977ffc",
+        "threshold": "93f4c9b7"
+      }
+    },
+    "spiral": {
+      "dt": 50,
+      "frames": 10,
+      "params": {
+        "speed": 2,
+        "turns": 3,
+        "width": 5
+      },
+      "algos": {
+        "bayer2": "5b5e0816",
+        "bayer4": "f90e6dd7",
+        "bayer8": "b3e81e70",
+        "floyd": "5759cfb0",
+        "atkinson": "65341940",
+        "bluenoise": "31dcfeda",
+        "halftone": "9072da8e",
+        "threshold": "0db84e57"
+      }
+    },
+    "waveform": {
+      "dt": 40,
+      "frames": 10,
+      "params": {
+        "speed": 5,
+        "amp": 50,
+        "decay": 20
+      },
+      "algos": {
+        "bayer2": "795ce0b4",
+        "bayer4": "02bf4c71",
+        "bayer8": "68d5e987",
+        "floyd": "39b9d199",
+        "atkinson": "eac7af5d",
+        "bluenoise": "cc1e1937",
+        "halftone": "c9b1f773",
+        "threshold": "2f04819a"
+      }
+    },
+    "life": {
+      "dt": 100,
+      "frames": 10,
+      "params": {
+        "speed": 10,
+        "regen": 0,
+        "glow": 4
+      },
+      "algos": {
+        "bayer2": "1670aeb1",
+        "bayer4": "f8aaebc8",
+        "bayer8": "f8aaebc8",
+        "floyd": "ff570544",
+        "atkinson": "ff570544",
+        "bluenoise": "367be7e8",
+        "halftone": "ff570544",
+        "threshold": "ff570544"
+      }
+    }
+  }
+}
