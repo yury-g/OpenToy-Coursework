@@ -1274,7 +1274,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   };
 
   if (snap.menuPage == MenuPage::Root) {
-    drawTextRaw(out, bx + 16, by + 8, "COMMON MENU", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "COMMON MENU", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     for (uint8_t i = 0; i < 7; ++i) {
       drawMenuRow(by + 35 + int(i) * 26, opentoy_tiny_ui::rootEntryLabel(i), snap.menuCursor == i);
@@ -1284,7 +1284,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   }
 
   if (snap.menuPage == MenuPage::Apps) {
-    drawTextRaw(out, bx + 16, by + 8, "APPS", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "APPS", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     if (snap.suiteAppCount > 0) {
       for (uint8_t i = 0; i < snap.suiteAppCount; ++i) {
@@ -1311,7 +1311,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   }
 
   if (snap.menuPage == MenuPage::Personality) {
-    drawTextRaw(out, bx + 16, by + 8, "PERSONALITY", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "PERSONALITY", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     drawTextRaw(out, bx + 18, by + 40, "NOT USED IN VIBES APP", false, 3);
     drawTextRaw(out, bx + 18, by + 74, "12 STUDIES + 9 DITHER MODES", false, 3);
@@ -1322,7 +1322,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   }
 
   if (snap.menuPage == MenuPage::Sound) {
-    drawTextRaw(out, bx + 16, by + 8, "SOUND", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "SOUND", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     drawTextRaw(out, bx + 18, by + 40, "AUDIO OFF (QUIET)", false, 3);
     drawTextRaw(out, bx + 18, by + 74, "SPEAKER PA GPIO46 HELD LOW.", false, 2);
@@ -1333,7 +1333,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   }
 
   if (snap.menuPage == MenuPage::Display) {
-    drawTextRaw(out, bx + 16, by + 8, "DISPLAY", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "DISPLAY", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     drawMenuRow(by + 38,
                 snap.overlayVisible ? "PERFORMANCE (HIDE HUD)" : "SHOW OVERLAYS",
@@ -1350,7 +1350,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   }
 
   if (snap.menuPage == MenuPage::Controls) {
-    drawTextRaw(out, bx + 16, by + 8, "CONTROLS HELP", false, 3);
+    drawTextRaw(out, bx + 16, by + 4, "CONTROLS HELP", false, 4);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     drawTextRaw(out, bx + 18, by + 36, "BROWSE UP/DN:SELECT A:OPEN", false, 3);
     drawTextRaw(out, bx + 18, by + 58, "L-STICK L/R:SCENE U/D:DITHER", false, 3);
@@ -1364,7 +1364,7 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
     return;
   }
 
-  drawTextRaw(out, bx + 16, by + 8, "ABOUT", false, 3);
+  drawTextRaw(out, bx + 16, by + 4, "ABOUT", false, 4);
   fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
   char verHdr[48];
   std::snprintf(verHdr, sizeof(verHdr), "VIBES APP V%s (%s)", version, created);
@@ -1389,7 +1389,7 @@ inline void renderVibesBrowseCard(const VibesSnapshot& snap, dither_gallery::Dis
   constexpr int bw = 384;
   constexpr int bh = 272;
   drawCardBox(out, bx, by, bw, bh);
-  drawTextRaw(out, bx + 16, by + 8, "BROWSE TECHNIQUES", false, 3);
+  drawTextRaw(out, bx + 16, by + 4, "BROWSE TECHNIQUES", false, 4);
   fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
 
   const size_t total = catalog::kSceneCount;
@@ -1435,7 +1435,7 @@ inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::Displ
   std::snprintf(hdr, sizeof(hdr), "INFO %u/%u: %s",
                 unsigned(pgIdx + 1), unsigned(pages.size()),
                 catalog::sceneMeta(snap.sceneIndex).shortName);
-  drawTextRaw(out, bx + 12, by + 6, hdr, false, 3);
+  drawTextRaw(out, bx + 12, by + 2, hdr, false, 4);
   fillRect(out, bx + 10, by + 24, bw - 20, 1, false);
 
   for (int r = 0; r < pg.lineCount; ++r) {
