@@ -1,0 +1,569 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+#include "EyesAdapter.h"
+#include "RoadChaseAdapter.h"
+#include "SuiteMetadata.h"
+
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+
+namespace rlcd_suite {
+
+enum SuiteRoute : uint8_t {
+  ROUTE_MENU = 0,
+  ROUTE_ROADCHASE = 1,
+  ROUTE_EYES1 = 2,
+};
+
+struct SuiteSnapshot {
+  SuiteRoute route = ROUTE_MENU;
+  AppSlot selected = APP_ROADCHASE;
+  AppSlot lastApp = APP_ROADCHASE;
+  bool hasReturnApp = false;
+  bool overlayVisible = true;
+  bool chordHolding = false;
+  float chordProgress = 0.0f;
+  bool stickOnline = false;
+  bool padOnline = false;
+  uint32_t fps = 0;
+  uint32_t lastRenderMs = 0;
+
+  road_chase::RoadChaseSnapshot roadChase{};
+  feather_face::CompanionPose eyesPose{};
+  uint32_t eyesVirtualMs = 0;
+};
+
+// Portable single-device RLCD suite router, navigation, chord gate, audio muting, and renderer.
+class SuiteRouter {
+ public:
+  void reset(uint32_t nowMs, uint32_t seed = 0x1234567u) {
+    route_ = ROUTE_MENU;
+    audioGeneration_ = 0;
+    selected_ = APP_ROADCHASE;
+    lastApp_ = APP_ROADCHASE;
+    hasReturnApp_ = false;
+    overlayVisible_ = true;
+
+    nextDisplayDeadlineMs_ = nowMs;
+    lastDisplayCycleMs_ = nowMs;
+    hasDisplayCycle_ = false;
+    lastTransferMs_ = nowMs;
+    hasTransfer_ = false;
+    fpsWindowStartMs_ = nowMs;
+    fpsWindowTransfers_ = 0;
+    fps_ = 0;
+    lastRenderMs_ = 0;
+    maxRenderMs_ = 0;
+    transfers_ = 0;
+    skipped_ = 0;
+
+    latchedPadMask_ = road_chase::kPadMask;  // Wait for clean release if anything pressed on reset/boot.
+    latchedStickClick_ = true;
+    prevPadDown_ = 0u;
+    prevStickClick_ = false;
+    chordArming_ = false;
+    chordTriggered_ = false;
+    chordBlocked_ = false;
+    chordStartMs_ = 0u;
+    pendingSoloBit_ = 0u;
+    pendingSoloStartMs_ = 0u;
+    menuAxisRepeatAtMs_ = 0u;
+    menuAxisDir_ = 0;
+
+    stickOnline_ = false;
+    padOnline_ = false;
+
+    roadChase_.reset(nowMs, seed);
+    roadChase_.suspend(nowMs);
+    eyes_.reset(nowMs, seed ^ 0x51A7E1E5u);
+    eyes_.suspend(nowMs);
+  }
+
+  void toggleOverlay() {
+    overlayVisible_ = !overlayVisible_;
+    roadChase_.setOverlayVisible(overlayVisible_);
+  }
+
+  void setOverlayVisible(bool visible) {
+    overlayVisible_ = visible;
+    roadChase_.setOverlayVisible(visible);
+  }
+
+  bool overlayVisible() const { return overlayVisible_; }
+  SuiteRoute route() const { return route_; }
+  AppSlot selectedSlot() const { return selected_; }
+  int selectedIndex() const { return int(selected_); }
+  bool hasReturnApp() const { return hasReturnApp_; }
+  AppSlot lastApp() const { return lastApp_; }
+  RoadChaseAdapter& roadChase() { return roadChase_; }
+  const RoadChaseAdapter& roadChase() const { return roadChase_; }
+  EyesAdapter& eyes() { return eyes_; }
+  const EyesAdapter& eyes() const { return eyes_; }
+
+  void onInputPoll(uint32_t nowMs,
+                   const road_chase::StickSample& rawStick,
+                   const road_chase::PadEvents& rawPad) {
+    const bool connectionChanged = rawStick.online != stickOnline_ ||
+        rawPad.online != padOnline_ || rawStick.justConnected || rawPad.justConnected;
+    stickOnline_ = rawStick.online;
+    padOnline_ = rawPad.online;
+
+    if (!rawPad.online || rawPad.justConnected) {
+      chordArming_ = false;
+      chordTriggered_ = false;
+      chordBlocked_ = false;
+      pendingSoloBit_ = 0u;
+      if (!rawPad.online) {
+        prevPadDown_ = 0u;
+        latchedPadMask_ = 0u;
+      } else {
+        latchedPadMask_ |= rawPad.downMask;
+      }
+    }
+    if (!rawStick.online || rawStick.justConnected) {
+      if (!rawStick.online) {
+        prevStickClick_ = false;
+        latchedStickClick_ = false;
+      } else if (rawStick.buttonDown) {
+        latchedStickClick_ = true;
+      }
+    }
+
+    if (connectionChanged) {
+      chordArming_ = chordTriggered_ = chordBlocked_ = false;
+      pendingSoloBit_ = 0;
+      latchedPadMask_ |= rawPad.downMask & ((1u << road_chase::kPinSelect) |
+                                          (1u << road_chase::kPinStart));
+    }
+    const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
+    latchedPadMask_ &= rawDown;
+    const uint32_t effDown = rawDown & ~latchedPadMask_;
+
+    const bool rawStickDown = rawStick.online && rawStick.buttonDown;
+    if (!rawStickDown) {
+      latchedStickClick_ = false;
+    }
+    const bool effStickDown = rawStickDown && !latchedStickClick_;
+
+    const uint32_t pressed = effDown & ~prevPadDown_;
+    const bool clickEdge = effStickDown && !prevStickClick_;
+    prevPadDown_ = effDown;
+    prevStickClick_ = effStickDown;
+
+    // Global HUD toggle works cleanly across all routes without mutating app physics/state.
+    if (pressed & (1u << road_chase::kPinY)) {
+      toggleOverlay();
+    }
+
+    if (route_ == ROUTE_MENU) {
+      stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge);
+      return;
+    }
+
+    // Active app path: check centered-stick SELECT+START ~0.8 s hold chord first.
+    constexpr uint32_t kSelectBit = (1u << road_chase::kPinSelect);
+    constexpr uint32_t kStartBit = (1u << road_chase::kPinStart);
+    constexpr uint32_t kChordBits = kSelectBit | kStartBit;
+
+    const bool stickDeflected =
+        (rawStick.online && (std::fabs(rawStick.vx) > kCenterStickThreshold ||
+                             std::fabs(rawStick.vy) > kCenterStickThreshold)) ||
+        (rawPad.online && (std::fabs(rawPad.vx) > kCenterStickThreshold ||
+                           std::fabs(rawPad.vy) > kCenterStickThreshold));
+
+    const bool bothHeld = rawPad.online && ((effDown & kChordBits) == kChordBits);
+
+    if (!bothHeld) {
+      chordArming_ = false;
+      chordTriggered_ = false;
+      chordBlocked_ = false;
+    } else {
+      pendingSoloBit_ = 0u;  // Consumed by chord!
+      if (!chordTriggered_) {
+        if (stickDeflected) {
+          chordArming_ = false;
+          chordBlocked_ = true;
+        } else if (!chordArming_ && !chordBlocked_) {
+          chordArming_ = true;
+          chordStartMs_ = nowMs;
+        } else if (chordArming_ && uint32_t(nowMs - chordStartMs_) >= kMenuChordHoldMs) {
+          chordTriggered_ = true;
+          chordArming_ = false;
+          openMenuFromApp(nowMs, rawDown, rawStickDown);
+          return;
+        }
+      }
+    }
+
+    // Build sanitized controller inputs for the active app, suppressing HUD Y & chord-held edges.
+    road_chase::StickSample appStick = rawStick;
+    appStick.buttonDown = effStickDown;
+    appStick.clickEdge = clickEdge;
+
+    road_chase::PadEvents appPad = rawPad;
+    appPad.downMask = effDown & ~(1u << road_chase::kPinY);
+    appPad.a = (pressed & (1u << road_chase::kPinA)) != 0u;
+    appPad.b = (pressed & (1u << road_chase::kPinB)) != 0u;
+    appPad.x = (pressed & (1u << road_chase::kPinX)) != 0u;
+    appPad.y = false;
+    appPad.select = false;
+    appPad.start = false;
+
+    if (bothHeld || chordTriggered_) {
+      appPad.downMask &= ~kChordBits;
+    } else if (rawPad.online) {
+      disambiguateSoloChordEdges(nowMs, effDown, pressed, stickDeflected, appPad);
+    }
+
+    if (route_ == ROUTE_ROADCHASE) {
+      roadChase_.onInputPoll(nowMs, appStick, appPad);
+    } else if (route_ == ROUTE_EYES1) {
+      eyes_.onInputPoll(nowMs, appStick, appPad);
+    }
+  }
+
+  bool shouldRunDisplay(uint32_t nowMs) const {
+    return int32_t(nowMs - nextDisplayDeadlineMs_) >= 0;
+  }
+
+  uint32_t nextDisplayDeadlineMs() const { return nextDisplayDeadlineMs_; }
+
+  void takeSnapshot(uint32_t snapNowMs, SuiteSnapshot& out) {
+    out.route = route_;
+    out.selected = selected_;
+    out.lastApp = lastApp_;
+    out.hasReturnApp = hasReturnApp_;
+    out.overlayVisible = overlayVisible_;
+    out.chordHolding = chordArming_;
+    out.chordProgress = chordArming_
+                            ? std::min(1.0f, float(uint32_t(snapNowMs - chordStartMs_)) /
+                                                 float(kMenuChordHoldMs))
+                            : 0.0f;
+    out.stickOnline = stickOnline_;
+    out.padOnline = padOnline_;
+    out.fps = fps_;
+    out.lastRenderMs = lastRenderMs_;
+
+    if (route_ == ROUTE_ROADCHASE) {
+      roadChase_.takeSnapshot(snapNowMs, out.roadChase);
+      out.roadChase.overlayVisible = overlayVisible_;
+    } else if (route_ == ROUTE_EYES1) {
+      out.eyesPose = eyes_.pose();
+      out.eyesVirtualMs = eyes_.virtualNow(snapNowMs);
+    }
+
+    const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
+    if (int32_t(behind) >= 0) {
+      if (behind > 1000u) {
+        nextDisplayDeadlineMs_ = snapNowMs + road_chase::kDisplayPeriodMs;
+      } else {
+        while (int32_t(snapNowMs - nextDisplayDeadlineMs_) >= 0) {
+          nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
+        }
+      }
+    }
+  }
+
+  void completeDisplayFrame(uint32_t doneMs,
+                            uint32_t renderDurationMs,
+                            bool transferred,
+                            const SuiteSnapshot& snap) {
+    if (route_ == ROUTE_ROADCHASE) {
+      roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
+    }
+    if (hasDisplayCycle_) {
+      (void)lastDisplayCycleMs_;
+    }
+    hasDisplayCycle_ = true;
+    lastDisplayCycleMs_ = doneMs;
+
+    const uint32_t behind = uint32_t(doneMs - nextDisplayDeadlineMs_);
+    if (int32_t(behind) >= 0) {
+      if (behind > 1000u) {
+        nextDisplayDeadlineMs_ = doneMs + road_chase::kDisplayPeriodMs;
+      } else {
+        while (int32_t(doneMs - nextDisplayDeadlineMs_) >= 0) {
+          nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
+        }
+      }
+    }
+
+    if (transferred) {
+      ++transfers_;
+      ++fpsWindowTransfers_;
+      lastRenderMs_ = renderDurationMs;
+      if (renderDurationMs > maxRenderMs_) maxRenderMs_ = renderDurationMs;
+      hasTransfer_ = true;
+      lastTransferMs_ = doneMs;
+    } else {
+      ++skipped_;
+    }
+
+    const uint32_t fpsElapsed = uint32_t(doneMs - fpsWindowStartMs_);
+    if (fpsElapsed >= 1000u) {
+      fps_ = (fpsWindowTransfers_ * 1000u + fpsElapsed / 2u) / fpsElapsed;
+      fpsWindowStartMs_ = doneMs;
+      fpsWindowTransfers_ = 0;
+    } else if (transfers_ > 0 && fps_ == 0 && fpsElapsed >= 200u) {
+      fps_ = (fpsWindowTransfers_ * 1000u + fpsElapsed / 2u) / fpsElapsed;
+    }
+  }
+
+  // Always drains RoadChase's audio event ring cleanly; mutes & suppresses events outside RoadChase.
+  void fillAudioSync(uint32_t& lastSeq, road_chase::AudioSyncSnapshot& out) const {
+    roadChase_.fillAudioSync(lastSeq, out);
+    if (route_ != ROUTE_ROADCHASE) {
+      out.settings.muted = true;
+      out.musicShouldPlay = false;
+      out.engineShouldPlay = false;
+      out.engineSpeedNorm = 0.0f;
+      out.newEventCount = 0u;
+    }
+  }
+
+  uint32_t audioGeneration() const { return audioGeneration_; }
+
+  void setAudioStats(const road_chase::AudioStats& s) { roadChase_.setAudioStats(s); }
+  uint32_t transfers() const { return transfers_; }
+  uint32_t skipped() const { return skipped_; }
+  uint32_t fps() const { return fps_; }
+
+ private:
+  RoadChaseAdapter roadChase_{};
+  EyesAdapter eyes_{};
+
+  uint32_t audioGeneration_ = 0;
+  SuiteRoute route_ = ROUTE_MENU;
+  AppSlot selected_ = APP_ROADCHASE;
+  AppSlot lastApp_ = APP_ROADCHASE;
+  bool hasReturnApp_ = false;
+  bool overlayVisible_ = true;
+
+  uint32_t latchedPadMask_ = 0;
+  bool latchedStickClick_ = false;
+  uint32_t prevPadDown_ = 0;
+  bool prevStickClick_ = false;
+
+  bool chordArming_ = false;
+  bool chordTriggered_ = false;
+  bool chordBlocked_ = false;
+  uint32_t chordStartMs_ = 0;
+
+  uint32_t pendingSoloBit_ = 0;
+  uint32_t pendingSoloStartMs_ = 0;
+
+  uint32_t menuAxisRepeatAtMs_ = 0;
+  int menuAxisDir_ = 0;
+
+  bool stickOnline_ = false;
+  bool padOnline_ = false;
+
+  uint32_t nextDisplayDeadlineMs_ = 0;
+  uint32_t lastDisplayCycleMs_ = 0;
+  bool hasDisplayCycle_ = false;
+  uint32_t lastTransferMs_ = 0;
+  bool hasTransfer_ = false;
+  uint32_t fpsWindowStartMs_ = 0;
+  uint32_t fpsWindowTransfers_ = 0;
+  uint32_t fps_ = 0;
+  uint32_t lastRenderMs_ = 0;
+  uint32_t maxRenderMs_ = 0;
+  uint32_t transfers_ = 0;
+  uint32_t skipped_ = 0;
+
+  void enterApp(AppSlot target, uint32_t nowMs, uint32_t rawDown, bool rawStickDown) {
+    latchedPadMask_ |= rawDown;
+    latchedStickClick_ |= rawStickDown;
+    chordArming_ = false;
+    chordTriggered_ = false;
+    chordBlocked_ = false;
+    pendingSoloBit_ = 0u;
+
+    if (target == APP_ROADCHASE) {
+      eyes_.suspend(nowMs);
+      roadChase_.enter(nowMs, overlayVisible_);
+      route_ = ROUTE_ROADCHASE;
+    } else {
+      roadChase_.suspend(nowMs);
+      eyes_.enter(nowMs);
+      route_ = ROUTE_EYES1;
+    }
+    ++audioGeneration_;
+    lastApp_ = target;
+    hasReturnApp_ = true;
+  }
+
+  void openMenuFromApp(uint32_t nowMs, uint32_t rawDown, bool rawStickDown) {
+    latchedPadMask_ |= rawDown;
+    latchedStickClick_ |= rawStickDown;
+    if (route_ == ROUTE_ROADCHASE) {
+      roadChase_.suspend(nowMs);
+    } else if (route_ == ROUTE_EYES1) {
+      eyes_.suspend(nowMs);
+    }
+    ++audioGeneration_;
+    selected_ = lastApp_;
+    menuAxisDir_ = 0;
+    route_ = ROUTE_MENU;
+  }
+
+  void stepMenuInput(uint32_t nowMs,
+                     const road_chase::StickSample& rawStick,
+                     const road_chase::PadEvents& rawPad,
+                     uint32_t pressed,
+                     bool clickEdge) {
+    float vy = 0.0f;
+    if (rawPad.online && std::fabs(rawPad.vy) > std::fabs(vy)) vy = rawPad.vy;
+    if (rawStick.online && std::fabs(rawStick.vy) > std::fabs(vy)) vy = rawStick.vy;
+
+    const int dir = (vy > kMenuAxisThreshold) ? -1 : ((vy < -kMenuAxisThreshold) ? 1 : 0);
+    if (dir == 0) {
+      menuAxisDir_ = 0;
+    } else if (dir != menuAxisDir_ || int32_t(nowMs - menuAxisRepeatAtMs_) >= 0) {
+      const size_t idx = (size_t(selected_) + size_t(kAppCount) + size_t(dir > 0 ? 1 : kAppCount - 1)) % kAppCount;
+      selected_ = AppSlot(idx);
+      menuAxisDir_ = dir;
+      menuAxisRepeatAtMs_ = nowMs + kMenuRepeatMs;
+    }
+
+    const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
+    const bool rawClick = rawStick.online && rawStick.buttonDown;
+    if (pressed & ((1u << road_chase::kPinA) | (1u << road_chase::kPinStart)) || clickEdge) {
+      enterApp(selected_, nowMs, rawDown, rawClick);
+      return;
+    }
+    if ((pressed & (1u << road_chase::kPinB)) && hasReturnApp_) {
+      enterApp(lastApp_, nowMs, rawDown, rawClick);
+    }
+  }
+
+  void disambiguateSoloChordEdges(uint32_t nowMs,
+                                  uint32_t effDown,
+                                  uint32_t pressed,
+                                  bool stickDeflected,
+                                  road_chase::PadEvents& appPad) {
+    constexpr uint32_t kSelectBit = (1u << road_chase::kPinSelect);
+    constexpr uint32_t kStartBit = (1u << road_chase::kPinStart);
+    constexpr uint32_t kNonChordBits = (1u << road_chase::kPinA) | (1u << road_chase::kPinB) |
+                                       (1u << road_chase::kPinX);
+
+    const bool selPressed = (pressed & kSelectBit) != 0u;
+    const bool strPressed = (pressed & kStartBit) != 0u;
+
+    if (selPressed && !strPressed) {
+      if (stickDeflected || (effDown & kNonChordBits)) {
+        appPad.select = true;
+        pendingSoloBit_ = 0u;
+      } else {
+        pendingSoloBit_ = kSelectBit;
+        pendingSoloStartMs_ = nowMs;
+      }
+    } else if (strPressed && !selPressed) {
+      if (stickDeflected || (effDown & kNonChordBits)) {
+        appPad.start = true;
+        pendingSoloBit_ = 0u;
+      } else {
+        pendingSoloBit_ = kStartBit;
+        pendingSoloStartMs_ = nowMs;
+      }
+    } else if (pendingSoloBit_ != 0u) {
+      const bool stillHeld = (effDown & pendingSoloBit_) != 0u;
+      const bool timedOut = uint32_t(nowMs - pendingSoloStartMs_) >= kChordDisambigWindowMs;
+      const bool otherActed = (pressed & kNonChordBits) != 0u;
+      if (!stillHeld || timedOut || otherActed) {
+        if (pendingSoloBit_ == kSelectBit) appPad.select = true;
+        else if (pendingSoloBit_ == kStartBit) appPad.start = true;
+        pendingSoloBit_ = 0u;
+      }
+    }
+
+    // While disambiguating a solo SELECT/START press, mask its down bit until emitted.
+    appPad.downMask &= ~pendingSoloBit_;
+  }
+};
+
+// Renders the active route full-bleed across the 400x300 1-bit DisplayFrame.
+inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame& out) {
+  out.clearWhite();
+  using namespace road_chase::render_detail;
+  namespace sp = road_chase::sprites;
+
+  drawCenteredHaloText(out, 36, "SELECT RLCD APP", 3);
+  drawCenteredHaloText(out, 62, "CHOOSE AN APP", 1);
+
+  for (size_t i = 0; i < kAppCount; ++i) {
+    const auto& entry = kAppRegistry[i];
+    const int cardY = 82 + int(i) * 76;
+    const bool isSel = (int(i) == int(snap.selected));
+    const bool isResumeTarget = (snap.hasReturnApp && entry.slot == snap.lastApp);
+
+    if (isSel) {
+      sp::fillRect(out, 28, cardY, 344, 64, false);
+      sp::drawRectOutline(out, 31, cardY + 3, 338, 58, true, 1);
+      // Invert selected text cleanly inside black banner.
+      drawTextRaw(out, 42, cardY + 12, ">", true, 2);
+      drawTextRaw(out, 60, cardY + 12, entry.displayName, true, 2);
+      char verLine[32];
+      std::snprintf(verLine, sizeof(verLine), "V%s%s",
+                    entry.version, isResumeTarget ? " ACTIVE" : "");
+      const int verW = textWidth(verLine, 2);
+      drawTextRaw(out, 360 - verW, cardY + 12, verLine, true, 2);
+      drawTextRaw(out, 60, cardY + 36, entry.subtitle, true, 1);
+
+    } else {
+      drawCardBox(out, 28, cardY, 344, 64);
+      drawTextRaw(out, 60, cardY + 12, entry.displayName, false, 2);
+      char verLine[32];
+      std::snprintf(verLine, sizeof(verLine), "V%s%s",
+                    entry.version, isResumeTarget ? " ACTIVE" : "");
+      const int verW = textWidth(verLine, 2);
+      drawTextRaw(out, 360 - verW, cardY + 12, verLine, false, 2);
+      drawTextRaw(out, 60, cardY + 36, entry.subtitle, false, 1);
+
+    }
+  }
+
+  drawCenteredHaloText(out, 240, "STK UP/DN: SELECT    A/START: LAUNCH", 1);
+  if (snap.hasReturnApp) {
+    drawCenteredHaloText(out, 254, "B: BACK TO ACTIVE APP   Y: TOGGLE HUD", 1);
+  } else {
+    drawCenteredHaloText(out, 254, "IN APP HOLD SEL+STR 0.8S FOR MENU", 1);
+  }
+
+
+  if (snap.overlayVisible) {
+    char topLeft[48];
+    std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", suiteName, suiteVersion, suiteCreated);
+    drawHaloText(out, 8, 6, topLeft, 2);
+    const int batW = textWidth(batteryText, 2);
+    drawHaloText(out, road_chase::kWidth - 8 - batW, 6, batteryText, 2);
+
+
+  }
+}
+
+inline void renderSuiteFrame(const SuiteSnapshot& snap, road_chase::DisplayFrame& out,
+                             SuiteRenderScratch& scratch) {
+  if (snap.route == ROUTE_ROADCHASE) {
+    road_chase::renderDisplayFrame(snap.roadChase, out);
+  } else if (snap.route == ROUTE_EYES1) {
+    EyesAdapter::renderToDisplayFrame(snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch);
+  } else {
+    renderSuiteMenu(snap, out);
+  }
+
+  // Subtle top-center chord hold gauge when SELECT+START is actively counting down.
+  if (snap.chordHolding && snap.chordProgress > 0.0f) {
+    const int barW = 120;
+    const int bx = (road_chase::kWidth - barW) / 2;
+    const int fillW = std::max(4, std::min(barW - 4, int(float(barW - 4) * snap.chordProgress)));
+    const bool whiteFg = (snap.route == ROUTE_EYES1);
+    road_chase::sprites::fillRect(out, bx - 2, 22, barW + 4, 16, !whiteFg);
+    road_chase::sprites::drawRectOutline(out, bx, 24, barW, 12, whiteFg, 1);
+    road_chase::sprites::fillRect(out, bx + 2, 26, fillW, 8, whiteFg);
+  }
+}
+
+}  // namespace rlcd_suite

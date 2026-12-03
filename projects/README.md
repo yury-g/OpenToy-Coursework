@@ -36,7 +36,7 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.4.0` installed: three OLEDs (`ch0/5/7`), gamepad (`ch3`), IMU (`ch4`), Common Menu and six apps. Eyes 1 has a gamepad-controlled pair plus an autonomous Dreamy third eye; other scenes mirror across all screens. Live hardware checks pass; owner visual/control acceptance remains open. Historical XIAO class builds remain archived.
 
-[Waveshare 4.2 RLCD](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/waveshare-rlcd-4.2) — historical Eyes 0.2.0 build with native contours and KEY-only menu; source remains on its device branch. The camera prototype below uses the RLCD with ditherCam firmware.
+[Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — historical Eyes `0.2.0` with native contours and KEY menu; **[RoadChase `0.2.1`](waveshare-rlcd-4.2/firmware/RoadChase/README.md)** (`2bd93bd` last verified standalone install prior to Dither Gallery handoff, invincible endless 6-terrain `AUTO` tour, invincible Creative, ES8311 speaker music/SFX); and optional host-verified & compiled **[`RlcdSuite 0.1.0`](waveshare-rlcd-4.2/firmware/RlcdSuite/README.md)** (`ROADCHASE` + `EYES 1` switcher, not installed; [`apps-manifest.json`](waveshare-rlcd-4.2/apps-manifest.json)). Physical suite navigation/audio, future `SketchToy`/music ports, and battery acceptance remain pending. The camera prototype below uses the RLCD with ditherCam firmware.
 
 **[ditherCam](ditherCam/README.md)** — active two-board wireless photos-only camera (Waveshare RLCD 4.2 + XIAO ESP32-S3 Sense on Expansion Base), with [captive flip enclosure](3d-printed-designs/ditherCam/README.md).
 
@@ -69,6 +69,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Animatronic Eyes 2 — doodle puppetry | Reverse TFT + QT gamepad | [Source + controls](animatronic-eyes/README.md) · [History](../docs/V2-FACE.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v2.0.0-face) |
 | Orange Face — one-piece printed faceplate | Reverse TFT Feather + MPR121 + LSM6DS3TR-C; first-fit prototype | [Visual guide, print files and CAD in this repository](3d-printed-designs/orange-face/README.md) |
 | ditherCam — two-board wireless flip camera | Waveshare ESP32-S3-RLCD-4.2 + XIAO ESP32-S3 Sense + Expansion Base | [Project guide & firmware in this repository](ditherCam/README.md) · [Captive flip enclosure & CAD](3d-printed-designs/ditherCam/README.md) |
+| RoadChase — 1-bit top-down road action | Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick (`0x20`) + Adafruit Gamepad QT (`#5743`, `0x50`) | [Project guide, firmware & localhost preview in this repository](waveshare-rlcd-4.2/firmware/RoadChase/README.md) · [Upstream survey](waveshare-rlcd-4.2/docs/ROADCHASE-RESEARCH-AND-PLAN.md) |
 | XIAO hardware / earlier mechanical projects | Historical targets | [Archive](../archive/README.md) |
 
 The browse folders organize links; implementation folders retain their existing
