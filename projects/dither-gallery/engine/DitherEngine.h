@@ -320,9 +320,24 @@ class DitherEngine {
         }
 
         float* outRow = dst + size_t(y) * size_t(width);
-        for (int x = 0; x < width; ++x) {
-          const float top = rowA[x];
-          outRow[x] = top + (rowB[x] - top) * fy;
+        if (fy == 0.0f) {
+          std::memcpy(outRow, rowA, size_t(width) * sizeof(float));
+        } else {
+          int x = 0;
+          for (; x + 4 <= width; x += 4) {
+            const float t0 = rowA[x + 0];
+            const float t1 = rowA[x + 1];
+            const float t2 = rowA[x + 2];
+            const float t3 = rowA[x + 3];
+            outRow[x + 0] = std::fmaf(rowB[x + 0] - t0, fy, t0);
+            outRow[x + 1] = std::fmaf(rowB[x + 1] - t1, fy, t1);
+            outRow[x + 2] = std::fmaf(rowB[x + 2] - t2, fy, t2);
+            outRow[x + 3] = std::fmaf(rowB[x + 3] - t3, fy, t3);
+          }
+          for (; x < width; ++x) {
+            const float top = rowA[x];
+            outRow[x] = std::fmaf(rowB[x] - top, fy, top);
+          }
         }
         if (yieldFn && (y & 31) == 31) {
           yieldFn(yieldCtx);

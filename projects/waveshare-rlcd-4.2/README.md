@@ -1,6 +1,6 @@
 # Waveshare ESP32-S3-RLCD-4.2
 
-**Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
+**Historical installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Gallery USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
 
 
 Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family strategy](../../docs/DEVICE-FAMILY-ARCHITECTURE.md) and [status-bar standard](../../docs/APP-STATUS-BAR.md).
@@ -10,6 +10,8 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
 **Current installed experimental suite:** [RlcdSuite 0.2.9](firmware/RlcdSuite/README.md), source `057a8a2-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. Joystick speed/zoom, readable menus, honest battery-node voltage and the persistent actual/30 FPS gauge remain. [Sensors, optional tilt and finite haptics](docs/ACCESSORIES.md) passed the documented electronic checks; physical/optical/tactile acceptance remains open. Several animation modes still miss 12 FPS.
+
+**Offline rendering candidate:** [source, host comparison and compiled-build record](docs/performance/OFFLINE-RENDER-030.md). Independent core and browser checks passed; this does not replace the installed build or establish improved hardware FPS.
 
 ## Hardware and presentation
 

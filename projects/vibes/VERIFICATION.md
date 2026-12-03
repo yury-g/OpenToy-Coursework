@@ -1,5 +1,13 @@
 # Vibes app verification — December 3, 2026
 
+## Offline rendering candidate — December 3, 2026
+
+The browser was rebuilt from unchanged shared renderer `f1ad40e` on integration head `85a1295`. Two Emscripten 7.0.1 builds produced identical JS, WASM and provenance. The new WASM is 207,294 bytes, SHA-256 `8c0d1b12db9973bbac70de6169f08852f3898a38e819d03e4b2776a8e0c6a003`. Media regeneration produced no image changes. This is an offline/browser candidate; installed Suite 0.2.9 below remains unchanged.
+
+Fresh Vibes host/bridge sanitizer checks, all 19 repository tests, source hashes and the 15-viewer export passed. Chrome automation passed all 108 scene/algorithm combinations, automatic motion, pause/static/gauge behavior, controls, paginated credits, keyboard focus, 390-pixel layout and reduced-motion startup without page/console errors or external core requests. Hands-on Chrome additionally exercised Plasma/Floyd at scale 30, pause/resume, hidden overlays with persistent gauge, credits paging/return and Spiral selection. Desktop/mobile captures were visually inspected.
+
+The [independent renderer comparison](../waveshare-rlcd-4.2/docs/performance/offline-030-review/README.md) qualifies changed fine-dot patterns and longer-phase differences; it does not claim universal pixel equality. The retained float sine-helper boundary defect is documented there as unresolved. Host speedups and browser cadence do not establish a faster or flicker-free physical RLCD.
+
 ## Browser and host
 
 The browser bridge reconciled to firmware core `34a19ea` uses the same portable `ContentFpsTracker` and gauge. A separate monotonic clock measures main-canvas submissions after `putImageData`; the clamped simulation step is not the FPS clock. Thumbnail generation and gauge-only redraws do not increase the changed-content count. Browser compositor timing, physical refresh and target SPI completion are not measured by this counter.
