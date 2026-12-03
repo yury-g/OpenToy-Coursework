@@ -1,22 +1,60 @@
 # RLCD rendering performance
 
-December 3, 2026 experimental target: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1, source [`e60b53d`](https://github.com/yury-g/OpenToy-Coursework/commit/e60b53d59dddd6660aed1e6ca72f64e68f8a17a6). App-only USB installation, payload/padding readback and all outside-flash checks pass. **Performance acceptance is not passed:** several scenes remain below 12 completed transfers/s. High-rate diagnostics also alter cadence; the low-query comparisons below separate that load. A bounded source correction is still pending. This is not a ready-to-test performance release. The preserved prior installed source is [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), Suite 0.2.4.
+December 3, 2026 installed experimental build: **Suite 0.2.6 / Gallery 0.1.5 / Vibes 0.1.2**, source [`34a19ea`](https://github.com/yury-g/OpenToy-Coursework/commit/34a19ead732651dd4e1d0a4525049735c77e0111), ordinary `-O3`, runtime `34a19ea-O3`. App-only USB installation, payload/padding readback and every outside-flash byte passed verification. **Performance acceptance remains incomplete:** six of 17 continuously animated test configurations remain below the owner's 12 FPS floor; none of those 17 reaches the 24–30 FPS target. Two additional Lenticular configurations intentionally hold views. Physical cadence and flicker remain unverified.
 
-The owner's animation floor is 12 completed visible frames per second, with a target of 24–30. Render calls, duplicate frames and requested scheduler rates do not establish visible cadence. Physical flicker is a separate acceptance check.
+The owner's animation floor is 12 completed visible frames per second, with a target of 24–30. Render calls, duplicate frames and requested scheduler rates do not establish visible cadence. The persistent gauge measures completed changed-content transfers, excluding HUD-only and duplicate transfers; it displays actual/30 with a 12 FPS mark and explicit PAUSED, STATIC, IDLE and HOLD states. This transport measurement cannot establish optical flicker or input-to-photon latency.
 
-## 0.2.6 source review checkpoint — not installed
+## Installed 0.2.6 measurements
 
-Candidate `ec7ed7f` adds the persistent actual/30 FPS gauge, scheduler correction, internal scratch allocation, static Lenticular stability and bounded audio startup diagnostics/retry. Gallery, suite, RoadChase and Eyes host tests pass; Vibes engine/UI/bridge tests pass, with browser regeneration intentionally pending. Target builds compile. These are source/build results, not new device performance evidence.
+[All 19 configurations, phase timings, sample coverage and startup results](performance/34a19ea-o3-summary.json) are preserved in a sanitized artifact. Native 400×300 scenes use default parameters except named zoom, with the readable HUD/gauge visible. Each nominal eight-second window uses compact queries at approximately 5 Hz. Interval percentiles describe captured samples only; coverage is recorded for every row.
 
-Independent review found blockers before installation:
+| Configuration | Changed content/s | Composed transfers/s |
+|---|---:|---:|
+| gallery-plasma-bayer4-1x | 10.83 | 10.83 |
+| gallery-plasma-bayer4-4x | 8.96 | 8.96 |
+| gallery-plasma-floyd-1x | 9.30 | 9.30 |
+| vibes-ocean-bayer4 | 20.00 | 20.00 |
+| vibes-plasma-bayer4 | 10.85 | 10.85 |
+| vibes-noise-bayer4 | 16.49 | 16.49 |
+| vibes-rain-bayer4 | 20.38 | 20.38 |
+| vibes-stars-bayer4 | 20.83 | 20.83 |
+| vibes-spiral-bayer4 | 11.49 | 11.49 |
+| vibes-life-bayer4 | 18.65 | 18.65 |
+| vibes-waveform-bayer4 | 17.21 | 17.21 |
+| vibes-moire-bayer4 | 19.47 | 19.47 |
+| vibes-wave-interference-bayer4 | 15.61 | 15.61 |
+| vibes-lissajous-bayer4 | 12.40 | 12.40 |
+| vibes-lenticular-bayer4 | 3.61 | 5.42 |
+| vibes-moire-floyd | 15.10 | 15.10 |
+| vibes-wave-interference-floyd | 12.72 | 12.72 |
+| vibes-lissajous-floyd | 10.43 | 10.43 |
+| vibes-lenticular-floyd | 3.02 | 4.91 |
 
-- Pause/resume can reuse old frame timestamps with a new short denominator, producing an incorrect 60 FPS reading; route changes also retain the prior window.
-- A late completion from the previous app can overwrite the current app's FPS state. Vibes Browse is incorrectly classified as active animation.
-- The compact performance response can exceed the firmware's 384-byte reply buffer. A sanitizer-backed reproduction produces a 407-byte line truncated to 383 bytes, losing the newline and final state field.
+The continuously animated configurations meeting the measured 12-update floor are Ocean, Noise, Rain, Stars, Life, Waveform, Moiré, Wave Interference and Lissajous with Bayer4, plus Moiré and Wave Interference with Floyd. Plasma, Spiral and Floyd Lissajous still need work. Lenticular mode 0 intentionally holds A/B views and mode 2 moves at discrete slit boundaries; low changed-content counts during those holds are not artificial frame drops. Mode 1 is static print preparation.
 
-The follow-up source correction now passes those regression cases: steady 25 FPS counts 25, resume counts only new frames, stale route completions cannot alter the new window, Browse is idle, and the shared 640-byte reply capacity retains the full performance line. Static Lenticular zero-time steps are stable, and intentional held views have a HOLD label. These are host-test results; updated browser integration and device acceptance remain pending. The candidate stays experimental and unmerged, and the installed image is still the 0.2.5 O3 build documented below. No 0.2.6 cadence, startup-reliability or optical acceptance is claimed.
+Plasma/Bayer4 at 1× has median grayscale work **59.69 ms**, dithering **16.23 ms**, packing/composition **8.60 ms**, and SPI **6.38 ms**. Its sampled content interval is median 92 ms, p95/max 93 ms, at 40.5% sample coverage. At 4×, zoom adds about **19.15 ms**. The measured bottleneck is still scene/render work, not display transfer alone. Internal scratch placement is verified but did not remove this cost. Next optimization should target those measured hot loops without reducing native resolution or silently changing the art; adaptive quality would need an explicit label and separate fidelity tests.
 
-## Fresh installed baseline
+Eight USB-reset startups passed the health gate. Seven initialized audio on attempt 1; one recorded a DAC I2C ACK failure at register `0x44` and recovered on bounded attempt 2. All eight finished audio-ready with zero short writes. This identifies the failed initialization stage, not its electrical cause, and is not a physical cold-power-cycle endurance test. Both controllers remained online with zero errors during the benchmark. Battery telemetry remains calibrated node voltage only: percentage, presence and charging state are unknown.
+
+The image is **709,472 bytes**, SHA-256 `4ef5965fdc67a857fce48a359cddddbed4692c68408813c6d79053d41c04faf8`. Only the existing app0 slot was written; original and previous images remain privately preserved. There was no erase-all, partition replacement or OTA install.
+
+## Source, browser and accounting checks
+
+Independent review caught and corrected the candidate's timestamp-window, pause/resume, stale-route, Browse-state and truncated-telemetry defects before this installation. Regression checks now count steady 25 FPS as 25, exclude old timestamps after resume, reject stale completions, classify Browse as idle, and retain full replies. Static Lenticular is stable for zero and positive time steps; intentional holds retain their semantics. The zoom row cache matched 2,880 baseline cases / 86,523,120 compared bytes under sanitizers.
+
+Gallery, suite, RoadChase, Eyes and Vibes host tests and relevant ASan/UBSan checks passed; the exact O3 source archive compiled. Browser integration commit `ff7fc97` adds no firmware or engine changes. Its Vibes bridge uses the same tracker and gauge with a separate monotonic browser clock and acknowledgement after main-canvas submission; offscreen thumbnails and HUD-only redraws do not count. All 108 combinations, actual RAF animation, static stochastic/hold behavior, hidden-HUD gauge, credits, keyboard/pointer and narrow/reduced-motion checks passed. Browser rate means changed canvas submissions, not RLCD performance.
+
+Live gauge diagnostics passed static black/white/ramp/checker stability, forced-identical-transfer exclusion, matched moving binary/gradient patterns, diagnostic cleanup, static stochastic Lenticular, Browse idle and pause/resume accounting. Gallery's 72 combinations, all eight effects' paused zoom/restore checks, invalid-command atomicity, stochastic pause, overlay preservation and autoplay passed. Vibes passed all 108 combinations, 95 credit pages, paused stochastic/overlay checks and actual four-app transitions in 180.1 seconds. These passes do not satisfy the unmet performance floor or optical gate.
+
+## Live latency and short stability checks
+
+Twenty paused zoom changes measured command ACK median **8.09 ms**, p95 **8.86 ms**, max **10.38 ms**. Observing their corresponding completed transfer took median **83.45 ms**, p95 **118.15 ms**, max **125.17 ms**. Twelve custom-scene entries measured ACK median **12.43 ms**, max **13.69 ms**, and completed-frame observation median **155.11 ms**, max **363.72 ms**. These are USB observations including polling delay, not joystick-to-photon latency. The new zoom maximum is higher than the earlier short O3 sample (98.39 ms); median improvement alone does not establish better worst-case latency.
+
+Seven separate approximately 12-second low-query health windows passed with audio ready and no new short writes. Plasma measured **10.77 content updates/s** with metadata visible and **11.16** hidden; 4× zoom measured **8.96** visible and **9.29** hidden. The persistent gauge remains visible in both cases. Lissajous measured **12.40**, RoadChase **25.01**, and Eyes **10.87** changed-content updates/s (Eyes includes intentional still intervals; its composed transfers were 13.14/s). These short windows are not extended endurance tests. No physical acoustic, joystick-feel or optical acceptance is inferred.
+
+This finite round closes the demonstrated accounting/static-content bugs and improves measured throughput without reducing native resolution. Remaining work is the measured Plasma/Spiral and diffusion cost, transition stalls, qualified optical comparison of gradients against binary patterns, and longer startup/runtime testing. Sensor/tilt/haptic qualification is staged separately; it is not included in this installed image.
+
+## Historical 0.2.4 baseline
 
 Each approximately ten-second window waited for the requested scene/state to complete and two additional frames. These are firmware completion/transfer measurements, not camera observations. All rows use default parameters; Vibes rows use Bayer4.
 
@@ -94,7 +132,7 @@ See the [reproducible temporal-dither comparison](../../vibes/docs/temporal-dith
 
 The owner reports that gradient scenes flicker more noticeably while flat two-color scenes appear smoother. An earlier light-versus-dark explanation was corrected: brightness alone is not consistent. This is direct user observation, not a measured refresh rate or established panel defect. Comparisons must hold motion, cadence and overlays constant, and distinguish changing spatial dither patterns from transfer artifacts. Paused deterministic framebuffer checks do not establish physical optical stability. No panel voltage or undocumented timing changes are justified by this observation alone.
 
-A separate reproducible software issue remains in this candidate: Lenticular mode 1 has unchanged grayscale while playing, but the stochastic kernel receives a new content epoch and changes its dots. All 108 paused combinations remain stable. The next bounded correction will preserve unchanged static content, retain intentional animated noise, and add the owner-requested persistent measured-content FPS/30 target indicator with a 12 FPS minimum mark. The indicator is planned here, not implemented in this source.
+The historical e60b53d candidate had a separate reproducible software issue: Lenticular mode 1 has unchanged grayscale while playing, but the stochastic kernel receives a new content epoch and changes its dots. All 108 paused combinations remain stable. The installed 0.2.6 correction preserves unchanged static content and adds the persistent measured-content gauge while retaining intentional animated noise. Digital stability does not identify the cause of the owner-observed flicker.
 
 ## Reproducing measurements
 

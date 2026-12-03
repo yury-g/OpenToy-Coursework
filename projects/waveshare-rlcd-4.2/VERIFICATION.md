@@ -1,5 +1,9 @@
 # RLCD verification
 
+## Current experimental installation — December 3, 2026
+
+Suite **0.2.6**, Gallery **0.1.5**, Vibes **0.1.2**, source `34a19ea-O3`, supersedes the installed state in the historical sections below. The [canonical performance and acceptance record](docs/RENDER-PERFORMANCE.md) includes the exact image digest, app-only readback, 19 live measurement windows, startup diagnostics and separate host/browser results. Some animation modes remain below the owner's 12 FPS floor; optical, physical-control and acoustic acceptance remain pending. This is an installed experiment, not a completed performance qualification.
+
 **Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
 
 

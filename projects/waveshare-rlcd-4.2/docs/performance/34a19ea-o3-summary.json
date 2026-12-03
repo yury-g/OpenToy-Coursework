@@ -1,0 +1,2661 @@
+{
+  "date": "2026-12-03",
+  "source": {
+    "utc": "2026-12-03T18:48:17.329623+00:00",
+    "app": "RlcdSuite",
+    "version": "0.2.6",
+    "gallery_version": "0.1.5",
+    "source_commit": "34a19ead732651dd4e1d0a4525049735c77e0111",
+    "runtime_revision": "34a19ea-O3",
+    "compiler_optimization": "-O3",
+    "partition": "app0",
+    "offset": 65536,
+    "capacity": 6553600,
+    "app_bytes": 709472,
+    "sha256": "4ef5965fdc67a857fce48a359cddddbed4692c68408813c6d79053d41c04faf8",
+    "sector_bytes": 712704,
+    "verified_readback": true,
+    "verified_padding": true,
+    "verified_all_outside_bytes": true
+  },
+  "measurement": "Completed changed-content display updates; HUD-only and identical transfers excluded. Separate composed-transfer rate retained. Not optical FPS.",
+  "conditions": "Native 400x300, default parameters except named zoom, visible HUD/gauge, nominal 8-second windows, compact USB queries approximately 5 Hz. Sampled intervals are not a complete frame-time distribution.",
+  "floor_fps": 12,
+  "design_target_fps": 30,
+  "optical_verified": false,
+  "records": [
+    {
+      "name": "gallery-plasma-bayer4-1x",
+      "elapsed_ms": 7756,
+      "completed_cycles": 84,
+      "completed_transfers": 84,
+      "completed_changed_content": 84,
+      "content_fps": 10.830324909747292,
+      "transfer_fps": 10.830324909747292,
+      "sampled_frame_coverage": 0.40476190476190477,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 92,
+        "p95": 93,
+        "max": 93
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 9.108166486839764,
+        "p95": 11.082834011176601,
+        "max": 11.087582999607548
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 59691.0,
+          "p95": 60612,
+          "max": 60646
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16226.0,
+          "p95": 16293,
+          "max": 16296
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8602.0,
+          "p95": 8742,
+          "max": 8764
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6378.0,
+          "p95": 6485,
+          "max": 6504
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 84020.0,
+          "p95": 85019,
+          "max": 85032
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6284.0,
+          "p95": 7277,
+          "max": 7333
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "86343",
+        "max_gray": "61046",
+        "max_dith": "18213",
+        "max_spi": "6981",
+        "max_ygap": "14168",
+        "max_yslp": "7575",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "198652",
+          "min_psram": "6064052",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2660,3124"
+        },
+        "BATTERY": {
+          "mv": "4120",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "7",
+          "err": "0",
+          "age_ms": "592",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "794",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "gallery-plasma-bayer4-4x",
+      "elapsed_ms": 7922,
+      "completed_cycles": 71,
+      "completed_transfers": 71,
+      "completed_changed_content": 71,
+      "content_fps": 8.962383236556425,
+      "transfer_fps": 8.962383236556425,
+      "sampled_frame_coverage": 0.49295774647887325,
+      "sampled_content_interval_ms": {
+        "n": 34,
+        "median": 111.0,
+        "p95": 113,
+        "max": 113
+      },
+      "compact_reply_ms": {
+        "n": 35,
+        "median": 8.861250011250377,
+        "p95": 10.90212501003407,
+        "max": 11.793291021604091
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 35,
+          "median": 59785,
+          "p95": 60653,
+          "max": 60688
+        },
+        "zoom_us": {
+          "n": 35,
+          "median": 19151,
+          "p95": 19451,
+          "max": 19456
+        },
+        "dither_us": {
+          "n": 35,
+          "median": 15806,
+          "p95": 16586,
+          "max": 16592
+        },
+        "pack_us": {
+          "n": 35,
+          "median": 8623,
+          "p95": 8839,
+          "max": 8891
+        },
+        "spi_us": {
+          "n": 35,
+          "median": 6389,
+          "p95": 6476,
+          "max": 6478
+        },
+        "ren_us": {
+          "n": 35,
+          "median": 102718,
+          "p95": 104716,
+          "max": 104760
+        },
+        "yslp_us": {
+          "n": 35,
+          "median": 9143,
+          "p95": 10821,
+          "max": 10899
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "106730",
+        "max_gray": "60934",
+        "max_dith": "16894",
+        "max_spi": "6913",
+        "max_ygap": "13695",
+        "max_yslp": "12161",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "198652",
+          "min_psram": "6064052",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2660,3124"
+        },
+        "BATTERY": {
+          "mv": "4121",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "12",
+          "err": "0",
+          "age_ms": "1016",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "1445",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "gallery-plasma-floyd-1x",
+      "elapsed_ms": 7853,
+      "completed_cycles": 73,
+      "completed_transfers": 73,
+      "completed_changed_content": 73,
+      "content_fps": 9.29581051827327,
+      "transfer_fps": 9.29581051827327,
+      "sampled_frame_coverage": 0.4794520547945205,
+      "sampled_content_interval_ms": {
+        "n": 34,
+        "median": 107.0,
+        "p95": 109,
+        "max": 109
+      },
+      "compact_reply_ms": {
+        "n": 35,
+        "median": 9.573166986228898,
+        "p95": 11.16041699424386,
+        "max": 12.137042009271681
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 35,
+          "median": 59803,
+          "p95": 60731,
+          "max": 60737
+        },
+        "zoom_us": {
+          "n": 35,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 35,
+          "median": 30901,
+          "p95": 31877,
+          "max": 31884
+        },
+        "pack_us": {
+          "n": 35,
+          "median": 8567,
+          "p95": 8779,
+          "max": 8824
+        },
+        "spi_us": {
+          "n": 35,
+          "median": 6380,
+          "p95": 6530,
+          "max": 6544
+        },
+        "ren_us": {
+          "n": 35,
+          "median": 98722,
+          "p95": 100492,
+          "max": 100495
+        },
+        "yslp_us": {
+          "n": 35,
+          "median": 9601,
+          "p95": 11312,
+          "max": 11366
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "101353",
+        "max_gray": "61250",
+        "max_dith": "32232",
+        "max_spi": "6922",
+        "max_ygap": "14562",
+        "max_yslp": "11388",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "198652",
+          "min_psram": "6064052",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2616,3124"
+        },
+        "BATTERY": {
+          "mv": "4124",
+          "pin_mv": "1374",
+          "cal": "1",
+          "n": "17",
+          "err": "0",
+          "age_ms": "1587",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "2106",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-ocean-bayer4",
+      "elapsed_ms": 7900,
+      "completed_cycles": 158,
+      "completed_transfers": 158,
+      "completed_changed_content": 158,
+      "content_fps": 20.0,
+      "transfer_fps": 20.0,
+      "sampled_frame_coverage": 0.22151898734177214,
+      "sampled_content_interval_ms": {
+        "n": 34,
+        "median": 50.0,
+        "p95": 50,
+        "max": 50
+      },
+      "compact_reply_ms": {
+        "n": 35,
+        "median": 8.902166999178007,
+        "p95": 10.834792017703876,
+        "max": 11.139959009597078
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 35,
+          "median": 16909,
+          "p95": 17058,
+          "max": 17213
+        },
+        "zoom_us": {
+          "n": 35,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 35,
+          "median": 16932,
+          "p95": 17004,
+          "max": 17005
+        },
+        "pack_us": {
+          "n": 35,
+          "median": 8156,
+          "p95": 8254,
+          "max": 8339
+        },
+        "spi_us": {
+          "n": 35,
+          "median": 6449,
+          "p95": 6522,
+          "max": 6524
+        },
+        "ren_us": {
+          "n": 35,
+          "median": 41526,
+          "p95": 41548,
+          "max": 41557
+        },
+        "yslp_us": {
+          "n": 35,
+          "median": 4092,
+          "p95": 4330,
+          "max": 4340
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "43023",
+        "max_gray": "18041",
+        "max_dith": "18365",
+        "max_spi": "7130",
+        "max_ygap": "13477",
+        "max_yslp": "5068",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2596,3124"
+        },
+        "BATTERY": {
+          "mv": "4119",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "23",
+          "err": "0",
+          "age_ms": "702",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "2801",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-plasma-bayer4",
+      "elapsed_ms": 7836,
+      "completed_cycles": 85,
+      "completed_transfers": 85,
+      "completed_changed_content": 85,
+      "content_fps": 10.847371107708014,
+      "transfer_fps": 10.847371107708014,
+      "sampled_frame_coverage": 0.4,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 93,
+        "p95": 93,
+        "max": 93
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.95960399066098,
+        "p95": 10.718833014834672,
+        "max": 11.079124989919364
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 59840.5,
+          "p95": 60729,
+          "max": 60841
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16190.0,
+          "p95": 16361,
+          "max": 16405
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8301.5,
+          "p95": 8464,
+          "max": 8471
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6384.5,
+          "p95": 6512,
+          "max": 6514
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 83717.0,
+          "p95": 84724,
+          "max": 84735
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6308.0,
+          "p95": 7315,
+          "max": 7347
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "85172",
+        "max_gray": "60841",
+        "max_dith": "18078",
+        "max_spi": "7103",
+        "max_ygap": "13515",
+        "max_yslp": "7347",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2580,3124"
+        },
+        "BATTERY": {
+          "mv": "4121",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "28",
+          "err": "0",
+          "age_ms": "1777",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "3493",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-noise-bayer4",
+      "elapsed_ms": 7824,
+      "completed_cycles": 129,
+      "completed_transfers": 129,
+      "completed_changed_content": 129,
+      "content_fps": 16.487730061349694,
+      "transfer_fps": 16.487730061349694,
+      "sampled_frame_coverage": 0.26356589147286824,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 60,
+        "p95": 62,
+        "max": 62
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.665749497595243,
+        "p95": 10.601249989122152,
+        "max": 11.09908299986273
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 27493.0,
+          "p95": 28342,
+          "max": 28346
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16427.5,
+          "p95": 16640,
+          "max": 16679
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8470.5,
+          "p95": 8564,
+          "max": 8624
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6402.5,
+          "p95": 6511,
+          "max": 6517
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 51678.5,
+          "p95": 52797,
+          "max": 52841
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 5082.5,
+          "p95": 6061,
+          "max": 6303
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "53789",
+        "max_gray": "29517",
+        "max_dith": "17642",
+        "max_spi": "6958",
+        "max_ygap": "13549",
+        "max_yslp": "6303",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2580,3124"
+        },
+        "BATTERY": {
+          "mv": "4121",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "34",
+          "err": "0",
+          "age_ms": "887",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "4187",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-rain-bayer4",
+      "elapsed_ms": 7950,
+      "completed_cycles": 162,
+      "completed_transfers": 162,
+      "completed_changed_content": 162,
+      "content_fps": 20.37735849056604,
+      "transfer_fps": 20.37735849056604,
+      "sampled_frame_coverage": 0.20987654320987653,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 49,
+        "p95": 49,
+        "max": 50
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.380166487768292,
+        "p95": 10.9060000104364,
+        "max": 11.232290999032557
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 16463.0,
+          "p95": 16591,
+          "max": 16605
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16292.5,
+          "p95": 16440,
+          "max": 16470
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8303.0,
+          "p95": 8505,
+          "max": 8521
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6394.5,
+          "p95": 6503,
+          "max": 6510
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 40554.0,
+          "p95": 40703,
+          "max": 40738
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 4161.0,
+          "p95": 4281,
+          "max": 4291
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "41910",
+        "max_gray": "17617",
+        "max_dith": "17703",
+        "max_spi": "6964",
+        "max_ygap": "13496",
+        "max_yslp": "4871",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2580,3124"
+        },
+        "BATTERY": {
+          "mv": "4116",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "40",
+          "err": "0",
+          "age_ms": "37",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "4884",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-stars-bayer4",
+      "elapsed_ms": 7875,
+      "completed_cycles": 164,
+      "completed_transfers": 164,
+      "completed_changed_content": 164,
+      "content_fps": 20.825396825396826,
+      "transfer_fps": 20.825396825396826,
+      "sampled_frame_coverage": 0.2073170731707317,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 48,
+        "p95": 48,
+        "max": 48
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.353645491297357,
+        "p95": 10.926791990641505,
+        "max": 10.940333013422787
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 14975.5,
+          "p95": 15008,
+          "max": 15037
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16743.0,
+          "p95": 16835,
+          "max": 16845
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8230.0,
+          "p95": 8323,
+          "max": 8325
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6420.0,
+          "p95": 6443,
+          "max": 6454
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 39416.5,
+          "p95": 39458,
+          "max": 39463
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 2324.5,
+          "p95": 2455,
+          "max": 2457
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "40899",
+        "max_gray": "15816",
+        "max_dith": "17993",
+        "max_spi": "7031",
+        "max_ygap": "19365",
+        "max_yslp": "3106",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2580,3124"
+        },
+        "BATTERY": {
+          "mv": "4122",
+          "pin_mv": "1374",
+          "cal": "1",
+          "n": "45",
+          "err": "0",
+          "age_ms": "1207",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "5582",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-spiral-bayer4",
+      "elapsed_ms": 7923,
+      "completed_cycles": 91,
+      "completed_transfers": 91,
+      "completed_changed_content": 91,
+      "content_fps": 11.485548403382557,
+      "transfer_fps": 11.485548403382557,
+      "sampled_frame_coverage": 0.37362637362637363,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 87,
+        "p95": 89,
+        "max": 89
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.70570850383956,
+        "p95": 10.900249995756894,
+        "max": 11.011833004886284
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 54096.5,
+          "p95": 54905,
+          "max": 54908
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16839.5,
+          "p95": 17084,
+          "max": 17092
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8304.5,
+          "p95": 8550,
+          "max": 8615
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6388.5,
+          "p95": 6482,
+          "max": 6493
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 78673.5,
+          "p95": 79685,
+          "max": 79814
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6683.0,
+          "p95": 7658,
+          "max": 7794
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "80980",
+        "max_gray": "55531",
+        "max_dith": "18228",
+        "max_spi": "6938",
+        "max_ygap": "13507",
+        "max_yslp": "8132",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "189188",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2580,3124"
+        },
+        "BATTERY": {
+          "mv": "4119",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "51",
+          "err": "0",
+          "age_ms": "345",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "6279",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-life-bayer4",
+      "elapsed_ms": 7936,
+      "completed_cycles": 148,
+      "completed_transfers": 148,
+      "completed_changed_content": 148,
+      "content_fps": 18.649193548387096,
+      "transfer_fps": 18.649193548387096,
+      "sampled_frame_coverage": 0.22972972972972974,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 50,
+        "p95": 58,
+        "max": 58
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 9.306812498834915,
+        "p95": 10.524000012082979,
+        "max": 10.950208001304418
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 16873.0,
+          "p95": 25041,
+          "max": 25082
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16762.0,
+          "p95": 16949,
+          "max": 16953
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8224.5,
+          "p95": 8325,
+          "max": 8361
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6383.5,
+          "p95": 6468,
+          "max": 6470
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 41428.0,
+          "p95": 49527,
+          "max": 49586
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 3889.5,
+          "p95": 4798,
+          "max": 4930
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "51533",
+        "max_gray": "26933",
+        "max_dith": "18027",
+        "max_spi": "7015",
+        "max_ygap": "13412",
+        "max_yslp": "5255",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "187240",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4117",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "56",
+          "err": "0",
+          "age_ms": "1570",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "6980",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-waveform-bayer4",
+      "elapsed_ms": 7785,
+      "completed_cycles": 134,
+      "completed_transfers": 134,
+      "completed_changed_content": 134,
+      "content_fps": 17.21258831085421,
+      "transfer_fps": 17.21258831085421,
+      "sampled_frame_coverage": 0.2537313432835821,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 58,
+        "p95": 58,
+        "max": 59
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 9.85560449771583,
+        "p95": 11.23070900212042,
+        "max": 11.341000004904345
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 25089.0,
+          "p95": 25196,
+          "max": 25229
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16714.0,
+          "p95": 16908,
+          "max": 16930
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8231.5,
+          "p95": 8395,
+          "max": 8588
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6398.0,
+          "p95": 6470,
+          "max": 6477
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 49498.5,
+          "p95": 49605,
+          "max": 49659
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 2261.5,
+          "p95": 2465,
+          "max": 2513
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "51089",
+        "max_gray": "25917",
+        "max_dith": "17982",
+        "max_spi": "6934",
+        "max_ygap": "29425",
+        "max_yslp": "2838",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "187240",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4121",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "62",
+          "err": "0",
+          "age_ms": "570",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "7667",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-moire-bayer4",
+      "elapsed_ms": 7857,
+      "completed_cycles": 153,
+      "completed_transfers": 153,
+      "completed_changed_content": 153,
+      "content_fps": 19.47308132875143,
+      "transfer_fps": 19.47308132875143,
+      "sampled_frame_coverage": 0.2222222222222222,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 52,
+        "p95": 52,
+        "max": 52
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 7.873604001360945,
+        "p95": 10.943041008431464,
+        "max": 11.39495798270218
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 19073.5,
+          "p95": 19221,
+          "max": 19245
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16387.5,
+          "p95": 16560,
+          "max": 16563
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8249.0,
+          "p95": 8427,
+          "max": 8463
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6394.0,
+          "p95": 6481,
+          "max": 6491
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 43269.5,
+          "p95": 43389,
+          "max": 43393
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 4515.0,
+          "p95": 4579,
+          "max": 4622
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "44390",
+        "max_gray": "20110",
+        "max_dith": "17473",
+        "max_spi": "7026",
+        "max_ygap": "13339",
+        "max_yslp": "4870",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "187016",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4126",
+          "pin_mv": "1375",
+          "cal": "1",
+          "n": "67",
+          "err": "0",
+          "age_ms": "1710",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "8364",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-wave-interference-bayer4",
+      "elapsed_ms": 7945,
+      "completed_cycles": 124,
+      "completed_transfers": 124,
+      "completed_changed_content": 124,
+      "content_fps": 15.607300188797986,
+      "transfer_fps": 15.607300188797986,
+      "sampled_frame_coverage": 0.27419354838709675,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 64,
+        "p95": 64,
+        "max": 64
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 9.115125503740273,
+        "p95": 10.499374999199063,
+        "max": 11.06062499457039
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 31745.0,
+          "p95": 31810,
+          "max": 31818
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 15875.0,
+          "p95": 15999,
+          "max": 16017
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8352.5,
+          "p95": 8439,
+          "max": 8504
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6390.5,
+          "p95": 6479,
+          "max": 6518
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 55405.0,
+          "p95": 55545,
+          "max": 55584
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6544.0,
+          "p95": 6708,
+          "max": 6824
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "56906",
+        "max_gray": "32877",
+        "max_dith": "16942",
+        "max_spi": "6759",
+        "max_ygap": "13313",
+        "max_yslp": "7295",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "187016",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4119",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "73",
+          "err": "0",
+          "age_ms": "880",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "9062",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-lissajous-bayer4",
+      "elapsed_ms": 7986,
+      "completed_cycles": 99,
+      "completed_transfers": 99,
+      "completed_changed_content": 99,
+      "content_fps": 12.396694214876034,
+      "transfer_fps": 12.396694214876034,
+      "sampled_frame_coverage": 0.35353535353535354,
+      "sampled_content_interval_ms": {
+        "n": 34,
+        "median": 80.0,
+        "p95": 82,
+        "max": 82
+      },
+      "compact_reply_ms": {
+        "n": 35,
+        "median": 8.09175000176765,
+        "p95": 10.367792012402788,
+        "max": 10.50454200594686
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 35,
+          "median": 48155,
+          "p95": 49493,
+          "max": 49494
+        },
+        "zoom_us": {
+          "n": 35,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 35,
+          "median": 16426,
+          "p95": 16655,
+          "max": 16689
+        },
+        "pack_us": {
+          "n": 35,
+          "median": 8207,
+          "p95": 8371,
+          "max": 8388
+        },
+        "spi_us": {
+          "n": 35,
+          "median": 6381,
+          "p95": 6545,
+          "max": 6548
+        },
+        "ren_us": {
+          "n": 35,
+          "median": 72345,
+          "p95": 73463,
+          "max": 73652
+        },
+        "yslp_us": {
+          "n": 35,
+          "median": 7823,
+          "p95": 8936,
+          "max": 9469
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "75087",
+        "max_gray": "51057",
+        "max_dith": "17076",
+        "max_spi": "6959",
+        "max_ygap": "18003",
+        "max_yslp": "10102",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "187016",
+          "min_psram": "6063956",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4119",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "79",
+          "err": "0",
+          "age_ms": "55",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "9761",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-lenticular-bayer4",
+      "elapsed_ms": 7748,
+      "completed_cycles": 169,
+      "completed_transfers": 42,
+      "completed_changed_content": 28,
+      "content_fps": 3.613835828600929,
+      "transfer_fps": 5.420753742901394,
+      "sampled_frame_coverage": 0.20118343195266272,
+      "sampled_content_interval_ms": {
+        "n": 10,
+        "median": 51.5,
+        "p95": 588,
+        "max": 588
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.711270507774316,
+        "p95": 10.844625008758157,
+        "max": 11.232624994590878
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 18219.0,
+          "p95": 19154,
+          "max": 19166
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 16441.0,
+          "p95": 16570,
+          "max": 16635
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 7813.5,
+          "p95": 8435,
+          "max": 8460
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 6447,
+          "max": 6449
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 42454.5,
+          "p95": 43310,
+          "max": 43613
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 4295.0,
+          "p95": 5063,
+          "max": 5108
+        }
+      },
+      "states": [
+        "active",
+        "hold"
+      ],
+      "maxima": {
+        "max_ren_us": "44351",
+        "max_gray": "19463",
+        "max_dith": "17566",
+        "max_spi": "6514",
+        "max_ygap": "13518",
+        "max_yslp": "5387",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "186776",
+          "min_psram": "6049104",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4118",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "84",
+          "err": "0",
+          "age_ms": "1032",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "10446",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-moire-floyd",
+      "elapsed_ms": 8012,
+      "completed_cycles": 121,
+      "completed_transfers": 121,
+      "completed_changed_content": 121,
+      "content_fps": 15.10234648027958,
+      "transfer_fps": 15.10234648027958,
+      "sampled_frame_coverage": 0.2809917355371901,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 66,
+        "p95": 67,
+        "max": 67
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.386687011807226,
+        "p95": 11.272834002738819,
+        "max": 11.473040998680517
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 18763.0,
+          "p95": 19214,
+          "max": 19286
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 31718.0,
+          "p95": 32327,
+          "max": 32362
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8186.0,
+          "p95": 8316,
+          "max": 8353
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6386.0,
+          "p95": 6516,
+          "max": 6527
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 58156.0,
+          "p95": 59242,
+          "max": 59277
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6737.0,
+          "p95": 7783,
+          "max": 7920
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "61191",
+        "max_gray": "21236",
+        "max_dith": "32705",
+        "max_spi": "6999",
+        "max_ygap": "12607",
+        "max_yslp": "8743",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "186776",
+          "min_psram": "6049104",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4120",
+          "pin_mv": "1373",
+          "cal": "1",
+          "n": "89",
+          "err": "0",
+          "age_ms": "1742",
+          "disp": "4.12V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "11116",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-wave-interference-floyd",
+      "elapsed_ms": 7785,
+      "completed_cycles": 99,
+      "completed_transfers": 99,
+      "completed_changed_content": 99,
+      "content_fps": 12.716763005780347,
+      "transfer_fps": 12.716763005780347,
+      "sampled_frame_coverage": 0.3434343434343434,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 79,
+        "p95": 79,
+        "max": 80
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.20091700006742,
+        "p95": 10.737832984887064,
+        "max": 11.25441599288024
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 31733.0,
+          "p95": 31854,
+          "max": 31868
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 31663.0,
+          "p95": 31749,
+          "max": 31755
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8196.5,
+          "p95": 8347,
+          "max": 8348
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6399.5,
+          "p95": 6519,
+          "max": 6524
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 71061.0,
+          "p95": 71209,
+          "max": 71245
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 9968.0,
+          "p95": 10133,
+          "max": 10162
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "72248",
+        "max_gray": "32798",
+        "max_dith": "32594",
+        "max_spi": "6523",
+        "max_ygap": "11543",
+        "max_yslp": "10434",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "186776",
+          "min_psram": "6049104",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4118",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "95",
+          "err": "0",
+          "age_ms": "197",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "11769",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-lissajous-floyd",
+      "elapsed_ms": 7955,
+      "completed_cycles": 83,
+      "completed_transfers": 83,
+      "completed_changed_content": 83,
+      "content_fps": 10.433689503456945,
+      "transfer_fps": 10.433689503456945,
+      "sampled_frame_coverage": 0.40963855421686746,
+      "sampled_content_interval_ms": {
+        "n": 33,
+        "median": 96,
+        "p95": 98,
+        "max": 98
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.396062505198643,
+        "p95": 11.003292020177469,
+        "max": 11.17741598864086
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 49054.0,
+          "p95": 49985,
+          "max": 50372
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 31547.0,
+          "p95": 32436,
+          "max": 32448
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 8158.0,
+          "p95": 8274,
+          "max": 8286
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 6398.0,
+          "p95": 6496,
+          "max": 6504
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 88123.5,
+          "p95": 89243,
+          "max": 89972
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 10808.5,
+          "p95": 11868,
+          "max": 12546
+        }
+      },
+      "states": [
+        "active"
+      ],
+      "maxima": {
+        "max_ren_us": "91266",
+        "max_gray": "51860",
+        "max_dith": "32867",
+        "max_spi": "7032",
+        "max_ygap": "18081",
+        "max_yslp": "12864",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "186776",
+          "min_psram": "6049104",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4118",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "100",
+          "err": "0",
+          "age_ms": "857",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "12436",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    },
+    {
+      "name": "vibes-lenticular-floyd",
+      "elapsed_ms": 7937,
+      "completed_cycles": 131,
+      "completed_transfers": 39,
+      "completed_changed_content": 24,
+      "content_fps": 3.023812523623535,
+      "transfer_fps": 4.913695350888245,
+      "sampled_frame_coverage": 0.2595419847328244,
+      "sampled_content_interval_ms": {
+        "n": 9,
+        "median": 65,
+        "p95": 597,
+        "max": 597
+      },
+      "compact_reply_ms": {
+        "n": 34,
+        "median": 8.936791491578333,
+        "p95": 10.96266700187698,
+        "max": 11.083750025136396
+      },
+      "phase_samples_us": {
+        "gray_us": {
+          "n": 34,
+          "median": 18227.0,
+          "p95": 18704,
+          "max": 19153
+        },
+        "zoom_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 34,
+          "median": 31313.0,
+          "p95": 32259,
+          "max": 32421
+        },
+        "pack_us": {
+          "n": 34,
+          "median": 7817.0,
+          "p95": 8371,
+          "max": 8377
+        },
+        "spi_us": {
+          "n": 34,
+          "median": 0.0,
+          "p95": 6470,
+          "max": 6482
+        },
+        "ren_us": {
+          "n": 34,
+          "median": 57328.5,
+          "p95": 58308,
+          "max": 58356
+        },
+        "yslp_us": {
+          "n": 34,
+          "median": 6654.0,
+          "p95": 7580,
+          "max": 7811
+        }
+      },
+      "states": [
+        "active",
+        "hold"
+      ],
+      "maxima": {
+        "max_ren_us": "59249",
+        "max_gray": "20189",
+        "max_dith": "32922",
+        "max_spi": "6815",
+        "max_ygap": "12236",
+        "max_yslp": "7992",
+        "in_max_ms": "10"
+      },
+      "health": {
+        "MEM": {
+          "free_int": "198660",
+          "min_int": "186776",
+          "min_psram": "6049104",
+          "int_tbl": "1,1,1,1",
+          "stk_w": "5644,2532,3124"
+        },
+        "BATTERY": {
+          "mv": "4117",
+          "pin_mv": "1372",
+          "cal": "1",
+          "n": "105",
+          "err": "0",
+          "age_ms": "1468",
+          "disp": "4.11V",
+          "soc": "unknown",
+          "charge": "unknown",
+          "presence": "unknown",
+          "src": "gpio4_adc1_3to1"
+        },
+        "AUDIO": {
+          "ready": "1",
+          "pa": "1",
+          "active_app": "QUIET",
+          "vol": "2",
+          "mute": "0",
+          "music": "1",
+          "mic": "off",
+          "blocks": "13098",
+          "short": "0",
+          "stg": "ok",
+          "f_stg": "none",
+          "att": "1",
+          "reg": "0x00",
+          "f_reg": "0x00",
+          "r_fail": "0",
+          "z_wr": "0"
+        },
+        "controllers": {
+          "stick_on": "1",
+          "pad_on": "1",
+          "stick_err": "0",
+          "pad_err": "0"
+        }
+      }
+    }
+  ],
+  "usb_reset_startups": [
+    {
+      "attempt": 0,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "221",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 1,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "221",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 2,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "226",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 3,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "225",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 4,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "221",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 5,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "222",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 6,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "222",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "none",
+        "att": "1",
+        "reg": "0x00",
+        "f_reg": "0x00",
+        "r_fail": "0",
+        "z_wr": "0"
+      }
+    },
+    {
+      "attempt": 7,
+      "passed": true,
+      "audio": {
+        "ready": "1",
+        "pa": "1",
+        "active_app": "QUIET",
+        "vol": "2",
+        "mute": "0",
+        "music": "1",
+        "mic": "off",
+        "blocks": "219",
+        "short": "0",
+        "stg": "ok",
+        "f_stg": "dac_i2c",
+        "att": "2",
+        "reg": "0x00",
+        "f_reg": "0x44",
+        "r_fail": "1",
+        "z_wr": "0"
+      }
+    }
+  ],
+  "functional": {
+    "gallery_combinations": 72,
+    "gallery_seconds": 109.01706454099622,
+    "gallery_eight_zoom_restore": 8,
+    "vibes_combinations": 108,
+    "vibes_seconds": 180.09165449999273,
+    "credit_pages": 95,
+    "four_app_switches_passed": true,
+    "gauge_diagnostic_checks": 14,
+    "physical_controls_verified": false,
+    "acoustic_verified": false,
+    "gauge_final_health_check": true
+  },
+  "latency": {
+    "units": "milliseconds",
+    "meaning": "USB command reply and completed-transfer/frame observation including polling delay; not input-to-photon",
+    "zoom_ack": {
+      "n": 20,
+      "median": 8.091895506368019,
+      "p95": 8.85795897920616,
+      "max": 10.381250001955777
+    },
+    "zoom_completed_transfer": {
+      "n": 20,
+      "median": 83.45437500975095,
+      "p95": 118.14800000865944,
+      "max": 125.17150002531707
+    },
+    "scene_ack": {
+      "n": 12,
+      "median": 12.425041990354657,
+      "p95": 13.694042019778863,
+      "max": 13.694042019778863
+    },
+    "scene_completed_frame": {
+      "n": 12,
+      "median": 155.10706300847232,
+      "p95": 363.7245419959072,
+      "max": 363.7245419959072
+    },
+    "gallery_command_reply": {
+      "n": 210,
+      "median": 7.870979010476731,
+      "p95": 10.33479199395515,
+      "max": 11.57779200002551
+    },
+    "vibes_command_reply": {
+      "n": 275,
+      "median": 9.773917001439258,
+      "p95": 13.052833004621789,
+      "max": 13.972749991808087
+    }
+  },
+  "low_query_health_windows": [
+    {
+      "name": "gallery-plasma-low-query",
+      "window_ms": 12166,
+      "changed_content_fps": 10.767713299358869,
+      "changed_transfer_fps": 10.767713299358869
+    },
+    {
+      "name": "gallery-plasma-hidden-low-query",
+      "window_ms": 12271,
+      "changed_content_fps": 11.164534267785836,
+      "changed_transfer_fps": 11.164534267785836
+    },
+    {
+      "name": "gallery-plasma-4x-hidden-low-query",
+      "window_ms": 12271,
+      "changed_content_fps": 9.290196398011572,
+      "changed_transfer_fps": 9.290196398011572
+    },
+    {
+      "name": "gallery-plasma-4x-visible-low-query",
+      "window_ms": 12271,
+      "changed_content_fps": 8.964224594572569,
+      "changed_transfer_fps": 8.964224594572569
+    },
+    {
+      "name": "vibes-lissajous-low-query",
+      "window_ms": 12256,
+      "changed_content_fps": 12.402088772845953,
+      "changed_transfer_fps": 12.402088772845953
+    },
+    {
+      "name": "eyes-health",
+      "window_ms": 12326,
+      "changed_content_fps": 10.871328898263833,
+      "changed_transfer_fps": 13.142949862080156
+    },
+    {
+      "name": "roadchase-health",
+      "window_ms": 12116,
+      "changed_content_fps": 25.00825354902608,
+      "changed_transfer_fps": 25.00825354902608
+    }
+  ]
+}
