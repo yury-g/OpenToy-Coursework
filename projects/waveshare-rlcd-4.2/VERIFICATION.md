@@ -1,6 +1,12 @@
 # RLCD verification
 
-## RlcdSuite v0.1.0 — optional candidate built & host-verified (2026-12-03; not installed)
+## RlcdSuite 0.2.2 / Dither Gallery 0.1.2 — installed and USB verified
+
+December 3, 2026, firmware source `d554f55`. Native 400×300 rendering, all 72 effect/algorithm pairs, three-app switching, pause/overlay restoration, autoplay and bounded serial commands passed. App-only readback, padding and all outside flash bytes verified. Both controllers and PSRAM are healthy. **Optical, physical-control and acoustic acceptance remain pending.** See the [complete source-linked verification and timing record](../dither-gallery/VERIFICATION.md).
+
+Prior Suite 0.2.0 (`630c5f2`) was installed but rejected for multi-second rendering. Suite 0.2.1 (`399a91e`) passed functional acceptance; its remaining per-pixel LUT lock was removed in 0.2.2. Prior apps and recovery artifacts remain preserved.
+
+## RlcdSuite v0.1.0 — previous 2-app candidate built & host-verified (2026-12-03; not installed)
 
 - **Scope & hardware boundary:** Adds optional `firmware/RlcdSuite/` (`0.1.0`) hosting unmodified standalone `RoadChase` (`0.2.1`, `2bd93bd` was last installation verified prior to RLCD hardware ownership release for Dither Gallery) and canonical `Eyes 1` (`0.2.1`, `Companion` + pixel-exact `rlcd_eyes::renderNative` decoding in black polarity) over single shared `ST7305_U8g2`, `0x20`/`0x50` I2C, and ES8311 audio ownership. Offline work only; **not flashed or hardware-tested**. Unavailable `SketchToy` and music ports are excluded from the menu.
 - **Host/sanitizer verification (`tests/rlcd_suite_test.cpp`):** Passes under `-O0` (`tools/check.py`), `-O2`, and `-fsanitize=address,undefined` (`-std=c++14 -Wall -Wextra -Werror`) after initial RED check (`SuiteMetadata.h` absent) and fixes for `kPinSelect` zero-bitmask disambiguation and controller cold-boot latch test sequence. Covers 2-app registry metadata, cold-boot `B` guard, dual-stick navigation, centered `SELECT+START` `0.8 s` hold chord (early release rejection, staggered `30 ms` edge suppression without firing `ST_PAUSE` or gadget cycle, non-centered stick block, disconnect/reconnect latching, cold-boot held latch, `uint32_t` `millis()` wrap across `0xFFFFFF00u`), paused `RoadChase` suspend/resume across `45 s` `Eyes 1` detour with zero catch-up and preserved scores/volume/music, silent Menu/`Eyes 1` audio convergence (`0` peak PCM + zero stale SFX burst on resume), pixel-for-pixel `rlcd_eyes::renderNative` black polarity, `Y` header toggle without mood mutation, and `ST7305_U8g2` packing guards.

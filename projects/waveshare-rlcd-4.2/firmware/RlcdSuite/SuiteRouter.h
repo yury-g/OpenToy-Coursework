@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "DitherSuiteAdapter.h"
 #include "EyesAdapter.h"
 #include "RoadChaseAdapter.h"
 #include "SuiteMetadata.h"
+#include "SuiteRenderScratch.h"
+#include "SuiteSerialCmd.h"
 
 #include <cmath>
 #include <cstdint>
@@ -15,6 +18,7 @@ enum SuiteRoute : uint8_t {
   ROUTE_MENU = 0,
   ROUTE_ROADCHASE = 1,
   ROUTE_EYES1 = 2,
+  ROUTE_DITHER = 3,
 };
 
 struct SuiteSnapshot {
@@ -33,11 +37,16 @@ struct SuiteSnapshot {
   road_chase::RoadChaseSnapshot roadChase{};
   feather_face::CompanionPose eyesPose{};
   uint32_t eyesVirtualMs = 0;
+  dither_gallery::GallerySnapshot dither{};
+  uint32_t ditherVirtualMs = 0;
 };
 
 // Portable single-device RLCD suite router, navigation, chord gate, audio muting, and renderer.
 class SuiteRouter {
  public:
+  static constexpr uint32_t kKeyHoldMs = 800;
+  static constexpr uint32_t kKeyDebounceMs = 30;
+
   void reset(uint32_t nowMs, uint32_t seed = 0x1234567u) {
     route_ = ROUTE_MENU;
     audioGeneration_ = 0;
@@ -58,6 +67,16 @@ class SuiteRouter {
     maxRenderMs_ = 0;
     transfers_ = 0;
     skipped_ = 0;
+    frames_ = 0;
+    lastRenderUs_ = 0;
+    maxRenderUs_ = 0;
+    lastPackSendUs_ = 0;
+    maxPackSendUs_ = 0;
+    completedRoute_ = ROUTE_MENU;
+    completedDitherEff_ = dither_gallery::EffectId::Plasma;
+    completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
+    completedDitherEffEp_ = 0;
+    completedDitherStateEp_ = 0;
 
     latchedPadMask_ = road_chase::kPadMask;  // Wait for clean release if anything pressed on reset/boot.
     latchedStickClick_ = true;
@@ -72,6 +91,13 @@ class SuiteRouter {
     menuAxisRepeatAtMs_ = 0u;
     menuAxisDir_ = 0;
 
+    keyRawLast_ = false;
+    keyStable_ = false;
+    keyDebounceAtMs_ = nowMs;
+    keyPressedAtMs_ = nowMs;
+    keyHoldFired_ = false;
+    keyLatched_ = true;
+
     stickOnline_ = false;
     padOnline_ = false;
 
@@ -79,16 +105,16 @@ class SuiteRouter {
     roadChase_.suspend(nowMs);
     eyes_.reset(nowMs, seed ^ 0x51A7E1E5u);
     eyes_.suspend(nowMs);
+    dither_.reset(nowMs, seed ^ 0xD174E201u);
+    dither_.suspend(nowMs);
   }
 
-  void toggleOverlay() {
-    overlayVisible_ = !overlayVisible_;
-    roadChase_.setOverlayVisible(overlayVisible_);
-  }
+  void toggleOverlay() { setOverlayVisible(!overlayVisible_); }
 
   void setOverlayVisible(bool visible) {
     overlayVisible_ = visible;
     roadChase_.setOverlayVisible(visible);
+    dither_.setOverlayVisible(visible);
   }
 
   bool overlayVisible() const { return overlayVisible_; }
@@ -101,12 +127,16 @@ class SuiteRouter {
   const RoadChaseAdapter& roadChase() const { return roadChase_; }
   EyesAdapter& eyes() { return eyes_; }
   const EyesAdapter& eyes() const { return eyes_; }
+  DitherSuiteAdapter& dither() { return dither_; }
+  const DitherSuiteAdapter& dither() const { return dither_; }
 
   void onInputPoll(uint32_t nowMs,
                    const road_chase::StickSample& rawStick,
-                   const road_chase::PadEvents& rawPad) {
+                   const road_chase::PadEvents& rawPad,
+                   bool keyPhysicalDown = false) {
     const bool connectionChanged = rawStick.online != stickOnline_ ||
-        rawPad.online != padOnline_ || rawStick.justConnected || rawPad.justConnected;
+                                   rawPad.online != padOnline_ || rawStick.justConnected ||
+                                   rawPad.justConnected;
     stickOnline_ = rawStick.online;
     padOnline_ = rawPad.online;
 
@@ -135,7 +165,7 @@ class SuiteRouter {
       chordArming_ = chordTriggered_ = chordBlocked_ = false;
       pendingSoloBit_ = 0;
       latchedPadMask_ |= rawPad.downMask & ((1u << road_chase::kPinSelect) |
-                                          (1u << road_chase::kPinStart));
+                                            (1u << road_chase::kPinStart));
     }
     const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
     latchedPadMask_ &= rawDown;
@@ -152,17 +182,26 @@ class SuiteRouter {
     prevPadDown_ = effDown;
     prevStickClick_ = effStickDown;
 
+    bool keyShortEdge = false;
+    bool keyHoldEdge = false;
+    stepKeyButton(nowMs, keyPhysicalDown, keyShortEdge, keyHoldEdge);
+
     // Global HUD toggle works cleanly across all routes without mutating app physics/state.
     if (pressed & (1u << road_chase::kPinY)) {
       toggleOverlay();
     }
 
     if (route_ == ROUTE_MENU) {
-      stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge);
+      stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge, keyShortEdge, keyHoldEdge);
       return;
     }
 
-    // Active app path: check centered-stick SELECT+START ~0.8 s hold chord first.
+    // Active app path: KEY 0.8 s hold or centered-stick SELECT+START ~0.8 s hold chord opens Suite Menu.
+    if (keyHoldEdge) {
+      openMenuFromApp(nowMs, rawDown, rawStickDown);
+      return;
+    }
+
     constexpr uint32_t kSelectBit = (1u << road_chase::kPinSelect);
     constexpr uint32_t kStartBit = (1u << road_chase::kPinStart);
     constexpr uint32_t kChordBits = kSelectBit | kStartBit;
@@ -221,6 +260,123 @@ class SuiteRouter {
       roadChase_.onInputPoll(nowMs, appStick, appPad);
     } else if (route_ == ROUTE_EYES1) {
       eyes_.onInputPoll(nowMs, appStick, appPad);
+    } else if (route_ == ROUTE_DITHER) {
+      int switchSlot = -1;
+      const bool switchRequested =
+          dither_.onInputPoll(nowMs, appStick, appPad, keyShortEdge, switchSlot);
+      if (dither_.app().overlayVisible() != overlayVisible_) {
+        setOverlayVisible(dither_.app().overlayVisible());
+      }
+      if (switchRequested && switchSlot >= 0 && switchSlot < int(kAppCount)) {
+        enterApp(AppSlot(switchSlot), nowMs, rawDown, rawStickDown);
+      }
+    }
+  }
+
+  // Executes validated serial developer commands under stateMutex (never touches display buffers).
+  bool applySerialCommand(uint32_t nowMs,
+                          const SuiteSerialCommand& cmd,
+                          char* reply,
+                          size_t replyCap,
+                          bool& wantStatus) {
+    wantStatus = false;
+    if (reply && replyCap > 0) reply[0] = '\0';
+
+    switch (cmd.kind) {
+      case CMD_NONE:
+        return true;
+      case CMD_STATUS:
+        wantStatus = true;
+        return true;
+      case CMD_OVERLAY_TOGGLE:
+        toggleOverlay();
+        std::snprintf(reply, replyCap, "ACK overlay=%d\n", overlayVisible_ ? 1 : 0);
+        return true;
+      case CMD_OVERLAY_SET:
+        setOverlayVisible(cmd.boolArg);
+        std::snprintf(reply, replyCap, "ACK overlay=%d\n", overlayVisible_ ? 1 : 0);
+        return true;
+      case CMD_MENU:
+        openMenuFromApp(nowMs, 0u, false);
+        std::snprintf(reply, replyCap, "ACK route=MENU\n");
+        return true;
+      case CMD_APP: {
+        enterApp(cmd.appSlot, nowMs, 0u, false);
+        selected_ = cmd.appSlot;
+        std::snprintf(reply, replyCap, "ACK app=%s route=%s\n",
+                      kAppRegistry[size_t(cmd.appSlot)].appId,
+                      routeLabel(route_));
+        return true;
+      }
+      case CMD_DITHER_EFFECT:
+        if (!dither_.app().setEffectIndex(cmd.intArg0)) {
+          std::snprintf(reply, replyCap, "ERR bad_effect\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK effect=%s idx=%d\n",
+                      dither_gallery::effectDescriptor(dither_.app().effect()).idStr,
+                      cmd.intArg0);
+        return true;
+      case CMD_DITHER_ALGO:
+        if (!dither_.app().setAlgorithmIndex(cmd.intArg0)) {
+          std::snprintf(reply, replyCap, "ERR bad_algo\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK algo=%s idx=%d\n",
+                      dither_gallery::algorithmDescriptor(dither_.app().algorithm()).idStr,
+                      cmd.intArg0);
+        return true;
+      case CMD_DITHER_PARAM:
+        if (!dither_.app().setParamValue(cmd.intArg0, cmd.intArg1)) {
+          std::snprintf(reply, replyCap, "ERR bad_param\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK param=%d val=%d\n", cmd.intArg0, cmd.intArg1);
+        return true;
+      case CMD_DITHER_PLAY:
+        dither_.app().setPlaying(cmd.boolArg);
+        std::snprintf(reply, replyCap, "ACK playing=%d\n", cmd.boolArg ? 1 : 0);
+        return true;
+      case CMD_DITHER_RANDOMIZE:
+        dither_.app().randomizeNow();
+        std::snprintf(reply, replyCap, "ACK randomize=1\n");
+        return true;
+      case CMD_DITHER_AUTOPLAY:
+        dither_.app().setAutoplay(cmd.boolArg);
+        std::snprintf(reply, replyCap, "ACK autoplay=%d\n", cmd.boolArg ? 1 : 0);
+        return true;
+      case CMD_DITHER_STATUS: {
+        dither_gallery::GallerySnapshot dg{};
+        uint32_t vms = 0;
+        dither_.takeSnapshot(nowMs, overlayVisible_, dg, vms);
+        std::snprintf(reply, replyCap,
+                      "DITHER effect=%s algo=%s playing=%d autoplay=%d p0=%d p1=%d p2=%d ep=%lu,%lu done_ep=%lu,%lu vms=%lu\n",
+                      dither_gallery::effectDescriptor(dg.effect).idStr,
+                      dither_gallery::algorithmDescriptor(dg.algorithm).idStr,
+                      dg.isPlaying ? 1 : 0, dg.autoplay ? 1 : 0,
+                      dg.params[0], dg.params[1], dg.params[2],
+                      static_cast<unsigned long>(dg.effectEpoch),
+                      static_cast<unsigned long>(dg.stateEpoch),
+                      static_cast<unsigned long>(completedDitherEffEp_),
+                      static_cast<unsigned long>(completedDitherStateEp_),
+                      static_cast<unsigned long>(vms));
+        return true;
+      }
+      case CMD_ERR_OVERFLOW:
+      case CMD_ERR_MALFORMED:
+      default:
+        std::snprintf(reply, replyCap, "ERR %s\n", cmd.errCode ? cmd.errCode : "bad_cmd");
+        return false;
+    }
+  }
+
+  static const char* routeLabel(SuiteRoute r) {
+    switch (r) {
+      case ROUTE_MENU: return "MENU";
+      case ROUTE_ROADCHASE: return "ROADCHASE";
+      case ROUTE_EYES1: return "EYES1";
+      case ROUTE_DITHER: return "DITHER";
+      default: return "UNKNOWN";
     }
   }
 
@@ -252,6 +408,8 @@ class SuiteRouter {
     } else if (route_ == ROUTE_EYES1) {
       out.eyesPose = eyes_.pose();
       out.eyesVirtualMs = eyes_.virtualNow(snapNowMs);
+    } else if (route_ == ROUTE_DITHER) {
+      dither_.takeSnapshot(snapNowMs, overlayVisible_, out.dither, out.ditherVirtualMs);
     }
 
     const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
@@ -269,7 +427,9 @@ class SuiteRouter {
   void completeDisplayFrame(uint32_t doneMs,
                             uint32_t renderDurationMs,
                             bool transferred,
-                            const SuiteSnapshot& snap) {
+                            const SuiteSnapshot& snap,
+                            uint32_t renderUs = 0,
+                            uint32_t packSendUs = 0) {
     if (route_ == ROUTE_ROADCHASE) {
       roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
     }
@@ -288,6 +448,19 @@ class SuiteRouter {
           nextDisplayDeadlineMs_ += road_chase::kDisplayPeriodMs;
         }
       }
+    }
+
+    ++frames_;
+    lastRenderUs_ = renderUs;
+    if (renderUs > maxRenderUs_) maxRenderUs_ = renderUs;
+    lastPackSendUs_ = packSendUs;
+    if (packSendUs > maxPackSendUs_) maxPackSendUs_ = packSendUs;
+    completedRoute_ = snap.route;
+    if (snap.route == ROUTE_DITHER) {
+      completedDitherEff_ = snap.dither.effect;
+      completedDitherAlg_ = snap.dither.algorithm;
+      completedDitherEffEp_ = snap.dither.effectEpoch;
+      completedDitherStateEp_ = snap.dither.stateEpoch;
     }
 
     if (transferred) {
@@ -328,11 +501,22 @@ class SuiteRouter {
   void setAudioStats(const road_chase::AudioStats& s) { roadChase_.setAudioStats(s); }
   uint32_t transfers() const { return transfers_; }
   uint32_t skipped() const { return skipped_; }
+  uint32_t frames() const { return frames_; }
   uint32_t fps() const { return fps_; }
+  uint32_t lastRenderUs() const { return lastRenderUs_; }
+  uint32_t maxRenderUs() const { return maxRenderUs_; }
+  uint32_t lastPackSendUs() const { return lastPackSendUs_; }
+  uint32_t maxPackSendUs() const { return maxPackSendUs_; }
+  SuiteRoute completedRoute() const { return completedRoute_; }
+  dither_gallery::EffectId completedDitherEffect() const { return completedDitherEff_; }
+  dither_gallery::AlgorithmId completedDitherAlgorithm() const { return completedDitherAlg_; }
+  uint32_t completedDitherEffectEpoch() const { return completedDitherEffEp_; }
+  uint32_t completedDitherStateEpoch() const { return completedDitherStateEp_; }
 
  private:
   RoadChaseAdapter roadChase_{};
   EyesAdapter eyes_{};
+  DitherSuiteAdapter dither_{};
 
   uint32_t audioGeneration_ = 0;
   SuiteRoute route_ = ROUTE_MENU;
@@ -357,6 +541,13 @@ class SuiteRouter {
   uint32_t menuAxisRepeatAtMs_ = 0;
   int menuAxisDir_ = 0;
 
+  bool keyRawLast_ = false;
+  bool keyStable_ = false;
+  uint32_t keyDebounceAtMs_ = 0;
+  uint32_t keyPressedAtMs_ = 0;
+  bool keyHoldFired_ = false;
+  bool keyLatched_ = false;
+
   bool stickOnline_ = false;
   bool padOnline_ = false;
 
@@ -372,6 +563,50 @@ class SuiteRouter {
   uint32_t maxRenderMs_ = 0;
   uint32_t transfers_ = 0;
   uint32_t skipped_ = 0;
+  uint32_t frames_ = 0;
+  uint32_t lastRenderUs_ = 0;
+  uint32_t maxRenderUs_ = 0;
+  uint32_t lastPackSendUs_ = 0;
+  uint32_t maxPackSendUs_ = 0;
+  SuiteRoute completedRoute_ = ROUTE_MENU;
+  dither_gallery::EffectId completedDitherEff_ = dither_gallery::EffectId::Plasma;
+  dither_gallery::AlgorithmId completedDitherAlg_ = dither_gallery::AlgorithmId::Bayer4;
+  uint32_t completedDitherEffEp_ = 0;
+  uint32_t completedDitherStateEp_ = 0;
+
+  void stepKeyButton(uint32_t nowMs, bool rawDown, bool& shortOut, bool& holdOut) {
+    shortOut = false;
+    holdOut = false;
+    if (rawDown != keyRawLast_) {
+      keyRawLast_ = rawDown;
+      keyDebounceAtMs_ = nowMs;
+    }
+    if (uint32_t(nowMs - keyDebounceAtMs_) < kKeyDebounceMs) {
+      return;
+    }
+    if (rawDown != keyStable_) {
+      keyStable_ = rawDown;
+      if (keyStable_) {
+        if (!keyLatched_) {
+          keyPressedAtMs_ = nowMs;
+          keyHoldFired_ = false;
+        }
+      } else {
+        if (!keyLatched_ && !keyHoldFired_) {
+          shortOut = true;
+        }
+        keyLatched_ = false;
+        keyHoldFired_ = false;
+      }
+    } else if (!keyStable_) {
+      keyLatched_ = false;
+    } else if (keyStable_ && !keyLatched_ && !keyHoldFired_) {
+      if (uint32_t(nowMs - keyPressedAtMs_) >= kKeyHoldMs) {
+        keyHoldFired_ = true;
+        holdOut = true;
+      }
+    }
+  }
 
   void enterApp(AppSlot target, uint32_t nowMs, uint32_t rawDown, bool rawStickDown) {
     latchedPadMask_ |= rawDown;
@@ -383,12 +618,19 @@ class SuiteRouter {
 
     if (target == APP_ROADCHASE) {
       eyes_.suspend(nowMs);
+      dither_.suspend(nowMs);
       roadChase_.enter(nowMs, overlayVisible_);
       route_ = ROUTE_ROADCHASE;
-    } else {
+    } else if (target == APP_EYES1) {
       roadChase_.suspend(nowMs);
+      dither_.suspend(nowMs);
       eyes_.enter(nowMs);
       route_ = ROUTE_EYES1;
+    } else {
+      roadChase_.suspend(nowMs);
+      eyes_.suspend(nowMs);
+      dither_.enter(nowMs, overlayVisible_);
+      route_ = ROUTE_DITHER;
     }
     ++audioGeneration_;
     lastApp_ = target;
@@ -402,6 +644,8 @@ class SuiteRouter {
       roadChase_.suspend(nowMs);
     } else if (route_ == ROUTE_EYES1) {
       eyes_.suspend(nowMs);
+    } else if (route_ == ROUTE_DITHER) {
+      dither_.suspend(nowMs);
     }
     ++audioGeneration_;
     selected_ = lastApp_;
@@ -413,7 +657,9 @@ class SuiteRouter {
                      const road_chase::StickSample& rawStick,
                      const road_chase::PadEvents& rawPad,
                      uint32_t pressed,
-                     bool clickEdge) {
+                     bool clickEdge,
+                     bool keyShortEdge,
+                     bool keyHoldEdge) {
     float vy = 0.0f;
     if (rawPad.online && std::fabs(rawPad.vy) > std::fabs(vy)) vy = rawPad.vy;
     if (rawStick.online && std::fabs(rawStick.vy) > std::fabs(vy)) vy = rawStick.vy;
@@ -422,15 +668,21 @@ class SuiteRouter {
     if (dir == 0) {
       menuAxisDir_ = 0;
     } else if (dir != menuAxisDir_ || int32_t(nowMs - menuAxisRepeatAtMs_) >= 0) {
-      const size_t idx = (size_t(selected_) + size_t(kAppCount) + size_t(dir > 0 ? 1 : kAppCount - 1)) % kAppCount;
+      const size_t idx =
+          (size_t(selected_) + size_t(kAppCount) + size_t(dir > 0 ? 1 : kAppCount - 1)) % kAppCount;
       selected_ = AppSlot(idx);
       menuAxisDir_ = dir;
       menuAxisRepeatAtMs_ = nowMs + kMenuRepeatMs;
     }
 
+    if (keyShortEdge) {
+      selected_ = AppSlot((size_t(selected_) + 1u) % kAppCount);
+    }
+
     const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
     const bool rawClick = rawStick.online && rawStick.buttonDown;
-    if (pressed & ((1u << road_chase::kPinA) | (1u << road_chase::kPinStart)) || clickEdge) {
+    if ((pressed & ((1u << road_chase::kPinA) | (1u << road_chase::kPinStart))) || clickEdge ||
+        keyHoldEdge) {
       enterApp(selected_, nowMs, rawDown, rawClick);
       return;
     }
@@ -490,38 +742,35 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
   using namespace road_chase::render_detail;
   namespace sp = road_chase::sprites;
 
-  drawCenteredHaloText(out, 36, "SELECT RLCD APP", 3);
-  drawCenteredHaloText(out, 62, "CHOOSE AN APP", 1);
+  drawCenteredHaloText(out, 32, "SELECT RLCD APP", 3);
+  drawCenteredHaloText(out, 58, "CHOOSE AN APP", 1);
 
   for (size_t i = 0; i < kAppCount; ++i) {
     const auto& entry = kAppRegistry[i];
-    const int cardY = 82 + int(i) * 76;
+    const int cardY = 74 + int(i) * 52;
     const bool isSel = (int(i) == int(snap.selected));
     const bool isResumeTarget = (snap.hasReturnApp && entry.slot == snap.lastApp);
 
     if (isSel) {
-      sp::fillRect(out, 28, cardY, 344, 64, false);
-      sp::drawRectOutline(out, 31, cardY + 3, 338, 58, true, 1);
-      // Invert selected text cleanly inside black banner.
-      drawTextRaw(out, 42, cardY + 12, ">", true, 2);
-      drawTextRaw(out, 60, cardY + 12, entry.displayName, true, 2);
+      sp::fillRect(out, 28, cardY, 344, 46, false);
+      sp::drawRectOutline(out, 31, cardY + 3, 338, 40, true, 1);
+      drawTextRaw(out, 42, cardY + 9, ">", true, 2);
+      drawTextRaw(out, 60, cardY + 9, entry.displayName, true, 2);
       char verLine[32];
       std::snprintf(verLine, sizeof(verLine), "V%s%s",
                     entry.version, isResumeTarget ? " ACTIVE" : "");
       const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 12, verLine, true, 2);
-      drawTextRaw(out, 60, cardY + 36, entry.subtitle, true, 1);
-
+      drawTextRaw(out, 360 - verW, cardY + 9, verLine, true, 2);
+      drawTextRaw(out, 60, cardY + 29, entry.subtitle, true, 1);
     } else {
-      drawCardBox(out, 28, cardY, 344, 64);
-      drawTextRaw(out, 60, cardY + 12, entry.displayName, false, 2);
+      drawCardBox(out, 28, cardY, 344, 46);
+      drawTextRaw(out, 60, cardY + 9, entry.displayName, false, 2);
       char verLine[32];
       std::snprintf(verLine, sizeof(verLine), "V%s%s",
                     entry.version, isResumeTarget ? " ACTIVE" : "");
       const int verW = textWidth(verLine, 2);
-      drawTextRaw(out, 360 - verW, cardY + 12, verLine, false, 2);
-      drawTextRaw(out, 60, cardY + 36, entry.subtitle, false, 1);
-
+      drawTextRaw(out, 360 - verW, cardY + 9, verLine, false, 2);
+      drawTextRaw(out, 60, cardY + 29, entry.subtitle, false, 1);
     }
   }
 
@@ -529,9 +778,8 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
   if (snap.hasReturnApp) {
     drawCenteredHaloText(out, 254, "B: BACK TO ACTIVE APP   Y: TOGGLE HUD", 1);
   } else {
-    drawCenteredHaloText(out, 254, "IN APP HOLD SEL+STR 0.8S FOR MENU", 1);
+    drawCenteredHaloText(out, 254, "IN APP HOLD SEL+STR OR KEY 0.8S: MENU", 1);
   }
-
 
   if (snap.overlayVisible) {
     char topLeft[48];
@@ -539,17 +787,19 @@ inline void renderSuiteMenu(const SuiteSnapshot& snap, road_chase::DisplayFrame&
     drawHaloText(out, 8, 6, topLeft, 2);
     const int batW = textWidth(batteryText, 2);
     drawHaloText(out, road_chase::kWidth - 8 - batW, 6, batteryText, 2);
-
-
   }
 }
 
-inline void renderSuiteFrame(const SuiteSnapshot& snap, road_chase::DisplayFrame& out,
+inline void renderSuiteFrame(const SuiteSnapshot& snap,
+                             road_chase::DisplayFrame& out,
                              SuiteRenderScratch& scratch) {
   if (snap.route == ROUTE_ROADCHASE) {
     road_chase::renderDisplayFrame(snap.roadChase, out);
   } else if (snap.route == ROUTE_EYES1) {
-    EyesAdapter::renderToDisplayFrame(snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch);
+    EyesAdapter::renderToDisplayFrame(
+        snap.eyesPose, snap.eyesVirtualMs, snap.overlayVisible, out, scratch);
+  } else if (snap.route == ROUTE_DITHER) {
+    DitherSuiteAdapter::renderToDisplayFrame(snap.dither, snap.ditherVirtualMs, out, scratch);
   } else {
     renderSuiteMenu(snap, out);
   }

@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RLCD Suite v0.1.0 — Local Host Simulator (HOST / SYNTHETIC)</title>
+<title>RLCD Suite v0.2.2 — Local Host Simulator (HOST / SYNTHETIC)</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
@@ -34,16 +34,25 @@ HTML_PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<div class="banner"><strong>HOST / SYNTHETIC SUITE NAVIGATION PREVIEW</strong> — Native C++ <code>SuiteRouter</code> hosting real <code>RoadChase</code> + canonical <code>Eyes 1</code>. Not physical device telemetry.</div>
+<div class="banner"><strong>HOST / SYNTHETIC 3-APP SUITE PREVIEW</strong> — Native C++ <code>SuiteRouter</code> hosting real <code>RoadChase</code> + canonical <code>Eyes 1</code> + <code>Dither Gallery</code>. Not physical device telemetry.</div>
 <canvas id="lcd" width="400" height="300"></canvas>
 <div class="row">
   <button onclick="act(3)">Up</button>
   <button onclick="act(2)">Down</button>
-  <button onclick="act(1)">Launch / A</button>
-  <button onclick="act(5)">Back / B</button>
+  <button onclick="act(1)">A (Launch/PP)</button>
+  <button onclick="act(5)">B (Back/Rnd)</button>
   <button onclick="act(4)">Menu Chord (SEL+STR 0.8s)</button>
-  <button onclick="act(7)">SELECT (Persona/Cycle)</button>
+  <button onclick="act(7)">SELECT (Menu/Style)</button>
   <button onclick="act(6)">Y (HUD)</button>
+  <button onclick="act(14)">X (Autoplay/Mood)</button>
+</div>
+<div class="row">
+  <button onclick="act(9)">Dither L (Prev Eff)</button>
+  <button onclick="act(10)">Dither R (Next Eff)</button>
+  <button onclick="act(11)">Dither R-Stk Dn (Param)</button>
+  <button onclick="act(12)">Dither Param +</button>
+  <button onclick="act(13)">Dither Param -</button>
+  <button onclick="act(15)">KEY Short</button>
 </div>
 <pre id="stats"></pre>
 <script>
@@ -274,16 +283,57 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
       gif_frames.append(px_eyes_cheeky)
     assert st_eyes2['eyesPersona'] == 'CHEEKY'
 
-    # 5. Chord to MENU -> B back to EYES 1 -> Chord to MENU -> Select UP -> Launch ROADCHASE (preserved!)
+    # 5. Chord to MENU -> Select DOWN to DITHER -> launch, verify audio quiet, controls, params, Y HUD, and Apps menu switch
     bridge.action(4)
     _, st_m3 = bridge.step(40)
     assert st_m3['route'] == 'MENU'
-    bridge.action(5)  # B returns to active EYES 1
-    _, st_b = bridge.step(40)
-    assert st_b['route'] == 'EYES1'
-    bridge.action(4)
-    bridge.action(3)  # Up to ROADCHASE
-    bridge.action(1)
+    bridge.action(2)  # Down to DITHER
+    px_sel_dg, st_sel_dg = bridge.step(40)
+    assert st_sel_dg['selected'] == 'DITHER'
+    for _ in range(3):
+      gif_frames.append(px_sel_dg)
+    bridge.action(1)  # Launch DITHER
+    for _ in range(12):
+      px_dg, st_dg = bridge.step(40)
+      gif_frames.append(px_dg)
+    assert st_dg['route'] == 'DITHER'
+    assert st_dg['audioMutedBySuite'] is True
+    assert st_dg['audioPeakAbs'] == 0
+    assert st_dg['dgEffect'] == 'plasma'
+
+    # Cycle effect -> spiral (index 5) and test right-stick param select & adjust + Y HUD toggle + A pause/B randomize
+    for _ in range(4):
+      bridge.action(10)  # Next effect -> noise -> rain -> stars -> spiral
+    for _ in range(10):
+      px_dg_spiral, st_dg2 = bridge.step(40)
+      gif_frames.append(px_dg_spiral)
+    assert st_dg2['dgEffect'] == 'spiral'
+    bridge.action(11)  # R-stick down -> select param 1 (turns=3)
+    bridge.action(12)  # R-stick right -> turns=4
+    _, st_dg3 = bridge.step(40)
+    assert st_dg3['dgSelectedParam'] == 1
+    assert st_dg3['dgParamVal'] == 4
+    bridge.action(6)  # Y hide overlays
+    _, st_dg_ov = bridge.step(40)
+    assert st_dg_ov['overlayVisible'] is False
+    bridge.action(6)  # Y restore overlays
+    _, st_dg_ov2 = bridge.step(40)
+    assert st_dg_ov2['overlayVisible'] is True
+    bridge.action(1)  # A pause
+    _, st_dg_p = bridge.step(40)
+    assert st_dg_p['dgPlaying'] is False
+    bridge.action(5)  # B randomize + play
+    _, st_dg_r = bridge.step(40)
+    assert st_dg_r['dgPlaying'] is True
+
+    # Open Dither Common Menu via solo SELECT -> Apps -> exit directly to ROADCHASE (score preserved!)
+    bridge.action(7)  # Solo SELECT
+    for _ in range(5):
+      _, st_dgm = bridge.step(40)
+    assert st_dgm['dgMenuOpen'] is True
+    bridge.action(2)  # Down to Apps
+    bridge.action(1)  # Enter Apps
+    bridge.action(1)  # Select ROADCHASE (index 0)
     _, st_res = bridge.step(40)
     assert st_res['route'] == 'ROADCHASE'
     assert st_res['rcState'] == 'PAUSE'
@@ -294,8 +344,9 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
       (capture_dir / 'rlcd-suite-menu.png').write_bytes(encode_png(WIDTH, HEIGHT, px_menu))
       (capture_dir / 'rlcd-suite-roadchase.png').write_bytes(encode_png(WIDTH, HEIGHT, px_rc))
       (capture_dir / 'rlcd-suite-eyes1.png').write_bytes(encode_png(WIDTH, HEIGHT, px_eyes1))
+      (capture_dir / 'rlcd-suite-dither.png').write_bytes(encode_png(WIDTH, HEIGHT, px_dg_spiral))
       (capture_dir / 'rlcd-suite-contact.png').write_bytes(
-          build_contact_sheet([px_menu, px_eyes1, px_eyes_cheeky, px_rc]))
+          build_contact_sheet([px_menu, px_rc, px_eyes1, px_dg_spiral]))
       (capture_dir / 'rlcd-suite-demo.gif').write_bytes(encode_gif(WIDTH, HEIGHT, gif_frames))
       print(f'SUITE SELF-TEST PASS + MEDIA WRITTEN: {capture_dir}')
     else:

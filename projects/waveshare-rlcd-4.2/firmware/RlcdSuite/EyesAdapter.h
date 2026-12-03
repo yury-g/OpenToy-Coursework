@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "SuiteRenderScratch.h"
+
 #if __has_include("eyes/NativeEyes.h")
 #include "eyes/NativeEyes.h"
 #include "eyes/Metadata.h"
@@ -24,9 +26,6 @@
 #include <cstring>
 
 namespace rlcd_suite {
-
-// One instance per renderer, kept outside task stacks and app snapshots.
-struct SuiteRenderScratch { uint8_t eyes[rlcd_eyes::frameBytes]{}; };
 
 // Canonical Eyes 1 adapter using feather_face::Companion + rlcd_eyes::renderNative.
 // Adapts 400x300 black polarity directly into DisplayFrame without altering Eyes behavior.

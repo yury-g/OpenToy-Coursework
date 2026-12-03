@@ -1,25 +1,21 @@
 // SPDX-License-Identifier: MIT
 #include <Arduino.h>
 #include <Wire.h>
+#include <esp_heap_caps.h>
 #include <esp_ota_ops.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <freertos/task.h>
 
+#include "SuiteAudioGate.h"
 #include "SuiteMetadata.h"
 #include "SuiteRouter.h"
-#include "SuiteAudioGate.h"
+#include "SuiteSerialCmd.h"
 
 #if __has_include("ST7305_U8g2.h")
 #include "ST7305_U8g2.h"
 #else
 #include "../RoadChase/ST7305_U8g2.h"
-#endif
-
-#if __has_include("Telemetry.h")
-#include "Telemetry.h"
-#else
-#include "../../../animatronic-eyes/shared/Telemetry.h"
 #endif
 
 #if __has_include("rc/audio/RcldEs8311Audio.h")
@@ -33,6 +29,8 @@
 namespace {
 using namespace rlcd_suite;
 using namespace road_chase;
+
+constexpr int kSuiteKeyButtonPin = 18;  // Exposed user KEY (active LOW); BOOT GPIO0 unused.
 
 class SuiteWireI2cBus final : public I2cBus {
  public:
@@ -78,6 +76,31 @@ class SuiteWireI2cBus final : public I2cBus {
   void delayUs(uint32_t us) override { delayMicroseconds(us); }
 };
 
+void* suitePsramAlloc(size_t bytes) {
+  if (bytes == 0) return nullptr;
+  // Keep small scratch buffers (errScratch, rainDrops, lifeCells, lineScratch <= 16 KB) in fast internal SRAM.
+  if (bytes <= 16384u) {
+    void* internalPtr = heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (internalPtr) return internalPtr;
+  }
+  return heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+}
+
+void suiteDisplayYield(void*) {
+  static uint32_t lastYieldUs = 0;
+  const uint32_t nowUs = micros();
+  if (uint32_t(nowUs - lastYieldUs) >= 4000u) {
+    lastYieldUs = nowUs;
+    vTaskDelay(1);
+  }
+}
+
+void suitePsramFree(void* ptr) {
+  if (ptr) {
+    heap_caps_free(ptr);
+  }
+}
+
 ST7305_U8g2 lcd(kLcdSckPin, kLcdMosiPin, kLcdDcPin, kLcdCsPin, kLcdRstPin);
 U8G2* u8g2 = nullptr;
 SuiteWireI2cBus i2cBus;
@@ -90,29 +113,22 @@ AudioStats audioStats{};
 int16_t audioPcm[kAudioBlockFrames * 2]{};
 TaskHandle_t audioTaskHandle = nullptr;
 SemaphoreHandle_t stateMutex = nullptr;
+SuiteSerialFramer serialFramer;
 
-// Display-task-owned framebuffers (rendered and packed outside stateMutex).
+// Display-task-owned framebuffers & PSRAM dither engine (never touched by inputTask or loop).
 SuiteSnapshot displaySnap{};
 DisplayFrame frame{};
-SuiteRenderScratch renderScratch{}; // displayTask-only, never copied under stateMutex
+SuiteRenderScratch renderScratch{};  // displayTask-only, never copied under stateMutex
 uint32_t displayFrameHash = 0;
 bool havePresented = false;
-feather_water::Telemetry telemetry;
+BoundedTelemetry<2048> telemetry;
 
 // Protected by stateMutex for read-only serial telemetry.
 ControllerDiagnostics sharedDiag{};
 uint32_t sharedFrameHash = 0;
 bool lcdReady = false;
+bool dgPsramOk = false;
 bool tasksReady = false;
-
-const char* routeName(SuiteRoute r) {
-  switch (r) {
-    case ROUTE_MENU: return "MENU";
-    case ROUTE_ROADCHASE: return "ROADCHASE";
-    case ROUTE_EYES1: return "EYES1";
-    default: return "UNKNOWN";
-  }
-}
 
 void reportStatus(uint32_t nowMs) {
   if (telemetry.pending()) return;
@@ -127,45 +143,87 @@ void reportStatus(uint32_t nowMs) {
   const bool hasRet = router.hasReturnApp();
   const bool ov = router.overlayVisible();
   const uint32_t fpsVal = router.fps();
+  const uint32_t framesVal = router.frames();
   const uint32_t xfers = router.transfers();
   const uint32_t skip = router.skipped();
+  const uint32_t renUs = router.lastRenderUs();
+  const uint32_t maxRenUs = router.maxRenderUs();
+  const uint32_t txUs = router.lastPackSendUs();
+  const uint32_t maxTxUs = router.maxPackSendUs();
+  const SuiteRoute doneRt = router.completedRoute();
+  const auto doneEff = router.completedDitherEffect();
+  const auto doneAlg = router.completedDitherAlgorithm();
+  const uint32_t doneEffEp = router.completedDitherEffectEpoch();
+  const uint32_t doneStateEp = router.completedDitherStateEpoch();
   const auto& rc = router.roadChase().game();
   const auto rcState = rc.state;
   const auto rcScore = rc.score;
   const auto rcDist = rc.distanceMeters();
   const auto rcLaps = rc.routeLaps;
   const auto eyesPers = router.eyes().personalityName();
+  const auto& dgApp = router.dither().app();
+  const auto dgEff = dgApp.effect();
+  const auto dgAlg = dgApp.algorithm();
+  const bool dgPlay = dgApp.isPlaying();
+  const bool dgAuto = dgApp.autoplay();
+  dither_gallery::GallerySnapshot dgSnap{};
+  uint32_t dgVms = 0;
+  router.dither().takeSnapshot(nowMs, ov, dgSnap, dgVms);
   const auto audCfg = rc.audio;
   const auto audStat = router.roadChase().scheduler().audioStats();
   const auto dSnap = sharedDiag;
   const uint32_t hashSnap = sharedFrameHash;
   xSemaphoreGive(stateMutex);
 
+  const float stickVx = dSnap.stickOnline ? -RoadChaseControllers::decodeAxis(dSnap.stickRawY) : 0.0f;
+  const float stickVy = dSnap.stickOnline ? RoadChaseControllers::decodeAxis(dSnap.stickRawX) : 0.0f;
+  const float padVx = dSnap.padOnline ? -RoadChaseControllers::decodeAxis(dSnap.padRawX) : 0.0f;
+  const float padVy = dSnap.padOnline ? RoadChaseControllers::decodeAxis(dSnap.padRawY) : 0.0f;
+
   const auto* app = esp_ota_get_running_partition();
   const unsigned long slotAddr = app ? static_cast<unsigned long>(app->address) : 0UL;
   telemetry.append(
       "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
       suiteAppId, suiteVersion, suiteCreated, rlcd_suite::revision,
-      routeName(rt), appShortLabel(sel), appShortLabel(last), hasRet ? 1 : 0,
+      SuiteRouter::routeLabel(rt), appShortLabel(sel), appShortLabel(last), hasRet ? 1 : 0,
       rlcd_suite::batteryText, slotAddr, tasksReady ? 1 : 0, static_cast<unsigned long>(nowMs));
   telemetry.append(
-      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu xfers=%lu skip=%lu hash=%08lx\n",
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx\n",
       lcdReady ? 1 : 0, kWidth, kHeight, ov ? 1 : 0,
       static_cast<unsigned long>(fpsVal),
+      static_cast<unsigned long>(framesVal),
       static_cast<unsigned long>(xfers),
       static_cast<unsigned long>(skip),
+      static_cast<unsigned long>(renUs),
+      static_cast<unsigned long>(maxRenUs),
+      static_cast<unsigned long>(txUs),
+      static_cast<unsigned long>(maxTxUs),
+      SuiteRouter::routeLabel(doneRt),
+      dither_gallery::effectDescriptor(doneEff).idStr,
+      dither_gallery::algorithmDescriptor(doneAlg).idStr,
+      static_cast<unsigned long>(doneEffEp),
+      static_cast<unsigned long>(doneStateEp),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s\n",
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
       stateName(rcState), static_cast<unsigned long>(rcScore),
-      static_cast<unsigned long>(rcDist), static_cast<unsigned long>(rcLaps), eyesPers);
+      static_cast<unsigned long>(rcDist), static_cast<unsigned long>(rcLaps), eyesPers,
+      dither_gallery::effectDescriptor(dgEff).idStr,
+      dither_gallery::algorithmDescriptor(dgAlg).idStr,
+      static_cast<unsigned long>(dgSnap.effectEpoch),
+      static_cast<unsigned long>(dgSnap.stateEpoch),
+      dgPlay ? 1 : 0, dgAuto ? 1 : 0,
+      dgSnap.params[0], dgSnap.params[1], dgSnap.params[2],
+      dgPsramOk ? 1 : 0, static_cast<unsigned long>(ESP.getFreePsram()));
   telemetry.append(
-      "CONTROLS stick_on=%d pad_on=%d stick_err=%lu pad_err=%lu chord=SELECT+START_800MS boot=reserved\n",
+      "CONTROLS stick_on=%d pad_on=%d stick_raw=%u,%u stick_n=%.2f,%.2f pad_raw=%u,%u pad_n=%.2f,%.2f stick_err=%lu pad_err=%lu key=%d boot=res\n",
       dSnap.stickOnline ? 1 : 0, dSnap.padOnline ? 1 : 0,
+      unsigned(dSnap.stickRawX), unsigned(dSnap.stickRawY), stickVx, stickVy,
+      unsigned(dSnap.padRawX), unsigned(dSnap.padRawY), padVx, padVy,
       static_cast<unsigned long>(dSnap.stickErrors),
-      static_cast<unsigned long>(dSnap.padErrors));
+      static_cast<unsigned long>(dSnap.padErrors), kSuiteKeyButtonPin);
   telemetry.append(
-      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d blocks=%lu short=%lu\n",
+      "AUDIO ready=%d pa=%d active_app=%s vol=%u mute=%d music=%d mic=off blocks=%lu short=%lu\n",
       audStat.ready ? 1 : 0, audStat.paEnabled ? 1 : 0,
       (rt == ROUTE_ROADCHASE) ? "ON" : "QUIET",
       unsigned(audCfg.volume), audCfg.isEffectivelyMuted() ? 1 : 0,
@@ -175,27 +233,31 @@ void reportStatus(uint32_t nowMs) {
 }
 
 void handleSerial(uint32_t nowMs) {
-  static char line[24];
-  static uint8_t len = 0;
-  constexpr unsigned kMaxSerialBytesPerLoop = 32;
+  constexpr unsigned kMaxSerialBytesPerLoop = 48;
   for (unsigned count = 0; count < kMaxSerialBytesPerLoop && Serial.available(); ++count) {
-    const int c = Serial.read();
-    if (c == '\r' || c == '\n') {
-      line[len] = '\0';
-      if (std::strcmp(line, "?") == 0 || std::strcmp(line, "status") == 0) {
-        reportStatus(nowMs);
-      } else if (std::strcmp(line, "H") == 0 || std::strcmp(line, "overlay") == 0) {
-        if (stateMutex && xSemaphoreTake(stateMutex, pdMS_TO_TICKS(5)) == pdTRUE) {
-          router.toggleOverlay();
-          xSemaphoreGive(stateMutex);
-        }
-        reportStatus(nowMs);
-      }
-      len = 0;
-    } else if (c == '?' && len == 0) {
+    SuiteSerialCommand cmd{};
+    if (!serialFramer.pushByte(Serial.read(), cmd)) {
+      continue;
+    }
+    if (cmd.kind == CMD_NONE) continue;
+    if (cmd.kind == CMD_ERR_OVERFLOW || cmd.kind == CMD_ERR_MALFORMED) {
+      telemetry.append("ERR %s\n", cmd.errCode ? cmd.errCode : "bad_cmd");
+      continue;
+    }
+    if (!stateMutex || xSemaphoreTake(stateMutex, pdMS_TO_TICKS(10)) != pdTRUE) {
+      telemetry.append("ERR mutex_timeout\n");
+      continue;
+    }
+    char reply[160] = {};
+    bool wantStatus = false;
+    router.applySerialCommand(nowMs, cmd, reply, sizeof(reply), wantStatus);
+    xSemaphoreGive(stateMutex);
+
+    if (reply[0] != '\0') {
+      telemetry.append("%s", reply);
+    }
+    if (wantStatus) {
       reportStatus(nowMs);
-    } else if (c >= 32 && c <= 126 && len < sizeof(line) - 1) {
-      line[len++] = char(c);
     }
   }
 }
@@ -209,11 +271,12 @@ void inputTask(void*) {
     StickSample stick;
     PadEvents pad;
     const bool polled = controllers.poll(nowMs, i2cBus, stick, pad);
+    const bool keyDown = (digitalRead(kSuiteKeyButtonPin) == LOW);
     const ControllerDiagnostics diag = controllers.diagnostics();
     if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
       sharedDiag = diag;
       if (polled) {
-        router.onInputPoll(nowMs, stick, pad);
+        router.onInputPoll(nowMs, stick, pad, keyDown);
       }
       xSemaphoreGive(stateMutex);
     }
@@ -236,12 +299,17 @@ void displayTask(void*) {
     if (due) {
       uint32_t doneMs = startMs;
       uint32_t renderDurationMs = 0;
+      uint32_t renderUs = 0;
+      uint32_t packSendUs = 0;
       bool transferred = false;
       if (lcdReady && u8g2) {
         const uint32_t t0Ms = millis();
+        const uint32_t r0Us = micros();
         renderSuiteFrame(displaySnap, frame, renderScratch);
         const uint32_t hash = frame.fnv1aHash();
+        renderUs = uint32_t(micros() - r0Us);
         if (!havePresented || hash != displayFrameHash) {
+          const uint32_t s0Us = micros();
           uint8_t* buf = u8g2->getBufferPtr();
           if (buf) {
             std::memset(buf, 0xFF, size_t(kSt7305BufferBytes));
@@ -251,6 +319,7 @@ void displayTask(void*) {
             havePresented = true;
             transferred = true;
           }
+          packSendUs = uint32_t(micros() - s0Us);
         }
         doneMs = millis();
         renderDurationMs = uint32_t(doneMs - t0Ms);
@@ -259,7 +328,8 @@ void displayTask(void*) {
         if (transferred) {
           sharedFrameHash = displayFrameHash;
         }
-        router.completeDisplayFrame(doneMs, renderDurationMs, transferred, displaySnap);
+        router.completeDisplayFrame(
+            doneMs, renderDurationMs, transferred, displaySnap, renderUs, packSendUs);
         xSemaphoreGive(stateMutex);
       }
     }
@@ -268,11 +338,11 @@ void displayTask(void*) {
     if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
       const uint32_t nowMs = millis();
       const int32_t rem = int32_t(router.nextDisplayDeadlineMs() - nowMs);
-      waitMs = (rem > 1) ? uint32_t(std::min<int32_t>(rem, int32_t(kDisplayPeriodMs))) : 1u;
+      waitMs = (rem > 2) ? uint32_t(std::min<int32_t>(rem, int32_t(kDisplayPeriodMs))) : 2u;
       xSemaphoreGive(stateMutex);
     }
     lastWake = xTaskGetTickCount();
-    const TickType_t waitTicks = std::max<TickType_t>(1, pdMS_TO_TICKS(waitMs));
+    const TickType_t waitTicks = std::max<TickType_t>(2, pdMS_TO_TICKS(waitMs));
     vTaskDelayUntil(&lastWake, waitTicks);
   }
 }
@@ -317,6 +387,7 @@ void setup() {
 
   pinMode(kSpeakerPaPin, OUTPUT);
   digitalWrite(kSpeakerPaPin, LOW);
+  pinMode(kSuiteKeyButtonPin, INPUT_PULLUP);
 
   lcd.begin(0, U8G2_R1);
   u8g2 = lcd.getU8g2();
@@ -333,6 +404,17 @@ void setup() {
   const bool audioPrimed = audioSession.initAndPrime(i2cBus, audioPort, audioStats);
 
   const uint32_t seed = esp_random() ^ 0x1234567u;
+  dgPsramOk = renderScratch.ensureDitherInitialized(
+      suitePsramAlloc,
+      suitePsramFree,
+      (seed ^ 0xD174E201u) ? (seed ^ 0xD174E201u) : 0xD174E201u,
+      suiteDisplayYield,
+      nullptr);
+  if (!dgPsramOk) {
+    telemetry.append("ERROR suite_dither_psram_alloc_failed free_psram=%lu\n",
+                     static_cast<unsigned long>(ESP.getFreePsram()));
+  }
+
   router.reset(millis(), seed ? seed : 0x1234567u);
   router.setAudioStats(audioStats);
 
@@ -343,8 +425,9 @@ void setup() {
   if (stateMutex) {
     inputTaskOk = xTaskCreatePinnedToCore(
                       inputTask, "suite_in", 4096, nullptr, 3, nullptr, 0) == pdPASS;
+    // Match Arduino loopTask priority (1) on Core 1 so serial/loop stays responsive during renders.
     displayTaskOk = xTaskCreatePinnedToCore(
-                        displayTask, "suite_disp", 8192, nullptr, 2, nullptr, 1) == pdPASS;
+                        displayTask, "suite_disp", 8192, nullptr, 1, nullptr, 1) == pdPASS;
     if (audioPrimed) {
       audioTaskOk = xTaskCreatePinnedToCore(
                         audioTask, "suite_aud", 4096, nullptr, 2, &audioTaskHandle, 0) == pdPASS;

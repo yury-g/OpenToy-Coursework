@@ -1,0 +1,351 @@
+{
+  "schema": "opentoy.rlcd.app-manifest/v1",
+  "app_id": "dither-gallery",
+  "display_name": "Dither Gallery",
+  "display_name_short": "DITHER",
+  "firmware_version": "0.1.2",
+  "version_created": "2026-12-03",
+  "hardware_target": "waveshare-esp32-s3-rlcd-4.2",
+  "display": {
+    "width": 400,
+    "height": 300,
+    "pixel_format": "1-bit-monochrome",
+    "driver": "ST7305_U8g2 (U8G2_R1)",
+    "buffer_bytes": 15200,
+    "row_stride": 304,
+    "backlight": false
+  },
+  "battery": {
+    "display_text": "BAT --",
+    "source": "unqualified",
+    "percentage_claimed": false,
+    "charging_claimed": false
+  },
+  "controllers": [
+    "Adafruit Mini I2C Gamepad #5743 (I2C 0x50)",
+    "SparkFun Qwiic Joystick (I2C 0x20)",
+    "Waveshare RLCD exposed KEY button (GPIO 18; BOOT GPIO0 unused)"
+  ],
+  "audio": {
+    "required": false,
+    "supported": false,
+    "hardware": "Standalone: PA GPIO 46 LOW. Suite: shared ES8311 stream muted outside RoadChase; microphone unused.",
+    "microphone_used": false
+  },
+  "status": {
+    "host_verified": true,
+    "target_compiled": true,
+    "suite_integrated": "RlcdSuite 0.2.2",
+    "installed": true,
+    "live_verified": true,
+    "optical_verified": false,
+    "verification_record": "projects/dither-gallery/VERIFICATION.md",
+    "installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
+    "installed_via": "rlcd-suite"
+  },
+  "original_source": {
+    "title": "OLED Dither Browser",
+    "alt_title": "V6 Dither Contact Sheet",
+    "author": "Yury Gitman",
+    "original_date": "February 2026",
+    "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+    "index_url": "https://b.parsons.edu/~gitmany/lab/",
+    "sha256": "1e784e051cbd844fbd18848cde05702201b870caeb4cae14afa7858988763635",
+    "reference_html": "projects/dither-gallery/reference/index.html",
+    "provenance_json": "projects/dither-gallery/reference/provenance.json",
+    "license_notice": "No explicit license notice in retrieved HTML; owner-directed port without inventing an upstream license.",
+    "assets_note": "Self-contained procedural HTML only; no student images or external bitmaps."
+  },
+  "port_license": "MIT (with Apache-2.0 Waveshare ST7305_U8g2 vendor driver)",
+  "guide": "projects/dither-gallery/README.md",
+  "integration_notes": "projects/dither-gallery/INTEGRATION-NOTES.md",
+  "engine_dir": "projects/dither-gallery/engine",
+  "source_dir": "projects/dither-gallery/firmware/DitherGallery",
+  "build_tool": "projects/dither-gallery/tools/build.py",
+  "preview_tool": "projects/dither-gallery/tools/dither_preview.py",
+  "effects": [
+    {
+      "id": "ocean",
+      "name": "Ocean Waves",
+      "fps": 20,
+      "params": [
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "freq",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "min": 1,
+          "max": 32,
+          "default": 16
+        }
+      ]
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "fps": 20,
+      "params": [
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "id": "scale",
+          "min": 1,
+          "max": 30,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "noise",
+      "name": "Noise Field",
+      "fps": 15,
+      "params": [
+        {
+          "id": "threshold",
+          "min": 0,
+          "max": 255,
+          "default": 128
+        },
+        {
+          "id": "flicker",
+          "min": 1,
+          "max": 50,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "rain",
+      "name": "Digital Rain",
+      "fps": 20,
+      "params": [
+        {
+          "id": "density",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 5,
+          "default": 2
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "name": "Starfield",
+      "fps": 25,
+      "params": [
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "count",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "blur",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "id": "spiral",
+      "name": "Spiral",
+      "fps": 20,
+      "params": [
+        {
+          "id": "speed",
+          "min": -10,
+          "max": 10,
+          "default": 2
+        },
+        {
+          "id": "turns",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "width",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "name": "Game of Life",
+      "fps": 10,
+      "params": [
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 20,
+          "default": 10
+        },
+        {
+          "id": "regen",
+          "min": 0,
+          "max": 50,
+          "default": 5
+        },
+        {
+          "id": "glow",
+          "min": 0,
+          "max": 9,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "id": "waveform",
+      "name": "Waveform",
+      "fps": 25,
+      "params": [
+        {
+          "id": "speed",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "decay",
+          "min": 5,
+          "max": 50,
+          "default": 20
+        }
+      ]
+    }
+  ],
+  "algorithms": [
+    {
+      "id": "bayer2",
+      "name": "Bayer 2x2",
+      "matrix_size": 2,
+      "stochastic": false
+    },
+    {
+      "id": "bayer4",
+      "name": "Bayer 4x4",
+      "matrix_size": 4,
+      "stochastic": false
+    },
+    {
+      "id": "bayer8",
+      "name": "Bayer 8x8",
+      "matrix_size": 8,
+      "stochastic": false
+    },
+    {
+      "id": "floyd",
+      "name": "Floyd-Steinberg",
+      "matrix_size": 0,
+      "stochastic": false
+    },
+    {
+      "id": "atkinson",
+      "name": "Atkinson",
+      "matrix_size": 0,
+      "stochastic": false
+    },
+    {
+      "id": "stochastic",
+      "name": "Stochastic",
+      "matrix_size": 0,
+      "stochastic": true
+    },
+    {
+      "id": "bluenoise",
+      "name": "Blue Noise 8x8",
+      "matrix_size": 8,
+      "stochastic": false,
+      "quirk": "Preserves duplicate 4 at (0,2) and (5,7); 44 omitted"
+    },
+    {
+      "id": "halftone",
+      "name": "Halftone 8x8",
+      "matrix_size": 8,
+      "stochastic": false
+    },
+    {
+      "id": "threshold",
+      "name": "128 Threshold",
+      "matrix_size": 0,
+      "stochastic": false
+    }
+  ],
+  "previews": [
+    {
+      "kind": "png",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-hero.png",
+      "width": 400,
+      "height": 300,
+      "provenance": "HOST_SIMULATED"
+    },
+    {
+      "kind": "png",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-menu.png",
+      "width": 400,
+      "height": 300,
+      "provenance": "HOST_SIMULATED"
+    },
+    {
+      "kind": "png",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-about.png",
+      "width": 400,
+      "height": 300,
+      "provenance": "HOST_SIMULATED"
+    },
+    {
+      "kind": "png",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-algorithms.png",
+      "width": 1200,
+      "height": 900,
+      "provenance": "HOST_SIMULATED"
+    },
+    {
+      "kind": "png",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-effects.png",
+      "width": 1600,
+      "height": 600,
+      "provenance": "HOST_SIMULATED"
+    },
+    {
+      "kind": "gif",
+      "path": "projects/dither-gallery/docs/images/dither-gallery-demo.gif",
+      "width": 400,
+      "height": 300,
+      "provenance": "HOST_SIMULATED"
+    }
+  ]
+}

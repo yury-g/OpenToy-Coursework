@@ -1,5 +1,8 @@
 # OpenToy family roadmap
 
+## December 3 — Dither Gallery on Waveshare RLCD 4.2
+
+[Dither Gallery](../projects/dither-gallery/README.md) 0.1.2 and [Suite 0.2.2](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) are installed and USB verified. All 72 combinations, pause/overlay restoration, autoplay and three-app switching pass. [Measured timing and evidence](../projects/dither-gallery/VERIFICATION.md) are recorded separately from pending optical/physical acceptance. The reviewed portable engine is available to the Vibes app.
 ## December 3 — reliable OTA updates
 
 Owner priority: faster wireless iteration, followed by real hardware recovery testing and hardening. [OTA preparation and qualification](OTA-READINESS.md) records existing BLE evidence, a proposed Wi-Fi pilot, per-device readiness and fault tests. The [bench record template](OTA-BENCH-RECORD.md) is ready to copy. **Preparation only: no new updater installed and no new device qualified.**
@@ -8,7 +11,7 @@ Next: audit one ESP32-S3 pilot's actual partitions and rollback bootloader, prep
 
 ## December 2–3 — Waveshare RLCD RoadChase
 
-[RoadChase](../projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) `0.1.0` (`16c9a0a`) was installed on December 2 and `0.2.0` (`1ca817e`) on December 3; standalone **`0.2.1`** (`2026-12-03`, source `2bd93bd`) was the last installation verified in this workflow before RLCD hardware ownership passed to Dither Gallery (with exact readback, all 6 terrains, and a complete Lap 1 AUTO circuit verified in live telemetry; `416,474` B flash, `45,252` B RAM). Optional un-installed [`RlcdSuite`](../projects/waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`0.1.0` candidate, `425,334` B flash, `60,948` B RAM) compiles and host-verifies a single-image 2-app menu switching real `RoadChase` (`0.2.1`) and canonical `Eyes 1` (`0.2.1`, pixel-exact black-polarity renderer, quiet Menu/`Eyes 1` audio, centered `SELECT+START` `0.8 s` chord, paused RoadChase resume, [`apps-manifest.json`](../projects/waveshare-rlcd-4.2/apps-manifest.json); `SketchToy`/music omitted until ported). Next: verify current slot before any reflash, bounded optional `RlcdSuite` install/navigation/performance/audio checks, owner speaker loudness/dual-stick acceptance, future `SketchToy`/music suite ports, and battery qualification.
+[RoadChase](../projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) 0.2.1 remains available in installed Suite 0.2.2 alongside Eyes 1 and Dither Gallery. Prior standalone source `2bd93bd` and recovery artifacts are preserved. Remaining: physical controls/audio/optical checks, future SketchToy/music suite ports and battery qualification.
 
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 

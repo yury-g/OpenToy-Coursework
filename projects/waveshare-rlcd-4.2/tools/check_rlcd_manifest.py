@@ -41,8 +41,12 @@ def main() -> None:
   assert suite['app_id'] == extract_c_string(suite_meta, 'suiteAppId')
   assert suite['version'] == extract_c_string(suite_meta, 'suiteVersion')
   assert suite['created'] == extract_c_string(suite_meta, 'suiteCreated')
-  assert suite['installed'] is False
-  assert suite['live_verified'] is False
+  state = suite
+  assert isinstance(state['installed'], bool) and isinstance(state['live_verified'], bool)
+  assert not state['live_verified'] or state['installed']
+  if state['installed'] or state['live_verified']:
+    assert (checkout / state['verification_record']).is_file()
+    assert re.fullmatch(r'[0-9a-f]{40}', state['installed_source'])
 
   for field in ('guide', 'source_dir', 'build_tool'):
     assert (checkout / suite[field]).exists(), f'Missing suite path: {suite[field]}'
@@ -54,11 +58,12 @@ def main() -> None:
     assert (w, h) == (prev['width'], prev['height']), f'Size mismatch {img_path}: {(w, h)}'
 
   apps = manifest['apps']
-  assert [a['app_id'] for a in apps] == ['road-chase', 'animatronic-eyes-1']
+  assert [a['app_id'] for a in apps] == ['road-chase', 'animatronic-eyes-1', 'dither-gallery']
 
   rc_meta = (rlcd_root / 'firmware/RoadChase/Metadata.h').read_text(encoding='utf-8')
   eyes_meta = (rlcd_root / 'firmware/RlcdEyes/Metadata.h').read_text(encoding='utf-8')
-  metas = {'road-chase': rc_meta, 'animatronic-eyes-1': eyes_meta}
+  dg_meta = (rlcd_root.parent / 'dither-gallery/engine/DitherMetadata.h').read_text(encoding='utf-8')
+  metas = {'road-chase': rc_meta, 'animatronic-eyes-1': eyes_meta, 'dither-gallery': dg_meta}
 
   for app in apps:
     meta_text = metas[app['app_id']]
@@ -76,7 +81,7 @@ def main() -> None:
       assert (w, h) == (prev['width'], prev['height']), f'Size mismatch {img_path}: {(w, h)}'
     assert {'png', 'gif'}.issubset(kinds), f'Expected png and gif previews for {app["app_id"]}'
 
-  print('PASS RLCD apps-manifest validation (2 apps + RlcdSuite previews & metadata consistent)')
+  print('PASS RLCD apps-manifest validation (3 apps + RlcdSuite previews & metadata consistent)')
 
 
 if __name__ == '__main__':

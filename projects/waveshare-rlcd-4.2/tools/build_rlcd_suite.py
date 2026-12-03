@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compile optional RlcdSuite (RoadChase + Eyes 1) for Waveshare ESP32-S3-RLCD-4.2; never upload."""
+"""Compile RlcdSuite v0.2.2 (RoadChase + Eyes 1 + Dither Gallery) for Waveshare ESP32-S3-RLCD-4.2."""
 import argparse
 import shutil
 import subprocess
@@ -32,6 +32,7 @@ def main() -> None:
   rc_root = root / 'firmware/RoadChase'
   eyes_rlcd_root = root / 'firmware/RlcdEyes'
   eyes_root = root.parent / 'animatronic-eyes'
+  dg_engine = root.parent / 'dither-gallery/engine'
 
   with tempfile.TemporaryDirectory(prefix='rlcd-suite-', dir=build.parent) as tmp:
     sketch = Path(tmp) / 'RlcdSuite'
@@ -53,6 +54,12 @@ def main() -> None:
     eyes_dst.mkdir()
     for eye_hdr in ('Display.h', 'NativeEyes.h', 'Metadata.h'):
       shutil.copy2(eyes_rlcd_root / eye_hdr, eyes_dst / eye_hdr)
+
+    # Stage portable header-only Dither Gallery engine under dg/.
+    dg_dst = sketch / 'dg'
+    dg_dst.mkdir()
+    for dg_hdr in dg_engine.glob('*.h'):
+      shutil.copy2(dg_hdr, dg_dst / dg_hdr.name)
 
     # Stage shared Animatronic Eyes & OpenToy headers at sketch root (canonical build pattern).
     for folder, names in [
