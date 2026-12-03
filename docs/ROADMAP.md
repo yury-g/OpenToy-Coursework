@@ -1,5 +1,18 @@
 # OpenToy family roadmap
 
+## December 3 — personal educational meme studies
+
+Two planned cultural-reference studies for a personal, one-off art/educational build, not a product for sale:
+
+| Study | Intended playback | Original reference |
+| --- | --- | --- |
+| Rickroll | Rick Astley's **Never Gonna Give You Up**, converted to black-and-white dithered motion with synchronized original audio | [Official Rick Astley video](https://www.youtube.com/watch?v=dQw4w9WgXcQ) |
+| Comic-book breakout | A selected rotoscoped/frame-breakout scene from a-ha's **Take On Me**, with synchronized original music; exact excerpt still to select | [Official a-ha video](https://www.youtube.com/watch?v=djV11Xbc914) |
+
+Use these to explore monochrome motion, temporal dithering, rotoscoping, framing and audiovisual timing. Start with a local-media player and a short selected excerpt; reuse the [optional SD content-pack plan](LOCAL-STORAGE.md). Keep media files local and separate from the public code, sample packs and firmware releases; public documentation links to the originals and records source/credits and excerpt timing. Use permitted local source files, with synthetic or openly licensed fixtures for public playback tests.
+
+**Pending:** choose excerpts, prepare offline frame/audio assets, qualify storage throughput and audio/video sync on one device, and compare dither modes for unintended shimmer. Include play/pause/restart, volume/mute, actual-versus-target FPS and measured drift/underruns. Evaluate a 24–30 fps target and the 12 fps moving-visual floor without claiming achieved playback; record source cadence separately. Current RLCD performance/hardening work comes first. No clip downloaded, media published or player installed by this roadmap entry. Official reference links checked 2026-12-03.
+
 ## December 3 — optional SD cards and local-first storage
 
 [Offline storage plan and worked capacity examples](LOCAL-STORAGE.md): keep apps usable without a card; add removable photo albums, visual/sound packs, input replays and opt-in sensor recordings. First qualify a read-only content pack after the current rendering fix, then bounded logging that preserves responsive animation. Audit sockets, buses and card/filesystem support per device; test full/absent/removed cards and recovery before claiming support. Preserve card access in the modular enclosures.
