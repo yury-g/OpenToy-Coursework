@@ -17,6 +17,8 @@ Choose one track below. Each links to its source, reproduction instructions and 
 | Qualify updates | [OTA readiness](OTA-READINESS.md) · [bench record](OTA-BENCH-RECORD.md) | Preparation exists; recovery and interrupted-update tests need a separately authorized device session. |
 | Resume the camera | [ditherCam project](../projects/ditherCam/README.md) · [verification](../projects/ditherCam/docs/VERIFICATION.md) | Enroll the actual boards and preserve camera firmware/photos before changes. Connecting it or flashing it is not part of the current stopping checkpoint. |
 
+[Visual enclosure development record](../projects/3d-printed-designs/DEVELOPMENT.md) shows the revisions, failed fits, downloadable models and test status side by side.
+
 ## How the pieces are made
 
 ### Manufacturer reference → model → print
