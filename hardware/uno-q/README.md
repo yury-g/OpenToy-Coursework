@@ -1,14 +1,57 @@
 # Arduino UNO Q hardware
 
-[Hardware gallery](../README.md) · [OpenToy UNO Q project](../../projects/uno-q/README.md)
+[← Hardware gallery](../README.md) · [OpenToy UNO Q project](../../projects/uno-q/README.md) · [Cables & connectors](../CABLES.md#2-qwiic--stemma-qt-jst-sh-100-mm-4-pin--logical-signal-wiring) · [Timestamped manifest (`sources.json`)](sources.json)
 
-[<img src="previews/uno-model.png" alt="Angled view of the Arduino UNO Q simplified board model" width="550">](previews/uno-model.png)
+**Arduino `ABX00162`** pairs a Qualcomm `QRB2210` MPU (`1.8 V` I/O domain) with an `STM32U585` MCU (`3.3 V` I/O domain) on an UNO-form-factor PCB. OpenToy renders the preview from Arduino’s 128-solid STEP assembly (`2025-08-27`). Checked **2026-12-03**. [Arduino hardware page](https://docs.arduino.cc/hardware/uno-q/)
 
-**[Download the simplified UNO Q STEP assembly](originals/UNO-Q-simplified.stp)** for board placement, header positions and component clearances. Arduino's STEP header is dated August 27, 2025. The preview uses presentation colors and the geometry of all 128 imported solids. The separate 2.8-inch TFT shield used in the OpenToy project still needs exact identification. A MAR2808-style 8-bit ILI9341-compatible driver has demonstrated functional compatibility; this does not identify the shield manufacturer, actual controller IC or mechanical revision. No guessed shield CAD is included.
+[<img src="previews/uno-model.png" alt="Angled view of the Arduino UNO Q simplified board model" width="520">](previews/uno-model.png)
 
-## Circuit schematics
+> **Unidentified 2.8-inch TFT shield:** The separate 2.8-inch TFT shield used with UNO Q in OpenToy remains unidentified (`MAR2808`-style 8-bit `ILI9341`-compatible init works functionally, which does not identify the shield manufacturer, exact controller IC, pinout certification, or mechanical revision). No guessed shield CAD or compatibility claim is archived here.
 
-Arduino’s ABX00162 release contains two dated sets of 24 circuit drawings. Select a thumbnail for the full sheet. The first set starts at printed sheet 2 of 25. The dates and printed numbering below follow the title blocks. Arduino leaves the version field blank.
+## Resource coverage matrix
+
+| Category | Status | Mirrored / linked assets | License & pinned upstream | Living landing page |
+| --- | --- | --- | --- | --- |
+| CAD / mechanical | **Mirrored** | [UNO-Q-simplified.stp](originals/UNO-Q-simplified.stp) (`128` solids) | CC BY-SA 4.0 ([notice](licenses/Arduino-hardware.txt)), [`ABX00162-step.zip`](https://docs.arduino.cc/resources/models/ABX00162-step.zip) (`733fec59`) | [Arduino UNO Q page](https://docs.arduino.cc/hardware/uno-q/) |
+| Schematics / PCB / pinouts | **Mirrored** + CAD linked | [`ABX00162-schematics.pdf`](originals/ABX00162-schematics.pdf) (49 pp PNGs below); [Pinout PDF](https://docs.arduino.cc/resources/pinouts/ABX00162-full-pinout.pdf); [`ABX00162-cad-files.zip` (`9.9 MB`)](https://docs.arduino.cc/static/757d9262f8a7b1c02a77636ec1906780/ABX00162-cad-files.zip) | CC BY-SA 4.0, [`docs-content@733fec59`](https://github.com/arduino/docs-content/tree/733fec5999a248bf674fad9c51ec5376b2fef9b4/content/hardware/uno/boards/uno-q/downloads) | [Arduino UNO Q page](https://docs.arduino.cc/hardware/uno-q/) |
+| Datasheets | **Linked-only** | [`ABX00162-datasheet.pdf`](https://docs.arduino.cc/resources/datasheets/ABX00162-datasheet.pdf), [`stm32u585ai.pdf`](https://www.st.com/resource/en/datasheet/stm32u585ai.pdf) | Arduino / STMicroelectronics PDFs | [Arduino UNO Q page](https://docs.arduino.cc/hardware/uno-q/) |
+| Official SDK / examples | **Linked-only** | Documented at Arduino UNO Q software guides | Arduino docs | [Arduino UNO Q page](https://docs.arduino.cc/hardware/uno-q/) |
+| Revisions / errata | **Gaps noted** | PDF contains two sets (`Sep 30` & `Oct 1, 2025`; blank rev); **2.8" TFT shield unavailable** | Compare sheet sets in table below | [Arduino UNO Q page](https://docs.arduino.cc/hardware/uno-q/) |
+
+## I2C connections & bus map
+
+**Sources:** [`ABX00162-datasheet.pdf`](https://docs.arduino.cc/resources/datasheets/ABX00162-datasheet.pdf) and [`ABX00162-schematics.pdf`](originals/ABX00162-schematics.pdf).
+
+- **STM32U585 MCU buses (`3.3 V` logic & Qwiic supply):**
+  - `QWIIC1` (`I2C4`): `PD13` (`SDA`), `PD12` (`SCL`), `+3V3 OUT`.
+  - Header pins: `I2C2` on `D20 (PB11)` / `D21 (PB10)`, `I2C3` on `A4 (PC1)` / `A5 (PC0)`, and `JMISC` pins `16/18` (`PF14/PF15`).
+  - Pull-up configuration and internal bridges span the schematic Level Shift / IO / ANX7625 sheets; check the relevant schematic PNGs before adding external pull-ups.
+- **QRB2210 MPU domain (`1.8 V` logic — voltage hazard):**
+  - `CCI_I2C_0` / `CCI_I2C_1` (`GPIO 22/23`, `GPIO 29/30`) on `JMISC` operate at **`1.8 V`**. Never connect `3.3 V` Qwiic/I2C modules or `3.3 V` pulled-up buses to `QRB2210` pins without bidirectional level shifting.
+- **Occupied 7-bit addresses:** Onboard USB-C PD/bridge and PMIC chips (`ANX7625`, `PM4125`, etc.) sit on internal PM/MPU control paths documented in [`ABX00162-schematics.pdf`](originals/ABX00162-schematics.pdf); no OpenToy bench I2C probe run is logged for `QWIIC1`.
+
+```text
+LOGICAL SCHEMATIC NETS ONLY (physical mating-face orientation: check eSH.pdf & PCB)
+ABX00162-datasheet.pdf · QWIIC1 (PH1.0-4P / JST SH 1.00 mm receptacle)
+Pin 1 : GND      (#4210 Black wire)
+Pin 2 : +3V3 OUT (#4210 Red wire — 3.3 V MCU rail)
+Pin 3 : PD13     (#4210 Blue wire — STM32U585 I2C4_SDA, 3.3 V)
+Pin 4 : PD12     (#4210 Yellow wire — STM32U585 I2C4_SCL, 3.3 V)
+Caution: JMISC CCI_I2C pins are 1.8 V (QRB2210) — DO NOT connect to 3.3V Qwiic!
+```
+
+## Connectors & cables
+
+See [CABLES.md — Qwiic & connector family matrix](../CABLES.md#2-qwiic--stemma-qt-jst-sh-100-mm-4-pin--logical-signal-wiring).
+
+- **`QWIIC1` (`PH1.0-4P` / `1.00 mm` JST SH):** `3.3 V` STM32 `I2C4` (`1=GND, 2=+3V3, 3=PD13/SDA, 4=PD12/SCL`); 1:1 Qwiic cable.
+- **UNO headers & `JMISC`:** `2.54 mm` pitch socket headers (`3.3 V` STM32 GPIO vs `1.8 V` `JMISC` MPU domains — check pinout before attaching shields).
+- **USB Type-C:** Supports USB-C data, power, and DisplayPort Alt Mode via `ANX7625` (use a full-featured USB-C data cable).
+
+## Circuit schematics (49 sheets in `ABX00162-schematics.pdf`)
+
+<details>
+<summary>Expand all 48 circuit sheets + license sheet (Sep 30 & Oct 1, 2025 sets)</summary>
 
 | Circuit | September 30, 2025 · printed sheet | October 1, 2025 · printed sheet |
 | --- | --- | --- |
@@ -39,8 +82,12 @@ Arduino’s ABX00162 release contains two dated sets of 24 circuit drawings. Sel
 
 [<img src="previews/page-49.png" width="120" alt="Arduino hardware license page">](schematics/page-49.png) [License page accompanying both sets](schematics/page-49.png)
 
-## Manufacturer sources and license
+</details>
 
-- Arduino SA supplied the STEP assembly and the ABX00162 schematics. The assembly is byte-identical to `UNO Q simplified.stp` inside Arduino’s model archive. OpenToy rendered the isometric preview and converted every schematic page to PNG. The original drawing notices remain on the sheets. [Arduino hardware page](https://docs.arduino.cc/hardware/uno-q/) · [Original STEP archive](https://docs.arduino.cc/resources/models/ABX00162-step.zip)
-- Arduino licenses this project’s hardware under CC BY-SA 4.0. The same license applies to the schematic images and STEP preview. [Manufacturer notice](licenses/Arduino-hardware.txt) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- The separate PCB fabrication bundle includes Arduino’s Cadence board file, Gerbers and drill data. The pinned release also contains the source schematics. [Manufacturer PCB bundle](https://docs.arduino.cc/static/757d9262f8a7b1c02a77636ec1906780/ABX00162-cad-files.zip) · [Pinned Arduino source files](https://github.com/arduino/docs-content/tree/38bd285cf3726438b95b5d9cdcff27980139b4d8/content/hardware/uno/boards/uno-q/downloads)
+<details>
+<summary>Timestamped provenance & checksums (see sources.json · checksums.json)</summary>
+
+- Full provenance timestamps (`retrieved_at`, `checked_at`, HTTP headers, SHA-256) live in [`sources.json`](sources.json) and [`checksums.json`](checksums.json).
+- [Arduino hardware CC BY-SA 4.0 notice](licenses/Arduino-hardware.txt) · [Original STEP archive](https://docs.arduino.cc/resources/models/ABX00162-step.zip).
+
+</details>

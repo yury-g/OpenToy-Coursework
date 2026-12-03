@@ -1,5 +1,5 @@
 {
-  "checked_date": "2026-11-17",
+  "checked_date": "2026-12-03",
   "upstream_commit": "d3ae864f161167af3f9698214012e1d135adc357",
   "local_originals": [
     {
@@ -88,14 +88,16 @@
     {
       "path": "previews/Tab5-back.png",
       "source": "originals/Tab5.stl",
-      "sha256": "820019a79e1c1802e67c5a41929ec5e246870593a759ecffa0ce160b94226a5e",
-      "license": "Derived from MIT-licensed M5Stack STL"
+      "sha256": "8f429bfa022e3e38809ad3aca50f1182c93d048b3e6217b34214242e70b7c2b6",
+      "license": "Derived from MIT-licensed M5Stack STL",
+      "bytes": 1614358
     },
     {
       "path": "previews/Tab5-front.png",
       "source": "originals/Tab5.stl",
-      "sha256": "22a5f85a954b95ed6e15fcdc812aff61221efb25caed9b0d0974b55b717ca0a7",
-      "license": "Derived from MIT-licensed M5Stack STL"
+      "sha256": "cea606843458db864567f8676ebc4e24708dd6463664ea1b8213e19a815c0ea0",
+      "license": "Derived from MIT-licensed M5Stack STL",
+      "bytes": 1626552
     }
   ]
 }
