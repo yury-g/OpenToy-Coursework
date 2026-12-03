@@ -1,5 +1,7 @@
 # OpenToy family roadmap
 
+[December 3 round checkpoint: installed build, published CAD, tests and remaining work](CHECKPOINT-2026-12-03.md). Dated entries below retain earlier milestones; the linked device acceptance record identifies the latest installed build.
+
 ## December 3 — RLCD sensors, tilt and bounded haptics
 
 [Suite 0.2.9 acceptance](../projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md): installed and USB-tested BMP390/compatible ST IMU/DA7280 discovery, readable Sensors pages, optional gravity tilt with joystick priority, and one bounded haptic sequence. Physical controls, tactile/optical/acoustic behavior, module revisions and mounting axes remain pending. Gallery Plasma still misses 12 FPS; prioritize the existing performance and gradient/flicker work. Other device ports and battery charge/percentage sensing remain unqualified.
