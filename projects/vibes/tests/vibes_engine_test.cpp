@@ -330,6 +330,11 @@ int main() {
         }
         assert(bin0 == bin1);
       }
+      // Zero-dt step(0) while playing in Mode 1/Stochastic must NOT advance RNG or alter pixels.
+      lentEng.renderBinary(bin0.data());
+      lentEng.step(0);
+      lentEng.renderBinary(bin1.data());
+      assert(bin0 == bin1);
       // Deliberate pitch edit still updates output cleanly in Mode 1.
       lentEng.setParam(1, 16);
       lentEng.renderBinary(bin1.data());

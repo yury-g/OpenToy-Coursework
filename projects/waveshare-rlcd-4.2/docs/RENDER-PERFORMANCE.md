@@ -14,7 +14,7 @@ Independent review found blockers before installation:
 - A late completion from the previous app can overwrite the current app's FPS state. Vibes Browse is incorrectly classified as active animation.
 - The compact performance response can exceed the firmware's 384-byte reply buffer. A sanitizer-backed reproduction produces a 407-byte line truncated to 383 bytes, losing the newline and final state field.
 
-These failures are retained for regression tests. The candidate remains experimental and unmerged; the installed image is still the 0.2.5 O3 build documented below. No 0.2.6 cadence, startup-reliability or optical acceptance is claimed.
+The follow-up source correction now passes those regression cases: steady 25 FPS counts 25, resume counts only new frames, stale route completions cannot alter the new window, Browse is idle, and the shared 640-byte reply capacity retains the full performance line. Static Lenticular zero-time steps are stable, and intentional held views have a HOLD label. These are host-test results; updated browser integration and device acceptance remain pending. The candidate stays experimental and unmerged, and the installed image is still the 0.2.5 O3 build documented below. No 0.2.6 cadence, startup-reliability or optical acceptance is claimed.
 
 ## Fresh installed baseline
 

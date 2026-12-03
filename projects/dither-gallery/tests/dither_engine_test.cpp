@@ -682,6 +682,31 @@ void testSchedulerCadenceContentTrackerAndSmallAlloc() {
   assert(cft.recordCompleted(1160u, 0xBBu, true, ContentActivityState::Active));
   assert(cft.changedContentCount == 2u && cft.lastIntervalMs == 80u);
 
+  // 2b. Half-open 1000 ms window (now-1000, now]: steady 25 FPS (0,40..2000) yields exact 25, not 26!
+  ContentFpsTracker steady25;
+  steady25.reset(0u);
+  for (uint32_t n = 0u; n <= 50u; ++n) {
+    assert(steady25.recordCompleted(n * 40u, n + 1u, true, ContentActivityState::Active));
+  }
+  steady25.refreshDisplay(2000u, ContentActivityState::Active);
+  assert(steady25.count == 25u && steady25.displayFps == 25u);
+
+  // 2c. Pause/resume clears old active stamps and never extrapolates 60 FPS from a 250 ms resume span!
+  ContentFpsTracker resTrk;
+  resTrk.reset(0u);
+  for (uint32_t n = 0u; n < 20u; ++n) {
+    resTrk.recordCompleted(n * 40u, n + 1u, true, ContentActivityState::Active);
+  }
+  resTrk.recordCompleted(800u, 20u, true, ContentActivityState::Paused);
+  resTrk.recordCompleted(840u, 21u, true, ContentActivityState::Active);
+  resTrk.refreshDisplay(1090u, ContentActivityState::Active);
+  assert(resTrk.count == 1u && resTrk.displayFps == 1u);
+  // Low-rate >1000 ms gap ages out cleanly without fake frames while preserving cumulative count/interval.
+  resTrk.refreshDisplay(1840u, ContentActivityState::Active);
+  assert(resTrk.count == 0u && resTrk.displayFps == 0u);
+  assert(resTrk.recordCompleted(2340u, 22u, true, ContentActivityState::Active));
+  assert(resTrk.count == 1u && resTrk.displayFps == 1u && resTrk.lastIntervalMs == 1500u);
+
   // Verify smallAllocFn/smallFreeFn route all small tables distinctly & sampleCenteredViewport row cache matches fallback.
   static int smallAllocCount = 0;
   static int smallFreeCount = 0;

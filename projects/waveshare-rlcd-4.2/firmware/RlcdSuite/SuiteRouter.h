@@ -41,6 +41,7 @@ struct SuiteSnapshot {
   uint8_t diagMode = DIAG_OFF;
   bool diagResend = false;
   uint32_t diagMotionPhase = 0u;
+  uint32_t sessionGen = 0u;
   char batteryText[12]{};
 
   road_chase::RoadChaseSnapshot roadChase{};
@@ -82,10 +83,12 @@ class SuiteRouter {
  public:
   static constexpr uint32_t kKeyHoldMs = 800;
   static constexpr uint32_t kKeyDebounceMs = 30;
+  static constexpr size_t kReplyCapacity = 640u;
 
   void reset(uint32_t nowMs, uint32_t seed = 0x1234567u) {
     route_ = ROUTE_MENU;
     audioGeneration_ = 0;
+    sessionGen_ = 1u;
     selected_ = APP_ROADCHASE;
     lastApp_ = APP_ROADCHASE;
     hasReturnApp_ = false;
@@ -485,6 +488,8 @@ class SuiteRouter {
         else if (cmd.intArg0 == 1) vibes_.app().enterLiveMode();
         else if (cmd.intArg0 == 2) vibes_.app().enterParameterMode();
         else vibes_.app().openInfo();
+        ++sessionGen_;
+        contentFps_.beginSession(nowMs);
         std::snprintf(reply, replyCap, "ACK vibes_mode=%s\n",
                       vibes_app::VibesApp::modeLabel(vibes_.app().mode()));
         return true;
@@ -537,7 +542,11 @@ class SuiteRouter {
       case CMD_DIAG_MODE:
         diagMode_ = uint8_t(cmd.intArg0);
         diagMotionPhase_ = 0u;
-        contentFps_.invalidateContentIdentity();
+        if (diagMode_ == DIAG_OFF) {
+          diagResend_ = false;
+        }
+        ++sessionGen_;
+        contentFps_.beginSession(nowMs);
         std::snprintf(reply, replyCap, "ACK diag=%s resend=%d\n",
                       diagModeName(diagMode_), diagResend_ ? 1 : 0);
         return true;
@@ -593,7 +602,8 @@ class SuiteRouter {
         return s.dither.isPlaying ? dither_gallery::ContentActivityState::Active
                                   : dither_gallery::ContentActivityState::Paused;
       case ROUTE_VIBES:
-        if (s.vibes.menuOpen || s.vibes.mode == vibes_app::VibesMode::Info) {
+        if (s.vibes.menuOpen || s.vibes.mode == vibes_app::VibesMode::Browse ||
+            s.vibes.mode == vibes_app::VibesMode::Info) {
           return dither_gallery::ContentActivityState::Idle;
         }
         if (vibes_app::VibesEngine::sceneUsesLenticularMode1(s.vibes.sceneIndex, s.vibes.params)) {
@@ -605,6 +615,16 @@ class SuiteRouter {
       default:
         return dither_gallery::ContentActivityState::Idle;
     }
+  }
+
+  static bool snapshotIsHoldCapable(const SuiteSnapshot& s) {
+    return (s.diagMode == DIAG_OFF) && (s.route == ROUTE_VIBES) &&
+           !s.vibes.menuOpen &&
+           (s.vibes.mode == vibes_app::VibesMode::Live ||
+            s.vibes.mode == vibes_app::VibesMode::Parameter) &&
+           s.vibes.isPlaying &&
+           (s.vibes.sceneIndex == vibes_app::VibesEngine::kLenticularIndex) &&
+           (s.vibes.params[2] == 0 || s.vibes.params[2] == 2);
   }
 
   void takeSnapshot(uint32_t snapNowMs, SuiteSnapshot& out) {
@@ -652,10 +672,18 @@ class SuiteRouter {
     out.diagResend = diagResend_;
     out.diagMotionPhase =
         (diagMode_ == DIAG_MOTION_BINARY || diagMode_ == DIAG_MOTION_GRADIENT)
-            ? diagMotionPhase_++
+            ? (diagMotionPhase_ = (diagMotionPhase_ + 1u) & 255u)
             : 0u;
+    out.sessionGen = sessionGen_;
 
-    contentFps_.refreshDisplay(snapNowMs, snapshotActivity(out));
+    const dither_gallery::ContentActivityState baseAct = snapshotActivity(out);
+    const dither_gallery::ContentActivityState dispAct =
+        (baseAct == dither_gallery::ContentActivityState::Active &&
+         snapshotIsHoldCapable(out) &&
+         contentFps_.displayState == dither_gallery::ContentActivityState::Hold)
+            ? dither_gallery::ContentActivityState::Hold
+            : baseAct;
+    contentFps_.refreshDisplay(snapNowMs, dispAct);
     out.contentFps = contentFps_.displayFps;
     out.contentState = contentFps_.displayState;
 
@@ -671,7 +699,7 @@ class SuiteRouter {
                             const dither_gallery::RenderPhaseTimingsUs* phases = nullptr,
                             uint32_t contentHash = 0u,
                             bool hasContentHash = false) {
-    if (route_ == ROUTE_ROADCHASE) {
+    if (route_ == ROUTE_ROADCHASE && snap.route == ROUTE_ROADCHASE) {
       roadChase_.completeDisplayFrame(doneMs, renderDurationMs, transferred, snap.roadChase);
     }
     if (hasDisplayCycle_) {
@@ -682,10 +710,18 @@ class SuiteRouter {
 
     cadence_.completeFrame(doneMs);
 
-    if (hasContentHash) {
-      contentFps_.recordCompleted(doneMs, contentHash, transferred, snapshotActivity(snap));
+    const bool sameSession = (snap.sessionGen == 0u || snap.sessionGen == sessionGen_);
+    if (hasContentHash && sameSession) {
+      dither_gallery::ContentActivityState act = snapshotActivity(snap);
+      if (act == dither_gallery::ContentActivityState::Active &&
+          snapshotIsHoldCapable(snap) &&
+          contentFps_.hasContentHash &&
+          (contentHash == contentFps_.lastContentHash)) {
+        act = dither_gallery::ContentActivityState::Hold;
+      }
+      contentFps_.recordCompleted(doneMs, contentHash, transferred, act);
     } else {
-      contentFps_.refreshDisplay(doneMs, snapshotActivity(snap));
+      contentFps_.refreshDisplay(doneMs, currentRouterActivity());
     }
 
     ++frames_;
@@ -809,7 +845,7 @@ class SuiteRouter {
     }
     std::snprintf(
         buf, cap,
-        "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
+        "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu frames=%lu xfers=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
         routeLabel(completedRoute_),
         static_cast<unsigned long>(ep0),
         static_cast<unsigned long>(ep1),
@@ -832,6 +868,8 @@ class SuiteRouter {
         static_cast<unsigned long>(perf_.maxInputGapMs),
         static_cast<unsigned long>(lastDisplayCycleMs_),
         static_cast<unsigned long>(lastTransferMs_),
+        static_cast<unsigned long>(frames_),
+        static_cast<unsigned long>(transfers_),
         unsigned(contentFps_.displayFps),
         static_cast<unsigned long>(contentFps_.changedContentCount),
         static_cast<unsigned long>(contentFps_.lastIntervalMs),
@@ -849,7 +887,47 @@ class SuiteRouter {
   VibesSuiteAdapter vibes_{};
 
   uint32_t audioGeneration_ = 0;
+  uint32_t sessionGen_ = 1u;
   SuiteRoute route_ = ROUTE_MENU;
+
+  dither_gallery::ContentActivityState currentRouterActivity() const {
+    if (diagMode_ != DIAG_OFF) {
+      return (diagMode_ == DIAG_MOTION_BINARY || diagMode_ == DIAG_MOTION_GRADIENT)
+                 ? dither_gallery::ContentActivityState::Active
+                 : dither_gallery::ContentActivityState::Static;
+    }
+    switch (route_) {
+      case ROUTE_ROADCHASE:
+        if (roadChase_.game().state == road_chase::ST_PLAY) {
+          return dither_gallery::ContentActivityState::Active;
+        }
+        if (roadChase_.game().state == road_chase::ST_PAUSE) {
+          return dither_gallery::ContentActivityState::Paused;
+        }
+        return dither_gallery::ContentActivityState::Idle;
+      case ROUTE_EYES1:
+        return dither_gallery::ContentActivityState::Active;
+      case ROUTE_DITHER:
+        if (dither_.app().menuOpen()) return dither_gallery::ContentActivityState::Idle;
+        return dither_.app().isPlaying() ? dither_gallery::ContentActivityState::Active
+                                         : dither_gallery::ContentActivityState::Paused;
+      case ROUTE_VIBES:
+        if (vibes_.app().menuOpen() ||
+            vibes_.app().mode() == vibes_app::VibesMode::Browse ||
+            vibes_.app().mode() == vibes_app::VibesMode::Info) {
+          return dither_gallery::ContentActivityState::Idle;
+        }
+        if (vibes_app::VibesEngine::sceneUsesLenticularMode1(
+                vibes_.app().sceneIndex(), vibes_.app().params())) {
+          return dither_gallery::ContentActivityState::Static;
+        }
+        return vibes_.app().isPlaying() ? dither_gallery::ContentActivityState::Active
+                                        : dither_gallery::ContentActivityState::Paused;
+      case ROUTE_MENU:
+      default:
+        return dither_gallery::ContentActivityState::Idle;
+    }
+  }
   AppSlot selected_ = APP_ROADCHASE;
   AppSlot lastApp_ = APP_ROADCHASE;
   bool hasReturnApp_ = false;
@@ -982,10 +1060,11 @@ class SuiteRouter {
       route_ = ROUTE_VIBES;
     }
     ++audioGeneration_;
+    ++sessionGen_;
     diagMode_ = DIAG_OFF;
     diagResend_ = false;
     diagMotionPhase_ = 0u;
-    contentFps_.invalidateContentIdentity();
+    contentFps_.beginSession(nowMs);
     lastApp_ = target;
     hasReturnApp_ = true;
   }
@@ -1003,10 +1082,11 @@ class SuiteRouter {
       vibes_.suspend(nowMs);
     }
     ++audioGeneration_;
+    ++sessionGen_;
     diagMode_ = DIAG_OFF;
     diagResend_ = false;
     diagMotionPhase_ = 0u;
-    contentFps_.invalidateContentIdentity();
+    contentFps_.beginSession(nowMs);
     selected_ = lastApp_;
     menuAxisDir_ = 0;
     route_ = ROUTE_MENU;
@@ -1180,12 +1260,14 @@ inline void renderDiagPattern(uint8_t mode, uint32_t phase, road_chase::DisplayF
         white = (v > kBayer4[y & 3][x & 3] * 16u);
       } else if (mode == DIAG_STATIC_CHECKER) {
         white = (((x >> 3) + (y >> 3)) & 1) == 0;
-      } else if (mode == DIAG_MOTION_BINARY) {
-        const int shifted = int(uint32_t(x) + phase * 8u) % 64;
-        white = (shifted < 32);
-      } else if (mode == DIAG_MOTION_GRADIENT) {
-        const uint8_t v = uint8_t(((x + y + int(phase * 6u)) % 256));
-        white = (v > kBayer4[y & 3][x & 3] * 16u);
+      } else if (mode == DIAG_MOTION_BINARY || mode == DIAG_MOTION_GRADIENT) {
+        // Matched diagonal 64-px triangle wave field (4 px/step): differs ONLY in threshold vs Bayer4 gradient!
+        const uint32_t shift = ((phase & 255u) * 4u) & 63u;
+        const uint32_t u = (uint32_t(x) + uint32_t(y) + shift) & 63u;
+        const uint8_t field = uint8_t((u < 32u) ? ((u * 255u) / 31u) : (((63u - u) * 255u) / 31u));
+        white = (mode == DIAG_MOTION_BINARY)
+                    ? (field >= 128u)
+                    : (field > kBayer4[y & 3][x & 3] * 16u);
       }
       if (!white) out.setWhite(x, y, false);
     }

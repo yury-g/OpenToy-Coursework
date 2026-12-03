@@ -354,6 +354,7 @@ enum class ContentActivityState : uint8_t {
   Active = 1,
   Paused = 2,
   Static = 3,
+  Hold = 4,
 };
 
 inline const char* contentStateLabel(ContentActivityState s) {
@@ -361,19 +362,25 @@ inline const char* contentStateLabel(ContentActivityState s) {
     case ContentActivityState::Active: return "active";
     case ContentActivityState::Paused: return "paused";
     case ContentActivityState::Static: return "static";
+    case ContentActivityState::Hold: return "hold";
     case ContentActivityState::Idle:
     default:
       return "idle";
   }
 }
 
-// Rolling 1000 ms completed changed-content transfer counter decoupled from HUD/gauge/battery pixels.
+inline constexpr bool isAnimatedContentState(ContentActivityState s) {
+  return (s == ContentActivityState::Active) || (s == ContentActivityState::Hold);
+}
+
+// Rolling half-open (nowMs - 1000, nowMs] completed changed-content transfer counter decoupled
+// from HUD/gauge/battery pixels. Clears transient stamps across pause/idle/static/session changes.
 struct ContentFpsTracker {
   static constexpr uint32_t kWindowMs = 1000u;
   static constexpr uint32_t kUiQuantMs = 250u;
   static constexpr uint32_t kTargetFps = 30u;
   static constexpr uint32_t kFloorFps = 12u;
-  static constexpr size_t kCap = 32u;
+  static constexpr size_t kCap = 64u;
 
   uint32_t stamps[kCap]{};
   uint8_t head = 0u;
@@ -384,6 +391,10 @@ struct ContentFpsTracker {
 
   uint32_t lastContentHash = 0u;
   bool hasContentHash = false;
+  uint32_t lastGeneratedContentHash = 0u;
+  bool hasGeneratedContentHash = false;
+  uint32_t lastPresentedContentHash = 0u;
+  bool hasPresentedContentHash = false;
   uint32_t changedContentCount = 0u;
   uint32_t lastIntervalMs = 0u;
   uint32_t lastChangedMs = 0u;
@@ -401,6 +412,10 @@ struct ContentFpsTracker {
     wasActive = false;
     lastContentHash = 0u;
     hasContentHash = false;
+    lastGeneratedContentHash = 0u;
+    hasGeneratedContentHash = false;
+    lastPresentedContentHash = 0u;
+    hasPresentedContentHash = false;
     changedContentCount = 0u;
     lastIntervalMs = 0u;
     lastChangedMs = nowMs;
@@ -412,13 +427,25 @@ struct ContentFpsTracker {
   }
 
   void invalidateContentIdentity() {
+    head = 0u;
+    count = 0u;
+    wasActive = false;
     hasContentHash = false;
+    lastContentHash = 0u;
+    hasDispUpdate = false;
+    displayFps = 0u;
+  }
+
+  void beginSession(uint32_t nowMs) {
+    invalidateContentIdentity();
+    activeStartMs = nowMs;
+    lastDispUpdateMs = nowMs;
   }
 
   void prune(uint32_t nowMs) {
     while (count > 0u) {
       const size_t tail = (size_t(head) + kCap - size_t(count)) % kCap;
-      if (uint32_t(nowMs - stamps[tail]) <= kWindowMs) break;
+      if (uint32_t(nowMs - stamps[tail]) < kWindowMs) break;
       --count;
     }
   }
@@ -429,22 +456,32 @@ struct ContentFpsTracker {
                        uint32_t contentHash,
                        bool transferOk,
                        ContentActivityState activity) {
+    lastGeneratedContentHash = contentHash;
+    hasGeneratedContentHash = true;
     prune(doneMs);
-    if (activity == ContentActivityState::Active) {
-      if (!wasActive) {
-        activeStartMs = doneMs;
-        wasActive = true;
-      }
-    } else {
+
+    const bool anim = isAnimatedContentState(activity);
+    if (!anim) {
       wasActive = false;
+      head = 0u;
+      count = 0u;
+    } else if (!wasActive) {
+      head = 0u;
+      count = 0u;
+      activeStartMs = doneMs;
+      wasActive = true;
     }
+
     if (!transferOk) {
       refreshDisplay(doneMs, activity);
       return false;
     }
+
     const bool changed = !hasContentHash || (contentHash != lastContentHash);
     lastContentHash = contentHash;
     hasContentHash = true;
+    lastPresentedContentHash = contentHash;
+    hasPresentedContentHash = true;
     if (!changed) {
       refreshDisplay(doneMs, activity);
       return false;
@@ -457,12 +494,14 @@ struct ContentFpsTracker {
     hasChanged = true;
     ++changedContentCount;
 
-    if (count == kCap) {
-      --count;
+    if (anim) {
+      if (count == kCap) {
+        --count;
+      }
+      stamps[head] = doneMs;
+      head = uint8_t((head + 1u) % kCap);
+      ++count;
     }
-    stamps[head] = doneMs;
-    head = uint8_t((head + 1u) % kCap);
-    ++count;
 
     refreshDisplay(doneMs, activity);
     return true;
@@ -470,6 +509,18 @@ struct ContentFpsTracker {
 
   void refreshDisplay(uint32_t nowMs, ContentActivityState activity) {
     prune(nowMs);
+    const bool anim = isAnimatedContentState(activity);
+    if (!anim) {
+      wasActive = false;
+      head = 0u;
+      count = 0u;
+    } else if (!wasActive) {
+      head = 0u;
+      count = 0u;
+      activeStartMs = nowMs;
+      wasActive = true;
+    }
+
     const bool due = !hasDispUpdate || (activity != displayState) ||
                      (uint32_t(nowMs - lastDispUpdateMs) >= kUiQuantMs);
     if (!due) return;
@@ -478,16 +529,11 @@ struct ContentFpsTracker {
     lastDispUpdateMs = nowMs;
     hasDispUpdate = true;
 
-    if (activity != ContentActivityState::Active) {
+    if (!anim) {
       displayFps = 0u;
       return;
     }
-    const uint32_t activeElapsed = uint32_t(nowMs - activeStartMs);
-    uint32_t fpsVal = uint32_t(count);
-    if (activeElapsed >= 250u && activeElapsed < kWindowMs) {
-      fpsVal = (uint32_t(count) * 1000u + activeElapsed / 2u) / activeElapsed;
-    }
-    if (fpsVal > 60u) fpsVal = 60u;
+    const uint32_t fpsVal = (uint32_t(count) < 60u) ? uint32_t(count) : 60u;
     displayFps = uint8_t(fpsVal);
   }
 };

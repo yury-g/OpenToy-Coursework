@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compile RlcdSuite v0.2.3 (RoadChase + Eyes 1 + Dither Gallery + Vibes) for Waveshare ESP32-S3-RLCD-4.2."""
+"""Compile RlcdSuite v0.2.6 (RoadChase + Eyes 1 + Dither Gallery + Vibes) for Waveshare ESP32-S3-RLCD-4.2."""
 import argparse
 import shutil
 import subprocess
@@ -17,7 +17,7 @@ def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument('--build-path', type=Path, required=True)
   parser.add_argument('--revision', default='local')
-  parser.add_argument('--opt', choices=('O2', 'Os'), default='O2')
+  parser.add_argument('--opt', choices=('O3', 'O2', 'Os'), default='O3')
   parser.add_argument('--cli', default='arduino-cli')
   args = parser.parse_args()
 

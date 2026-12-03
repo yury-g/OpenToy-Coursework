@@ -17,7 +17,7 @@ def main() -> None:
   p = argparse.ArgumentParser(description=__doc__)
   p.add_argument('--build-path', type=Path, required=True)
   p.add_argument('--revision', default='local')
-  p.add_argument('--opt', choices=('O2', 'Os'), default='O2')
+  p.add_argument('--opt', choices=('O3', 'O2', 'Os'), default='O3')
   p.add_argument('--cli', default='arduino-cli')
   args = p.parse_args()
 

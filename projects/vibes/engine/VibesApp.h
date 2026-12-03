@@ -334,6 +334,8 @@ class VibesApp {
   uint8_t menuCursor() const { return menuCursor_; }
   size_t sceneIndex() const { return sceneIdx_; }
   size_t algorithmIndex() const { return size_t(algo_); }
+  const int* params() const { return params_; }
+  int paramValue(uint8_t idx) const { return (idx < 3) ? params_[idx] : 0; }
   uint8_t selectedParam() const { return selectedParam_; }
   bool isPlaying() const { return isPlaying_; }
   bool autoplay() const { return autoplay_; }
@@ -1473,16 +1475,15 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
                            ((s[6] != 0) << 6) | ((s[7] != 0) << 7));
     }
   }
-  if (outContentHash) {
-    *outContentHash = out.fnv1aHash();
-  }
-
   if (snap.menuOpen) {
     renderVibesCommonMenu(snap, out);
   } else if (snap.mode == VibesMode::Info) {
     renderVibesInfoCard(snap, out);
   } else if (snap.mode == VibesMode::Browse) {
     renderVibesBrowseCard(snap, out);
+  }
+  if (outContentHash) {
+    *outContentHash = out.fnv1aHash();
   }
 
   if (snap.overlayVisible) {

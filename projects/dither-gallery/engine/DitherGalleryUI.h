@@ -357,6 +357,9 @@ inline void drawPersistentFpsGauge(FrameT& frame,
   if (gauge.state == ContentActivityState::Active) {
     std::snprintf(label, sizeof(label), "%u/%u FPS",
                   unsigned(gauge.fps), unsigned(ContentFpsTracker::kTargetFps));
+  } else if (gauge.state == ContentActivityState::Hold) {
+    std::snprintf(label, sizeof(label), "HOLD %u/%u",
+                  unsigned(gauge.fps), unsigned(ContentFpsTracker::kTargetFps));
   } else {
     switch (gauge.state) {
       case ContentActivityState::Paused: std::snprintf(label, sizeof(label), "PAUSED"); break;
@@ -422,7 +425,7 @@ inline void drawPersistentFpsGauge(FrameT& frame,
   }
 
   const uint32_t clampedFps =
-      (gauge.state == ContentActivityState::Active)
+      isAnimatedContentState(gauge.state)
           ? std::min<uint32_t>(gauge.fps, uint32_t(ContentFpsTracker::kTargetFps))
           : 0u;
   const int fillW = int(clampedFps) * 4;
@@ -1626,12 +1629,11 @@ inline void renderGalleryFrame(const GallerySnapshot& snap,
                            ((s[6] != 0) << 6) | ((s[7] != 0) << 7));
     }
   }
-  if (outContentHash) {
-    *outContentHash = out.fnv1aHash();
-  }
-
   if (snap.menuOpen) {
     renderCommonMenu(snap, out);
+  }
+  if (outContentHash) {
+    *outContentHash = out.fnv1aHash();
   }
 
   if (snap.overlayVisible) {

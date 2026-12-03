@@ -312,7 +312,8 @@ void displayTask(void*) {
       uint32_t packSendUs = 0;
       uint32_t contentHash = 0;
       const dither_gallery::ContentActivityState act =
-          (displaySnap.menuOpen || displaySnap.mode == VibesMode::Info)
+          (displaySnap.menuOpen || displaySnap.mode == VibesMode::Browse ||
+           displaySnap.mode == VibesMode::Info)
               ? dither_gallery::ContentActivityState::Idle
               : (VibesEngine::sceneUsesLenticularMode1(displaySnap.sceneIndex, displaySnap.params)
                      ? dither_gallery::ContentActivityState::Static
@@ -326,7 +327,8 @@ void displayTask(void*) {
         const uint32_t r0Us = micros();
         if (displayEngine.valid()) {
           const bool willStep =
-              (!displaySnap.menuOpen && displaySnap.mode != VibesMode::Info && displaySnap.isPlaying &&
+              (!displaySnap.menuOpen && displaySnap.mode != VibesMode::Browse &&
+               displaySnap.mode != VibesMode::Info && displaySnap.isPlaying &&
                dtMs > 0);
           VibesApp::syncEngine(
               displaySnap, displayEngine, &lastSceneEpoch, &lastReinitEpoch, willStep);

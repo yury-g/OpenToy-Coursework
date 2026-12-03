@@ -171,7 +171,8 @@ BoundedTelemetry<2048> telemetry;
 // Protected by stateMutex for read-only serial telemetry.
 ControllerDiagnostics sharedDiag{};
 uint32_t sharedFrameHash = 0;
-uint32_t sharedContentHash = 0;
+uint32_t sharedPresentedContentHash = 0;
+uint32_t sharedGeneratedContentHash = 0;
 bool lcdReady = false;
 bool dgPsramOk = false;
 bool vibesPsramOk = false;
@@ -227,12 +228,13 @@ void reportStatus(uint32_t nowMs) {
   const auto audStat = router.roadChase().scheduler().audioStats();
   const auto dSnap = sharedDiag;
   const uint32_t hashSnap = sharedFrameHash;
-  const uint32_t cHashSnap = sharedContentHash;
+  const uint32_t cPresHashSnap = sharedPresentedContentHash;
+  const uint32_t cGenHashSnap = sharedGeneratedContentHash;
   const auto cFps = router.contentFpsTracker();
   const uint8_t dMode = router.diagMode();
   const bool dResend = router.diagResend();
   const BatteryReading batSnap = router.batteryReading();
-  char perfLineBuf[512] = {};
+  char perfLineBuf[SuiteRouter::kReplyCapacity] = {};
   router.formatPerfLine(perfLineBuf, sizeof(perfLineBuf));
   xSemaphoreGive(stateMutex);
 
@@ -267,7 +269,7 @@ void reportStatus(uint32_t nowMs) {
       SuiteRouter::routeLabel(rt), appShortLabel(sel), appShortLabel(last), hasRet ? 1 : 0,
       batTextBuf, slotAddr, tasksReady ? 1 : 0, static_cast<unsigned long>(nowMs));
   telemetry.append(
-      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_hash=%08lx diag=%s:%d\n",
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_pres_hash=%08lx c_gen_hash=%08lx diag=%s:%d\n",
       lcdReady ? 1 : 0, kWidth, kHeight, ov ? 1 : 0,
       static_cast<unsigned long>(fpsVal),
       static_cast<unsigned long>(framesVal),
@@ -286,7 +288,8 @@ void reportStatus(uint32_t nowMs) {
       unsigned(cFps.displayFps),
       dither_gallery::contentStateLabel(cFps.displayState),
       static_cast<unsigned long>(cFps.changedContentCount),
-      static_cast<unsigned long>(cHashSnap),
+      static_cast<unsigned long>(cPresHashSnap),
+      static_cast<unsigned long>(cGenHashSnap),
       diagModeName(dMode),
       dResend ? 1 : 0);
   telemetry.append(
@@ -358,7 +361,7 @@ void handleSerial(uint32_t nowMs) {
       telemetry.append("ERR mutex_timeout\n");
       continue;
     }
-    char reply[384] = {};
+    char reply[SuiteRouter::kReplyCapacity] = {};
     bool wantStatus = false;
     router.applySerialCommand(nowMs, cmd, reply, sizeof(reply), wantStatus);
     xSemaphoreGive(stateMutex);
@@ -459,8 +462,9 @@ void displayTask(void*) {
       if (xSemaphoreTake(stateMutex, portMAX_DELAY) == pdTRUE) {
         if (transferred) {
           sharedFrameHash = displayFrameHash;
+          sharedPresentedContentHash = contentHash;
         }
-        sharedContentHash = contentHash;
+        sharedGeneratedContentHash = contentHash;
         router.completeDisplayFrame(
             doneMs, renderDurationMs, transferred, displaySnap, renderUs, packSendUs, &phases,
             contentHash, true);

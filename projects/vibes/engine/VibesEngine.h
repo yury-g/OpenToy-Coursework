@@ -678,7 +678,7 @@ class VibesEngine {
 
   void evaluateCustomScene(double dtMs) {
     if (!valid_ || !customGray_) return;
-    if (dtMs > 0.0 && customGrayStaticValid_ &&
+    if (dtMs >= 0.0 && customGrayStaticValid_ &&
         sceneIdx_ == kLenticularIndex && customParams_[2] == 1 &&
         staticValidScene_ == sceneIdx_ &&
         staticValidParams_[0] == customParams_[0] &&

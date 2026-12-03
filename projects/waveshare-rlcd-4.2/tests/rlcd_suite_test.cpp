@@ -939,7 +939,7 @@ void testSerialDeveloperProtocol() {
     return emitted;
   };
 
-  char reply[384]{};
+  char reply[SuiteRouter::kReplyCapacity]{};
   bool wantStatus = false;
 
   // Reject overlong line completely without executing prefix ("app dither ...")!
@@ -1183,17 +1183,37 @@ void testSerialDeveloperProtocol() {
     }
   }
 
-  // Verify BoundedTelemetry<2048> holds the entire max-field 6-line status burst (PERF before AUDIO!).
+  // Verify BoundedTelemetry<2048> holds the entire max-field status burst (PERF before BATTERY before AUDIO!)
+  // AND actual SuiteRouter::applySerialCommand("perf status") with max uint32 fields never truncates.
+  {
+    dither_gallery::RenderPhaseTimingsUs maxPt{};
+    maxPt.grayUs = maxPt.zoomUs = maxPt.ditherUs = maxPt.rasterPackUs = maxPt.spiSendUs =
+        maxPt.yields = maxPt.maxYieldGapUs = maxPt.yieldSleepUs = 0xFFFFFFFFu;
+    SuiteSnapshot maxSnap{};
+    router.takeSnapshot(0xFFFFFFFFu, maxSnap);
+    router.completeDisplayFrame(
+        0xFFFFFFFFu, 0xFFFFFFFFu, true, maxSnap, 0xFFFFFFFFu, 0xFFFFFFFFu, &maxPt, 0x12345678u, true);
+    char maxPerfReply[SuiteRouter::kReplyCapacity]{};
+    bool maxWant = false;
+    assert(router.applySerialCommand(
+        0xFFFFFFFFu, serial_detail::parseLine("perf status"), maxPerfReply, sizeof(maxPerfReply), maxWant));
+    const std::string mp(maxPerfReply);
+    assert(mp.size() < SuiteRouter::kReplyCapacity - 1u);
+    assert(!mp.empty() && mp.back() == '\n');
+    assert(mp.find("frames=") != std::string::npos);
+    assert(mp.find("xfers=") != std::string::npos);
+    assert(mp.find("c_st=") != std::string::npos);
+  }
   BoundedTelemetry<2048> tel;
   assert(tel.append(
       "SUITE id=%s version=%s created=%s revision=%s route=%s sel=%s last=%s return=%d bat=%s slot=0x%lx tasks_ok=%d ms=%lu\n",
       suiteAppId, suiteVersion, suiteCreated, "abcdef12", "ROADCHASE", "ROADCHASE", "ROADCHASE", 1,
       rlcd_suite::batteryText, 0x110000UL, 1, 4294967295UL));
   assert(tel.append(
-      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_hash=%08lx diag=%s:%d\n",
+      "DISPLAY ready=%d width=%d height=%d overlay=%d fps=%lu frames=%lu xfers=%lu skip=%lu render_us=%lu max_ren_us=%lu pack_send_us=%lu max_tx_us=%lu done_rt=%s done_eff=%s done_alg=%s done_ep=%lu,%lu hash=%08lx c_fps=%u c_st=%s c_cnt=%lu c_pres_hash=%08lx c_gen_hash=%08lx diag=%s:%d\n",
       1, 400, 300, 1, 30UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
-      0x12345678UL, 30U, "paused", 4294967295UL, 0x87654321UL, "motion:gradient", 1));
+      0x12345678UL, 30U, "paused", 4294967295UL, 0x87654321UL, 0xABCDEF01UL, "motion:gradient", 1));
   assert(tel.append(
       "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d v_scene=%s v_alg=%s v_mode=%s v_ok=%d free_psram=%lu\n",
       "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
@@ -1203,12 +1223,12 @@ void testSerialDeveloperProtocol() {
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,
       4294967295UL, 18));
   assert(tel.append(
-      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
+      "PERF rt=%s ep=%lu,%lu gray_us=%lu zoom_us=%lu dither_us=%lu pack_us=%lu spi_us=%lu ren_us=%lu max_ren_us=%lu max_gray=%lu max_dith=%lu max_spi=%lu yields=%lu ygap_us=%lu max_ygap=%lu yslp_us=%lu max_yslp=%lu in_polls=%lu in_max_ms=%lu done_ms=%lu tx_ms=%lu frames=%lu xfers=%lu c_fps=%u c_cnt=%lu c_int_ms=%lu c_st=%s\n",
       "ROADCHASE", 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
       4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
-      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 30U, 4294967295UL,
-      4294967295UL, "paused"));
+      4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL, 4294967295UL,
+      30U, 4294967295UL, 4294967295UL, "paused"));
   assert(tel.append(
       "MEM free_int=%lu min_int=%lu min_psram=%lu int_tbl=%d,%d,%d,%d stk_w=%lu,%lu,%lu\n",
       4294967295UL, 4294967295UL, 4294967295UL, 1, 1, 1, 1, 8192UL, 4096UL, 4096UL));
@@ -1410,7 +1430,7 @@ void testSuiteSchedulerPersistentGaugeAndDiag() {
   }
   assert(router.contentFpsTracker().changedContentCount == countAtLent1);
 
-  // 4. Developer diag command patterns + resend isolation + automatic clear on menu/app switch.
+  // 4. Developer diag command patterns + resend isolation + automatic clear on diag off / menu switch.
   assert(runSerial(1600u, "diag static ramp", rbuf, sizeof(rbuf)));
   assert(runSerial(1610u, "diag resend 1", rbuf, sizeof(rbuf)));
   router.takeSnapshot(1620u, snap);
@@ -1427,15 +1447,84 @@ void testSuiteSchedulerPersistentGaugeAndDiag() {
   assert(router.contentFpsTracker().changedContentCount == countAfterRamp1);
   assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Static);
 
+  // Explicit diag off clears BOTH diagMode and diagResend!
+  assert(runSerial(1680u, "diag off", rbuf, sizeof(rbuf)));
+  assert(router.diagMode() == DIAG_OFF && !router.diagResend());
+
   // Menu command automatically clears diag mode & resend!
+  assert(runSerial(1690u, "diag motion binary", rbuf, sizeof(rbuf)));
+  assert(runSerial(1695u, "diag resend 1", rbuf, sizeof(rbuf)));
   assert(runSerial(1700u, "menu", rbuf, sizeof(rbuf)));
   assert(router.diagMode() == DIAG_OFF && !router.diagResend());
   assert(!runSerial(1710u, "diag static nope", rbuf, sizeof(rbuf)));  // bad diag token -> ERR
 
-  // PERF line includes yield sleep & content FPS fields
-  char perfLine[512]{};
+  // 5. Stale in-flight snapshot race guard: old Dither snapshot finishing after Menu switch must NOT corrupt MENU FPS/count.
+  assert(runSerial(1800u, "app dither", rbuf, sizeof(rbuf)));
+  SuiteSnapshot staleSnap{};
+  router.takeSnapshot(1810u, staleSnap);
+  renderSuiteFrameWithContentHash(staleSnap, df, scratch, &cHash);
+  router.completeDisplayFrame(1820u, 10u, true, staleSnap, 9000u, 8000u, nullptr, cHash, true);
+  assert(runSerial(1830u, "menu", rbuf, sizeof(rbuf)));
+  SuiteSnapshot menuSnapCur{};
+  router.takeSnapshot(1831u, menuSnapCur);
+  const uint32_t countBeforeStale = router.contentFpsTracker().changedContentCount;
+  const uint32_t xfersBeforeStale = router.transfers();
+  router.completeDisplayFrame(1835u, 25u, true, staleSnap, 9000u, 8000u, nullptr, cHash ^ 0x1234u, true);
+  assert(router.route() == ROUTE_MENU);
+  assert(router.transfers() == xfersBeforeStale + 1u);  // Physical transfer still counted!
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Idle);
+  assert(router.contentFpsTracker().changedContentCount == countBeforeStale);
+
+  // 6. Vibes Browse card is visible UI -> Idle; stationary Browse does not advance/count obscured art,
+  //    while HUD toggle keeps visible card contentHash identical & gauge confined to [269..393, 275..298].
+  assert(runSerial(1900u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(1910u, "vibes browse", rbuf, sizeof(rbuf)));
+  SuiteSnapshot vbBrowse{};
+  router.takeSnapshot(1920u, vbBrowse);
+  assert(SuiteRouter::snapshotActivity(vbBrowse) == dither_gallery::ContentActivityState::Idle);
+  uint32_t bh0 = 0u, bh1 = 0u;
+  renderSuiteFrameWithContentHash(vbBrowse, df, scratch, &bh0);
+  router.takeSnapshot(1960u, vbBrowse);
+  renderSuiteFrameWithContentHash(vbBrowse, df, scratch, &bh1);
+  assert(bh0 == bh1);  // Background art does NOT tick under Browse card!
+  // Leave-and-return to Dither must still reject pre-switch stale snapshot!
+  assert(runSerial(1970u, "app dither", rbuf, sizeof(rbuf)));
+  SuiteSnapshot oldDitherSnap{};
+  router.takeSnapshot(1980u, oldDitherSnap);
+  assert(runSerial(1990u, "menu", rbuf, sizeof(rbuf)));
+  assert(runSerial(2000u, "app dither", rbuf, sizeof(rbuf)));
+  const uint32_t cntReturn = router.contentFpsTracker().changedContentCount;
+  router.completeDisplayFrame(2010u, 10u, true, oldDitherSnap, 5000u, 7000u, nullptr, 0xCAFEBABEu, true);
+  assert(router.contentFpsTracker().changedContentCount == cntReturn);
+
+  // 7. Lenticular Mode 0 intentional Hold vs Plasma Active; preserves truthful rolling window & presented vs generated hashes.
+  assert(runSerial(2100u, "app vibes", rbuf, sizeof(rbuf)));
+  assert(runSerial(2105u, "vibes scene lenticular", rbuf, sizeof(rbuf)));
+  assert(runSerial(2110u, "vibes algo bayer4", rbuf, sizeof(rbuf)));
+  assert(runSerial(2115u, "vibes live", rbuf, sizeof(rbuf)));
+  assert(runSerial(2120u, "vibes param 2 0", rbuf, sizeof(rbuf)));
+  assert(runSerial(2125u, "vibes play", rbuf, sizeof(rbuf)));
+  SuiteSnapshot l0{};
+  router.takeSnapshot(2160u, l0);
+  uint32_t lh0 = 0u;
+  renderSuiteFrameWithContentHash(l0, df, scratch, &lh0);
+  router.completeDisplayFrame(2165u, 5u, true, l0, 3000u, 7000u, nullptr, lh0, true);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Active);
+  // Intentional unchanged pair in Mode 0 transitions state to Hold without erasing stamps or forging FPS!
+  router.completeDisplayFrame(2205u, 5u, true, l0, 3000u, 7000u, nullptr, lh0, true);
+  assert(router.contentFpsTracker().displayState == dither_gallery::ContentActivityState::Hold);
+  assert(router.contentFpsTracker().count == 1u);
+  // Failed transfer updates lastGeneratedContentHash without overwriting lastPresentedContentHash!
+  router.completeDisplayFrame(2245u, 5u, false, l0, 3000u, 0u, nullptr, lh0 ^ 0x99u, true);
+  assert(router.contentFpsTracker().lastPresentedContentHash == lh0);
+  assert(router.contentFpsTracker().lastGeneratedContentHash == (lh0 ^ 0x99u));
+
+  // Verify PERF line includes yield sleep, total frames/xfers, and content FPS fields
+  char perfLine[SuiteRouter::kReplyCapacity]{};
   router.formatPerfLine(perfLine, sizeof(perfLine));
   assert(std::strstr(perfLine, "yslp_us=") != nullptr);
+  assert(std::strstr(perfLine, "frames=") != nullptr);
+  assert(std::strstr(perfLine, "xfers=") != nullptr);
   assert(std::strstr(perfLine, "c_fps=") != nullptr);
   assert(std::strstr(perfLine, "c_cnt=") != nullptr);
   assert(std::strstr(perfLine, "c_st=") != nullptr);

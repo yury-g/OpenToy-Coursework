@@ -1,6 +1,6 @@
 # RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.6` candidate; `v0.2.4` installed)
 
-**Installed baseline:** **Suite `0.2.4`** (`4f13675`, December 3, 2026) with RoadChase 0.2.1, Eyes 1 0.2.1, Dither Gallery 0.1.3 and Vibes 0.1.0 is USB verified. **`RlcdSuite v0.2.6` (`Gallery v0.1.5`, `Vibes v0.1.2`)** is a host-verified & `-O2` target-compiled candidate (not yet installed) adding no-skip `DisplayCadenceTracker`, internal-SRAM small-table placement (`smallAllocFn` / `esp_ptr_internal`), row-cached `sampleCenteredViewport`, Lenticular Mode 1 static lock, ONE persistent bottom-right measured content-FPS/state gauge (`actual/30 FPS`, `PAUSED`/`STATIC`/`IDLE`, `12` floor tick & `30` target marker — kept visible in `Y` Performance mode), audio startup stage diagnostics + 3-attempt bounded retry, and default-off `diag` test patterns. Optical, physical-control and acoustic acceptance remain separate. Previous Suite 0.2.2 recovery is preserved; SketchToy and music remain preserved standalone projects.
+**Installed baseline:** **Suite `0.2.5`** (`e60b53d-O3`, December 3, 2026) with RoadChase 0.2.1, Eyes 1 0.2.1, Dither Gallery 0.1.4 and Vibes 0.1.1 is USB verified. **`RlcdSuite v0.2.6` (`Gallery v0.1.5`, `Vibes v0.1.2`)** is a host-verified & target-compiled candidate (not yet installed) adding no-skip `DisplayCadenceTracker`, internal-SRAM small-table placement (`smallAllocFn` / `esp_ptr_internal`), row-cached `sampleCenteredViewport`, Lenticular Mode 1 static lock (`step(0)` included), ONE persistent bottom-right measured content-FPS/state gauge (`actual/30 FPS`, `HOLD actual/30`, `PAUSED`/`STATIC`/`IDLE`, `12` floor tick & `30` target marker — kept visible in `Y` Performance mode), audio startup stage diagnostics + 3-attempt bounded retry, and default-off `diag` test patterns. Optical, physical-control and acoustic acceptance remain separate. Previous `0.2.4` / `0.2.2` / `O2` / `Os` recoveries are preserved; SketchToy and music remain preserved standalone projects.
 
 See [measured baseline, fidelity differences, readable UI and battery limits](../../docs/RENDER-PERFORMANCE.md). The battery badge shows calibrated node voltage when valid, with an explicit unknown level/charging state.
 
@@ -55,5 +55,5 @@ These commands are **explicitly synthetic USB test hooks** (never physical contr
 ```sh
 CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/waveshare-rlcd-4.2/tools/check.py
 CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/waveshare-rlcd-4.2/tools/rlcd_suite_preview.py --self-test --capture-media ../previews-suite --build-dir ../build/suite-preview
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --opt O2 --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/suite-lut --opt O3 --revision local
 ```

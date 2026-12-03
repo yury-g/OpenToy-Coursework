@@ -131,7 +131,8 @@ class VibesSuiteAdapter {
       const uint32_t dt = uint32_t(virtualMs - scratch.vibesLastVirtualMs);
       scratch.vibesLastVirtualMs = virtualMs;
       const bool willStep =
-          (!snap.menuOpen && snap.mode != vibes_app::VibesMode::Info && snap.isPlaying && dt > 0);
+          (!snap.menuOpen && snap.mode != vibes_app::VibesMode::Browse &&
+           snap.mode != vibes_app::VibesMode::Info && snap.isPlaying && dt > 0);
       vibes_app::VibesApp::syncEngine(
           snap, scratch.vibesEngine, &scratch.vibesLastSceneEpoch, &scratch.vibesLastReinitEpoch, willStep);
       if (willStep) {

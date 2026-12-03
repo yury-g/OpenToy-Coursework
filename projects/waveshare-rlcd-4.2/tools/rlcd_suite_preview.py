@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RLCD Suite v0.2.3 — Local Host Simulator (HOST / SYNTHETIC)</title>
+<title>RLCD Suite v0.2.6 — Local Host Simulator (HOST / SYNTHETIC)</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
