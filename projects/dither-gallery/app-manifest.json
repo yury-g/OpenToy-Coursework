@@ -36,14 +36,15 @@
     "host_verified": true,
     "target_compiled": true,
     "suite_integrated": "RlcdSuite 0.2.4",
-    "installed": false,
-    "live_verified": false,
+    "installed": true,
+    "live_verified": true,
     "optical_verified": false,
     "verification_record": "projects/dither-gallery/VERIFICATION.md",
-    "last_verified_installed_version": "0.1.2",
-    "last_verified_installed_suite": "RlcdSuite 0.2.2",
-    "last_verified_installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
-    "installed_via": "rlcd-suite"
+    "last_verified_installed_version": "0.1.3",
+    "last_verified_installed_suite": "RlcdSuite 0.2.4",
+    "last_verified_installed_source": "4f13675c69ebe7c0668269ee86145e26acaf096f",
+    "installed_via": "rlcd-suite",
+    "installed_source": "4f13675c69ebe7c0668269ee86145e26acaf096f"
   },
   "original_source": {
     "title": "OLED Dither Browser",
