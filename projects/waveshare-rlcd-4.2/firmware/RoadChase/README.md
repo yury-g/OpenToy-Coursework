@@ -1,9 +1,9 @@
 # RoadChase — Waveshare ESP32-S3-RLCD-4.2
 
-**`v0.2.1` installed (`2026-12-03`; source `2bd93bd`) · Monochrome `400 × 300` top-down road action game for the OpenToy RLCD target (`Waveshare ESP32-S3-RLCD-4.2` + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).**
+**`v0.2.1` (`2026-12-03`; last verified install source `2bd93bd` prior to Dither Gallery ownership handoff) · Monochrome `400 × 300` top-down road action game for the OpenToy RLCD target (`Waveshare ESP32-S3-RLCD-4.2` + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50`).**
 
 > [!NOTE]
-> **Verification boundary:** `RoadChase v0.2.1` (`2bd93bd`) is installed with exact app readback, tail padding and all outside-flash digests verified. **`v0.2.1`** (`2026-12-03`) passes `2,287,804` host/ASan checks, preview/WAV/contact-sheet checks, `jsc` input-queue tests, and ESP32-S3 compilation (`416,474` B flash, `45,252` B RAM), and completed all 6 areas and a full AUTO lap in live device telemetry. Physical speaker loudness/quality, control feel, and optical motion remain owner acceptance checks. See [hardware evidence](../../VERIFICATION.md).
+> **Verification boundary:** `RoadChase v0.2.1` (`2bd93bd`) was the last RLCD installation verified in this workflow (with exact app readback, tail padding, outside-flash digests, and a full 6-area AUTO lap in live device telemetry) before physical device ownership transitioned for Dither Gallery; current slot state requires fresh verification. **`v0.2.1`** passes `2,287,804` host/ASan checks, preview/WAV/contact-sheet checks, `jsc` input-queue tests, and ESP32-S3 compilation (`416,474` B flash, `45,252` B RAM). For an optional single-image `RoadChase + Eyes 1` switcher (`0.1.0`, built & host-verified only, not installed), see [`../RlcdSuite/README.md`](../RlcdSuite/README.md) and [`apps-manifest.json`](../../apps-manifest.json). Physical speaker loudness/quality, control feel, and optical motion remain owner acceptance checks. See [hardware evidence](../../VERIFICATION.md).
 
 ![RoadChase 1-bit top-down highway preview](../../docs/images/roadchase-demo.gif)
 
@@ -40,7 +40,7 @@ See [`ROADCHASE-RESEARCH-AND-PLAN.md`](../../docs/ROADCHASE-RESEARCH-AND-PLAN.md
 ## Status overlay and future multi-app seam
 
 - Follows [`docs/APP-STATUS-BAR.md`](../../../../docs/APP-STATUS-BAR.md) `v1.1`: the highway simulation and rendering occupy the full `400 × 300` native canvas regardless of overlay visibility, with `ROADCHASE V0.2.1 2026-12-03` and right-aligned `BAT --` drawn **after** the scene using a compact white contrast halo and no opaque reserved bar.
-- `Metadata.h` exports `kAppDescriptor` (`AppSuiteDescriptor`) alongside header-only `RoadChaseScheduler` / `renderDisplayFrame` entry points (`setOverlayVisible`, `overlayVisible`) so a future RLCD multi-app switcher can host `RoadChase` alongside other RLCD apps while preserving session Performance state without inventing a premature launcher today.
+- `Metadata.h` exports `kAppDescriptor` (`AppSuiteDescriptor`) alongside header-only `RoadChaseScheduler` / `renderDisplayFrame` entry points (`setOverlayVisible`, `overlayVisible`); the optional built candidate [`firmware/RlcdSuite`](../RlcdSuite/README.md) (`v0.1.0`, not installed) reuses these exact seams alongside canonical `Eyes 1` without duplicating game or panel ownership. See [`apps-manifest.json`](../../apps-manifest.json).
 
 ## Local preview, tests, and external build
 
