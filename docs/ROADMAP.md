@@ -1,5 +1,18 @@
 # OpenToy family roadmap
 
+## December 3 — modular mounts: Retro Mini + ditherCam
+
+**Planned; interface and printed fit are not yet qualified.** Develop one interchangeable accessory-carrier interface for [Retro Mini / RLCD](../projects/waveshare-rlcd-4.2/README.md) and [ditherCam](../projects/ditherCam/README.md). Start with the haptic driver/motor, temperature/pressure sensor and IMU; verify each actual module and mounting geometry before making an exact-fit carrier.
+
+- Compare DUPLO-style mounting, Gridfinity and compact alternatives against real interior space, connector clearance and cable bends. Prefer a mature, commercially reusable open design; record the selected files' licenses and source dates. Do not assume a standard grid fits either case.
+- Make small mating/tolerance coupons first, then test insertion, removal and retention in PLA. Use rounded edges and accessible cable routes. Keep CAD/mesh/slicer checks separate from physical print acceptance.
+- Explore a grid printed directly into each enclosure, with a removable insert where needed for existing cases. Use the same carrier interface with case-specific layouts. Preserve ditherCam's print-in-place flip mechanism, optical path and moving clearances.
+- Split Retro Mini's screen and control covers into independently interchangeable parts. Preserve the existing 07/08 baseline; enlarge the whole gamepad opening for connector clearance, finger access and full button travel. Add simple printed arrows and verified control labels.
+
+Publish editable CAD, printable coupons/parts, compatibility dimensions and visual assembly/removal guides in [3D printed designs](../projects/3d-printed-designs/README.md). Two-platform physical validation remains pending; this is not a family-wide fit claim.
+
+**Staged hardware follow-up:** Keep ditherCam disconnected while the current Retro Mini performance fix is tested. CAD and source work can proceed independently. After that checkpoint, enroll ditherCam's actual boards and preserve their installed firmware/photos before any authorized change; assess reusable rendering improvements without replacing its camera firmware with the Retro Mini suite. Test the camera's own live viewfinder, capture, flip modes and applicable battery/controls separately. One operator per physical device. The later USB session is a planned follow-up, not evidence that testing has happened.
+
 ## December 3 — Visual Techniques Library & *The Vibes Are People* standalone app
 
 [Visual Techniques Library](../library/visual-techniques/README.md) + [standalone Vibes app](../projects/vibes/README.md) (`0.1.0`, `2026-12-03`, host-tested WASM + compiled RLCD `400 × 300` candidate, install pending) reuse `projects/dither-gallery/engine/` directly (`d554f55`), add 4 grounded Vibes studies (`Moiré`, `Wave Interference`, `Lissajous`, conceptual `Lenticular`), deterministic C++ offline attribution/source pagination, six-session [class outline](../library/visual-techniques/CLASS.md), and 10-device capability roadmap ([`devices.json`](../library/visual-techniques/devices.json)). Browser checks cover all 108 scene/dither combinations. Next: reviewed four-app RLCD installation and acceptance via the sole operator, and secondary Feather `#5691` (`240 × 135`, `D1`/`D2`) port.
