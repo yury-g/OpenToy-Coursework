@@ -8,6 +8,7 @@ The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the 
 | CYD tri-fold | [A6 folding viewer](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/) · [Hinges](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/hinges.html) · [Four rounded notebooks](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/notebooks.html) |
 | Animatronic Eyes 2 | [Doodle face controls](https://yury-g.github.io/OpenToy-Coursework/face-v2/) |
 | Nearby Buddy | [Enclosure viewer](https://yury-g.github.io/OpenToy-Coursework/nearby-buddy/) |
+| Waveshare ESP32-S3-LCD-1.47B | [3D board & 6-app viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) ([source guide](../devices/README.md)) |
 
 These are browser simulations and CAD views. Physical test results remain in each project guide. The original HTML files still work offline.
 

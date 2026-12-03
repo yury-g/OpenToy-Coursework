@@ -1,5 +1,5 @@
 {
-  "inventory_generated_at": "2026-12-03T11:18:27Z",
+  "inventory_generated_at": "2026-12-03T12:09:00Z",
   "scope": "Manufacturer hardware gallery local file index. Each device README and sources.json supplies upstream source URLs, retrieval/check timestamps, revisions, and license details. Checksums identify this repository copy, not independent certification.",
   "files": [
     {
@@ -1243,8 +1243,8 @@
     },
     {
       "path": "waveshare-1.47b/README.md",
-      "bytes": 4497,
-      "sha256": "61c128b28644a839586c334f5b8cb5cdb1271bf8ded09a5f2415eae16cc735ea",
+      "bytes": 5102,
+      "sha256": "5ba7adea09ce46c33df2770c4eda21c862c3b42ea6e4ed89f450bb4e91520b16",
       "role": "docs",
       "provenance": "waveshare-1.47b/README.md"
     },
