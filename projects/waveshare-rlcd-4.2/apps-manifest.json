@@ -12,14 +12,17 @@
   "suite": {
     "app_id": "rlcd-suite",
     "display_name_short": "RLCD SUITE",
-    "version": "0.2.2",
+    "version": "0.2.4",
     "created": "2026-12-03",
     "battery_text": "BAT --",
-    "status": "installed_usb_verified_optical_pending",
-    "installed": true,
-    "live_verified": true,
+    "status": "candidate_host_verified_0_2_2_installed",
+    "installed": false,
+    "live_verified": false,
     "host_verified": true,
     "target_compiled": true,
+    "verification_record": "projects/waveshare-rlcd-4.2/VERIFICATION.md",
+    "last_verified_installed_version": "0.2.2",
+    "last_verified_installed_source": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
     "unavailable_entries_excluded": [
       "SketchToy",
       "MusicPlayer"
@@ -162,7 +165,7 @@
       "app_id": "dither-gallery",
       "display_name": "Dither Gallery",
       "display_name_short": "DITHER",
-      "firmware_version": "0.1.2",
+      "firmware_version": "0.1.3",
       "version_created": "2026-12-03",
       "target_canvas": "400x300-monochrome",
       "controllers": [
@@ -185,9 +188,9 @@
       "standalone_status": {
         "last_verified_installed_version": null,
         "last_verified_installed_source": null,
-        "note": "Standalone v0.1.2 host-verified and target-compiled; installation and physical verification pending."
+        "note": "Standalone v0.1.3 host-verified and target-compiled; installation and physical verification pending."
       },
-      "suite_status": "installed_in_rlcd_suite_0_2_2_usb_verified_optical_pending",
+      "suite_status": "candidate_in_rlcd_suite_0_2_4_prior_0_1_2_installed",
       "previews": [
         {
           "kind": "png",

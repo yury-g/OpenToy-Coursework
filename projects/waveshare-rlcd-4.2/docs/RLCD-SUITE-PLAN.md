@@ -1,11 +1,11 @@
 # Waveshare RLCD 4.2 App Suite (`RlcdSuite`) — Design & Integration Plan
 
-Current checkpoint: Gallery 0.1.2 / Suite 0.2.2 installed and USB verified from `d554f55`. [Completed acceptance record](../../dither-gallery/VERIFICATION.md); optical and physical-control checks remain pending. The implementation plan below records its development stages.
+Current checkpoint: Gallery `0.1.2` / Suite `0.2.2` installed and USB verified from `d554f55`; **`RlcdSuite v0.2.4` (`Dither Gallery v0.1.3`)** candidate updates Qwiic right-stick controls (`X` speed/`Noise` `FLICKER`, `Y` pre-dither `1.0x..4.0x` zoom, `START` Advanced Params Mode, click reset, `dither zoom`, host-verified & target-compiled). [Completed `0.1.2`/`0.2.2` acceptance record](../../dither-gallery/VERIFICATION.md); optical and physical-control checks remain pending. The implementation plan below records its development stages.
 
 Created: `2026-12-03`. Target: `Waveshare ESP32-S3-RLCD-4.2` (`400 × 300` 1-bit reflective `ST7305` LCD + SparkFun Qwiic Joystick `0x20` + Adafruit Mini I2C Gamepad `#5743` at `0x50` + exposed `KEY` `GPIO 18` + ES8311 DAC `0x18`).
 
 > [!NOTE]
-> **Status & ownership boundary:** `firmware/RlcdSuite` (`0.2.2`, `2026-12-03`) is a **host-verified & target-compiled** LUT-fixed 3-app candidate combining real **`RoadChase` (`0.2.1`)**, **`Eyes 1` (`0.2.1`)**, and **`Dither Gallery` (`0.1.2`)**. Prior `0.2.1` (`399a91e`) installed cleanly with simple Dither effects at `8–13 FPS`, while `Plasma`/`Spiral` hit per-pixel `__cxa_guard_acquire` overhead inside `sinLut1024()` now hoisted into `sinLut_` (`v0.2.2` not yet installed). Standalone [`firmware/RoadChase`](../firmware/RoadChase/README.md) (`0.2.1`), [`firmware/RlcdEyes`](../firmware/RlcdEyes/), and [`projects/dither-gallery/`](../../dither-gallery/README.md) remain intact.
+> **Status & ownership boundary:** `firmware/RlcdSuite` (`0.2.4`, `2026-12-03`) is a **host-verified & target-compiled** 3-app candidate combining real **`RoadChase` (`0.2.1`)**, **`Eyes 1` (`0.2.1`)**, and **`Dither Gallery` (`0.1.3`)**. Prior `0.2.2` (`d554f55`) installed and passed USB checks (`v0.2.4` not yet installed). Standalone [`firmware/RoadChase`](../firmware/RoadChase/README.md) (`0.2.1`), [`firmware/RlcdEyes`](../firmware/RlcdEyes/), and [`projects/dither-gallery/`](../../dither-gallery/README.md) remain intact.
 
 ---
 

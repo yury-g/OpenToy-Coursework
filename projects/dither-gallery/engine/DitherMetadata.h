@@ -18,7 +18,7 @@ namespace dither_gallery {
 constexpr char appId[] = "dither-gallery";
 constexpr char appName[] = "DITHER";
 constexpr char displayName[] = "Dither Gallery";
-constexpr char version[] = "0.1.2";
+constexpr char version[] = "0.1.3";
 constexpr char created[] = "2026-12-03";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
@@ -82,6 +82,12 @@ constexpr uint32_t kPadMask = (1u << kPinSelect) | (1u << kPinB) | (1u << kPinY)
 constexpr uint32_t kInputPeriodMs = 10;
 constexpr uint32_t kDisplayPeriodMs = 40;  // 25 Hz display loop cadence
 constexpr uint32_t kMaxStepMs = 200;       // Anti-catchup dt clamp
+
+// Bounded pre-dither grayscale viewport zoom range (centered 1x..4x).
+constexpr float kZoomMin = 1.0f;
+constexpr float kZoomMax = 4.0f;
+constexpr float kZoomDefault = 1.0f;
+constexpr float kZoomStep = 0.25f;
 
 // Reusable effect & algorithm taxonomy for standalone firmware and downstream consumers.
 enum class EffectId : uint8_t {
@@ -250,6 +256,12 @@ inline const EffectDescriptor* effectDescriptors() {
 inline const EffectDescriptor& effectDescriptor(EffectId id) {
   const int idx = (int(id) >= 0 && int(id) < int(EffectId::Count)) ? int(id) : 0;
   return effectDescriptors()[idx];
+}
+
+// Primary speed-axis parameter index for right-stick horizontal play control
+// (Noise maps to Flicker at index 1; Rain has Speed at index 1; others use index 0).
+inline constexpr uint8_t speedParamIndex(EffectId id) {
+  return (id == EffectId::Noise || id == EffectId::Rain) ? 1u : 0u;
 }
 
 inline const AlgorithmDescriptor* algorithmDescriptors() {

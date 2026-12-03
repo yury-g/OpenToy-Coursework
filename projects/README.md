@@ -36,11 +36,11 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [XIAO + Qwiic SH1106 OLED](xiao-qwiic-oled/README.md) — `0.4.0` installed: three OLEDs (`ch0/5/7`), gamepad (`ch3`), IMU (`ch4`), Common Menu and six apps. Eyes 1 has a gamepad-controlled pair plus an autonomous Dreamy third eye; other scenes mirror across all screens. Live hardware checks pass; owner visual/control acceptance remains open. Historical XIAO class builds remain archived.
 
-[Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — installed Suite 0.2.2 with RoadChase 0.2.1, Eyes 1 0.2.1 and Dither Gallery 0.1.2. [USB acceptance and timing](dither-gallery/VERIFICATION.md) pass; optical and physical-control checks remain open.
+[Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — installed Suite 0.2.2 with RoadChase 0.2.1, Eyes 1 0.2.1 and Dither Gallery 0.1.2 (source candidate 0.2.4 / 0.1.3 adds right-stick speed+zoom). [USB acceptance and timing](dither-gallery/VERIFICATION.md) pass; optical and physical-control checks remain open.
 
 **[ditherCam](ditherCam/README.md)** — active two-board wireless photos-only camera (Waveshare RLCD 4.2 + XIAO ESP32-S3 Sense on Expansion Base), with [captive flip enclosure](3d-printed-designs/ditherCam/README.md).
 
-**[Dither Gallery](dither-gallery/README.md)** — the February 2026 OLED Dither Browser, ported to native 400×300 RLCD with eight effects and nine dithers. Version 0.1.2 is installed in the three-app suite; [verification](dither-gallery/VERIFICATION.md) separates host previews, USB checks and pending optical acceptance.
+**[Dither Gallery](dither-gallery/README.md)** — the February 2026 OLED Dither Browser, ported to native 400×300 RLCD with eight effects, nine dithers, and pre-dither 1x–4x zoom. Version 0.1.2 is installed in Suite 0.2.2 (0.1.3 candidate adds right-stick speed+zoom); [verification](dither-gallery/VERIFICATION.md) separates host previews, USB checks and pending optical acceptance.
 
 [Tab5](tab5/README.md) runs Camera Eye with remote snapshots. [UNO Q TFT Eyes](uno-q/README.md) runs on the bench shield. Readback and a post-flash Tab5 photo confirmed the Eyes build.
 

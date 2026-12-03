@@ -4,6 +4,7 @@
 #include "SuiteMetadata.h"
 #include <cctype>
 #include <cerrno>
+#include <cmath>
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
@@ -26,8 +27,9 @@ enum SerialCmdKind : uint8_t {
   CMD_DITHER_RANDOMIZE = 10,
   CMD_DITHER_AUTOPLAY = 11,
   CMD_DITHER_STATUS = 12,
-  CMD_ERR_OVERFLOW = 13,
-  CMD_ERR_MALFORMED = 14,
+  CMD_DITHER_ZOOM = 13,
+  CMD_ERR_OVERFLOW = 14,
+  CMD_ERR_MALFORMED = 15,
 };
 
 struct SuiteSerialCommand {
@@ -36,6 +38,7 @@ struct SuiteSerialCommand {
   bool boolArg = false;
   int intArg0 = 0;
   int intArg1 = 0;
+  float floatArg = 0.0f;
   const char* errCode = nullptr;
 };
 
@@ -49,6 +52,18 @@ inline bool parseStrictInt(const char* tok, int& out) {
   if (errno == ERANGE || endPtr == tok || *endPtr != '\0') return false;
   if (val < -2147483647L || val > 2147483647L) return false;
   out = int(val);
+  return true;
+}
+
+inline bool parseStrictFloat(const char* tok, float& out) {
+  if (!tok || tok[0] == '\0') return false;
+  const unsigned char c0 = static_cast<unsigned char>(tok[0]);
+  if (!std::isdigit(c0) && c0 != '+' && c0 != '-' && c0 != '.') return false;
+  char* endPtr = nullptr;
+  errno = 0;
+  const float val = std::strtof(tok, &endPtr);
+  if (errno == ERANGE || endPtr == tok || *endPtr != '\0' || !std::isfinite(val)) return false;
+  out = val;
   return true;
 }
 
@@ -235,6 +250,21 @@ inline SuiteSerialCommand parseLine(const char* rawLine) {
       }
       cmd.kind = CMD_ERR_MALFORMED;
       cmd.errCode = "bad_autoplay";
+      return cmd;
+    }
+    if (std::strcmp(sub, "zoom") == 0 && nTok == 3) {
+      float z = 0.0f;
+      if (!parseStrictFloat(toks[2], z) ||
+          z < dither_gallery::kZoomMin - 1e-4f ||
+          z > dither_gallery::kZoomMax + 1e-4f) {
+        cmd.kind = CMD_ERR_MALFORMED;
+        cmd.errCode = "bad_zoom";
+        return cmd;
+      }
+      cmd.kind = CMD_DITHER_ZOOM;
+      cmd.floatArg = (z < dither_gallery::kZoomMin)
+                         ? dither_gallery::kZoomMin
+                         : ((z > dither_gallery::kZoomMax) ? dither_gallery::kZoomMax : z);
       return cmd;
     }
     if (std::strcmp(sub, "status") == 0 && nTok == 2) {

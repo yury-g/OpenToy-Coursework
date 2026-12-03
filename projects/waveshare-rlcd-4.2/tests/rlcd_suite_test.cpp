@@ -116,8 +116,8 @@ void tapButton(SuiteRouter& router,
 
 void testRegistryAndColdBoot() {
   assert(std::string(suiteAppId) == "rlcd-suite");
-  assert(std::string(suiteVersion) == "0.2.2");
-  assert(std::string(dither_gallery::version) == "0.1.2");
+  assert(std::string(suiteVersion) == "0.2.4");
+  assert(std::string(dither_gallery::version) == "0.1.3");
   assert(std::string(rlcd_suite::batteryText) == "BAT --");
   assert(kAppCount == 3);
   assert(std::string(kAppRegistry[0].appId) == "road-chase");
@@ -650,12 +650,43 @@ void testDitherGallerySuiteIntegration() {
   nowMs += 30;
   stepTick(router, ctrl, bus, nowMs);
 
-  // Move Right stick Right -> adjust param 0 (threshold 128 -> 129), and verify render works.
+  // Move Right stick Right -> Noise FLICKER (params[1] 10 -> 11), Up -> Zoom 1.0x -> 1.25x,
+  // and verify solo START tap through SuiteRouter chord disambiguation enters Advanced Params Mode!
+  dither_gallery::GallerySnapshot dgPlay{};
+  uint32_t dgPlayVms = 0;
+  router.dither().takeSnapshot(nowMs, true, dgPlay, dgPlayVms);
+  const int flicker0 = dgPlay.params[1];
   bus.rawY = 100;  // Stick vx = -decodeAxis(100) = +1 (Right)
   for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
   bus.rawY = 512;
   nowMs += 30;
   stepTick(router, ctrl, bus, nowMs);
+  router.dither().takeSnapshot(nowMs, true, dgPlay, dgPlayVms);
+  assert(dgPlay.params[1] == flicker0 + 1);
+
+  bus.rawX = 924;  // Stick vy = +decodeAxis(924) = +1 (Up -> Zoom In)
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.rawX = 512;
+  nowMs += 30;
+  stepTick(router, ctrl, bus, nowMs);
+  assert(std::fabs(router.dither().app().zoom() - 1.25f) < 1e-5f);
+
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinStart), 40);
+  for (int i = 0; i < 16; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(router.dither().app().advancedParamMode());
+  assert(router.route() == ROUTE_DITHER);  // Solo START did not open Suite Menu!
+  tapButton(router, ctrl, bus, nowMs, padBit(kPinStart), 40);
+  for (int i = 0; i < 16; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  assert(!router.dither().app().advancedParamMode());
+
+  // Right Stick Click resets Noise params and zoom back to 1.00x cleanly.
+  bus.clickDown = true;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  bus.clickDown = false;
+  for (int i = 0; i < 4; ++i) { nowMs += 10; stepTick(router, ctrl, bus, nowMs); }
+  router.dither().takeSnapshot(nowMs, true, dgPlay, dgPlayVms);
+  assert(dgPlay.params[1] == flicker0);
+  assert(std::fabs(router.dither().app().zoom() - 1.0f) < 1e-5f);
 
   // Y toggles global overlay ONCE (no double toggle inside Dither!).
   assert(router.overlayVisible());
@@ -797,6 +828,12 @@ void testSerialDeveloperProtocol() {
       "dither param 0 99999999999999999999\n",
       "dither param 0 -99999999999999999999\n",
       "dither param 0 abc\n",
+      "dither zoom\n",
+      "dither zoom 0.5\n",
+      "dither zoom 4.5\n",
+      "dither zoom nan\n",
+      "dither zoom inf\n",
+      "dither zoom 2x\n",
       "dither autoplay 2\n",
       "overlay 2\n",
       "memread 0x1000\n",
@@ -818,6 +855,13 @@ void testSerialDeveloperProtocol() {
   assert(std::string(reply) == "ACK algo=atkinson idx=4\n");
   assert(feedLine("dither param 1 7\n", reply, sizeof(reply), wantStatus));
   assert(std::string(reply) == "ACK param=1 val=7\n");
+  assert(feedLine("dither zoom 2.5\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK zoom=2.50\n");
+  assert(std::fabs(router.dither().app().zoom() - 2.5f) < 1e-5f);
+  assert(feedLine("dither status\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply).find("zoom=2.50 adv=0") != std::string::npos);
+  assert(feedLine("dither zoom 1.0\n", reply, sizeof(reply), wantStatus));
+  assert(std::string(reply) == "ACK zoom=1.00\n");
   assert(feedLine("dither pause\n", reply, sizeof(reply), wantStatus));
   assert(std::string(reply) == "ACK playing=0\n");
   assert(!router.dither().app().isPlaying());
@@ -906,9 +950,9 @@ void testSerialDeveloperProtocol() {
       4294967295UL, 4294967295UL, "ROADCHASE", "waveform", "stochastic", 4294967295UL, 4294967295UL,
       0x12345678UL));
   assert(tel.append(
-      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
       "GAME OVER", 4294967295UL, 4294967295UL, 4294967295UL, "CURIOUS", "waveform", "stochastic",
-      4294967295UL, 4294967295UL, 1, 1, 255, 100, 50, 1, 4294967295UL));
+      4294967295UL, 4294967295UL, 1, 1, 4.00, 1, 255, 100, 50, 1, 4294967295UL));
   assert(tel.append(
       "CONTROLS stick_on=%d pad_on=%d stick_raw=%u,%u stick_n=%.2f,%.2f pad_raw=%u,%u pad_n=%.2f,%.2f stick_err=%lu pad_err=%lu key=%d boot=res\n",
       1, 1, 1023U, 1023U, -1.00f, -1.00f, 1023U, 1023U, -1.00f, -1.00f, 4294967295UL,

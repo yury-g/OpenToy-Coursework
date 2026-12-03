@@ -205,7 +205,7 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(doneStateEp),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
       stateName(rcState), static_cast<unsigned long>(rcScore),
       static_cast<unsigned long>(rcDist), static_cast<unsigned long>(rcLaps), eyesPers,
       dither_gallery::effectDescriptor(dgEff).idStr,
@@ -213,6 +213,7 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(dgSnap.effectEpoch),
       static_cast<unsigned long>(dgSnap.stateEpoch),
       dgPlay ? 1 : 0, dgAuto ? 1 : 0,
+      double(dgSnap.zoom), dgSnap.advancedParamMode ? 1 : 0,
       dgSnap.params[0], dgSnap.params[1], dgSnap.params[2],
       dgPsramOk ? 1 : 0, static_cast<unsigned long>(ESP.getFreePsram()));
   telemetry.append(
@@ -248,7 +249,7 @@ void handleSerial(uint32_t nowMs) {
       telemetry.append("ERR mutex_timeout\n");
       continue;
     }
-    char reply[160] = {};
+    char reply[192] = {};
     bool wantStatus = false;
     router.applySerialCommand(nowMs, cmd, reply, sizeof(reply), wantStatus);
     xSemaphoreGive(stateMutex);

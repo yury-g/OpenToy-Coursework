@@ -1,26 +1,26 @@
-# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.2`)
+# RlcdSuite — Waveshare RLCD 4.2 App Switcher (`v0.2.4` candidate; `v0.2.2` installed)
 
-**Suite 0.2.2 is installed and USB verified** on the enrolled RLCD (source `d554f55`, December 3, 2026). It hosts RoadChase 0.2.1, Eyes 1 0.2.1 and Dither Gallery 0.1.2 over one display/controller/audio lifecycle. [Verification and measured timing](../../../dither-gallery/VERIFICATION.md) keep optical, physical-control and acoustic acceptance separate. SketchToy and music remain preserved standalone projects; they are not launcher entries.
+**Prior installed baseline:** Suite `0.2.2` with Gallery `0.1.2` (`d554f55`, December 3, 2026) is USB verified on the enrolled RLCD. **`RlcdSuite v0.2.4` (`Dither Gallery v0.1.3`)** updates Qwiic `0x20` right-stick controls to Speed/`Noise` `FLICKER` (`X`), pre-dither `1.0x..4.0x` zoom (`Y`), `START` Advanced Params Mode, and `dither zoom`; candidate `0.2.4` is **not yet installed**. [Verification and measured timing](../../../dither-gallery/VERIFICATION.md) keep optical, physical-control and acoustic acceptance separate. SketchToy and music remain preserved standalone projects; they are not launcher entries.
 
 ## Hosted apps
 
 1. **`ROADCHASE` (`0.2.1`, MIT / `AGENT RUN` MIT adaptation):** Hosted via unchanged `RoadChaseScheduler` + `renderDisplayFrame`. Default human `MODE_CREATIVE` + `30 s` idle protected 6-terrain `MODE_AUTO` tour + ES8311 DAC speaker music/SFX. Leaving `ROADCHASE` pauses active `MODE_CREATIVE` play (`ST_PAUSE`) and freezes `RoadChaseAdapter`'s virtual clock so timers/idle counters never jump while browsing Menu, `EYES 1`, or `DITHER`; returning via Menu `A`/`START` or `B` preserves paused score, distance, laps, and Pause audio settings without replaying stale voices/SFX.
 2. **`EYES 1` (`0.2.1`, MIT OpenToy `Companion` + `NativeEyes`):** Hosted via `EyesAdapter` calling canonical `feather_face::Companion` and `rlcd_eyes::renderNative(..., header=false)` decoded pixel-for-pixel into display-owned `SuiteRenderScratch` (`black` background, `white` eyes / 2× pupils), keeping audio quiet in Menu and `EYES 1`.
-3. **`DITHER` (`0.1.2`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine`. Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, cached `stateBuf_` radii/phases, hoisted guard-free `sinLut_` lookup + octant `fastAtan2f`, `std::nextafter` ordered cutoffs + hardware `std::fmaf` diffusion (`128 × 64` JS exact parity untouched), paused `Stochastic` freeze, and speaker audio muted.
+3. **`DITHER` (`0.1.3`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine`. Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, cached `stateBuf_` radii/phases, hoisted guard-free `sinLut_` lookup + octant `fastAtan2f`, `1.0x..4.0x` centered grayscale viewport zoom before 1-px dithering, `std::nextafter` ordered cutoffs + hardware `std::fmaf` diffusion (`128 × 64` JS exact parity untouched), paused `Stochastic` freeze, and speaker audio muted.
 
 ## Controls (`0x50` + `0x20` + `KEY` `GPIO 18`)
 
 | Input | Suite Menu (`ROUTE_MENU`) | In `ROADCHASE` | In `EYES 1` | In `DITHER` (`Dither Gallery`) |
 | --- | --- | --- | --- | --- |
 | **Left Stick (`0x50`)** | Up/Down: select app (`240 ms` repeat) | Steer / accelerate | Look / pupil gaze | L/R: Effect (`8`), U/D: Algo (`9`) |
-| **Right Stick (`0x20`)** | Up/Down: select app (`240 ms` repeat) | Aim / fire / look | Look / pupil gaze | U/D: Select Param, L/R: Adjust Param · Click: Reset params |
+| **Right Stick (`0x20`)** | Up/Down: select app (`240 ms` repeat) | Aim / fire / look | Look / pupil gaze | L/R: Speed (`Noise`: `FLICKER`), U/D: Zoom `1.0x..4.0x` (or Param Select/Edit in `START` Adv Mode) · Click: Reset params + `1x` |
 | **`A` / Right Click** | Launch highlighted app | Fire / Start / Retry | `A`: Happy · Click: Both-eye reaction | Play / Pause (or Activate inside Dither menu) |
 | **`B`** | Return to active app (`hasReturnApp`) | Hard brake / Pause Mute | Both-eye poke reaction | Randomize current effect parameters (or Back in Dither menu) |
 | **`X`** | — | Deploy gadget / Pause Music | Surprised mood (`SELECT+X`: wink) | Toggle Autoplay (default **OFF**) |
-| **`START`** | Launch highlighted app | Play / Pause / Resume | Lid squint modifier | Step / hold with `SELECT` for Menu |
+| **`START`** | Launch highlighted app | Play / Pause / Resume | Lid squint modifier | Solo tap: toggle Advanced Params Mode (reaches all original params; chord-safe) |
 | **`SELECT`** | — | Help / Cycle gadget / Restart | Cycle personality (`CURIOUS`/`DREAMY`/`CHEEKY`) | Solo tap (centered sticks): open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) |
 | **`SELECT + START` (~`0.8 s`, centered)** | Return to active app (latched) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) | Open Suite Menu (consumes solo edges) |
-| **`Y`** | Toggle `RLCD SUITE V0.2.2` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.2` / `BAT --` HUD (global; no double toggle) |
+| **`Y`** | Toggle `RLCD SUITE V0.2.4` / `BAT --` HUD | Toggle `ROADCHASE V0.2.1` / `BAT --` HUD | Toggle `EYES 1 V0.2.1` / `BAT --` HUD | Toggle `DITHER V0.1.3` / `BAT --` HUD (global; no double toggle) |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next app · `0.8 s` hold: Launch | `0.8 s` hold: Open Suite Menu | `0.8 s` hold: Open Suite Menu | Short press: Next Effect · `0.8 s` hold: Open Suite Menu |
 
 - **Reserved recovery pins:** Hardware `BOOT` (`GPIO 0`) and `RESET` are never sampled. Seesaw `SELECT` (`kPinSelect = 0`) is on the I2C `0x50` expander, not MCU `GPIO 0`.
@@ -38,6 +38,7 @@ These commands are **explicitly synthetic USB test hooks** (never physical contr
 - `dither effect <0..7|name>` (`ocean`, `plasma`, `noise`, `rain`, `stars`, `spiral`, `life`, `waveform`) — switches effect.
 - `dither algo <0..8|name>` (`bayer2`, `bayer4`, `bayer8`, `floyd`, `atkinson`, `stochastic`, `bluenoise`, `halftone`, `threshold`) — switches dither algorithm.
 - `dither param <idx> <val>` — validates active parameter index and range `[min, max]`, returning `ERR range` if out of bounds.
+- `dither zoom <1.0..4.0>` — sets centered pre-dither grayscale viewport zoom cleanly (rejecting NaN/Inf/out-of-range tokens as `ERR bad_zoom`).
 - `dither play` / `dither pause` / `dither autoplay <0|1|on|off>` / `dither randomize` / `dither status` — controls or queries `Dither Gallery`.
 
 ## External build & navigation preview (never upload / never commit binaries)

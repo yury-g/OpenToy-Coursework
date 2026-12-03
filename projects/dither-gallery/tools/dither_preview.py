@@ -86,15 +86,19 @@ HTML_PAGE = """<!doctype html>
       <button onclick="act(9)">L-Stick Down</button>
     </div>
     <div class="row">
-      <button onclick="act(10)">R-Stick Up</button>
-      <button onclick="act(11)">R-Stick Down</button>
-      <button onclick="act(12)">R-Stick Left (-)</button>
-      <button onclick="act(13)">R-Stick Right (+)</button>
+      <button onclick="act(10)">R-Up (Zoom+/Parm)</button>
+      <button onclick="act(11)">R-Dn (Zoom-/Parm)</button>
+      <button onclick="act(12)">R-Left (Spd -)</button>
+      <button onclick="act(13)">R-Right (Spd +)</button>
+      <button onclick="act(17)">START: Adv Params</button>
       <button onclick="act(14)">R-Click Reset</button>
       <button onclick="act(15)">KEY Short</button>
     </div>
+    <div class="param-row">
+      Viewport Zoom (<span id="zoom-val">1.00x</span>): <input type="range" id="zoom-slider" min="1.0" max="4.0" step="0.25" value="1.0" onchange="setZoom(this.value)">
+    </div>
     <div class="kbd">
-      Keyboard: ←/→ Effect · ↑/↓ Algorithm · I/K Param · J/L Adjust · Space Play/Pause · R Randomize · X Autoplay · H Overlays · M Common Menu · Esc Back
+      Keyboard: ←/→ Effect · ↑/↓ Algorithm · I/K Zoom/Param · J/L Speed/Val · U START Adv Mode · Space Play/Pause · R Randomize · X Autoplay · H Overlays · M Common Menu · Esc Back
     </div>
     <pre id="stats" style="font-size:11px; color:#9aa6b8; overflow:auto; max-height:170px;"></pre>
   </div>
@@ -289,6 +293,7 @@ class PreviewBridge:
     self.lib.dg_sim_select_effect.argtypes = [ctypes.c_void_p, ctypes.c_int]
     self.lib.dg_sim_select_algo.argtypes = [ctypes.c_void_p, ctypes.c_int]
     self.lib.dg_sim_set_param.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+    self.lib.dg_sim_set_zoom.argtypes = [ctypes.c_void_p, ctypes.c_float]
     self.lib.dg_sim_action.argtypes = [ctypes.c_void_p, ctypes.c_int]
     self.lib.dg_sim_copy_pixels.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
     self.lib.dg_sim_get_stats.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
@@ -336,6 +341,11 @@ class PreviewBridge:
       self.lib.dg_sim_set_param(self.ptr, idx, val)
       return self._read()
 
+  def set_zoom(self, zoom: float) -> tuple[bytes, dict]:
+    with self.lock:
+      self.lib.dg_sim_set_zoom(self.ptr, ctypes.c_float(zoom))
+      return self._read()
+
 
 def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
   bridge = PreviewBridge(build_dir)
@@ -381,10 +391,20 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
       effect_hashes.add(st_e['frameHash'])
     assert len(effect_hashes) == 8
 
-    # 4. Verify param adjustment, Play/Pause, Randomize, Overlay toggle, Common Menu + About
+    # 4. Verify zoom, START advanced param mode, Play/Pause, Randomize, Overlay toggle, Common Menu + About
     bridge.select_effect(5)  # Spiral
+    _, st_z1 = bridge.action(10)  # R-Stick Up -> Zoom In (1.25x)
+    assert abs(st_z1['zoom'] - 1.25) < 0.01
+    _, st_z2 = bridge.set_zoom(2.5)
+    assert abs(st_z2['zoom'] - 2.5) < 0.01
+    _, st_adv = bridge.action(17)  # START tap -> Advanced Param Mode
+    assert st_adv['advancedParamMode'] is True
     _, st_p = bridge.set_param(1, 7)  # turns = 7
     assert st_p['params'][1]['val'] == 7
+    _, st_rst = bridge.action(14)  # R-Click -> Reset params & zoom 1.0
+    assert abs(st_rst['zoom'] - 1.0) < 0.01
+    _, st_adv_off = bridge.action(17)  # START tap -> back to Speed/Zoom mode
+    assert st_adv_off['advancedParamMode'] is False
     _, st_pause = bridge.action(1)  # A -> Pause
     assert st_pause['isPlaying'] is False
     _, st_rnd = bridge.action(2)  # B -> Randomize & resume
@@ -467,6 +487,9 @@ def serve(port: int, build_dir: Path | None) -> None:
         self._send_json({'ok': True, 'stats': st})
       elif self.path == '/api/param':
         _, st = bridge.set_param(int(data.get('index', 0)), int(data.get('value', 0)))
+        self._send_json({'ok': True, 'stats': st})
+      elif self.path == '/api/zoom':
+        _, st = bridge.set_zoom(float(data.get('zoom', 1.0)))
         self._send_json({'ok': True, 'stats': st})
       else:
         self.send_error(HTTPStatus.NOT_FOUND)

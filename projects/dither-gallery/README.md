@@ -1,6 +1,6 @@
-# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.2`)
+# Dither Gallery — Waveshare ESP32-S3-RLCD-4.2 (`v0.1.3`)
 
-[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.2](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
+[All projects](../README.md) · [RLCD 4.2 target guide](../waveshare-rlcd-4.2/README.md) · [RlcdSuite v0.2.4](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) · [Architecture Plan](PLAN.md) · [Original source reference](reference/README.md) · [Integration notes](INTEGRATION-NOTES.md) · [App manifest](app-manifest.json)
 
 Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser** (*V6 Dither Contact Sheet*, February 2026) with all 8 procedural effects, 9 native 1-px dithering pipelines, dual-I2C gamepad/joystick parameter controls, Common Menu, and a host-simulated browser preview.
 
@@ -14,10 +14,10 @@ Native `400 × 300` monochrome RLCD port of Yury Gitman's **OLED Dither Browser*
 
 ## Status & Evidence Boundary
 
-- **Version & Date:** `v0.1.2` (`2026-12-03`) — distinct from the original web source (**February 2026**).
-- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle), native `400 × 300` double-oracle (`max <= 0.08/255`), `std::nextafter` ordered cutoffs (`0/120,000` diffs), hardware `std::fmaf` Floyd/Atkinson checks, paused Stochastic grain freeze, all-72-pair ASan/UBSan checks, and standalone + 3-app preview `--self-test`.
-- **Target Builds:** **PASS** — Compiles standalone (`389,526` B flash / `48,580` B RAM) and inside 3-app [`RlcdSuite v0.2.2`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) (`494,382` B flash / `84,116` B RAM) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`); compiled ELF `objdump` confirms zero `__cxa_guard_acquire` in pixel loops.
-- **Installed / live USB:** **PASS** — Gallery 0.1.2 in Suite 0.2.2, source `d554f55`. All 72 combinations and three-app switching verified. **Optical and physical-control acceptance pending.** See [verification](VERIFICATION.md).
+- **Version & Date:** `v0.1.3` (`2026-12-03`) — distinct from the original web source (**February 2026**) and prior installed `v0.1.2` (`d554f55`).
+- **Host Checks & Parity:** **PASS** — 128×64 JS reference parity (`jsc --useJIT=false` golden fixtures + 5-trial random-gray oracle), native `400 × 300` double-oracle (`max <= 0.08/255`), `std::nextafter` ordered cutoffs (`0/120,000` diffs), hardware `std::fmaf` Floyd/Atkinson checks, pre-dither `1.0x..4.0x` viewport zoom checks (`1.0x` byte-exactness + paused `Stochastic` freeze), Qwiic speed/Flicker/zoom/`START` advanced-mode UI checks, and standalone + 3-app preview `--self-test`.
+- **Target Builds:** Compiles standalone and inside 3-app [`RlcdSuite v0.2.4`](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md) with `arduino-cli` (`esp32:esp32 3.3.10`, `U8g2 2.35.30`, `PSRAM=opi`); **candidate `0.1.3` / `0.2.4` is not yet installed**. Prior build/timing baseline is `0.1.2` / Suite `0.2.2` (`389,526` B / `494,382` B flash).
+- **Prior installed / live USB:** **PASS** for **Gallery `0.1.2` in Suite `0.2.2`** (source `d554f55`); all 72 combinations and three-app switching verified. **Optical and physical-control acceptance pending.** See [verification](VERIFICATION.md).
 
 ---
 
@@ -61,9 +61,10 @@ Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#
 | --- | --- | --- |
 | **Left Stick (`0x50`) Left / Right** | Cycle 8 Effects (wraps, `260 ms` bounded repeat) | — |
 | **Left Stick (`0x50`) Up / Down** | Cycle 9 Algorithms (wraps, `260 ms` bounded repeat) | Move menu focus (`240 ms` repeat) |
-| **Right Stick (`0x20`) Up / Down** | Select active parameter | Move menu focus |
-| **Right Stick (`0x20`) Left / Right** | Adjust parameter (`170 ms` repeat; clamps `[min, max]`) | — |
-| **Right Stick Click** | Reset current effect parameters to defaults | Activate selected item |
+| **Right Stick (`0x20`) Up / Down** | **Default:** Zoom centered grayscale viewport before dithering (`1.00x..4.00x`, `0.25x` step; Up zooms in, Down zooms out) · **Advanced (`START` tap):** Select original parameter | Move menu focus |
+| **Right Stick (`0x20`) Left / Right** | **Default:** Speed (`Noise`: `FLICKER`; `Spiral`: signed `[-10..10]` reverses cleanly) · **Advanced (`START` tap):** Adjust selected parameter (`170 ms` repeat; clamps `[min, max]`) | — |
+| **Right Stick Click** | Reset current effect parameters & zoom (`1.00x`) to defaults | Activate selected item |
+| **`Start` solo tap** | Toggle **Advanced Params Mode** (reaches all original effect parameters without changing `A`/`B`/`X`/`Y`; `150 ms` chord-safe) | Return to play / activate |
 | **`A`** | Play / Pause | Activate selected item |
 | **`B`** | Randomize current effect parameters & resume | Back one level / Return to play |
 | **`X`** | Toggle Autoplay (default **OFF**) | — |
@@ -72,8 +73,8 @@ Uses the verified RLCD dual-I2C controller setup (**Adafruit Mini I2C Gamepad `#
 | **Solo `Select` tap (centered sticks)** | **In `RlcdSuite`:** Open Dither Common Menu (`Apps` switches between `ROADCHASE`, `EYES 1`, `DITHER`) | Toggle / step menu |
 | **Onboard `KEY` (`GPIO 18`)** | Short press: Next Effect · `0.8 s` hold: Open Common Menu (or Suite Menu in `RlcdSuite`) | Short press: Next item · `0.8 s` hold: Select |
 
-- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.2 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
-- **Common Menu (`docs/CONTROLS.md`):** `Return to play · Apps · Personality · Sound · Display · Controls · About`. Standalone `Apps` lists `DITHER V0.1.2 ACTIVE` and honestly states `MORE APPS REQUIRE INSTALLATION`; inside `RlcdSuite`, `Apps` switches directly between real `ROADCHASE`, `EYES 1`, and `DITHER`.
+- **Status Overlay (`docs/APP-STATUS-BAR.md`):** Renders full `400 × 300` scene edge-to-edge under haloed `DITHER V0.1.3 2026-12-03` and `BAT --` (unqualified battery; never fabricated percentage or voltage). Row 1 shows `ZOOM:1.00X` (and `[ADV]` in Advanced Params Mode); row 2 shows active speed/flicker or selected parameter. When running inside `RlcdSuite`, `SuiteRouter` owns `Y` HUD toggling globally so overlays never double-toggle.
+- **Common Menu (`docs/CONTROLS.md`):** `Return to play · Apps · Personality · Sound · Display · Controls · About`. Standalone `Apps` lists `DITHER V0.1.3 ACTIVE` and honestly states `MORE APPS REQUIRE INSTALLATION`; inside `RlcdSuite`, `Apps` switches directly between real `ROADCHASE`, `EYES 1`, and `DITHER`.
 
 ---
 

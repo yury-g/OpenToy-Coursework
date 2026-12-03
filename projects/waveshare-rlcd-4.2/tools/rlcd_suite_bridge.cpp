@@ -241,15 +241,15 @@ struct SuiteSimulator {
         for (int i = 0; i < 4; ++i) stepOne10Ms(512, 512, false, true, 100, 512, 0, true);
         for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
         break;
-      case 11:  // Right stick Down (Dither select next param)
+      case 11:  // Right stick Down (Dither Zoom Out / Adv select next param)
         for (int i = 0; i < 4; ++i) stepOne10Ms(100, 512, false, true, 512, 512, 0, true);
         for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
         break;
-      case 12:  // Right stick Right (Dither param +)
+      case 12:  // Right stick Right (Dither Speed + / Adv param +)
         for (int i = 0; i < 4; ++i) stepOne10Ms(512, 100, false, true, 512, 512, 0, true);
         for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
         break;
-      case 13:  // Right stick Left (Dither param -)
+      case 13:  // Right stick Left (Dither Speed - / Adv param -)
         for (int i = 0; i < 4; ++i) stepOne10Ms(512, 900, false, true, 512, 512, 0, true);
         for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
         break;
@@ -271,6 +271,14 @@ struct SuiteSimulator {
           router.onInputPoll(nowMs, s, p, false);
           presentIfDue();
         }
+        break;
+      case 16:  // Right stick Up (Dither Zoom In)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(924, 512, false, true, 512, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
+        break;
+      case 17:  // Right Stick Click (Reset Dither params + zoom)
+        for (int i = 0; i < 4; ++i) stepOne10Ms(512, 512, true, true, 512, 512, 0, true);
+        for (int i = 0; i < 3; ++i) stepOne10Ms(512, 512, false, true, 512, 512, 0, true);
         break;
       default:
         break;
@@ -363,7 +371,7 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       "\"rcState\":\"%s\",\"rcMode\":\"%s\",\"rcScore\":%lu,\"rcDistM\":%lu,\"rcScene\":\"%s\","
       "\"eyesPersona\":\"%s\",\"eyesPokes\":%lu,"
       "\"dgEffect\":\"%s\",\"dgAlgo\":\"%s\",\"dgPlaying\":%s,\"dgAutoplay\":%s,\"dgMenuOpen\":%s,"
-      "\"dgSelectedParam\":%u,\"dgParamVal\":%d,"
+      "\"dgZoom\":%.2f,\"dgAdvMode\":%s,\"dgSelectedParam\":%u,\"dgParamVal\":%d,"
       "\"fps\":%lu,\"transfers\":%lu,\"skipped\":%lu}",
       static_cast<unsigned long>(s->nowMs),
       routeStr(r.route()),
@@ -385,6 +393,8 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       dg.isPlaying() ? "true" : "false",
       dg.autoplay() ? "true" : "false",
       dg.menuOpen() ? "true" : "false",
+      double(dg.zoom()),
+      dg.advancedParamMode() ? "true" : "false",
       unsigned(pIdx),
       s->snap.dither.params[pIdx < 3 ? pIdx : 0],
       static_cast<unsigned long>(r.fps()),
