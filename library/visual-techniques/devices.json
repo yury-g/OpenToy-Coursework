@@ -5,6 +5,7 @@
     "proposed",
     "host_tested",
     "target_built",
+    "installed_usb_verified",
     "physically_observed"
   ],
   "devices": [
@@ -28,9 +29,23 @@
       ],
       "excluded_controls": ["BOOT (GPIO 0)", "RESET", "PWR"],
       "battery": "BAT -- (unqualified voltage node)",
-      "vibes_app_status": "target_built",
-      "vibes_build_tool": "projects/vibes/tools/build_rlcd.py",
-      "notes": "Initial RLCD 400x300 adapter built over DitherEngine + VibesApp; hardware install and optical checks pending sole RLCD operator."
+      "vibes_app_status": "installed_usb_verified",
+      "vibes_build_tool": "projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py",
+      "standalone_build_tool": "projects/vibes/tools/build_rlcd.py",
+      "notes": "Four-app RlcdSuite 0.2.4 installed with Vibes 0.1.0. All 108 scene/algorithm combinations and offline credits passed USB-driven checks; optical, physical controls and acoustic acceptance pending. See deployment evidence for measured performance limits.",
+      "deployment_evidence": {
+        "recorded": "2026-12-03",
+        "suite_version": "0.2.4",
+        "app_version": "0.1.0",
+        "source_commit": "4f13675c69ebe7c0668269ee86145e26acaf096f",
+        "verification": "projects/vibes/VERIFICATION.md",
+        "installation_record": "projects/dither-gallery/VERIFICATION.md#speed-and-zoom-update--december-3-2026",
+        "app_only_readback_verified": true,
+        "usb_scene_algorithm_combinations": 108,
+        "optical_verified": false,
+        "physical_controls_verified": false,
+        "acoustic_verified": false
+      }
     },
     {
       "id": "feather",

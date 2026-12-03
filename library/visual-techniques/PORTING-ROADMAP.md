@@ -6,7 +6,9 @@
 
 - **Shared Core Reused Directly:** `projects/vibes` includes `projects/dither-gallery/engine/{DitherMetadata,DitherAlgorithms,DitherEffects,DitherEngine,DitherGalleryUI}.h` directly (committed at `d554f55`, Dither Gallery `0.1.2` / `RlcdSuite v0.2.2` guard-free `sinLut_` + `contentEpoch_` binary caching).
 - **Standalone Build:** `projects/vibes/firmware/VibesRlcd/` compiles as a standalone `400×300` RLCD firmware (`VIBES V0.1.0 2026-12-03`, `BAT --`, `KEY GPIO 18`, dual I2C `0x20`/`0x50`, `GPIO 46` speaker PA held `LOW`, `BOOT GPIO 0` unused) without modifying or replacing `projects/dither-gallery/` or `projects/waveshare-rlcd-4.2/firmware/RoadChase/`.
-- **Four-app suite:** `VibesSuiteAdapter.h` registers Vibes in `RlcdSuite 0.2.3` alongside RoadChase, Eyes 1 and Dither Gallery. Host checks and the ESP32-S3 build pass; installation awaits sole-operator acceptance. `VibesRlcd` remains an optional standalone build, not the planned replacement for the existing suite.
+- **Four-app suite:** `VibesSuiteAdapter.h` registers Vibes in `RlcdSuite 0.2.4` alongside RoadChase, Eyes 1 and Dither Gallery. Installation/readback and all 108 Vibes combinations passed USB-driven acceptance; see [Vibes verification](../../projects/vibes/VERIFICATION.md) for measurements and optical/physical-control limits. `VibesRlcd` remains an optional standalone build, not the planned replacement for the existing suite.
+
+- **Measured follow-up:** Optimize the four added studies without lowering native resolution or changing their tested behavior. Current render samples span 115.2–450.6 ms; largest sampled Vibes command response was 747.20 ms. Repeat host/WASM parity and target timing before promoting performance claims. Sensor/tilt/haptic adapters are a separate operator-owned follow-up, absent from suite 0.2.4; reuse qualified adapters after handoff.
 
 ## 2. Secondary Target: Adafruit Reverse TFT Feather ESP32-S3 (`#5691`)
 
@@ -27,7 +29,7 @@ All 10 profiles live in [`devices.json`](devices.json) with exact verified displ
 
 | Device | Verified Native Pixels | Input & Display Notes | Status |
 | --- | --- | --- | --- |
-| **Waveshare RLCD 4.2** | `400×300` mono (`ST7305`) | Reflective no backlight; `KEY GPIO 18` + `0x50`/`0x20` | **`target_built`** (install/optical pending) |
+| **Waveshare RLCD 4.2** | `400×300` mono (`ST7305`) | Reflective no backlight; `KEY GPIO 18` + `0x50`/`0x20` | **`installed_usb_verified`** (optical/physical controls pending) |
 | **Reverse TFT Feather `#5691`** | `240×135` RGB565 | `D1`/`D2` + optional `0x50` QT gamepad; `D0` excluded | **`proposed`** (next secondary port) |
 | **Arduino Nesso N1** | `135×240` RGB565 touch | Portrait `135 px` width requires 2-row header + touch controls | **`proposed`** |
 | **Waveshare 1.47B** | `320×172` RGB565 (`172×320` native) | Single `BOOT GPIO 0` exception; tap/hold browse & info paging | **`proposed`** |

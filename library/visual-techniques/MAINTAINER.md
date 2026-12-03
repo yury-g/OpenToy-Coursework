@@ -26,7 +26,10 @@ Every technique and device port advances only through explicit, independently ve
 | `proposed` | Catalog entry & device capability assessed | `catalog.json` / `devices.json` entry passes `validate_catalog.py`; hardware dimensions source-verified |
 | `host_tested` | Portable C++ engine + UI + bounds pass | `projects/vibes/tools/check.py` (ASan/UBSan C++ tests, deterministic seed/wrap/pause, pagination, CPU benchmark) + WASM Playwright browser checks |
 | `target_built` | Target firmware compiles cleanly with pinned toolchain | External `arduino-cli` build outside Git (`../build/...`), recorded FQBN, binary SHA-256, flash/RAM usage |
+| `installed_usb_verified` | Frozen firmware installed and USB-driven behavior verified | Enrolled identity/recovery checks, app-only readback, completed frame epochs, state transitions and peripheral telemetry; optical/physical controls remain separate |
 | `physically_observed` | Exclusive device operator installs and observes hardware | Live serial telemetry (`?`), readback verification, physical input test, and camera/owner visual observation (never simulated screenshots) |
+
+`catalog.json` records implementation/build capability and is compiled into offline metadata. `devices.json` separately records deployment evidence for a particular source revision, with links to verification and explicit optical/physical-control flags. A deployment-only update does not require rebuilding an unchanged renderer or rewriting the installed metadata.
 
 ## 4. Reproducible Commands
 
