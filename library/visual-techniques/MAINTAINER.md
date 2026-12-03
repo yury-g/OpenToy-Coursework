@@ -40,12 +40,14 @@ Every technique and device port advances only through explicit, independently ve
 python3 library/visual-techniques/tools/generate_metadata.py
 python3 library/visual-techniques/tools/validate_catalog.py
 
-# 2. Run Vibes C++ host tests (ASan/UBSan), CPU benchmark, and media checks
-CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/vibes/tools/check.py
-
-# 3. Rebuild static WebAssembly bridge (Emscripten 7.0.1 read-only)
+# 2. Rebuild WebAssembly after engine changes before the full source-hash gate
+# Activate the recorded Emscripten 7.0.1 environment (replace the path).
 EMSDK_QUIET=1 source /path/to/emsdk/emsdk_env.sh
 python3 projects/vibes/wasm/build_wasm.py
+
+# 3. Run Vibes C++ host tests (ASan/UBSan), CPU benchmark, and media checks
+# macOS command below; on Linux use CXX=clang++ instead of the xcrun expression.
+CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/vibes/tools/check.py
 
 # 4. Export static GitHub Pages viewers and run browser checks
 OUT_DIR=$(mktemp -d)
@@ -53,7 +55,7 @@ python3 tools/build_interactive_viewers.py --output "$OUT_DIR"
 node projects/vibes/tools/test_browser.mjs "$OUT_DIR" "$(mktemp -d)"
 
 # 5. Compile Waveshare RLCD 400x300 target firmware outside Git (no flashing)
-python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --revision local
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --revision local --opt O3
 ```
 
 ### *The Vibes Are People* (`vibes` checkout, Node 24+)
