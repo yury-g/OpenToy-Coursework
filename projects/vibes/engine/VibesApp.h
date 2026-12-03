@@ -1302,8 +1302,8 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
       char selfLbl[40];
       std::snprintf(selfLbl, sizeof(selfLbl), "VIBES V%s ACTIVE", version);
       drawMenuRow(by + 36, selfLbl, snap.menuCursor == 0);
-      drawTextRaw(out, bx + 18, by + 76, "MORE APPS REQUIRE INSTALLATION.", false, 2);
-      drawTextRaw(out, bx + 18, by + 98, "RLCD SUITE HOOK READY IN ADAPTER.", false, 2);
+      drawTextRaw(out, bx + 18, by + 76, "MORE APPS NEED INSTALLATION", false, 3);
+      drawTextRaw(out, bx + 18, by + 98, "SEE OPENTOY GUIDE FOR PORTS", false, 3);
       drawMenuRow(by + 206, "BACK", snap.menuCursor == 1);
     }
     drawTextRaw(out, bx + 16, by + bh - 26, "A:SELECT  B:BACK", false, 3);
@@ -1314,8 +1314,8 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
     drawTextRaw(out, bx + 16, by + 8, "PERSONALITY", false, 3);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
     drawTextRaw(out, bx + 18, by + 40, "NOT USED IN VIBES APP", false, 3);
-    drawTextRaw(out, bx + 18, by + 74, "12 TECHNIQUES + 9 DITHER KERNELS", false, 2);
-    drawTextRaw(out, bx + 18, by + 98, "USE BROWSE / X:INFO FOR CREDITS", false, 2);
+    drawTextRaw(out, bx + 18, by + 74, "12 STUDIES + 9 DITHER MODES", false, 3);
+    drawTextRaw(out, bx + 18, by + 98, "BROWSE / X:INFO FOR CREDITS", false, 3);
     drawMenuRow(by + 206, "BACK", true);
     drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
@@ -1341,8 +1341,9 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
     drawMenuRow(by + 68,
                 snap.autoplay ? "AUTOPLAY: ON" : "AUTOPLAY: OFF",
                 snap.menuCursor == 1);
-    drawTextRaw(out, bx + 18, by + 106, "REFLECTIVE 400X300 MONO (NO BACKLIGHT)", false, 2);
-    drawTextRaw(out, bx + 18, by + 128, "RESTORE HUD: Y OR SEL+STR 0.8S", false, 2);
+    drawTextRaw(out, bx + 18, by + 106, "400X300 REFLECTIVE DISPLAY", false, 3);
+    drawTextRaw(out, bx + 18, by + 128, "NO BACKLIGHT", false, 3);
+    drawTextRaw(out, bx + 18, by + 156, "HUD: Y / HOLD SEL+STR 0.8S", false, 3);
     drawMenuRow(by + 206, "BACK", snap.menuCursor == 2);
     drawTextRaw(out, bx + 16, by + bh - 26, "A:TOGGLE  B:BACK", false, 3);
     return;
@@ -1351,13 +1352,13 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   if (snap.menuPage == MenuPage::Controls) {
     drawTextRaw(out, bx + 16, by + 8, "CONTROLS HELP", false, 3);
     fillRect(out, bx + 12, by + 27, bw - 24, 1, false);
-    drawTextRaw(out, bx + 18, by + 36, "BROWSE: UP/DN SELECT  A:OPEN LIVE", false, 2);
-    drawTextRaw(out, bx + 18, by + 58, "LIVE: L-STK L/R SCENE  U/D ALGO", false, 2);
-    drawTextRaw(out, bx + 18, by + 80, "R-STICK: PARAM SELECT & ADJUST", false, 2);
-    drawTextRaw(out, bx + 18, by + 102, "A:PLAY/PAUSE  B:RETURN  X:INFO", false, 2);
-    drawTextRaw(out, bx + 18, by + 124, "Y:PERFORMANCE MODE (HIDE HUD)", false, 2);
-    drawTextRaw(out, bx + 18, by + 146, "INFO WORKS EVEN IN PERFORMANCE", false, 2);
-    drawTextRaw(out, bx + 18, by + 168, "KEY SHORT:NEXT  HOLD 0.8S:MENU", false, 2);
+    drawTextRaw(out, bx + 18, by + 36, "BROWSE UP/DN:SELECT A:OPEN", false, 3);
+    drawTextRaw(out, bx + 18, by + 58, "L-STICK L/R:SCENE U/D:DITHER", false, 3);
+    drawTextRaw(out, bx + 18, by + 80, "R-STICK: SELECT/EDIT PARAM", false, 3);
+    drawTextRaw(out, bx + 18, by + 102, "A:PLAY/PAUSE B:BACK X:INFO", false, 3);
+    drawTextRaw(out, bx + 18, by + 124, "Y:HIDE/SHOW OVERLAYS", false, 3);
+    drawTextRaw(out, bx + 18, by + 146, "INFO ALSO WORKS WITH HUD OFF", false, 3);
+    drawTextRaw(out, bx + 18, by + 168, "KEY:NEXT HOLD 0.8S:MENU", false, 3);
     drawMenuRow(by + 208, "BACK", true);
     drawTextRaw(out, bx + 16, by + bh - 26, "A/B:BACK", false, 3);
     return;
@@ -1368,9 +1369,9 @@ inline void renderVibesCommonMenu(const VibesSnapshot& snap, dither_gallery::Dis
   char verHdr[48];
   std::snprintf(verHdr, sizeof(verHdr), "VIBES APP V%s (%s)", version, created);
   drawTextRaw(out, bx + 18, by + 38, verHdr, false, 2);
-  drawTextRaw(out, bx + 18, by + 60, "REF: THEVIBESAREPEOPLE.COM", false, 2);
+  drawTextRaw(out, bx + 18, by + 60, "REF: THEVIBESAREPEOPLE.COM", false, 3);
   drawTextRaw(out, bx + 18, by + 82, "CORE: DITHER GALLERY + VIBES STUDIES", false, 2);
-  drawTextRaw(out, bx + 18, by + 104, "NO BLANKET VIBES LICENSE ASSERTED", false, 2);
+  drawTextRaw(out, bx + 18, by + 104, "SEE EACH SOURCE LICENSE", false, 3);
   drawTextRaw(out, bx + 18, by + 126, "PORT CODE: MIT / DRIVER: APACHE-2.0", false, 2);
   drawTextRaw(out, bx + 18, by + 148, "TARGET: WAVESHARE RLCD 4.2", false, 2);
   char batLine[48];
@@ -1414,7 +1415,7 @@ inline void renderVibesBrowseCard(const VibesSnapshot& snap, dither_gallery::Dis
   fillRect(out, bx + 12, by + 196, bw - 24, 1, false);
   drawTextRaw(out, bx + 16, by + 203, "A:LIVE  X:INFO/CREDITS", false, 3);
   drawTextRaw(out, bx + 16, by + 225, "UP/DN:SELECT  KEY:NEXT", false, 3);
-  drawTextRaw(out, bx + 16, by + 249, "HOLD SEL+STR OR KEY 0.8S: MENU", false, 2);
+  drawTextRaw(out, bx + 16, by + 249, "HOLD KEY/SEL+STR 0.8S:MENU", false, 3);
 }
 
 inline void renderVibesInfoCard(const VibesSnapshot& snap, dither_gallery::DisplayFrame& out) {
@@ -1507,25 +1508,22 @@ inline void renderVibesFrame(const VibesSnapshot& snap,
       const char* playTag = lenticM1Static ? (snap.isPlaying ? "M1:STATIC" : "M1:PAUSE")
                                            : (snap.isPlaying ? "PLAY" : "PAUSE");
       char row1[64];
-      std::snprintf(row1, sizeof(row1), "%s [%u/%u] %s [%u/9] %s%s",
-                    meta.shortName, unsigned(snap.sceneIndex + 1), unsigned(catalog::kSceneCount),
-                    kmeta.shortName, unsigned(snap.algoIndex + 1),
-                    playTag,
-                    (snap.mode == VibesMode::Parameter) ? " PRM" : "");
-      drawHaloText(out, 8, 270, row1, 2);
+      std::snprintf(row1, sizeof(row1), "%s %s %s", meta.shortName, kmeta.shortName, playTag);
+      drawHaloText(out, 8, 242, row1, 3);
 
       if (meta.paramCount > 0) {
         const uint8_t pIdx = (snap.selectedParam < meta.paramCount) ? snap.selectedParam : 0;
         const auto& pd = meta.params[pIdx];
         char row2[64];
         if (lenticM1Static && pIdx == 2) {
-          std::snprintf(row2, sizeof(row2), ">MODE:1 [0..2] STATIC/PREP A:PP B:LIST X:INFO");
+          std::snprintf(row2, sizeof(row2), ">MODE:1 STATIC PRINT-PREP");
         } else {
-          std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d] A:PP B:LIST X:INFO Y:HUD",
+          std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d]",
                         pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
         }
-        drawHaloText(out, 8, 285, row2, 2);
+        drawHaloText(out, 8, 261, row2, 3);
       }
+      drawHaloText(out, 8, 280, "A:PLAY B:LIST X:INFO Y:HUD", 3);
     }
   }
 
