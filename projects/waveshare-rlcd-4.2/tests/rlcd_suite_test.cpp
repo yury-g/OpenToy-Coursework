@@ -501,7 +501,7 @@ void testEyes1BehaviorRendererAndPacking() {
   auto nativeLit = [&](int x, int y) {
     return (nativeBuf[(x >> 1) * 75 + ((299 - y) >> 2)] & (128u >> (((299 - y) & 3) * 2 + (x & 1)))) != 0;
   };
-  for (int y = 40; y < 275; ++y) {
+  for (int y = 40; y < 256; ++y) {
     for (int x = 0; x < 400; ++x) {
       assert(eyesFrame.isWhite(x, y) == nativeLit(x, y));
     }
@@ -519,6 +519,12 @@ void testEyes1BehaviorRendererAndPacking() {
   assert(snapNoHdr.eyesPose.mood[0] == moodBefore0);
   assert(snapNoHdr.eyesPose.mood[1] == moodBefore1);
   assert(eyesNoHdr.isWhite(120, 150));
+  // The larger bottom help overlay does not move the underlying full-canvas eyes.
+  rlcd_eyes::renderNative(snapNoHdr.eyesPose, snapNoHdr.eyesVirtualMs, nativeBuf, false);
+  for (int y = 0; y < 300; ++y) {
+    for (int x = 0; x < 400; ++x) assert(eyesNoHdr.isWhite(x, y) == nativeLit(x, y));
+  }
+
 
   // Cycle personality with solo SELECT tap: 1 -> 2 -> 3 -> 1
   tapButton(router, ctrl, bus, nowMs, padBit(kPinSelect), 40);
