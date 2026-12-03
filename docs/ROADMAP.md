@@ -1,5 +1,18 @@
 # OpenToy family roadmap
 
+## December 3 — personal educational meme studies
+
+Two planned cultural-reference studies for a personal, one-off art/educational build, not a product for sale:
+
+| Study | Intended playback | Original reference |
+| --- | --- | --- |
+| Rickroll | Rick Astley's **Never Gonna Give You Up**, converted to black-and-white dithered motion with synchronized original audio | [Official Rick Astley video](https://www.youtube.com/watch?v=dQw4w9WgXcQ) |
+| Comic-book breakout | A selected rotoscoped/frame-breakout scene from a-ha's **Take On Me**, with synchronized original music; exact excerpt still to select | [Official a-ha video](https://www.youtube.com/watch?v=djV11Xbc914) |
+
+Use these to explore monochrome motion, temporal dithering, rotoscoping, framing and audiovisual timing. Start with a local-media player and a short selected excerpt; reuse the [optional SD content-pack plan](LOCAL-STORAGE.md). Keep media files local and separate from the public code, sample packs and firmware releases; public documentation links to the originals and records source/credits and excerpt timing. Use permitted local source files, with synthetic or openly licensed fixtures for public playback tests.
+
+**Pending:** choose excerpts, prepare offline frame/audio assets, qualify storage throughput and audio/video sync on one device, and compare dither modes for unintended shimmer. Include play/pause/restart, volume/mute, actual-versus-target FPS and measured drift/underruns. Evaluate a 24–30 fps target and the 12 fps moving-visual floor without claiming achieved playback; record source cadence separately. Current RLCD performance/hardening work comes first. No clip downloaded, media published or player installed by this roadmap entry. Official reference links checked 2026-12-03.
+
 ## December 3 — optional SD cards and local-first storage
 
 [Offline storage plan and worked capacity examples](LOCAL-STORAGE.md): keep apps usable without a card; add removable photo albums, visual/sound packs, input replays and opt-in sensor recordings. First qualify a read-only content pack after the current rendering fix, then bounded logging that preserves responsive animation. Audit sockets, buses and card/filesystem support per device; test full/absent/removed cards and recovery before claiming support. Preserve card access in the modular enclosures.
@@ -18,6 +31,13 @@ Later: an **offline SD firmware installer**, using the [update/recovery qualific
 Publish editable CAD, printable coupons/parts, compatibility dimensions and visual assembly/removal guides in [3D printed designs](../projects/3d-printed-designs/README.md). Two-platform physical validation remains pending; this is not a family-wide fit claim.
 
 **Staged hardware follow-up:** Keep ditherCam disconnected while the current Retro Mini performance fix is tested. CAD and source work can proceed independently. After that checkpoint, enroll ditherCam's actual boards and preserve their installed firmware/photos before any authorized change; assess reusable rendering improvements without replacing its camera firmware with the Retro Mini suite. Test the camera's own live viewfinder, capture, flip modes and applicable battery/controls separately. One operator per physical device. The later USB session is a planned follow-up, not evidence that testing has happened.
+
+## December 3 — Retro Mini modular faceplates & internal I2C accessory layout (CAD-only)
+
+[Retro Mini enclosure](../projects/3d-printed-designs/retro-mini/README.md) preserves the owner's `2026-12-02` printed `07` rounded unibody and historical `08` cover as frozen STEP geometry, records the `2026-12-03` owner physical report on `08` (incomplete seating, flush `X/Y/A/B`, and tool-only small buttons; connector/body interference suspected, not confirmed), and adds two **CAD-only / unprinted** `v0.1` tracks:
+
+- **[Modular Faceplates `v0.1`](../projects/3d-printed-designs/retro-mini/modular-covers-v0.1/README.md) ([interface spec](../projects/3d-printed-designs/retro-mini/modular-covers-v0.1/INTERFACE.md)):** Two independent, interchangeable cover candidates (`Screen-Cover-v0.1` and `Lower-Control-Cover-v0.1`, plus an unlabeled `Dev-Blank` variant) designed for the unchanged `07` base. Opens the entire `#5743` gamepad footprint and `CONN3` JST-SH connector/bend alcove, preserves the `84.8 × 63.6 mm` active RLCD area and right-edge microSD/USB-C corridors, and adds single-color procedural console arrows and verified `#5743` silkscreen labels (`≥ 0.96 mm` stroke, `3 × 0.20 mm` layers; multi-color inlays remain a future roadmap option). Next: physical print qualification of seating, screen-hook and lower friction-fit retention/fatigue, all-button finger travel, and microSD/plug service on `07`.
+- **[Internal I2C Accessories Proposal `v0.1`](../projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/README.md):** Source-backed EAGLE geometry extraction and reference/candidate Zone R clearance study (candidate `#4503` IMU, candidate `ROB-17590` haptic board with owner-confirmed factory-attached `G1040003D` LRA, and a `NOT-TO-SCALE` placeholder for the unidentified `"MP BPM 3090"` pressure board) plus the measured `Z = 4.20 mm` (`90.0 mm` span) rear-floor datum. Next: owner hardware SKU/axis/cable verification and reusable pop-in grid/carrier/coupon qualification (`16 mm` vs `8 mm` across Retro Mini and `ditherCam`) in the dedicated mount-system track.
 
 ## December 3 — Visual Techniques Library & *The Vibes Are People* standalone app
 
@@ -113,3 +133,5 @@ Compare readings before/after a safe USB-power transition when practical, and ch
 - 2026-11-17: added the full unfinished-work backlog, Tab5, UNO Q TFT and Camera Eye stopping priorities; separated installed features from pending qualification.
 
 - 2026-11-17: added family-wide sound wake, expressive microphone response, optional quiet playback, measured low-power investigation, device coverage, and battery-indicator verification follow-up.
+
+- 2026-12-03: added Retro Mini frozen `07`/`08` STEP baseline, dated `2026-12-03` owner seating/button report on `08`, CAD-only interchangeable `modular-covers-v0.1` exports, and integration-gated `accessories-v0.1` Zone R layout/datum.

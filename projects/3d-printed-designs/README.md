@@ -1,6 +1,6 @@
 # 3D printed designs
 
-[ditherCam captive flip enclosure](ditherCam/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
+[Retro Mini enclosure & modular covers](retro-mini/README.md) · [ditherCam captive flip enclosure](ditherCam/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
 
 [All projects](../README.md) · [Feather projects](../feather/README.md) · [Nesso projects](../nesso/README.md) · [Home](../../README.md)
 
@@ -11,6 +11,7 @@ assembly guide. Editable CAD and Blender files live with the design.
 | --- | --- | --- |
 | [<img src="orange-face/images/01-Front.png" width="340" alt="Orange Face front with flush touch pads">](orange-face/README.md) | **[Orange Face — one-piece faceplate](orange-face/README.md)**<br>One printed part with flexible board grips, a flush touch surface and an open back.<br>[Print files](orange-face/README.md#print) · [Assembly and removal](orange-face/README.md#assemble-and-remove-the-boards) · [Editable models](orange-face/README.md#edit-the-design) | Reverse TFT Feather #5691 + MPR121 #4830 + LSM6DS3TR-C #4503.<br>**First-fit prototype:** CAD and slicing checked; physical fit not yet tested. |
 | [<img src="ditherCam/images/ditherCam-hero.png" width="340" alt="ditherCam captive top-flip enclosure in standing Selfie pose">](ditherCam/README.md) | **[ditherCam — captive top-flip enclosure](ditherCam/README.md)**<br>Print-in-place teal body and pivoting 180° orange pod with stepped lens/OLED faceplate.<br>[Print files](ditherCam/README.md#print) · [Assembly GIFs](ditherCam/README.md#assembly) · [3D flip viewer](ditherCam/index.html) · [Assembly guide](ditherCam/assembly/index.html) | Waveshare ESP32-S3-RLCD-4.2 + XIAO ESP32-S3 Sense + Expansion Base.<br>**Printed prototype; owner fit attempt:** not a formal clip-life, hinge-fatigue, or Snapmaker U1 slice qualification. |
+| [<img src="retro-mini/modular-covers-v0.1/outputs/01-assembled-modular-covers.png" width="340" alt="Retro Mini unchanged 07 base with modular Screen and Lower Control faceplates v0.1">](retro-mini/README.md) | **[Retro Mini — RLCD 4.2 desk console & modular faceplates](retro-mini/README.md)**<br>Frozen `07` rounded unibody base + interchangeable `v0.1` Screen and Lower Control faceplates (`#5743` full-module bay, verified console labels) and internal I2C layout study.<br>[Modular covers (`v0.1`)](retro-mini/modular-covers-v0.1/README.md) · [Interface spec](retro-mini/modular-covers-v0.1/INTERFACE.md) · [I2C accessories proposal (`v0.1`)](retro-mini/proposals/accessories-v0.1/README.md) | Waveshare ESP32-S3-RLCD-4.2 + Adafruit #5743 + SparkFun COM-15168 (+ candidate I2C sensors).<br>**Base `07` printed (`2026-12-02`); `08` cover seating/button fault reported (`2026-12-03`); `v0.1` modular covers & I2C layout are CAD-only / unprinted.** |
 
 ## Inside the Orange Face design
 
