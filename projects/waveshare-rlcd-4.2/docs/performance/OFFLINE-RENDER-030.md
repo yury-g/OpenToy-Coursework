@@ -1,6 +1,6 @@
 # Offline Rendering Optimization Report (`perf/rlcd-offline-render-030`)
 
-Relative offline host study targeting the six continuously animated configurations below 12 content updates/s in [the RLCD rendering performance record](../RENDER-PERFORMANCE.md), [the `34a19ea-O3` summary](34a19ea-o3-summary.json), and [`057a8a2-O3` phase medians](../accessories/057a8a2-o3-summary.json) (baseline `e91c7a7`, installed `057a8a2-O3` unchanged). **All numbers below are relative host simulation (`-O3`, no `-ffast-math`), not ESP32-S3 hardware measurements; target recompilation and live hardware qualification remain pending.**
+Relative offline host study targeting the six continuously animated configurations below 12 content updates/s in [the RLCD rendering performance record](../RENDER-PERFORMANCE.md), [the `34a19ea-O3` summary](34a19ea-o3-summary.json), and [`057a8a2-O3` phase medians](../accessories/057a8a2-o3-summary.json) (baseline `e91c7a7`, installed `057a8a2-O3` unchanged). **All numbers below are relative host simulation (`-O3`, no `-ffast-math`), not ESP32-S3 hardware measurements; the exact `f1ad40e-O3` candidate compiled for ESP32-S3, while live hardware qualification remains pending. Independent browser/fidelity acceptance is still in progress.**
 
 ## Saved Target Stage Baseline (`34a19ea-O3` / `057a8a2-O3`)
 
@@ -47,6 +47,8 @@ Generated with [`dither_perf_bench.cpp`](../../../dither-gallery/tools/dither_pe
 
 *Note:* Host unified-memory CPU benchmarks do not measure ESP32-S3 Octal-SPI PSRAM cache latency (`zoom_us` write+readback of 480 KB, SPI transfer, or FreeRTOS scheduling); target `-O3` measurement remains required.
 
+An independent rerun of the six prioritized cases measured 1.17–3.23× relative host speedups. Variation includes concurrent host workload; no target-speed extrapolation is justified. The longer benchmark stream produces different Plasma/Spiral Bayer hashes, so the selected fixed-frame equality below must not be read as universal bit-exactness. Lissajous Floyd retained the identical output sink.
+
 ## Output Fidelity (Separate-Binary Comparison vs `e91c7a7`)
 
 Measured with [`dither_fidelity_dump.cpp`](../../../dither-gallery/tools/dither_fidelity_dump.cpp) built separately against `e91c7a7` and current source:
@@ -65,3 +67,24 @@ The small global white-pixel fraction differences above do not establish local t
   - Dither Gallery `check.py` (live `jsc` `128×64` golden check, `ASan/UBSan` `dither_engine_test`, `dither_parity_test`, `dither_ui_test`, self-test, manifest): **PASS**.
   - Vibes C++ `vibes_engine_test`, `vibes_ui_test`, native WASM bridge under `ASan/UBSan`, browser clock/static bridge tests: **PASS** (WASM rebuild intentionally skipped per scope, flagged as expected stale WASM hash check).
   - Waveshare RLCD `check.py` (Suite, Accessories, RoadChase, Animatronic Eyes, manifest): **PASS**.
+
+
+## Reproduce the offline benchmark
+
+From the repository root, use a C++14 compiler and ordinary `-O3`. On macOS select the installed Command Line Tools with `DEVELOPER_DIR` and `SDKROOT` first. This builds separate executables so baseline and candidate symbols cannot coalesce. The benchmark runs 15 warmup frames, then reports the median of 15 trial averages (40 frames each); the fixed 40 ms simulation step is not measured device frame cadence. `total` includes scene, zoom, dither and host packing, without display transfers, overlays, input polling or scheduling. The output hash is consumed outside the timed section. The new utility is copied unchanged into the archived baseline.
+
+```sh
+baseline_dir=$(mktemp -d)
+git archive e91c7a7a262dcde19dbe084f5cb2e7f20a1f89c4 projects/dither-gallery projects/vibes | tar -x -C "$baseline_dir"
+cp projects/dither-gallery/tools/dither_perf_bench.cpp "$baseline_dir/projects/dither-gallery/tools/"
+c++ -std=c++14 -O3 -Wall -Wextra -Werror "$baseline_dir/projects/dither-gallery/tools/dither_perf_bench.cpp" -o "$baseline_dir/base-bench"
+c++ -std=c++14 -O3 -Wall -Wextra -Werror projects/dither-gallery/tools/dither_perf_bench.cpp -o "$baseline_dir/candidate-bench"
+"$baseline_dir/base-bench" 15 40
+"$baseline_dir/candidate-bench" 15 40
+```
+
+For separate-binary fixed-phase captures, compile the same `dither_fidelity_dump.cpp` twice with the respective Gallery and Vibes engine include directories, then run each executable with its output filename. Each record stores native-endian `uint32` name length, name bytes, `uint32` width/height, `float32` grayscale pixels, then one byte per binary pixel. These are host comparison fixtures, not a portable content-pack format.
+
+## Target compilation, without installation
+
+The immutable `f1ad40ea3075422ef1fd461d0beb2c568f25e050` source archive compiled with the existing suite build tool and `--revision f1ad40e-O3 --opt O3`. Compiler report: 758,682 bytes program storage, 100,580 bytes static globals. Dynamic scratch is additional; the new 8 KiB allocation must be checked against actual runtime internal-memory headroom before installation. Firmware images and full build logs remain private. No device enumeration, serial access, sensor/motor operation or flashing was performed in this round. Installed Suite 0.2.9 remains unchanged.
