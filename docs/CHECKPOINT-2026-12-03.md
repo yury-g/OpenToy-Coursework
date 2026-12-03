@@ -24,6 +24,10 @@ App-image readback, padding and untouched flash regions passed. Prior recovery i
 | Physical display/audio | Gradient flicker, optical cadence, physical control handoff, tactile strength and audible output remain unqualified. Retained startup/configuration failures and subsequent recovery evidence are linked in the device records. |
 | Printed hardware | [Separate screen/control covers](../projects/3d-printed-designs/retro-mini/README.md) and [ModMount](../projects/3d-printed-designs/modular-accessory-mounts/README.md) are published. CAD/mesh checks and mount slicing passed; new parts remain unprinted. The lower cover is a friction-fit candidate, not a proven snap latch. |
 
+## Later offline work and stopping scope
+
+[Pipeline and next-step index](PIPELINE.md) links the reproducible workflows and selectable workstreams. PR31 published an [experimental offline rendering candidate](../projects/waveshare-rlcd-4.2/docs/performance/OFFLINE-RENDER-030.md) and updated browser artifacts; it did **not** change installed Suite 0.2.9. Target speed and optical acceptance remain pending. The [local content-pack pilot](LOCAL-CONTENT-PACK-PILOT.md) is a saved plan, with implementation parked. Only the modular mount labels/fit dashboard and final documentation continue at this stopping point; use the [mount guide](../projects/3d-printed-designs/modular-accessory-mounts/README.md) for that revision’s final publication and print status.
+
 ## Next useful steps
 
 1. **Print the small [fit-test plate](../projects/3d-printed-designs/modular-accessory-mounts/print/first-print-coupons.3mf)** before carriers or case integration. About 90 minutes / 19 g PLA with the documented U1 settings; the 3MF contains geometry, not a guaranteed printer profile. Record fit/retention in the [acceptance sheet](../projects/3d-printed-designs/modular-accessory-mounts/ACCEPTANCE.md). Existing-case attachment and exact pressure-board geometry remain open.
