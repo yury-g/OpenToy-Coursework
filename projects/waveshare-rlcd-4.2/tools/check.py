@@ -7,6 +7,7 @@ root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='rlcd-host-') as tmp:
  for source in sorted((root/'tests').glob('*.cpp')):
   out=Path(tmp)/source.stem
-  subprocess.run(shlex.split(os.environ.get('CXX','c++'))+['-std=c++14','-Wall','-Wextra',str(source),'-o',str(out)],check=True)
+  flags=['-std=c++14','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-g']
+  subprocess.run(shlex.split(os.environ.get('CXX','c++'))+flags+[str(source),'-o',str(out)],check=True)
   subprocess.run([str(out)],check=True)
 subprocess.run(['python3',str(root.parent/'animatronic-eyes/tools/check.py')],check=True)

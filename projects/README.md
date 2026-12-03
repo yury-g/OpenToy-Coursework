@@ -28,6 +28,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 ## Additional device and app tracks
 
+**[SketchToy — OpenToy Retro Mini](sketch-toy/README.md)** — joystick drawing and local erasing on the 400 × 300 RLCD, with temporary bold lines, selectable brushes, live mini controls and latency diagnostics. The project guide shows the enclosure, bare board and a simulated smiley drawing trace.
+
 [CrowPanel P4 + optional XIAO](crowpanel/README.md) — device guides and earlier smooth Eyes verification. Current checkpoint is Copy-Face prototype/simulation with no camera attached.
 
 [Waveshare 1.69 touch](waveshare-1.69/README.md) — Curious Face + Gravity Water (`0.2.2-dev`) on `ESP32-S3-Touch-LCD-1.69` (`240x280` edge-to-edge canvas under 2-row overlaid status and compact control overlays; QMI8658 IMU; physical recheck pending).
@@ -69,6 +71,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Animatronic Eyes 2 — doodle puppetry | Reverse TFT + QT gamepad | [Source + controls](animatronic-eyes/README.md) · [History](../docs/V2-FACE.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v2.0.0-face) |
 | Orange Face — one-piece printed faceplate | Reverse TFT Feather + MPR121 + LSM6DS3TR-C; first-fit prototype | [Visual guide, print files and CAD in this repository](3d-printed-designs/orange-face/README.md) |
 | ditherCam — two-board wireless flip camera | Waveshare ESP32-S3-RLCD-4.2 + XIAO ESP32-S3 Sense + Expansion Base | [Project guide & firmware in this repository](ditherCam/README.md) · [Captive flip enclosure & CAD](3d-printed-designs/ditherCam/README.md) |
+| SketchToy — Retro Mini drawing toy | Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic joystick + Adafruit Mini I²C gamepad | [Project, hardware views and smiley demo](sketch-toy/README.md) · [Firmware and build](waveshare-rlcd-4.2/firmware/SketchToy/README.md) |
 | XIAO hardware / earlier mechanical projects | Historical targets | [Archive](../archive/README.md) |
 
 The browse folders organize links; implementation folders retain their existing

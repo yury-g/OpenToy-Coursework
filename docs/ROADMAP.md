@@ -1,5 +1,9 @@
 # OpenToy family roadmap
 
+## December 2 — Waveshare ESP32-S3-RLCD-4.2 SketchToy
+
+[SketchToy](../projects/sketch-toy/README.md) `0.1.2` is installed on the Retro Mini: right-stick drawing and click-to-bold, left-stick erasing, and live mini controls/timing. Host and target checks, app-only flash verification and live USB/controller checks pass. The project guide includes enclosure/bare-board views and an animated smiley generated through the production code. Physical direction/feel acceptance remains open; previous apps and recovery backups are preserved.
+
 ## December 2 — Waveshare ESP32-S3-LCD-1.47B
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.
