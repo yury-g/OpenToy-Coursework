@@ -99,14 +99,18 @@ class EyesAdapter {
       pokeUntilVirtualMs_ = vNow + 300u;
     }
 
-    // Combine dual sticks cleanly into Companion's 0..1023 eye coordinate space.
+    // Combine dual sticks cleanly per axis into Companion's 0..1023 eye coordinate space
+    // so one physical stick axis can be overridden while the orthogonal axis tracks tilt/stick.
     float vx = 0.0f;
     float vy = 0.0f;
-    if (pad.online && (pad.vx != 0.0f || pad.vy != 0.0f)) {
+    if (pad.online && std::fabs(pad.vx) > 0.0f) {
       vx = pad.vx;
-      vy = pad.vy;
-    } else if (stick.online) {
+    } else if (stick.online && std::fabs(stick.vx) > 0.0f) {
       vx = stick.vx;
+    }
+    if (pad.online && std::fabs(pad.vy) > 0.0f) {
+      vy = pad.vy;
+    } else if (stick.online && std::fabs(stick.vy) > 0.0f) {
       vy = stick.vy;
     }
     const int eyeRawX = 512 - int(std::lround(vx * 511.0f));

@@ -85,6 +85,7 @@ class SuiteSimI2c final : public I2cBus {
 struct SuiteSimulator {
   SuiteSimI2c bus;
   RoadChaseControllers ctrl;
+  AccessoryManager accessories;
   SuiteRouter router;
   RoadChaseSynth synth;
   SuiteAudioGate audioGate;
@@ -121,6 +122,7 @@ struct SuiteSimulator {
     lastHash = 0;
     bus = SuiteSimI2c{};
     ctrl = RoadChaseControllers{};
+    accessories.reset();
     renderScratch.ensureDitherInitialized();
     router.reset(nowMs, seed);
     synth.reset(0x9E3779B9u);
@@ -129,7 +131,7 @@ struct SuiteSimulator {
     StickSample stick{};
     PadEvents pad{};
     if (ctrl.poll(nowMs, bus, stick, pad)) {
-      router.onInputPoll(nowMs, stick, pad);
+      router.stepWithAccessories(nowMs, stick, pad, false, accessories, bus);
     }
     presentIfDue();
   }
@@ -173,7 +175,7 @@ struct SuiteSimulator {
     StickSample stick{};
     PadEvents pad{};
     if (ctrl.poll(nowMs, bus, stick, pad)) {
-      router.onInputPoll(nowMs, stick, pad);
+      router.stepWithAccessories(nowMs, stick, pad, false, accessories, bus);
     }
     presentIfDue();
 
@@ -380,6 +382,8 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       "\"fps\":%lu,\"contentFps\":%u,\"contentState\":\"%s\","
       "\"changedContentCount\":%lu,\"contentHash\":%lu,"
       "\"diagMode\":\"%s\",\"diagResend\":%s,"
+      "\"sensorsModal\":%s,\"sensorsPage\":%u,\"sensorsCursor\":%u,"
+      "\"tiltEnabled\":%s,\"hapticMode\":\"%s\","
       "\"transfers\":%lu,\"skipped\":%lu}",
       static_cast<unsigned long>(s->nowMs),
       routeStr(r.route()),
@@ -418,6 +422,11 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       static_cast<unsigned long>(r.contentFpsTracker().lastContentHash),
       diagModeName(r.diagMode()),
       r.diagResend() ? "true" : "false",
+      r.sensorsModalOpen() ? "true" : "false",
+      unsigned(r.sensorsModalPage()),
+      unsigned(r.sensorsModalCursor()),
+      r.tiltEnabled() ? "true" : "false",
+      hapticModeLabel(r.hapticMode()),
       static_cast<unsigned long>(r.transfers()),
       static_cast<unsigned long>(r.skipped()));
 }

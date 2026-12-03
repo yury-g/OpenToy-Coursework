@@ -1,5 +1,9 @@
 # RLCD verification
 
+## Candidate build — RlcdSuite 0.2.7 (December 3, 2026; source / host-tested / compiled ONLY)
+
+- **Not flashed or physically tested.** Adds Core-0 serialized Qwiic accessory integration (`SuiteLsm6dsImu.h`, `SuiteBoschBmp3.h`, `SuiteDa7280Haptic.h`, `SuiteAccessories.h`), `X:SENSORS` 3-page menu modal (`scale 3`/`scale 4`), `OFF`-default accelerometer tilt (`0/90/180/270` deg, `0.065 g` enter / `0.045 g` exit deadband, `< 250 ms` stale neutral, `250 ms` per-axis release hold with smooth seeded blend in `Eyes 1` and neutral rate hold elsewhere, `120 ms` vibration isolation), and opt-in `Low` `DA7280`/Jinlong `G1040003D` haptic gating (`TOP_CFG1 = 0x1E` with required `FREQ_TRACK_EN = 1`, non-looping `RTWM` one-shot waveform memory pulses capped `<= 250 ms`). Preserves `RoadChase 0.2.1`, `Eyes 1 0.2.1`, `Dither Gallery 0.1.5`, and `Vibes 0.1.2` cores unchanged.
+
 ## Current experimental installation — December 3, 2026
 
 Suite **0.2.6**, Gallery **0.1.5**, Vibes **0.1.2**, source `34a19ea-O3`, supersedes the installed state in the historical sections below. The [canonical performance and acceptance record](docs/RENDER-PERFORMANCE.md) includes the exact image digest, app-only readback, 19 live measurement windows, startup diagnostics and separate host/browser results. Some animation modes remain below the owner's 12 FPS floor; optical, physical-control and acoustic acceptance remain pending. This is an installed experiment, not a completed performance qualification.

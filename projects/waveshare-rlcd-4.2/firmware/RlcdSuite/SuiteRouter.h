@@ -4,6 +4,7 @@
 #include "DitherSuiteAdapter.h"
 #include "EyesAdapter.h"
 #include "RoadChaseAdapter.h"
+#include "SuiteAccessories.h"
 #include "SuiteBattery.h"
 #include "SuiteMetadata.h"
 #include "SuiteRenderScratch.h"
@@ -42,6 +43,10 @@ struct SuiteSnapshot {
   bool diagResend = false;
   uint32_t diagMotionPhase = 0u;
   uint32_t sessionGen = 0u;
+  bool sensorsModal = false;
+  uint8_t sensorsPage = 0u;
+  uint8_t sensorsCursor = 0u;
+  AccessorySnapshot accessories{};
   char batteryText[12]{};
 
   road_chase::RoadChaseSnapshot roadChase{};
@@ -84,6 +89,7 @@ class SuiteRouter {
   static constexpr uint32_t kKeyHoldMs = 800;
   static constexpr uint32_t kKeyDebounceMs = 30;
   static constexpr size_t kReplyCapacity = 640u;
+  static constexpr size_t kTelemetryCapacity = 3584u;
 
   void reset(uint32_t nowMs, uint32_t seed = 0x1234567u) {
     route_ = ROUTE_MENU;
@@ -149,6 +155,28 @@ class SuiteRouter {
     stickOnline_ = false;
     padOnline_ = false;
     battery_ = BatteryReading{};
+    sensorsModal_ = false;
+    sensorsPage_ = 0u;
+    sensorsCursor_ = 0u;
+    sensorsAxisXDir_ = 0;
+    sensorsAxisXRepeatMs_ = 0u;
+    sensorsAxisYDir_ = 0;
+    sensorsAxisYRepeatMs_ = 0u;
+    tiltEnabled_ = false;
+    tiltOrientation_ = TiltOrientation::Deg0;
+    tiltRecenterSeq_ = 0u;
+    appliedRecenterSeq_ = 0u;
+    hapticMode_ = HapticMode::Off;
+    hapticStopSeq_ = 1u;
+    appliedStopSeq_ = 0u;
+    hapticTestPending_ = false;
+    hapticTestDrive_ = SuiteDa7280Haptic::kFeedbackDriveLow;
+    hapticTestMs_ = SuiteDa7280Haptic::kDefaultTestMs;
+    sparseHapticPending_ = false;
+    sparseHapticDrive_ = SuiteDa7280Haptic::kFeedbackDriveLow;
+    sparseHapticMs_ = SuiteDa7280Haptic::kDefaultFeedbackMs;
+    accSnap_ = AccessorySnapshot{};
+    lastRoadChaseAudioSeq_ = 0u;
 
     roadChase_.reset(nowMs, seed);
     roadChase_.suspend(nowMs);
@@ -172,6 +200,99 @@ class SuiteRouter {
   bool overlayVisible() const { return overlayVisible_; }
   void setBatteryReading(const BatteryReading& reading) { battery_ = reading; }
   const BatteryReading& batteryReading() const { return battery_; }
+  void setAccessorySnapshot(const AccessorySnapshot& snap) { accSnap_ = snap; }
+  const AccessorySnapshot& accessorySnapshot() const { return accSnap_; }
+  bool sensorsModalOpen() const { return route_ == ROUTE_MENU && sensorsModal_; }
+  uint8_t sensorsModalPage() const { return sensorsPage_; }
+  uint8_t sensorsModalCursor() const { return sensorsCursor_; }
+  bool tiltEnabled() const { return tiltEnabled_; }
+  TiltOrientation tiltOrientation() const { return tiltOrientation_; }
+  HapticMode hapticMode() const { return hapticMode_; }
+
+  struct AccessoryDispatch {
+    bool tiltEnabled = false;
+    TiltOrientation tiltOrientation = TiltOrientation::Deg0;
+    uint32_t recenterSeq = 0u;
+    HapticMode hapticMode = HapticMode::Off;
+    uint32_t stopSeq = 0u;
+    bool runTest = false;
+    uint8_t testDrive = 0u;
+    uint32_t testMs = 0u;
+    bool runSparse = false;
+    uint8_t sparseDrive = 0u;
+    uint32_t sparseMs = 0u;
+  };
+
+  AccessoryDispatch takeAccessoryDispatch() {
+    AccessoryDispatch d{};
+    d.tiltEnabled = tiltEnabled_;
+    d.tiltOrientation = tiltOrientation_;
+    d.recenterSeq = tiltRecenterSeq_;
+    d.hapticMode = hapticMode_;
+    d.stopSeq = hapticStopSeq_;
+    d.runTest = hapticTestPending_;
+    d.testDrive = hapticTestDrive_;
+    d.testMs = hapticTestMs_;
+    d.runSparse = sparseHapticPending_;
+    d.sparseDrive = sparseHapticDrive_;
+    d.sparseMs = sparseHapticMs_;
+    hapticTestPending_ = false;
+    sparseHapticPending_ = false;
+    return d;
+  }
+
+  // Applies pending accessory intents strictly on the serialized I2C task (outside stateMutex if threaded).
+  static void applyAccessoryPrePoll(const AccessoryDispatch& d,
+                                    uint32_t nowMs,
+                                    AccessoryManager& mgr,
+                                    road_chase::I2cBus* bus,
+                                    uint32_t& appliedRecenterSeq,
+                                    uint32_t& appliedStopSeq) {
+    mgr.tilt().setEnabled(d.tiltEnabled);
+    mgr.tilt().setOrientation(d.tiltOrientation);
+    if (d.recenterSeq != appliedRecenterSeq) {
+      appliedRecenterSeq = d.recenterSeq;
+      mgr.tilt().requestRecenter();
+    }
+    mgr.haptic().setMode(d.hapticMode, nowMs, bus);
+    if (d.stopSeq != appliedStopSeq) {
+      appliedStopSeq = d.stopSeq;
+      mgr.stopHaptics(nowMs, bus);
+    }
+  }
+
+  static void applyAccessoryPostPoll(const AccessoryDispatch& d,
+                                     uint32_t nowMs,
+                                     AccessoryManager& mgr,
+                                     road_chase::I2cBus* bus) {
+    if (!bus) return;
+    if (d.runTest) {
+      mgr.triggerSparseFeedback(nowMs, bus, d.testDrive, d.testMs);
+    } else if (d.runSparse) {
+      mgr.triggerSparseFeedback(nowMs, bus, d.sparseDrive, d.sparseMs);
+    }
+  }
+
+  // Single-threaded host helper running pre-poll + bus poll + input + post-poll cleanly.
+  void stepWithAccessories(uint32_t nowMs,
+                           const road_chase::StickSample& rawStick,
+                           const road_chase::PadEvents& rawPad,
+                           bool keyPhysicalDown,
+                           AccessoryManager& mgr,
+                           road_chase::I2cBus& bus) {
+    const AccessoryDispatch pre = takeAccessoryDispatch();
+    applyAccessoryPrePoll(pre, nowMs, mgr, &bus, appliedRecenterSeq_, appliedStopSeq_);
+    mgr.poll(nowMs, bus);
+    if (pre.runTest) {
+      applyAccessoryPostPoll(pre, nowMs, mgr, &bus);
+    }
+    accSnap_ = mgr.snapshot(nowMs);
+    onInputPollWithAccessories(nowMs, rawStick, rawPad, keyPhysicalDown, &mgr);
+    const AccessoryDispatch post = takeAccessoryDispatch();
+    applyAccessoryPrePoll(post, nowMs, mgr, &bus, appliedRecenterSeq_, appliedStopSeq_);
+    applyAccessoryPostPoll(post, nowMs, mgr, &bus);
+    accSnap_ = mgr.snapshot(nowMs);
+  }
   SuiteRoute route() const { return route_; }
   AppSlot selectedSlot() const { return selected_; }
   int selectedIndex() const { return int(selected_); }
@@ -190,6 +311,14 @@ class SuiteRouter {
                    const road_chase::StickSample& rawStick,
                    const road_chase::PadEvents& rawPad,
                    bool keyPhysicalDown = false) {
+    onInputPollWithAccessories(nowMs, rawStick, rawPad, keyPhysicalDown, nullptr);
+  }
+
+  void onInputPollWithAccessories(uint32_t nowMs,
+                                  const road_chase::StickSample& rawStick,
+                                  const road_chase::PadEvents& rawPad,
+                                  bool keyPhysicalDown,
+                                  AccessoryManager* mgr) {
     ++perf_.inputPolls;
     if (perf_.hasInput) {
       const uint32_t gap = uint32_t(nowMs - perf_.lastInputAtMs);
@@ -227,6 +356,7 @@ class SuiteRouter {
     }
 
     if (connectionChanged) {
+      if (mgr) mgr->clearArbiters();
       chordArming_ = chordTriggered_ = chordBlocked_ = false;
       pendingSoloBit_ = 0;
       latchedPadMask_ |= rawPad.downMask & ((1u << road_chase::kPinSelect) |
@@ -257,13 +387,24 @@ class SuiteRouter {
     }
 
     if (route_ == ROUTE_MENU) {
-      stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge, keyShortEdge, keyHoldEdge);
+      if (mgr) {
+        mgr->arbiterX().reset();
+        mgr->arbiterY().reset();
+        mgr->setActiveMapDesc(sensorsModal_ ? "SENSORS MODAL (LOCKED)" : "MENU (TILT LOCKED)");
+      }
+      if (sensorsModal_) {
+        stepSensorsModalInput(nowMs, rawStick, rawPad, pressed, clickEdge, keyShortEdge, keyHoldEdge);
+      } else {
+        stepMenuInput(nowMs, rawStick, rawPad, pressed, clickEdge, keyShortEdge, keyHoldEdge);
+      }
+      if (mgr) accSnap_ = mgr->snapshot(nowMs);
       return;
     }
 
     // Active app path: KEY 0.8 s hold or centered-stick SELECT+START ~0.8 s hold chord opens Suite Menu.
     if (keyHoldEdge) {
       openMenuFromApp(nowMs, rawDown, rawStickDown);
+      if (mgr) accSnap_ = mgr->snapshot(nowMs);
       return;
     }
 
@@ -296,6 +437,7 @@ class SuiteRouter {
           chordTriggered_ = true;
           chordArming_ = false;
           openMenuFromApp(nowMs, rawDown, rawStickDown);
+          if (mgr) accSnap_ = mgr->snapshot(nowMs);
           return;
         }
       }
@@ -322,30 +464,142 @@ class SuiteRouter {
     }
 
     if (route_ == ROUTE_ROADCHASE) {
+      if (mgr) {
+        const auto& rcGame = roadChase_.game();
+        const bool rcCanSteerTilt =
+            !bothHeld && (rcGame.state == road_chase::ST_PLAY) && (rcGame.mode == road_chase::MODE_CREATIVE);
+        const float rawPadX = appPad.online ? appPad.vx : 0.0f;
+        const float rawStkX = appStick.online ? appStick.vx : 0.0f;
+        const float effSteerX = mgr->arbiterX().arbitrate(
+            nowMs, rawPadX, rawStkX, appPad.online, appStick.online,
+            rcCanSteerTilt && mgr->tilt().enabled(), mgr->tilt().rawTiltX(), 0.02f);
+        mgr->arbiterY().arbitrate(
+            nowMs, appPad.online ? appPad.vy : 0.0f, appStick.online ? appStick.vy : 0.0f,
+            appPad.online, appStick.online, false, 0.0f, 0.02f);
+        mgr->setActiveMapDesc("RC STEER-X / Y:STK");
+        if (mgr->arbiterX().owner == AxisOwner::Tilt) {
+          appPad.online = true;
+          appPad.vx = effSteerX;
+        }
+      }
       roadChase_.onInputPoll(nowMs, appStick, appPad);
+      checkRoadChaseSparseHaptic();
     } else if (route_ == ROUTE_EYES1) {
+      if (mgr) {
+        const bool eyesTiltOk = !bothHeld && mgr->tilt().enabled();
+        const float effVx = mgr->arbiterX().arbitrateAbsolute(
+            nowMs, appPad.online ? appPad.vx : 0.0f, appStick.online ? appStick.vx : 0.0f,
+            appPad.online, appStick.online, eyesTiltOk, mgr->tilt().rawTiltX(), 0.02f);
+        const float effVy = mgr->arbiterY().arbitrateAbsolute(
+            nowMs, appPad.online ? appPad.vy : 0.0f, appStick.online ? appStick.vy : 0.0f,
+            appPad.online, appStick.online, eyesTiltOk, mgr->tilt().rawTiltY(), 0.02f);
+        mgr->setActiveMapDesc("EYES GAZE X+Y");
+        const AxisOwner ownX = mgr->arbiterX().owner;
+        if (ownX == AxisOwner::Tilt || ownX == AxisOwner::Hold ||
+            (ownX == AxisOwner::None && std::fabs(effVx) > 0.0f)) {
+          appPad.vx = 0.0f;
+          appStick.online = true;
+          appStick.vx = effVx;
+        }
+        const AxisOwner ownY = mgr->arbiterY().owner;
+        if (ownY == AxisOwner::Tilt || ownY == AxisOwner::Hold ||
+            (ownY == AxisOwner::None && std::fabs(effVy) > 0.0f)) {
+          appPad.vy = 0.0f;
+          appStick.online = true;
+          appStick.vy = effVy;
+        }
+      }
       eyes_.onInputPoll(nowMs, appStick, appPad);
+      if ((appPad.online && appPad.b) || clickEdge) {
+        queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow,
+                            SuiteDa7280Haptic::kDefaultFeedbackMs);
+      }
     } else if (route_ == ROUTE_DITHER) {
+      if (mgr) {
+        const bool dgPlayActive = !bothHeld && !dither_.app().menuOpen();
+        const bool dgAdv = dither_.app().advancedParamMode();
+        const bool allowTiltX = dgPlayActive && mgr->tilt().enabled();
+        const bool allowTiltY = dgPlayActive && !dgAdv && mgr->tilt().enabled();
+        const float stkX = appStick.online ? appStick.vx : 0.0f;
+        const float stkY = appStick.online ? appStick.vy : 0.0f;
+        const float effX = mgr->arbiterX().arbitrate(
+            nowMs, 0.0f, stkX, false, appStick.online, allowTiltX,
+            mgr->tilt().rawTiltX(), dither_gallery::DitherGalleryApp::kAxisThreshold);
+        const float effY = mgr->arbiterY().arbitrate(
+            nowMs, 0.0f, stkY, false, appStick.online, allowTiltY,
+            mgr->tilt().rawTiltY(), dither_gallery::DitherGalleryApp::kAxisThreshold);
+        (void)effX;
+        (void)effY;
+        mgr->setActiveMapDesc(dgAdv ? "DITHER PARAM-X Y:LOCK" : "DITHER SPD-X ZOOM-Y");
+        if (mgr->arbiterX().owner == AxisOwner::Tilt) {
+          appStick.online = true;
+          appStick.vx = mgr->tilt().sampleDiscreteStepX(nowMs);
+        }
+        if (mgr->arbiterY().owner == AxisOwner::Tilt) {
+          appStick.online = true;
+          appStick.vy = mgr->tilt().sampleDiscreteStepY(nowMs);
+        }
+      }
       int switchSlot = -1;
       const bool switchRequested =
           dither_.onInputPoll(nowMs, appStick, appPad, keyShortEdge, switchSlot);
       if (dither_.app().overlayVisible() != overlayVisible_) {
         setOverlayVisible(dither_.app().overlayVisible());
       }
+      if (!switchRequested && !dither_.app().menuOpen() &&
+          ((appPad.online && (appPad.a || appPad.b)) || clickEdge)) {
+        queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow,
+                            SuiteDa7280Haptic::kDefaultFeedbackMs);
+      }
       if (switchRequested && switchSlot >= 0 && switchSlot < int(kAppCount)) {
         enterApp(AppSlot(switchSlot), nowMs, rawDown, rawStickDown);
       }
     } else if (route_ == ROUTE_VIBES) {
+      if (mgr) {
+        const auto& vb = vibes_.app();
+        const bool vbLive = !bothHeld && !vb.menuOpen() &&
+                            (vb.mode() == vibes_app::VibesMode::Live ||
+                             vb.mode() == vibes_app::VibesMode::Parameter);
+        const bool contParam = AccessoryManager::vibesParamContinuous(vb.sceneIndex(), vb.selectedParam());
+        const bool allowTiltX = vbLive && contParam && mgr->tilt().enabled();
+        const float stkX = appStick.online ? appStick.vx : 0.0f;
+        const float stkY = appStick.online ? appStick.vy : 0.0f;
+        const float effX = mgr->arbiterX().arbitrate(
+            nowMs, 0.0f, stkX, false, appStick.online, allowTiltX,
+            mgr->tilt().rawTiltX(), vibes_app::VibesApp::kAxisThreshold);
+        (void)effX;
+        mgr->arbiterY().arbitrate(
+            nowMs, 0.0f, stkY, false, appStick.online, false, 0.0f, vibes_app::VibesApp::kAxisThreshold);
+        if (!vbLive) {
+          mgr->setActiveMapDesc("VIBES BROWSE/INFO LOCK");
+        } else if (!contParam) {
+          mgr->setActiveMapDesc("VIBES PEND:DISC PARAM");
+        } else {
+          mgr->setActiveMapDesc("VIBES PARAM-X Y:LOCK");
+        }
+        if (mgr->arbiterX().owner == AxisOwner::Tilt) {
+          appStick.online = true;
+          appStick.vx = mgr->tilt().sampleDiscreteStepX(nowMs);
+        }
+      }
       int switchSlot = -1;
       const bool switchRequested =
           vibes_.onInputPoll(nowMs, appStick, appPad, keyShortEdge, switchSlot);
       if (vibes_.app().overlayVisible() != overlayVisible_) {
         setOverlayVisible(vibes_.app().overlayVisible());
       }
+      if (!switchRequested && !vibes_.app().menuOpen() &&
+          (vibes_.app().mode() == vibes_app::VibesMode::Live ||
+           vibes_.app().mode() == vibes_app::VibesMode::Parameter) &&
+          ((appPad.online && appPad.a) || clickEdge)) {
+        queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow,
+                            SuiteDa7280Haptic::kDefaultFeedbackMs);
+      }
       if (switchRequested && switchSlot >= 0 && switchSlot < int(kAppCount)) {
         enterApp(AppSlot(switchSlot), nowMs, rawDown, rawStickDown);
       }
     }
+    if (mgr) accSnap_ = mgr->snapshot(nowMs);
   }
 
   // Executes validated serial developer commands under stateMutex (never touches display buffers).
@@ -555,6 +809,78 @@ class SuiteRouter {
         std::snprintf(reply, replyCap, "ACK diag=%s resend=%d\n",
                       diagModeName(diagMode_), diagResend_ ? 1 : 0);
         return true;
+      case CMD_SENSORS_STATUS:
+        formatSensorsLine(reply, replyCap);
+        return true;
+      case CMD_TILT_ENABLE:
+        tiltEnabled_ = cmd.boolArg;
+        ++tiltRecenterSeq_;
+        std::snprintf(reply, replyCap, "ACK tilt=%d orient=%s\n",
+                      tiltEnabled_ ? 1 : 0, tiltOrientationLabel(tiltOrientation_));
+        return true;
+      case CMD_TILT_ORIENT:
+        tiltOrientation_ = TiltOrientation(uint8_t(cmd.intArg0) & 3u);
+        ++tiltRecenterSeq_;
+        std::snprintf(reply, replyCap, "ACK tilt_orient=%s\n",
+                      tiltOrientationLabel(tiltOrientation_));
+        return true;
+      case CMD_TILT_RECENTER:
+        ++tiltRecenterSeq_;
+        std::snprintf(reply, replyCap, "ACK tilt_recenter=1\n");
+        return true;
+      case CMD_HAPTIC_MODE:
+        hapticMode_ = cmd.boolArg ? HapticMode::Low : HapticMode::Off;
+        if (hapticMode_ == HapticMode::Off) {
+          ++hapticStopSeq_;
+        }
+        std::snprintf(reply, replyCap, "ACK haptic_mode=%s\n", hapticModeLabel(hapticMode_));
+        return true;
+      case CMD_HAPTIC_STOP:
+        ++hapticStopSeq_;
+        std::snprintf(reply, replyCap, "ACK haptic_stop=1\n");
+        return true;
+      case CMD_HAPTIC_TEST: {
+        if (cmd.intArg0 < 1 || cmd.intArg0 > int(SuiteDa7280Haptic::kMaxSafeDrive) ||
+            cmd.intArg1 < int(SuiteDa7280Haptic::kMinPulseMs) ||
+            cmd.intArg1 > int(SuiteDa7280Haptic::kMaxPulseMs)) {
+          std::snprintf(reply, replyCap, "ERR range\n");
+          return false;
+        }
+        if (hapticMode_ == HapticMode::Off) {
+          std::snprintf(reply, replyCap, "ERR haptic_off\n");
+          return false;
+        }
+        if (!accSnap_.haptic.idVerified || !accSnap_.haptic.configured || accSnap_.haptic.faulted) {
+          std::snprintf(reply, replyCap, "ERR haptic_unqualified\n");
+          return false;
+        }
+        if (accSnap_.haptic.pulseActive || accSnap_.haptic.stopPending) {
+          std::snprintf(reply, replyCap, "ERR haptic_busy\n");
+          return false;
+        }
+        hapticTestPending_ = true;
+        hapticTestDrive_ = uint8_t(cmd.intArg0);
+        hapticTestMs_ = uint32_t(cmd.intArg1);
+        std::snprintf(reply, replyCap, "ACK haptic_test drv=%d ms=%d\n",
+                      cmd.intArg0, cmd.intArg1);
+        return true;
+      }
+      case CMD_MODAL_SENSORS:
+        if (cmd.boolArg) {
+          if (route_ != ROUTE_MENU) {
+            openMenuFromApp(nowMs, 0u, false);
+          }
+          sensorsModal_ = true;
+          sensorsPage_ = uint8_t(cmd.intArg0 % 3);
+          sensorsCursor_ = 0u;
+        } else {
+          sensorsModal_ = false;
+        }
+        ++sessionGen_;
+        contentFps_.beginSession(nowMs);
+        std::snprintf(reply, replyCap, "ACK modal_sensors=%d page=%u\n",
+                      sensorsModal_ ? 1 : 0, unsigned(sensorsPage_));
+        return true;
       case CMD_ERR_OVERFLOW:
       case CMD_ERR_MALFORMED:
       default:
@@ -640,6 +966,10 @@ class SuiteRouter {
                             : 0.0f;
     out.stickOnline = stickOnline_;
     out.padOnline = padOnline_;
+    out.sensorsModal = sensorsModal_;
+    out.sensorsPage = sensorsPage_;
+    out.sensorsCursor = sensorsCursor_;
+    out.accessories = accSnap_;
     out.fps = fps_;
     out.lastRenderMs = lastRenderMs_;
     formatBatteryVoltage(battery_, snapNowMs, out.batteryText, sizeof(out.batteryText));
@@ -880,6 +1210,72 @@ class SuiteRouter {
   uint8_t diagMode() const { return diagMode_; }
   bool diagResend() const { return diagResend_; }
 
+  void formatSensorsLine(char* buf, size_t cap) const {
+    if (!buf || cap == 0u) return;
+    const auto& s = accSnap_;
+    const bool imuTempOk = s.imu.hasSample && s.imuSample.tempValid;
+
+    char imuVals[72];
+    if (s.imu.hasSample) {
+      if (imuTempOk) {
+        std::snprintf(imuVals, sizeof(imuVals), "a=%.2f,%.2f,%.2f,g=%.1f,%.1f,%.1f,t=%.1f",
+                      double(s.imuSample.axG), double(s.imuSample.ayG), double(s.imuSample.azG),
+                      double(s.imuSample.gxDps), double(s.imuSample.gyDps), double(s.imuSample.gzDps),
+                      double(s.imuSample.tempC));
+      } else {
+        std::snprintf(imuVals, sizeof(imuVals), "a=%.2f,%.2f,%.2f,g=%.1f,%.1f,%.1f,t=na",
+                      double(s.imuSample.axG), double(s.imuSample.ayG), double(s.imuSample.azG),
+                      double(s.imuSample.gxDps), double(s.imuSample.gyDps), double(s.imuSample.gzDps));
+      }
+    } else {
+      std::snprintf(imuVals, sizeof(imuVals), "a=na,g=na,t=na");
+    }
+
+    char baroVals[32];
+    if (s.baro.hasSample) {
+      std::snprintf(baroVals, sizeof(baroVals), "p=%.1f,t=%.1f",
+                    double(s.baroSample.pressureHpa), double(s.baroSample.tempC));
+    } else {
+      std::snprintf(baroVals, sizeof(baroVals), "p=na,t=na");
+    }
+
+    char haptDiag[24];
+    if (s.haptic.statusValid) {
+      std::snprintf(haptDiag, sizeof(haptDiag), "ev=%02x,wd=%02x,sd=%02x",
+                    unsigned(s.haptic.events), unsigned(s.haptic.warnDiag),
+                    unsigned(s.haptic.seqDiag));
+    } else {
+      std::snprintf(haptDiag, sizeof(haptDiag), "ev=na,wd=na,sd=na");
+    }
+
+    std::snprintf(
+        buf, cap,
+        "SENSORS imu=%s@%02x(id=%02x,cfg=%d,v=%d,tv=%d,age=%ld,n=%lu,err=%lu,%s) baro=%s:%s@%02x(id=%02x,cfg=%d,v=%d,age=%ld,n=%lu,err=%lu,%s) hapt=%s@%02x(id=%02x,sv=%d,m=%s,cfg=%d,act=%d,sp=%d,flt=%d,%s,p=%lu,err=%lu) tilt=%d(ori=%s,ref=%d,vm=%d,v=%.2f,%.2f,own=%s/%s)\n",
+        accessoryStateLabel(s.imu.state), unsigned(s.imu.addr), unsigned(s.imu.seenId),
+        s.imu.configured ? 1 : 0, s.imu.hasSample ? 1 : 0, imuTempOk ? 1 : 0,
+        long(s.imuAgeMs),
+        static_cast<unsigned long>(s.imu.samples),
+        static_cast<unsigned long>(s.imu.errors),
+        imuVals,
+        accessoryStateLabel(s.baro.state), baroModelLabel(s.baro.model), unsigned(s.baro.addr),
+        unsigned(s.baro.seenId), s.baro.configured ? 1 : 0, s.baro.hasSample ? 1 : 0,
+        long(s.baroAgeMs),
+        static_cast<unsigned long>(s.baro.samples),
+        static_cast<unsigned long>(s.baro.errors),
+        baroVals,
+        accessoryStateLabel(s.haptic.state), unsigned(s.haptic.addr), unsigned(s.haptic.seenId),
+        s.haptic.statusValid ? 1 : 0, hapticModeLabel(s.haptic.mode),
+        s.haptic.configured ? 1 : 0, s.haptic.pulseActive ? 1 : 0,
+        s.haptic.stopPending ? 1 : 0, s.haptic.faulted ? 1 : 0,
+        haptDiag,
+        static_cast<unsigned long>(s.haptic.pulses),
+        static_cast<unsigned long>(s.haptic.errors),
+        s.tiltEnabled ? 1 : 0, tiltOrientationLabel(s.tiltOrientation),
+        s.tiltRefReady ? 1 : 0, s.tiltVibMasked ? 1 : 0,
+        double(s.tiltX), double(s.tiltY),
+        axisOwnerLabel(s.ownerX), axisOwnerLabel(s.ownerY));
+  }
+
  private:
   RoadChaseAdapter roadChase_{};
   EyesAdapter eyes_{};
@@ -959,6 +1355,67 @@ class SuiteRouter {
   bool stickOnline_ = false;
   bool padOnline_ = false;
   BatteryReading battery_{};
+
+  bool sensorsModal_ = false;
+  uint8_t sensorsPage_ = 0u;
+  uint8_t sensorsCursor_ = 0u;
+  int sensorsAxisXDir_ = 0;
+  uint32_t sensorsAxisXRepeatMs_ = 0u;
+  int sensorsAxisYDir_ = 0;
+  uint32_t sensorsAxisYRepeatMs_ = 0u;
+
+  bool tiltEnabled_ = false;
+  TiltOrientation tiltOrientation_ = TiltOrientation::Deg0;
+  uint32_t tiltRecenterSeq_ = 0u;
+  uint32_t appliedRecenterSeq_ = 0u;
+  HapticMode hapticMode_ = HapticMode::Off;
+  uint32_t hapticStopSeq_ = 0u;
+  uint32_t appliedStopSeq_ = 0u;
+  bool hapticTestPending_ = false;
+  uint8_t hapticTestDrive_ = SuiteDa7280Haptic::kFeedbackDriveLow;
+  uint32_t hapticTestMs_ = SuiteDa7280Haptic::kDefaultTestMs;
+  bool sparseHapticPending_ = false;
+  uint8_t sparseHapticDrive_ = SuiteDa7280Haptic::kFeedbackDriveLow;
+  uint32_t sparseHapticMs_ = SuiteDa7280Haptic::kDefaultFeedbackMs;
+  AccessorySnapshot accSnap_{};
+  uint32_t lastRoadChaseAudioSeq_ = 0u;
+
+  void queueSparseFeedback(uint8_t drive, uint32_t ms) {
+    if (hapticMode_ != HapticMode::Low) return;
+    if (!accSnap_.haptic.idVerified || !accSnap_.haptic.configured || accSnap_.haptic.faulted) {
+      return;
+    }
+    sparseHapticPending_ = true;
+    sparseHapticDrive_ = drive;
+    sparseHapticMs_ = ms;
+  }
+
+  void checkRoadChaseSparseHaptic() {
+    const auto& ev = roadChase_.game().audioEvents;
+    const uint32_t cur = ev.writeSeq;
+    const uint32_t delta = uint32_t(cur - lastRoadChaseAudioSeq_);
+    if (delta == 0u) return;
+    const uint32_t count = std::min<uint32_t>(delta, uint32_t(road_chase::kAudioRingCap));
+    const uint32_t first = uint32_t(cur - count + 1u);
+    bool wantPulse = false;
+    uint32_t pulseMs = SuiteDa7280Haptic::kDefaultFeedbackMs;
+    for (uint32_t i = 0; i < count; ++i) {
+      const uint32_t s = uint32_t(first + i);
+      const auto& slot = ev.slots[s % road_chase::kAudioRingCap];
+      if (slot.seq != s) continue;
+      if (slot.sfx == road_chase::SFX_HIT || slot.sfx == road_chase::SFX_EXPLOSION ||
+          slot.sfx == road_chase::SFX_SCENE_CHIME || slot.sfx == road_chase::SFX_GAME_OVER) {
+        wantPulse = true;
+        if (slot.sfx == road_chase::SFX_EXPLOSION || slot.sfx == road_chase::SFX_GAME_OVER) {
+          pulseMs = 70u;
+        }
+      }
+    }
+    lastRoadChaseAudioSeq_ = cur;
+    if (wantPulse && roadChase_.game().state == road_chase::ST_PLAY) {
+      queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow, pulseMs);
+    }
+  }
 
   dither_gallery::DisplayCadenceTracker cadence_{};
   dither_gallery::ContentFpsTracker contentFps_{};
@@ -1061,6 +1518,11 @@ class SuiteRouter {
     }
     ++audioGeneration_;
     ++sessionGen_;
+    ++hapticStopSeq_;
+    hapticTestPending_ = false;
+    sparseHapticPending_ = false;
+    sensorsModal_ = false;
+    lastRoadChaseAudioSeq_ = roadChase_.game().audioEvents.writeSeq;
     diagMode_ = DIAG_OFF;
     diagResend_ = false;
     diagMotionPhase_ = 0u;
@@ -1083,6 +1545,11 @@ class SuiteRouter {
     }
     ++audioGeneration_;
     ++sessionGen_;
+    ++hapticStopSeq_;
+    hapticTestPending_ = false;
+    sparseHapticPending_ = false;
+    sensorsModal_ = false;
+    lastRoadChaseAudioSeq_ = roadChase_.game().audioEvents.writeSeq;
     diagMode_ = DIAG_OFF;
     diagResend_ = false;
     diagMotionPhase_ = 0u;
@@ -1099,6 +1566,17 @@ class SuiteRouter {
                      bool clickEdge,
                      bool keyShortEdge,
                      bool keyHoldEdge) {
+    if (pressed & (1u << road_chase::kPinX)) {
+      sensorsModal_ = true;
+      sensorsPage_ = 0u;
+      sensorsCursor_ = 0u;
+      sensorsAxisXDir_ = 0;
+      sensorsAxisYDir_ = 0;
+      ++sessionGen_;
+      contentFps_.beginSession(nowMs);
+      return;
+    }
+
     float vy = 0.0f;
     if (rawPad.online && std::fabs(rawPad.vy) > std::fabs(vy)) vy = rawPad.vy;
     if (rawStick.online && std::fabs(rawStick.vy) > std::fabs(vy)) vy = rawStick.vy;
@@ -1112,10 +1590,14 @@ class SuiteRouter {
       selected_ = AppSlot(idx);
       menuAxisDir_ = dir;
       menuAxisRepeatAtMs_ = nowMs + kMenuRepeatMs;
+      queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow,
+                          SuiteDa7280Haptic::kDefaultFeedbackMs);
     }
 
     if (keyShortEdge) {
       selected_ = AppSlot((size_t(selected_) + 1u) % kAppCount);
+      queueSparseFeedback(SuiteDa7280Haptic::kFeedbackDriveLow,
+                          SuiteDa7280Haptic::kDefaultFeedbackMs);
     }
 
     const uint32_t rawDown = rawPad.online ? rawPad.downMask : 0u;
@@ -1127,6 +1609,89 @@ class SuiteRouter {
     }
     if ((pressed & (1u << road_chase::kPinB)) && hasReturnApp_) {
       enterApp(lastApp_, nowMs, rawDown, rawClick);
+    }
+  }
+
+  void stepSensorsModalInput(uint32_t nowMs,
+                             const road_chase::StickSample& rawStick,
+                             const road_chase::PadEvents& rawPad,
+                             uint32_t pressed,
+                             bool clickEdge,
+                             bool keyShortEdge,
+                             bool keyHoldEdge) {
+    if ((pressed & ((1u << road_chase::kPinB) | (1u << road_chase::kPinX))) || keyHoldEdge) {
+      sensorsModal_ = false;
+      ++sessionGen_;
+      contentFps_.beginSession(nowMs);
+      return;
+    }
+
+    float vx = 0.0f;
+    if (rawPad.online && std::fabs(rawPad.vx) > std::fabs(vx)) vx = rawPad.vx;
+    if (rawStick.online && std::fabs(rawStick.vx) > std::fabs(vx)) vx = rawStick.vx;
+    const int dirX = (vx > kMenuAxisThreshold) ? 1 : ((vx < -kMenuAxisThreshold) ? -1 : 0);
+    if (dirX == 0) {
+      sensorsAxisXDir_ = 0;
+    } else if (dirX != sensorsAxisXDir_ || int32_t(nowMs - sensorsAxisXRepeatMs_) >= 0) {
+      sensorsPage_ = uint8_t((int(sensorsPage_) + dirX + 3) % 3);
+      if (sensorsCursor_ >= 5u) sensorsCursor_ = 0u;
+      sensorsAxisXDir_ = dirX;
+      sensorsAxisXRepeatMs_ = nowMs + kMenuRepeatMs;
+    }
+
+    float vy = 0.0f;
+    if (rawPad.online && std::fabs(rawPad.vy) > std::fabs(vy)) vy = rawPad.vy;
+    if (rawStick.online && std::fabs(rawStick.vy) > std::fabs(vy)) vy = rawStick.vy;
+    const int dirY = (vy > kMenuAxisThreshold) ? -1 : ((vy < -kMenuAxisThreshold) ? 1 : 0);
+    if (dirY == 0) {
+      sensorsAxisYDir_ = 0;
+    } else if (dirY != sensorsAxisYDir_ || int32_t(nowMs - sensorsAxisYRepeatMs_) >= 0) {
+      if (sensorsPage_ == 1u) {
+        sensorsCursor_ = uint8_t((int(sensorsCursor_) + dirY + 5) % 5);
+      }
+      sensorsAxisYDir_ = dirY;
+      sensorsAxisYRepeatMs_ = nowMs + kMenuRepeatMs;
+    }
+
+    if (keyShortEdge) {
+      if (sensorsPage_ == 1u) {
+        sensorsCursor_ = uint8_t((sensorsCursor_ + 1u) % 5u);
+      } else {
+        sensorsPage_ = uint8_t((sensorsPage_ + 1u) % 3u);
+      }
+    }
+
+    if ((pressed & ((1u << road_chase::kPinA) | (1u << road_chase::kPinStart))) || clickEdge) {
+      if (sensorsPage_ == 1u) {
+        switch (sensorsCursor_) {
+          case 0:
+            tiltEnabled_ = !tiltEnabled_;
+            ++tiltRecenterSeq_;
+            break;
+          case 1:
+            tiltOrientation_ = TiltOrientation((uint8_t(tiltOrientation_) + 1u) & 3u);
+            ++tiltRecenterSeq_;
+            break;
+          case 2:
+            ++tiltRecenterSeq_;
+            break;
+          case 3:
+            hapticMode_ = (hapticMode_ == HapticMode::Off) ? HapticMode::Low : HapticMode::Off;
+            if (hapticMode_ == HapticMode::Off) {
+              ++hapticStopSeq_;
+            }
+            break;
+          case 4:
+          default:
+            if (hapticMode_ == HapticMode::Low && accSnap_.haptic.idVerified &&
+                accSnap_.haptic.configured && !accSnap_.haptic.faulted) {
+              hapticTestPending_ = true;
+              hapticTestDrive_ = SuiteDa7280Haptic::kFeedbackDriveLow;
+              hapticTestMs_ = SuiteDa7280Haptic::kDefaultTestMs;
+            }
+            break;
+        }
+      }
     }
   }
 
@@ -1175,10 +1740,160 @@ class SuiteRouter {
   }
 };
 
+// Renders the readable 3-page Sensors / Controls / About modal (scale 3 body, scale 4 title).
+inline void renderSensorsModalWithContentHash(const SuiteSnapshot& snap,
+                                               road_chase::DisplayFrame& out,
+                                               uint32_t* outContentHash = nullptr) {
+  out.clearWhite();
+  using namespace road_chase::render_detail;
+  namespace sp = road_chase::sprites;
+
+  const auto& acc = snap.accessories;
+  const char* titles[3] = {"SENSORS 1/3", "CONTROLS 2/3", "ABOUT 3/3"};
+  drawCenteredHaloText(out, 22, titles[snap.sensorsPage % 3u], 4);
+
+  char line[48];
+  const uint8_t pg = snap.sensorsPage % 3u;
+  if (pg == 0u) {
+    if (acc.imu.hasSample) {
+      std::snprintf(line, sizeof(line), "IMU %02X:LIVE A:%ld E:%lu",
+                    unsigned(acc.imu.addr), long(acc.imuAgeMs),
+                    static_cast<unsigned long>(acc.imu.errors));
+      drawHaloText(out, 12, 48, line, 3);
+      if (acc.imuSample.tempValid) {
+        std::snprintf(line, sizeof(line), "A:%.2f,%.2f,%.2fG %.1fC",
+                      double(acc.imuSample.axG), double(acc.imuSample.ayG),
+                      double(acc.imuSample.azG), double(acc.imuSample.tempC));
+      } else {
+        std::snprintf(line, sizeof(line), "A:%.2f,%.2f,%.2fG T:--",
+                      double(acc.imuSample.axG), double(acc.imuSample.ayG),
+                      double(acc.imuSample.azG));
+      }
+      drawHaloText(out, 12, 70, line, 3);
+      std::snprintf(line, sizeof(line), "G:%.0f,%.0f,%.0f DPS",
+                    double(acc.imuSample.gxDps), double(acc.imuSample.gyDps),
+                    double(acc.imuSample.gzDps));
+      drawHaloText(out, 12, 92, line, 3);
+    } else if (acc.imu.state == AccessoryState::WrongChip) {
+      std::snprintf(line, sizeof(line), "IMU %02X:WRONG ID:%02X (0-WR)",
+                    unsigned(acc.imu.addr), unsigned(acc.imu.seenId));
+      drawHaloText(out, 12, 48, line, 3);
+      drawHaloText(out, 12, 70, "A:--  G:--  T:--", 3);
+      drawHaloText(out, 12, 92, "EXPECT LSM6DS3TR-C 6A", 3);
+    } else {
+      std::snprintf(line, sizeof(line), "IMU --:%s A:%ld E:%lu",
+                    accessoryStateLabel(acc.imu.state),
+                    long(acc.imuAgeMs),
+                    static_cast<unsigned long>(acc.imu.errors));
+      drawHaloText(out, 12, 48, line, 3);
+      drawHaloText(out, 12, 70, "A:--  G:--  T:--", 3);
+      drawHaloText(out, 12, 92, "G:-- DPS", 3);
+    }
+
+    if (acc.baro.state == AccessoryState::WrongChip) {
+      std::snprintf(line, sizeof(line), "BARO %02X:UNK ID:%02X (0-WR)",
+                    unsigned(acc.baro.addr), unsigned(acc.baro.seenId));
+      drawHaloText(out, 12, 114, line, 3);
+      std::snprintf(line, sizeof(line), "P:-- HPA  E:%lu",
+                    static_cast<unsigned long>(acc.baro.errors));
+      drawHaloText(out, 12, 136, line, 3);
+    } else {
+      std::snprintf(line, sizeof(line), "B%02X:%s %s A:%ld E:%lu",
+                    unsigned(acc.baro.addr), baroModelLabel(acc.baro.model),
+                    accessoryStateLabel(acc.baro.state),
+                    long(acc.baroAgeMs),
+                    static_cast<unsigned long>(acc.baro.errors));
+      drawHaloText(out, 12, 114, line, 3);
+      if (acc.baro.hasSample) {
+        std::snprintf(line, sizeof(line), "P:%.1fHPA  T:%.1fC",
+                      double(acc.baroSample.pressureHpa), double(acc.baroSample.tempC));
+      } else {
+        std::snprintf(line, sizeof(line), "P:-- HPA  T:-- C");
+      }
+      drawHaloText(out, 12, 136, line, 3);
+    }
+
+    std::snprintf(line, sizeof(line), "HAPT %02X:%s %s S:%d E:%lu",
+                  unsigned(acc.haptic.addr),
+                  acc.haptic.idVerified ? "BA" : "--",
+                  hapticModeLabel(acc.haptic.mode),
+                  acc.haptic.statusValid ? 1 : 0,
+                  static_cast<unsigned long>(acc.haptic.errors));
+    drawHaloText(out, 12, 158, line, 3);
+
+    std::snprintf(line, sizeof(line), "TILT:%s %s %s/%s",
+                  acc.tiltEnabled ? tiltOrientationLabel(acc.tiltOrientation) : "OFF",
+                  acc.tiltRefReady ? "REF" : "---",
+                  axisOwnerLabel(acc.ownerX), axisOwnerLabel(acc.ownerY));
+    drawHaloText(out, 12, 180, line, 3);
+  } else if (pg == 1u) {
+    char items[5][34];
+    std::snprintf(items[0], sizeof(items[0]), "TILT: %s (%s)",
+                  acc.tiltEnabled ? "ON" : "OFF",
+                  acc.tiltRefReady ? "REF OK" : (acc.tiltEnabled ? "WAIT" : "--"));
+    std::snprintf(items[1], sizeof(items[1]), "ORIENT: %s DEG",
+                  tiltOrientationLabel(acc.tiltOrientation));
+    std::snprintf(items[2], sizeof(items[2]), "RECENTER GRAVITY (%s)",
+                  acc.imu.hasSample ? "IMU OK" : "NO IMU");
+    std::snprintf(items[3], sizeof(items[3]), "HAPTICS: %s (ID:%s CFG:%d)",
+                  hapticModeLabel(acc.haptic.mode),
+                  acc.haptic.idVerified ? "BA" : "--",
+                  acc.haptic.configured ? 1 : 0);
+    const bool testOk = (acc.haptic.mode == HapticMode::Low) && acc.haptic.idVerified &&
+                        acc.haptic.configured && !acc.haptic.faulted;
+    std::snprintf(items[4], sizeof(items[4]), "TEST PULSE: %s",
+                  testOk ? "120MS LOW" : "LOCKED");
+
+    for (uint8_t i = 0; i < 5u; ++i) {
+      const int rowY = 50 + int(i) * 31;
+      const bool sel = (i == snap.sensorsCursor);
+      if (sel) {
+        sp::fillRect(out, 12, rowY, 376, 27, false);
+        sp::drawRectOutline(out, 14, rowY + 2, 372, 23, true, 1);
+        drawTextRaw(out, 20, rowY + 6, ">", true, 3);
+        drawTextRaw(out, 36, rowY + 6, items[i], true, 3);
+      } else {
+        drawCardBox(out, 12, rowY, 376, 27);
+        drawTextRaw(out, 36, rowY + 6, items[i], false, 3);
+      }
+    }
+  } else {
+    std::snprintf(line, sizeof(line), "%s V%s %s", suiteName, suiteVersion, suiteCreated);
+    drawHaloText(out, 12, 52, line, 3);
+    std::snprintf(line, sizeof(line), "RC%s E%s DG%s VB%s",
+                  road_chase::version, rlcd_eyes::version,
+                  dither_gallery::version, vibes_app::version);
+    drawHaloText(out, 12, 79, line, 3);
+    drawHaloText(out, 12, 106, "TILT:GRAV DB65MG IDLE<250MS", 3);
+    drawHaloText(out, 12, 133, "ALT:OFF TEMP:SENSOR DIE ONLY", 3);
+    drawHaloText(out, 12, 160, "BAT:GPIO4 VOLTS SOC/CHG:UNK", 3);
+    drawHaloText(out, 12, 187, "HAPT:RTWM <=2.1VRMS/2.25VPK", 3);
+  }
+
+  drawCenteredHaloText(out, 224, "L/R:PAGE  U/D:ITEM  A:SET", 3);
+  drawCenteredHaloText(out, 247, "B/X:BACK TO APP MENU", 3);
+
+  if (outContentHash) {
+    *outContentHash = hashDisplayFrame(out);
+  }
+
+  if (snap.overlayVisible) {
+    char topLeft[48];
+    std::snprintf(topLeft, sizeof(topLeft), "%s V%s %s", suiteName, suiteVersion, suiteCreated);
+    drawHaloText(out, 8, 6, topLeft, 2);
+    drawBatteryUnknownBadge(
+        out, road_chase::kWidth - 8, 4, snap.batteryText[0] ? snap.batteryText : "--", 3, false);
+  }
+}
+
 // Renders the active route full-bleed across the 400x300 1-bit DisplayFrame.
 inline void renderSuiteMenuWithContentHash(const SuiteSnapshot& snap,
                                            road_chase::DisplayFrame& out,
                                            uint32_t* outContentHash = nullptr) {
+  if (snap.sensorsModal) {
+    renderSensorsModalWithContentHash(snap, out, outContentHash);
+    return;
+  }
   out.clearWhite();
   using namespace road_chase::render_detail;
   namespace sp = road_chase::sprites;
@@ -1211,11 +1926,11 @@ inline void renderSuiteMenuWithContentHash(const SuiteSnapshot& snap,
     }
   }
 
-  drawCenteredHaloText(out, 224, "UP/DN:SELECT  A/STR:OPEN", 3);
+  drawCenteredHaloText(out, 224, "A:OPEN  X:SENSORS  Y:HUD", 3);
   if (snap.hasReturnApp) {
-    drawCenteredHaloText(out, 247, "B:RESUME Y:HUD KEY:NEXT", 3);
+    drawCenteredHaloText(out, 247, "B:RESUME  KEY:NEXT", 3);
   } else {
-    drawCenteredHaloText(out, 247, "HOLD SEL+STR/KEY 0.8S:MENU", 3);
+    drawCenteredHaloText(out, 247, "SEL+STR/KEY 0.8S:MENU", 3);
   }
 
   if (outContentHash) {

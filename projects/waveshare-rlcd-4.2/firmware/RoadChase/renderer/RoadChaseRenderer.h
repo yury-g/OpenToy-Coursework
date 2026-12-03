@@ -21,7 +21,7 @@ namespace road_chase {
 
 namespace render_detail {
 
-// Delegates all standard chars directly to shared TinyFont3x5 and adds ! + < > | glyphs.
+// Delegates all standard chars directly to shared TinyFont3x5 and adds ! + < > | ? , ( ) = glyphs.
 inline const uint8_t* glyph3x5Ext(char c) {
   static const uint8_t kBang[5] = {2, 2, 2, 0, 2};
   static const uint8_t kPlus[5] = {0, 2, 7, 2, 0};
@@ -29,6 +29,10 @@ inline const uint8_t* glyph3x5Ext(char c) {
   static const uint8_t kGt[5] = {4, 2, 1, 2, 4};
   static const uint8_t kPipe[5] = {2, 2, 2, 2, 2};
   static const uint8_t kQuestion[5] = {7, 1, 2, 0, 2};
+  static const uint8_t kComma[5] = {0, 0, 0, 2, 4};
+  static const uint8_t kLParen[5] = {1, 2, 2, 2, 1};
+  static const uint8_t kRParen[5] = {4, 2, 2, 2, 4};
+  static const uint8_t kEq[5] = {0, 7, 0, 7, 0};
   switch (c) {
     case '!': return kBang;
     case '+': return kPlus;
@@ -36,6 +40,10 @@ inline const uint8_t* glyph3x5Ext(char c) {
     case '>': return kGt;
     case '|': return kPipe;
     case '?': return kQuestion;
+    case ',': return kComma;
+    case '(': return kLParen;
+    case ')': return kRParen;
+    case '=': return kEq;
     default: return opentoy_tiny_ui::glyph3x5(c);
   }
 }

@@ -9,7 +9,11 @@ Dedicated OpenToy target for the rectangular reflective LCD. Follows the [family
 
 **[RoadChase v0.2.1](firmware/RoadChase/README.md)**, created December 3, was last verified installed from source `2bd93bd` with all 6 areas and a complete AUTO lap verified in live telemetry before hardware ownership transitioned to the separate Dither Gallery port (current device slot state requires fresh verification). It upgrades `MODE_AUTO` to invincible endless sightseeing across 6 distinct 1-bit terrains (`HIGHWAY`, `LAKESIDE`, `RIVER BRIDGE`, `CANYON PASS`, `SNOW PASS`, `DOWNTOWN`) with `SCENE_LEN = 120`, `ROUTE COMPLETE!` lap chimes, and refreshed local preview media.
 
+[Accessory candidate and simulated Sensors page](docs/ACCESSORIES.md).
+
 **Current installed experimental suite:** [`RlcdSuite 0.2.6`](firmware/RlcdSuite/README.md), source `34a19ea-O3`, with RoadChase 0.2.1, Eyes 1 0.2.1, Gallery 0.1.5 and Vibes 0.1.2. It retains joystick speed/zoom and adds readable menus, honest battery-node voltage and an always-visible actual/30 FPS gauge. [Live measurements](docs/RENDER-PERFORMANCE.md) show gains but several modes still miss the 12 FPS floor; optical/physical acceptance remains pending.
+
+**Candidate accessory integration (`RlcdSuite 0.2.7`, source / host-tested / compiled ONLY):** Adds bounded Core-0 I2C discovery & drivers (`LSM6DS3TR-C`, `BMP390`/`BMP388` zero-write unknown-ID guard, passive-probe + opt-in gated `DA7280`), a 3-page `X:SENSORS` menu modal, `OFF`-default accelerometer tilt with per-axis handoff, and sparse `Low` haptic gating while leaving all four app render cores (`0.2.1`/`0.2.1`/`0.1.5`/`0.1.2`) untouched. Not flashed or physically verified.
 
 ## Hardware and presentation
 

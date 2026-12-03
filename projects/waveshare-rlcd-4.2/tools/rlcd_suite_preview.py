@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RLCD Suite v0.2.6 — Local Host Simulator (HOST / SYNTHETIC)</title>
+<title>RLCD Suite v0.2.7 — Local Host Simulator (HOST / SYNTHETIC)</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
@@ -360,9 +360,28 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
     bridge.action(5)  # B -> Return to Live
     _, st_vb_live = bridge.step(40)
     assert st_vb_live['vibesMode'] == 'live'
-    bridge.action(4)  # Menu chord -> select ROADCHASE (idx 0)
+    bridge.action(4)  # Menu chord -> test SENSORS modal (X in MENU) + then select ROADCHASE (idx 0)
     _, st_m4 = bridge.step(40)
     assert st_m4['route'] == 'MENU'
+    bridge.action(14)  # X -> open SENSORS modal (Page 0)
+    px_sens0, st_sens0 = bridge.step(40)
+    assert st_sens0['sensorsModal'] is True
+    assert st_sens0['sensorsPage'] == 0
+    bridge.action(10)  # Left-stick Right -> Page 1 (CONTROLS 2/3)
+    px_sens1, st_sens1 = bridge.step(40)
+    assert st_sens1['sensorsPage'] == 1
+    assert st_sens1['tiltEnabled'] is False
+    assert st_sens1['hapticMode'] == 'OFF'
+    bridge.action(1)  # A -> Toggle Tilt ON (cursor 0)
+    _, st_sens_t = bridge.step(40)
+    assert st_sens_t['tiltEnabled'] is True
+    bridge.action(1)  # A -> Toggle Tilt back OFF so state clean
+    bridge.action(10)  # Left-stick Right -> Page 2 (ABOUT 3/3)
+    px_sens2, st_sens2 = bridge.step(40)
+    assert st_sens2['sensorsPage'] == 2
+    bridge.action(5)  # B -> close modal cleanly back to MENU
+    _, st_m4_close = bridge.step(40)
+    assert st_m4_close['sensorsModal'] is False
     for _ in range(3):
       bridge.action(3)  # Up to ROADCHASE
     bridge.action(1)  # Launch ROADCHASE
@@ -377,6 +396,9 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
       (capture_dir / 'rlcd-suite-roadchase.png').write_bytes(encode_png(WIDTH, HEIGHT, px_rc))
       (capture_dir / 'rlcd-suite-eyes1.png').write_bytes(encode_png(WIDTH, HEIGHT, px_eyes1))
       (capture_dir / 'rlcd-suite-dither.png').write_bytes(encode_png(WIDTH, HEIGHT, px_dg_spiral))
+      (capture_dir / 'rlcd-suite-sensors-0.png').write_bytes(encode_png(WIDTH, HEIGHT, px_sens0))
+      (capture_dir / 'rlcd-suite-sensors-1.png').write_bytes(encode_png(WIDTH, HEIGHT, px_sens1))
+      (capture_dir / 'rlcd-suite-sensors-2.png').write_bytes(encode_png(WIDTH, HEIGHT, px_sens2))
       (capture_dir / 'rlcd-suite-contact.png').write_bytes(
           build_contact_sheet([px_menu, px_rc, px_eyes1, px_dg_spiral]))
       (capture_dir / 'rlcd-suite-demo.gif').write_bytes(encode_gif(WIDTH, HEIGHT, gif_frames))

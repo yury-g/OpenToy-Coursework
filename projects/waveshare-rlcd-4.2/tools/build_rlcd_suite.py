@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compile RlcdSuite v0.2.6 (RoadChase + Eyes 1 + Dither Gallery + Vibes) for Waveshare ESP32-S3-RLCD-4.2."""
+"""Compile RlcdSuite v0.2.7 (RoadChase + Eyes 1 + Dither Gallery + Vibes + Qwiic Accessories) for Waveshare ESP32-S3-RLCD-4.2."""
 import argparse
 import shutil
 import subprocess
