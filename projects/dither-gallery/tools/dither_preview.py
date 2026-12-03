@@ -24,7 +24,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dither Gallery v0.1.2 — HOST SIMULATED RLCD Preview</title>
+<title>Dither Gallery v0.1.3 — HOST SIMULATED RLCD Preview</title>
 <style>
   body { font-family: ui-monospace, Menlo, monospace; background: #14171c; color: #e6ebf2; margin: 14px; }
   .banner { background: #222938; border: 1px solid #4c78c8; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
@@ -114,6 +114,7 @@ async function postJson(url, payload) {
 async function act(a) { await postJson('/api/action', {action: a}); }
 async function selectEffect(idx) { await postJson('/api/select', {effect: parseInt(idx, 10)}); }
 async function selectAlgo(idx) { await postJson('/api/select', {algo: parseInt(idx, 10)}); }
+async function setZoom(val) { await postJson('/api/zoom', {zoom: Number(val)}); }
 async function setParam(idx, val) { await postJson('/api/param', {index: idx, value: parseInt(val, 10)}); }
 
 function renderParams(st) {
@@ -143,7 +144,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.closest('input, select, textarea, button, [contenteditable="true"]')) return;
   const map = {
     ArrowLeft: 6, ArrowRight: 7, ArrowUp: 8, ArrowDown: 9,
-    i: 10, k: 11, j: 12, l: 13,
+    i: 10, k: 11, j: 12, l: 13, u: 17,
     ' ': 1, r: 2, x: 3, h: 4, m: 5, Escape: 2
   };
   if (map[e.key] !== undefined) {
@@ -164,6 +165,10 @@ async function poll() {
   document.getElementById('eff-sel').value = String(j.stats.effectIndex);
   document.getElementById('alg-sel').value = String(j.stats.algoIndex);
   renderParams(j.stats);
+  const zoomSlider = document.getElementById('zoom-slider');
+  if (document.activeElement !== zoomSlider) zoomSlider.value = String(j.stats.zoom);
+  document.getElementById('zoom-val').textContent = Number(j.stats.zoom).toFixed(2) + 'x';
+  document.title = 'Dither Gallery v' + j.stats.version + ' — HOST SIMULATED RLCD Preview';
   document.getElementById('stats').textContent = JSON.stringify(j.stats, null, 2);
 }
 setInterval(poll, 45);
