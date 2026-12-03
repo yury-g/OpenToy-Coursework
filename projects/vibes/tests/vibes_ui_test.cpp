@@ -31,8 +31,8 @@ int main() {
   // 1. Paginated offline attribution helper never truncates contributor names or source IDs/URLs.
   for (size_t s = 0; s < catalog::kSceneCount; ++s) {
     const auto& meta = catalog::sceneMeta(s);
-    // Test both 400x300 card width (48 cols x 10 rows) and tiny Feather/OLED width (28 cols x 5 rows).
-    for (const auto& layout : std::vector<std::pair<int, int>>{{48, 10}, {28, 5}}) {
+    // Preserve complete source text at the actual native card layout and proposed tiny-display layout.
+    for (const auto& layout : std::vector<std::pair<int, int>>{{VibesApp::kInfoCols, VibesApp::kInfoRows}, {28, 5}}) {
       std::vector<InfoPageText> pages;
       buildInfoPages(s, 1, layout.first, layout.second, pages);
       assert(pages.size() >= 2);
