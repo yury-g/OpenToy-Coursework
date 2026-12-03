@@ -215,8 +215,13 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   drawHaloText(out, kWidth - 8 - batW, 6, batteryText, 2);
 
   char row2Left[32];
-  std::snprintf(row2Left, sizeof(row2Left), "SZ:%d %s %s",
-                snap.brushSize, brushShapeName(snap.brushShape), toolModeName(snap.mode));
+  if (snap.mode == ToolMode::Bold) {
+    std::snprintf(row2Left, sizeof(row2Left), "SZ:%d(%d) %s BOLD",
+                  snap.effectiveBrushSize, snap.brushSize, brushShapeName(snap.brushShape));
+  } else {
+    std::snprintf(row2Left, sizeof(row2Left), "SZ:%d %s %s",
+                  snap.effectiveBrushSize, brushShapeName(snap.brushShape), toolModeName(snap.mode));
+  }
   drawHaloText(out, 8, 20, row2Left, 2);
 
   char row2Right[28];
@@ -226,37 +231,65 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   const int r2W = opentoy_tiny_ui::textWidth3x5(row2Right, 2);
   drawHaloText(out, kWidth - 8 - r2W, 20, row2Right, 2);
 
-  constexpr int kHudPadX = 8;
+  constexpr int kHudPadX = 6;
+  constexpr int kHudPadArenaX = kHudPadX + 4;   // 10..35 (26x26)
+  constexpr int kHudPadArenaY = 249;
+  constexpr int kHudPadArenaCx = kHudPadArenaX + 13;  // 23
+  constexpr int kHudPadArenaCy = kHudPadArenaY + 13;  // 262
   constexpr int kHudTimingX = 154;
   constexpr int kHudStickX = 302;
   constexpr int kHudStickArenaCx = kHudStickX + 18;
   constexpr int kHudStickArenaCy = 264;
   constexpr int kHudStickTextX = kHudStickX + 40;
 
-  // 2. Bottom-left: Miniature Adafruit Seesaw Gamepad (0x50) diagram.
+  // 2. Bottom-left: Miniature Adafruit Seesaw Gamepad (0x50) — Left Erase Stick + 6 buttons.
   drawHaloText(out, kHudPadX, 238, snap.padOnline ? "PAD:ON 0X50" : "PAD:OFF 0X50", 1);
-  drawHaloText(out, kHudPadX + 94, 238, "Y:HUD", 1);
-  drawHaloRect(out, kHudPadX, 246, 130, 46);
+  drawHaloText(out, kHudPadX + 113, 238, "Y:HUD", 1);
+  drawHaloRect(out, kHudPadX, 246, 133, 46);
 
-  // Unused Adafruit onboard analog stick explicitly labeled UNUSED.
-  drawCircleOutline(out, kHudPadX + 17, 262, 7, true);
-  out.setWhite(kHudPadX + 17, 262, false);
-  drawHaloText(out, kHudPadX + 5, 275, "UNUSED", 1);
+  // Gamepad left analog stick arena (canonical #5743: raw14=0 right, raw15=0 up).
+  drawHaloRect(out, kHudPadArenaX, kHudPadArenaY, 26, 26);
+  out.setWhite(kHudPadArenaCx, kHudPadArenaCy, false);
+  out.setWhite(kHudPadArenaCx - 3, kHudPadArenaCy, false);
+  out.setWhite(kHudPadArenaCx + 3, kHudPadArenaCy, false);
+  out.setWhite(kHudPadArenaCx, kHudPadArenaCy - 3, false);
+  out.setWhite(kHudPadArenaCx, kHudPadArenaCy + 3, false);
+
+  const int padDx = -int(std::lround((float(snap.padRawX) - 512.0f) / 512.0f * 8.0f));
+  const int padDy = int(std::lround((float(snap.padRawY) - 512.0f) / 512.0f * 8.0f));
+  const int padDotX = std::max(kHudPadArenaX + 3, std::min(kHudPadArenaX + 22, kHudPadArenaCx + padDx));
+  const int padDotY = std::max(kHudPadArenaY + 3, std::min(kHudPadArenaY + 22, kHudPadArenaCy + padDy));
+  fillRectFrame(out, padDotX - 2, padDotY - 2, 5, 5, true);
+  fillRectFrame(out, padDotX - 1, padDotY - 1, 3, 3, false);
+
+  char rawLine[20];
+  std::snprintf(rawLine, sizeof(rawLine), "X:%04u", unsigned(snap.padRawX));
+  drawHaloText(out, kHudPadArenaX, 278, rawLine, 1);
+  std::snprintf(rawLine, sizeof(rawLine), "Y:%04u", unsigned(snap.padRawY));
+  drawHaloText(out, kHudPadArenaX, 285, rawLine, 1);
+
+  if (snap.padStickMoving) {
+    fillRectFrame(out, kHudPadX + 35, 249, 31, 9, true);
+    fillRectFrame(out, kHudPadX + 36, 250, 29, 7, false);
+    drawTextRaw(out, kHudPadX + 37, 251, "L:ERASE", true, 1);
+  } else {
+    drawHaloText(out, kHudPadX + 37, 251, "L:IDLE", 1);
+  }
 
   // SELECT / START center buttons.
-  drawMiniButton(out, kHudPadX + 35, 261, 20, 11, "SEL",
+  drawMiniButton(out, kHudPadX + 36, 261, 20, 11, "SEL",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinSelect));
-  drawMiniButton(out, kHudPadX + 58, 261, 20, 11, "STR",
+  drawMiniButton(out, kHudPadX + 59, 261, 20, 11, "STR",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinStart));
 
   // A / B / X / Y diamond (Adafruit #5743 SNES layout: X top, Y left, A right, B bottom).
-  drawMiniButton(out, kHudPadX + 98, 249, 13, 12, "X",
+  drawMiniButton(out, kHudPadX + 100, 249, 13, 12, "X",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinX));
-  drawMiniButton(out, kHudPadX + 83, 263, 13, 12, "Y",
+  drawMiniButton(out, kHudPadX + 85, 263, 13, 12, "Y",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinY));
-  drawMiniButton(out, kHudPadX + 113, 263, 13, 12, "A",
+  drawMiniButton(out, kHudPadX + 115, 263, 13, 12, "A",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinA));
-  drawMiniButton(out, kHudPadX + 98, 277, 13, 12, "B",
+  drawMiniButton(out, kHudPadX + 100, 277, 13, 12, "B",
                  buttonState(snap.padDownMask, snap.padRecentMask, kPinB));
 
   // 3. Bottom-center: Honest timing & sample-to-transfer latency readout.
@@ -302,9 +335,9 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
   out.setWhite(kHudStickArenaCx, kHudStickArenaCy - 4, false);
   out.setWhite(kHudStickArenaCx, kHudStickArenaCy + 4, false);
 
-  // Match 90 deg CCW stick rotation (raw X/Y readouts remain unrotated raw counts).
+  // Match right stick mapping (vx=-decodeAxis(rawY), vy=+decodeAxis(rawX)); raw X/Y stay raw.
   const int dx = -int(std::lround((float(snap.stickRawY) - 512.0f) / 512.0f * 13.0f));
-  const int dy = -int(std::lround((float(snap.stickRawX) - 512.0f) / 512.0f * 13.0f));
+  const int dy = int(std::lround((float(snap.stickRawX) - 512.0f) / 512.0f * 13.0f));
   const int dotX = std::max(kHudStickX + 3, std::min(kHudStickX + 32, kHudStickArenaCx + dx));
   const int dotY = std::max(249, std::min(278, kHudStickArenaCy + dy));
   fillRectFrame(out, dotX - 2, dotY - 2, 5, 5, true);
@@ -313,15 +346,14 @@ inline void drawDeveloperHud(DisplayFrame& out, const SketchSnapshot& snap) {
     drawHaloRect(out, dotX - 4, dotY - 4, 9, 9);
   }
 
-  char rawLine[20];
   std::snprintf(rawLine, sizeof(rawLine), "X:%04u", unsigned(snap.stickRawX));
   drawHaloText(out, kHudStickTextX, 247, rawLine, 1);
   std::snprintf(rawLine, sizeof(rawLine), "Y:%04u", unsigned(snap.stickRawY));
   drawHaloText(out, kHudStickTextX, 255, rawLine, 1);
   if (snap.stickButtonDown) {
-    fillRectFrame(out, kHudStickTextX - 1, 263, 40, 8, true);
-    fillRectFrame(out, kHudStickTextX, 264, 38, 7, false);
-    drawTextRaw(out, kHudStickTextX + 1, 265, "CLK:ERASE", true, 1);
+    fillRectFrame(out, kHudStickTextX - 1, 263, 36, 8, true);
+    fillRectFrame(out, kHudStickTextX, 264, 34, 7, false);
+    drawTextRaw(out, kHudStickTextX + 1, 265, "CLK:BOLD", true, 1);
   } else {
     drawHaloText(out, kHudStickTextX, 264, "CLK:DRAW", 1);
   }
@@ -403,7 +435,7 @@ inline void renderDisplayFrame(const SketchSnapshot& snap, DisplayFrame& out) {
   detail::drawBrushCursor(out,
                           snap.cursorX,
                           snap.cursorY,
-                          snap.brushSize,
+                          snap.effectiveBrushSize,
                           snap.brushShape,
                           snap.mode);
 }
@@ -414,6 +446,7 @@ inline void renderDisplayFrame(const SketchEngine& engine, DisplayFrame& out) {
   snap.cursorX = engine.cursorX();
   snap.cursorY = engine.cursorY();
   snap.brushSize = engine.brushSize;
+  snap.effectiveBrushSize = engine.effectiveBrushSize();
   snap.brushShape = engine.brushShape;
   snap.mode = engine.mode;
   snap.overlayVisible = engine.overlayVisible;

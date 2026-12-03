@@ -26,7 +26,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SketchToy v0.1.1 — Local Developer Preview (SIMULATED)</title>
+<title>SketchToy v0.1.2 — Local Developer Preview (SIMULATED)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #14171c; color: #e6ebf2; margin: 12px; }
@@ -68,19 +68,22 @@ HTML_PAGE = """<!doctype html>
   <div class="panel">
     <div class="row">
       <div>
-        <div><strong>SparkFun Stick (0x20)</strong></div>
+        <div><strong>Left Pad Stick (0x50 Erase)</strong></div>
+        <div class="stick-pad" id="padStickPad"><div class="stick-dot" id="padStickDot" style="background:#ff7a59;"></div></div>
+      </div>
+      <div>
+        <div><strong>Right SparkFun Stick (0x20 Draw)</strong></div>
         <div class="stick-pad" id="stickPad"><div class="stick-dot" id="stickDot"></div></div>
       </div>
       <div class="stick-controls">
-        <div class="row"><button id="clickBtn">Hold Stick Click (Erase / Space)</button></div>
-        <div class="row"><label><input type="checkbox" id="stickOnline" checked> Stick Online</label></div>
-        <div class="row"><label><input type="checkbox" id="padOnline" checked> Gamepad Online</label></div>
-        <div class="hint">Keys: Arrows/WASD=Stick, Space=Erase, 1/2/3=A/B/X Shape, Y/H=HUD, [/] or -/==Size</div>
+        <div class="row"><button id="clickBtn">Hold Right Stick Click (Bold / Space)</button></div>
+        <div class="row"><label><input type="checkbox" id="stickOnline" checked> Right Stick Online</label></div>
+        <div class="row"><label><input type="checkbox" id="padOnline" checked> Left Gamepad Online</label></div>
+        <div class="hint">Keys: Arrows=Draw Stick, WASD=Erase Stick, Space=Bold Click, 1/2/3=A/B/X Shape, Y/H=HUD, [/] or -/==Size</div>
       </div>
     </div>
     <div class="row">
-      <strong>Adafruit Seesaw Gamepad (0x50)</strong>
-      <span class="hint">(Onboard pad stick: UNUSED)</span>
+      <strong>Adafruit Seesaw Gamepad (0x50) Buttons</strong>
     </div>
     <div class="row">
       <button data-bit="0" id="btnSel">SELECT (-1)</button>
@@ -106,26 +109,46 @@ HTML_PAGE = """<!doctype html>
 const canvas = document.getElementById('lcd');
 const ctx = canvas.getContext('2d');
 const img = ctx.createImageData(400, 300);
-let rawX = 512, rawY = 512, clickDown = false, padMask = 0;
-const keyStick = new Set();
+let rawX = 512, rawY = 512, clickDown = false, padMask = 0, padRawX = 512, padRawY = 512;
+const keyDrawStick = new Set();
+const keyEraseStick = new Set();
 
-function recomputeStickFromKeys() {
-  if (keyStick.size === 0) return;
+function recomputeDrawStickFromKeys() {
+  if (keyDrawStick.size === 0) return;
   let sx = 0, sy = 0;
-  if (keyStick.has('ArrowLeft') || keyStick.has('KeyA')) sx -= 1;
-  if (keyStick.has('ArrowRight') || keyStick.has('KeyD')) sx += 1;
-  if (keyStick.has('ArrowUp') || keyStick.has('KeyW')) sy -= 1;
-  if (keyStick.has('ArrowDown') || keyStick.has('KeyS')) sy += 1;
-  // Map screen (sx, sy) to 90 deg CCW hardware raw axes: vx=-decodeAxis(rawY), vy=-decodeAxis(rawX).
-  rawX = Math.max(0, Math.min(1023, 512 - sy * 460));
+  if (keyDrawStick.has('ArrowLeft')) sx -= 1;
+  if (keyDrawStick.has('ArrowRight')) sx += 1;
+  if (keyDrawStick.has('ArrowUp')) sy -= 1;
+  if (keyDrawStick.has('ArrowDown')) sy += 1;
+  // Right stick: vx=-decodeAxis(rawY), vy=+decodeAxis(rawX).
+  rawX = Math.max(0, Math.min(1023, 512 + sy * 460));
   rawY = Math.max(0, Math.min(1023, 512 - sx * 460));
   updateStickDot();
+}
+
+function recomputeEraseStickFromKeys() {
+  if (keyEraseStick.size === 0) return;
+  let sx = 0, sy = 0;
+  if (keyEraseStick.has('KeyA')) sx -= 1;
+  if (keyEraseStick.has('KeyD')) sx += 1;
+  if (keyEraseStick.has('KeyW')) sy -= 1;
+  if (keyEraseStick.has('KeyS')) sy += 1;
+  // Left gamepad stick (#5743): vx=-decodeAxis(padRawX), vy=+decodeAxis(padRawY).
+  padRawX = Math.max(0, Math.min(1023, 512 - sx * 460));
+  padRawY = Math.max(0, Math.min(1023, 512 + sy * 460));
+  updatePadStickDot();
 }
 
 function updateStickDot() {
   const dot = document.getElementById('stickDot');
   dot.style.left = Math.round(((1023 - rawY) / 1023) * 104) + 'px';
-  dot.style.top = Math.round(((1023 - rawX) / 1023) * 104) + 'px';
+  dot.style.top = Math.round((rawX / 1023) * 104) + 'px';
+}
+
+function updatePadStickDot() {
+  const dot = document.getElementById('padStickDot');
+  dot.style.left = Math.round(((1023 - padRawX) / 1023) * 104) + 'px';
+  dot.style.top = Math.round((padRawY / 1023) * 104) + 'px';
 }
 
 async function postJson(url, body) {
@@ -136,44 +159,79 @@ function sendInput() {
   return postJson('/api/input', {
     rawX, rawY, clickDown,
     stickOnline: document.getElementById('stickOnline').checked,
+    padRawX, padRawY,
     padDownMask: padMask,
     padOnline: document.getElementById('padOnline').checked
   });
 }
 
 const stickPad = document.getElementById('stickPad');
-let dragging = false;
+let draggingRight = false;
 function handleStickPointer(e) {
   const r = stickPad.getBoundingClientRect();
   const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
   const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-  rawX = Math.round((1 - ny) * 1023);
+  rawX = Math.round(ny * 1023);
   rawY = Math.round((1 - nx) * 1023);
   updateStickDot();
   sendInput();
 }
-function releaseStickDrag() {
-  if (!dragging) return;
-  dragging = false;
-  if (keyStick.size === 0) {
+function releaseRightStickDrag() {
+  if (!draggingRight) return;
+  draggingRight = false;
+  if (keyDrawStick.size === 0) {
     rawX = 512;
     rawY = 512;
     updateStickDot();
   } else {
-    recomputeStickFromKeys();
+    recomputeDrawStickFromKeys();
   }
   sendInput();
 }
 stickPad.addEventListener('pointerdown', e => {
   e.preventDefault();
-  dragging = true;
+  draggingRight = true;
   if (stickPad.setPointerCapture) stickPad.setPointerCapture(e.pointerId);
   handleStickPointer(e);
 });
-stickPad.addEventListener('pointermove', e => { if (dragging) handleStickPointer(e); });
-stickPad.addEventListener('pointerup', releaseStickDrag);
-stickPad.addEventListener('pointercancel', releaseStickDrag);
-stickPad.addEventListener('lostpointercapture', releaseStickDrag);
+stickPad.addEventListener('pointermove', e => { if (draggingRight) handleStickPointer(e); });
+stickPad.addEventListener('pointerup', releaseRightStickDrag);
+stickPad.addEventListener('pointercancel', releaseRightStickDrag);
+stickPad.addEventListener('lostpointercapture', releaseRightStickDrag);
+
+const padStickPad = document.getElementById('padStickPad');
+let draggingLeft = false;
+function handlePadStickPointer(e) {
+  const r = padStickPad.getBoundingClientRect();
+  const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+  padRawX = Math.round((1 - nx) * 1023);
+  padRawY = Math.round(ny * 1023);
+  updatePadStickDot();
+  sendInput();
+}
+function releaseLeftStickDrag() {
+  if (!draggingLeft) return;
+  draggingLeft = false;
+  if (keyEraseStick.size === 0) {
+    padRawX = 512;
+    padRawY = 512;
+    updatePadStickDot();
+  } else {
+    recomputeEraseStickFromKeys();
+  }
+  sendInput();
+}
+padStickPad.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  draggingLeft = true;
+  if (padStickPad.setPointerCapture) padStickPad.setPointerCapture(e.pointerId);
+  handlePadStickPointer(e);
+});
+padStickPad.addEventListener('pointermove', e => { if (draggingLeft) handlePadStickPointer(e); });
+padStickPad.addEventListener('pointerup', releaseLeftStickDrag);
+padStickPad.addEventListener('pointercancel', releaseLeftStickDrag);
+padStickPad.addEventListener('lostpointercapture', releaseLeftStickDrag);
 
 const clickBtn = document.getElementById('clickBtn');
 function releaseClickBtn() {
@@ -213,12 +271,18 @@ document.querySelectorAll('button[data-bit]').forEach(btn => {
 
 const keyBitMap = { Digit1: 5, Digit2: 1, Digit3: 6, KeyH: 2, KeyY: 2, BracketLeft: 0, Minus: 0, BracketRight: 16, Equal: 16 };
 function releaseAllVirtualInputs() {
-  const hadAny = keyStick.size > 0 || dragging || clickDown || padMask !== 0 || rawX !== 512 || rawY !== 512;
-  keyStick.clear();
-  dragging = false;
+  const hadAny = keyDrawStick.size > 0 || keyEraseStick.size > 0 || draggingRight || draggingLeft ||
+                 clickDown || padMask !== 0 || rawX !== 512 || rawY !== 512 || padRawX !== 512 || padRawY !== 512;
+  keyDrawStick.clear();
+  keyEraseStick.clear();
+  draggingRight = false;
+  draggingLeft = false;
   rawX = 512;
   rawY = 512;
+  padRawX = 512;
+  padRawY = 512;
   updateStickDot();
+  updatePadStickDot();
   clickDown = false;
   clickBtn.classList.remove('active');
   padMask = 0;
@@ -231,8 +295,10 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
-    keyStick.add(e.code); recomputeStickFromKeys(); sendInput(); e.preventDefault();
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) {
+    keyDrawStick.add(e.code); recomputeDrawStickFromKeys(); sendInput(); e.preventDefault();
+  } else if (['KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
+    keyEraseStick.add(e.code); recomputeEraseStickFromKeys(); sendInput(); e.preventDefault();
   } else if (e.code === 'Space') {
     clickDown = true; clickBtn.classList.add('active'); sendInput(); e.preventDefault();
   } else if (e.code in keyBitMap) {
@@ -240,8 +306,10 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => {
-  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
-    keyStick.delete(e.code); if (keyStick.size === 0) { rawX = 512; rawY = 512; updateStickDot(); } else recomputeStickFromKeys(); sendInput();
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)) {
+    keyDrawStick.delete(e.code); if (keyDrawStick.size === 0) { rawX = 512; rawY = 512; updateStickDot(); } else recomputeDrawStickFromKeys(); sendInput();
+  } else if (['KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
+    keyEraseStick.delete(e.code); if (keyEraseStick.size === 0) { padRawX = 512; padRawY = 512; updatePadStickDot(); } else recomputeEraseStickFromKeys(); sendInput();
   } else if (e.code === 'Space') {
     clickDown = false; clickBtn.classList.remove('active'); sendInput();
   } else if (e.code in keyBitMap) {
@@ -285,7 +353,7 @@ async function poll() {
     const s = data.stats;
     document.getElementById('metrics').innerHTML = `
       <div><strong>FPS (sim):</strong> ${s.fps}</div>
-      <div><strong>Mode:</strong> ${s.mode} (${s.brushSize} ${s.brushShape})</div>
+      <div><strong>Mode:</strong> ${s.mode} (${s.effectiveBrushSize}/${s.brushSize} ${s.brushShape})</div>
       <div><strong>Render ms:</strong> ${s.lastRenderMs} (max ${s.maxRenderMs})</div>
       <div><strong>Xfer Gap (incl. idle/skip):</strong> ${s.hasTransferGap ? s.transferLastGapMs + ' (max ' + s.transferMaxGapMs + ') ms' : '--'}</div>
       <div><strong>Cycle Gap:</strong> ${s.displayLastGapMs} (max ${s.displayMaxGapMs}) ms</div>
@@ -412,6 +480,8 @@ class SimBridge:
         ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
     self.lib.sketch_sim_set_pad.argtypes = [
         ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int]
+    self.lib.sketch_sim_set_pad_stick.argtypes = [
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
     self.lib.sketch_sim_set_timing.argtypes = [
         ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
     self.lib.sketch_sim_start_demo.argtypes = [ctypes.c_void_p]
@@ -465,6 +535,12 @@ class SimBridge:
           int(data.get('padDownMask', 0)),
           1 if data.get('padOnline', True) else 0,
       )
+      if 'padRawX' in data or 'padRawY' in data:
+        self.lib.sketch_sim_set_pad_stick(
+            self.handle,
+            int(data.get('padRawX', 512)),
+            int(data.get('padRawY', 512)),
+        )
 
   def set_timing(self, data: dict) -> None:
     with self.lock:
@@ -563,6 +639,11 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> No
       assert 'max-width: 100%' in html
       assert 'min-width: 0' in html
       assert '1/2/3=A/B/X Shape' in html
+      assert 'Arrows=Draw Stick' in html
+      assert 'WASD=Erase Stick' in html
+      assert 'Space=Bold Click' in html
+      assert 'padStickPad' in html
+      assert '0.1.2' in html
       assert 'A/B/X=Shape' not in html
       assert 'pointercancel' in html
       assert "'blur'" in html
@@ -587,17 +668,33 @@ def run_self_test_and_capture(bridge: SimBridge, capture_dir: Path | None) -> No
     assert st_wake['stats']['transferMaxGapMs'] >= 200
     assert st_wake['stats']['displayLastGapMs'] == 40
 
-    # Exercise live API: stick draw, brush change, erase, and 27ms/100ms stalls.
+    # Exercise live API: right stick draw, right click BOLD (2x, base preserved),
+    # left pad stick ERASE priority, and 27ms/100ms stalls.
     post_json('/api/reset', {})
     post_json('/api/timing', {'baseMs': 27, 'stallMs': 100, 'stallEveryN': 5})
-    post_json('/api/input', {'rawX': 960, 'rawY': 512, 'clickDown': False, 'padDownMask': 0})
+    post_json('/api/input', {'rawX': 512, 'rawY': 60, 'clickDown': False, 'padDownMask': 0, 'padRawX': 512, 'padRawY': 512})
     for _ in range(10):
       st = get_json('/api/state?dt=40')
     assert st['stats']['markedPixels'] > 50
+    assert st['stats']['mode'] == 'DRAW'
+    assert st['stats']['effectiveBrushSize'] == 3
     assert st['stats']['displayMaxGapMs'] >= 100
     assert st['stats']['transferMaxGapMs'] >= 100
     assert st['stats']['inputMaxGapMs'] == 10
     assert st['stats']['maxInputLatencyMs'] >= 100
+
+    post_json('/api/input', {'rawX': 512, 'rawY': 60, 'clickDown': True, 'padDownMask': 0, 'padRawX': 512, 'padRawY': 512})
+    for _ in range(4):
+      st_bold = get_json('/api/state?dt=40')
+    assert st_bold['stats']['mode'] == 'BOLD'
+    assert st_bold['stats']['brushSize'] == 3
+    assert st_bold['stats']['effectiveBrushSize'] == 6
+
+    post_json('/api/input', {'rawX': 512, 'rawY': 60, 'clickDown': True, 'padDownMask': 0, 'padRawX': 960, 'padRawY': 512})
+    for _ in range(4):
+      st_erase = get_json('/api/state?dt=40')
+    assert st_erase['stats']['mode'] == 'ERASE'
+    assert st_erase['stats']['effectiveBrushSize'] == 3
 
     # Exercise demo trace and capture PNG + animated GIF frames if requested.
     post_json('/api/demo', {})

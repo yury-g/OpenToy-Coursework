@@ -42,7 +42,10 @@ struct FakeI2cBus : public I2cBus {
   bool padPresent = false;
   uint16_t padProduct = 5743;
   uint32_t padPressedMask = 0;  // Active high logical pressed buttons
+  uint16_t padRawX = 512;
+  uint16_t padRawY = 512;
   bool failNextPadRead = false;
+  bool failNextPadAdcRead = false;
   bool failNextPadConfig = false;
   int padShortReadLen = -1;
   uint32_t padDirClrMask = 0;
@@ -51,6 +54,9 @@ struct FakeI2cBus : public I2cBus {
   uint32_t padConfigOrder = 0;
   bool padVersionChecked = false;
   uint32_t padReadDelayUs = 0;
+  uint32_t padAdcDelayUs = 0;
+  bool sawPadAdcXReq = false;
+  bool sawPadAdcYReq = false;
 
   std::vector<TxRecord> history;
 
@@ -153,11 +159,35 @@ struct FakeI2cBus : public I2cBus {
         return true;
       }
       if (txLen == 2 && tx[0] == 0x01 && tx[1] == 0x04 && rxLen == 4) {
+        padReadDelayUs = delayUsVal;
         const uint32_t levels = ~padPressedMask;  // Active low GPIO
         rx[0] = uint8_t((levels >> 24) & 0xFF);
         rx[1] = uint8_t((levels >> 16) & 0xFF);
         rx[2] = uint8_t((levels >> 8) & 0xFF);
         rx[3] = uint8_t(levels & 0xFF);
+        history.push_back({addr, txVec, rxLen, delayUsVal, true});
+        return true;
+      }
+      if (txLen == 2 && tx[0] == kSeesawAdcBase &&
+          (tx[1] == uint8_t(kSeesawAdcChannelOffset + kSeesawAdcPinX) ||
+           tx[1] == uint8_t(kSeesawAdcChannelOffset + kSeesawAdcPinY)) &&
+          rxLen == 2) {
+        padAdcDelayUs = delayUsVal;
+        if (failNextPadAdcRead) {
+          failNextPadAdcRead = false;
+          history.push_back({addr, txVec, rxLen, delayUsVal, false});
+          return false;
+        }
+        uint16_t val = 512;
+        if (tx[1] == uint8_t(kSeesawAdcChannelOffset + kSeesawAdcPinX)) {
+          sawPadAdcXReq = true;
+          val = padRawX;
+        } else {
+          sawPadAdcYReq = true;
+          val = padRawY;
+        }
+        rx[0] = uint8_t(val >> 8);
+        rx[1] = uint8_t(val & 0xFF);
         history.push_back({addr, txVec, rxLen, delayUsVal, true});
         return true;
       }
@@ -350,15 +380,18 @@ void testContinuousFastStrokesAndEraseResume() {
   // Ensure changing size did NOT leave a spurious mark at (xStart+5, 140)
   assert(!eng.canvas.get(xStart + 5, 140));
 
-  // Hold stick click and move down across y=150
-  StickSample eraseStick;
-  eraseStick.online = true;
-  eraseStick.buttonDown = true;
-  eraseStick.vx = 0.0f;
-  eraseStick.vy = 1.0f;
-  eng.step(400, eraseStick, {true});
-  eng.step(500, eraseStick, {true});
+  // Left gamepad stick moves down across y=150 to ERASE at base size 3,
+  // preserving unrelated pixels!
+  PadEvents erasePad;
+  erasePad.online = true;
+  erasePad.vx = 0.0f;
+  erasePad.vy = 1.0f;
+  StickSample idleRight;
+  idleRight.online = true;
+  eng.step(400, idleRight, erasePad);
+  eng.step(500, idleRight, erasePad);
   assert(eng.mode == ToolMode::Erase);
+  assert(eng.effectiveBrushSize() == 3);
   assert(!eng.canvas.get(xStart + 5, 150));  // Erased!
   assert(eng.canvas.get(xStart + 12, 150));  // Unrelated mark preserved!
   for (int y = 98; y <= 102; ++y) {
@@ -367,39 +400,65 @@ void testContinuousFastStrokesAndEraseResume() {
     }
   }
 
-  // Release click at rest: immediately switches back to Draw, does NOT re-paint erased pixels!
+  // Center both sticks: immediately switches back to Draw, does NOT paint stationary dots!
   const int afterEraseX = eng.cursorX(), afterEraseY = eng.cursorY();
-  StickSample releaseAtRest;
-  releaseAtRest.online = true;
-  releaseAtRest.buttonDown = false;
-  releaseAtRest.vx = 0.0f;
-  releaseAtRest.vy = 0.0f;
-  eng.step(525, releaseAtRest, {true});
+  PadEvents centerPad;
+  centerPad.online = true;
+  eng.step(525, idleRight, centerPad);
   assert(eng.mode == ToolMode::Draw);
   assert(!eng.canvas.get(afterEraseX, afterEraseY));
 
-  // Move right after release: immediately resumes drawing!
-  StickSample resumeMove;
-  resumeMove.online = true;
-  resumeMove.buttonDown = false;
-  resumeMove.vx = 1.0f;
-  resumeMove.vy = 0.0f;
-  eng.step(600, resumeMove, {true});
-  assert(eng.cursorX() > afterEraseX);
-  assert(eng.canvas.get(eng.cursorX(), eng.cursorY()));
+  // Right stick click held at rest: enters BOLD (2x size, capped 31), NO stationary phantom dot!
+  const size_t marksBeforeBoldRest = eng.canvas.markedCount();
+  StickSample boldRest;
+  boldRest.online = true;
+  boldRest.buttonDown = true;
+  eng.step(545, boldRest, centerPad);
+  assert(eng.mode == ToolMode::Bold);
+  assert(eng.brushSize == 3);
+  assert(eng.effectiveBrushSize() == 6);
+  assert(eng.canvas.markedCount() == marksBeforeBoldRest);
 
-  // Release click WHILE moving: immediately resumes drawing along the stroke!
-  eng.step(650, eraseStick, {true});
-  const int beforeMovingReleaseY = eng.cursorY();
-  StickSample movingRelease;
-  movingRelease.online = true;
-  movingRelease.buttonDown = false;
-  movingRelease.vx = 1.0f;
-  movingRelease.vy = 0.0f;
-  eng.step(700, movingRelease, {true});
+  // Move right stick with click held -> BOLD stroke (width 6), release -> base size 3 preserved!
+  StickSample boldMove;
+  boldMove.online = true;
+  boldMove.buttonDown = true;
+  boldMove.vx = 1.0f;
+  eng.step(600, boldMove, centerPad);
+  assert(eng.mode == ToolMode::Bold);
+  assert(eng.effectiveBrushSize() == 6);
+  assert(eng.canvas.get(eng.cursorX(), eng.cursorY()));
+  assert(eng.canvas.get(eng.cursorX(), eng.cursorY() + 2));
+
+  StickSample releaseMove;
+  releaseMove.online = true;
+  releaseMove.buttonDown = false;
+  releaseMove.vx = 1.0f;
+  eng.step(650, releaseMove, centerPad);
   assert(eng.mode == ToolMode::Draw);
-  assert(eng.canvas.get(eng.cursorX(), beforeMovingReleaseY));
-  puts("PASS continuous fast marks, erase isolation, and release resume");
+  assert(eng.brushSize == 3);
+  assert(eng.effectiveBrushSize() == 3);
+
+  // Erase wins predictably when BOTH left stick and right stick (+ bold click) move!
+  const int bothStartX = eng.cursorX();
+  eng.step(700, boldMove, erasePad);
+  assert(eng.mode == ToolMode::Erase);
+  assert(eng.effectiveBrushSize() == 3);  // Eraser uses base size, not bold 2x!
+  assert(eng.cursorX() == bothStartX);    // Moved by left stick (vy=1), not right (vx=1)!
+
+  // Center left stick while right stick moves: immediately resumes drawing!
+  const int beforeResumeY = eng.cursorY();
+  eng.step(750, releaseMove, centerPad);
+  assert(eng.mode == ToolMode::Draw);
+  assert(eng.canvas.get(eng.cursorX(), beforeResumeY));
+
+  // Bold width cap at 31 px and base size preservation when base > 15.
+  eng.brushSize = 20;
+  eng.step(775, boldRest, centerPad);
+  assert(eng.effectiveBrushSize() == 31);
+  eng.step(800, releaseMove, centerPad);
+  assert(eng.brushSize == 20 && eng.effectiveBrushSize() == 20);
+  puts("PASS continuous fast marks, left-stick erase priority, bold 2x/cap31/release, no phantom dots");
 }
 
 void testJoystickProtocolAndFailedReadFreeze() {
@@ -436,14 +495,14 @@ void testJoystickProtocolAndFailedReadFreeze() {
   assert(stick.online && !stick.justConnected);
   assert(stick.vx == 0.0f && stick.vy == 0.0f);
 
-  // Register 0x07 active-low click (0x00 -> buttonDown=true) & full diagonal deflection (90 deg CCW)
+  // Register 0x07 active-low click (0x00 -> buttonDown=true) & full diagonal deflection (right stick)
   bus.stickRawX = 1023;
   bus.stickRawY = 0;
   bus.stickBtnByte = 0x00;
   ctrl.poll(2050, bus, stick, pad);
   assert(stick.online && stick.buttonDown);
   assert(stick.vx > 0.99f);
-  assert(stick.vy < -0.99f);  // 90 deg CCW: vx=-decodeAxis(rawY), vy=-decodeAxis(rawX)
+  assert(stick.vy > 0.99f);  // Right stick: vx=-decodeAxis(rawY), vy=+decodeAxis(rawX)
   assert(!bus.sawStickyReg08Read);
 
   // Short read (7 bytes instead of 8 -> missing byte 0x07) MUST freeze!
@@ -496,10 +555,12 @@ void testGamepadProtocolDebounceLimitsHeldSuppression() {
   bus.padProduct = 5743;
   bus.padPressedMask = (1u << kPinSelect) | (1u << kPinA);
   ctrl.poll(1000, bus, stick, pad);
-  assert(pad.online);
+  assert(pad.online && pad.justConnected);
   assert(bus.padVersionChecked);
   assert(bus.padConfigOrder == 123);  // 0x03 DIRCLR, 0x0B PULLENSET, 0x05 BULK_SET
   assert(bus.padReadDelayUs >= 250);
+  assert(bus.padAdcDelayUs >= 500);
+  assert(bus.sawPadAdcXReq && bus.sawPadAdcYReq);
   assert(!pad.select && !pad.a);
 
   // Held across multiple polls: still suppressed, no autorepeat
@@ -578,14 +639,32 @@ void testGamepadProtocolDebounceLimitsHeldSuppression() {
   }
   assert(eng.brushSize == 31);  // Clamped at max 31!
 
-  // Disconnect & reconnect with START held -> suppressed!
-  bus.failNextPadRead = true;
+  // Disconnect on failed ADC read & reconnect with START + deflected stick -> suppressed!
+  bus.padRawX = 1023;
+  bus.padRawY = 0;
+  ctrl.poll(2480, bus, stick, pad);
+  assert(pad.online && pad.vx < -0.99f && pad.vy < -0.99f);
+  bus.failNextPadAdcRead = true;
   ctrl.poll(2500, bus, stick, pad);
   assert(!pad.online);
-  bus.padPressedMask = (1u << kPinStart);
+  assert(pad.vx == 0.0f && pad.vy == 0.0f && pad.rawX == 512 && pad.rawY == 512);
+
+  // Out-of-range ADC (> 1023) rejected cleanly on reconnect.
+  bus.padRawX = 1024;
+  bus.padRawY = 512;
   ctrl.poll(3500, bus, stick, pad);
-  assert(pad.online && !pad.start);
-  puts("PASS gamepad Seesaw protocol, debounce, held suppression, simultaneous SELECT+START, limits");
+  assert(!pad.online && pad.vx == 0.0f && pad.vy == 0.0f);
+
+  // Reconnect with START + deflected stick -> button & first-tick motion both suppressed!
+  bus.padRawX = 0;
+  bus.padRawY = 512;
+  bus.padPressedMask = (1u << kPinStart);
+  ctrl.poll(4500, bus, stick, pad);
+  assert(pad.online && pad.justConnected && !pad.start);
+  eng.reset();
+  eng.step(4500, stick, pad);
+  assert(eng.cursorX() == 200 && eng.cursorY() == 150);
+  puts("PASS gamepad Seesaw GPIO+ADC protocol, debounce, held suppression, ADC fail/reconnect, limits");
 }
 
 void testRolloverPauseClampOverlayAndNonPersistence() {
@@ -885,7 +964,7 @@ void testResponsiveSchedulingSlowTransferAndHud() {
   // Held A vs recent-press A must differ visually inside the mini gamepad A button area (bottom-left)!
   bool buttonVisDiffers = false;
   for (int y = 244; y < 296; ++y) {
-    for (int x = 6; x < 142; ++x) {
+    for (int x = 4; x < 142; ++x) {
       if (heldFrame.isWhite(x, y) != recentFrame.isWhite(x, y)) buttonVisDiffers = true;
     }
   }
@@ -1050,7 +1129,7 @@ void testTransferGapDeadzoneAndFullMetadataBitmap() {
 
   char expectedLeft[48];
   std::snprintf(expectedLeft, sizeof(expectedLeft), "%s V%s %s", appName, version, created);
-  assert(std::strcmp(expectedLeft, "SKETCHTOY V0.1.1 2026-12-02") == 0);
+  assert(std::strcmp(expectedLeft, "SKETCHTOY V0.1.2 2026-12-02") == 0);
   const int scale = 2;
   int curX = 8;
   for (size_t i = 0; expectedLeft[i] != '\0'; ++i) {
@@ -1094,7 +1173,7 @@ void testTransferGapDeadzoneAndFullMetadataBitmap() {
   puts("PASS transfer vs cycle gap, deadzone/neutral HUD latency, skip clearing, full date+BAT bitmap");
 }
 
-void testStick90DegCcwRotationAndHudDot() {
+void testDualStickCardinalsBoldEraseAndHud() {
   FakeI2cBus bus;
   bus.stickPresent = true;
   bus.padPresent = true;
@@ -1105,7 +1184,7 @@ void testStick90DegCcwRotationAndHudDot() {
   PadEvents pad;
 
   auto hudHasDotAt = [](const DisplayFrame& f, int cx, int cy) {
-    // 3x3 black dot core at (cx, cy) inside the 36x36 stick arena.
+    // 3x3 black dot core at (cx, cy) inside a stick arena.
     for (int dy = -1; dy <= 1; ++dy) {
       for (int dx = -1; dx <= 1; ++dx) {
         if (f.isWhite(cx + dx, cy + dy)) return false;
@@ -1114,12 +1193,13 @@ void testStick90DegCcwRotationAndHudDot() {
     return true;
   };
 
-  auto renderWithStick = [&](const StickSample& s) {
+  auto renderWithBoth = [&](const StickSample& s, const PadEvents& p) {
     SketchSnapshot snap;
     snap.canvas = eng.canvas;
     snap.cursorX = eng.cursorX();
     snap.cursorY = eng.cursorY();
     snap.brushSize = eng.brushSize;
+    snap.effectiveBrushSize = eng.effectiveBrushSize();
     snap.brushShape = eng.brushShape;
     snap.mode = eng.mode;
     snap.overlayVisible = true;
@@ -1128,35 +1208,43 @@ void testStick90DegCcwRotationAndHudDot() {
     snap.stickButtonDown = s.buttonDown;
     snap.stickRawX = s.rawX;
     snap.stickRawY = s.rawY;
+    snap.padOnline = p.online;
+    snap.padStickMoving = p.online && !p.justConnected && (p.vx != 0.0f || p.vy != 0.0f);
+    snap.padRawX = p.rawX;
+    snap.padRawY = p.rawY;
     DisplayFrame f;
     renderDisplayFrame(snap, f);
     return f;
   };
 
-  // Connect at neutral (512, 512) and verify HUD group bounds + non-overlap:
-  // Gamepad at bottom-left (x=8..138), Timing at x=154..232, Joystick at bottom-right (x=302..381).
+  // Connect both neutral (512, 512) and verify HUD group bounds + non-overlap:
+  // Gamepad at bottom-left (x=6..139), Timing at x=154..264, SparkFun stick at bottom-right (x=302..381).
   uint32_t t = 1000;
   bus.stickRawX = 512;
   bus.stickRawY = 512;
   bus.stickBtnByte = 0x01;
+  bus.padRawX = 512;
+  bus.padRawY = 512;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   assert(stick.vx == 0.0f && stick.vy == 0.0f);
-  assert(!stick.buttonDown);
+  assert(pad.vx == 0.0f && pad.vy == 0.0f);
   assert(eng.cursorX() == 200 && eng.cursorY() == 150);
   {
-    DisplayFrame f = renderWithStick(stick);
-    assert(hudHasDotAt(f, 320, 264));
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 23, 262));   // Left gamepad arena center
+    assert(hudHasDotAt(f, 320, 264));  // Right SparkFun arena center
     for (int y = 236; y < 296; ++y) {
-      for (int x = 140; x <= 151; ++x) assert(f.isWhite(x, y));  // Gap: gamepad | timing
-      for (int x = 270; x <= 299; ++x) assert(f.isWhite(x, y));  // Gap: timing | joystick
+      for (int x = 141; x <= 152; ++x) assert(f.isWhite(x, y));  // Gap: gamepad | timing
+      for (int x = 270; x <= 299; ++x) assert(f.isWhite(x, y));  // Gap: timing | right stick
       for (int x = 385; x < kWidth; ++x) assert(f.isWhite(x, y));  // Right margin intact
     }
   }
 
-  // 1. Previous RIGHT (rawX=1023, rawY=512) -> NEW UP (vx=0, vy=-1).
+  // RIGHT SparkFun stick cardinals (vx=-decodeAxis(rawY), vy=+decodeAxis(rawX)):
+  // 1. Right stick UP (rawX=0, rawY=512 -> vx=0, vy=-1).
   t += 20;
-  bus.stickRawX = 1023;
+  bus.stickRawX = 0;
   bus.stickRawY = 512;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
@@ -1164,14 +1252,15 @@ void testStick90DegCcwRotationAndHudDot() {
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   assert(stick.vx == 0.0f && stick.vy < -0.99f);
+  assert(eng.mode == ToolMode::Draw);
   assert(eng.cursorX() == 200 && eng.cursorY() < 150);
   {
-    DisplayFrame f = renderWithStick(stick);
-    assert(hudHasDotAt(f, 320, 251));  // Top of arena
-    assert(!hudHasDotAt(f, 333, 264));
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 320, 251));  // Top of right arena
+    assert(!hudHasDotAt(f, 320, 277));
   }
 
-  // 2. Previous UP (rawX=512, rawY=1023) -> NEW LEFT (vx=-1, vy=0).
+  // 2. Right stick LEFT (rawX=512, rawY=1023 -> vx=-1, vy=0).
   const int yAfterUp = eng.cursorY();
   t += 20;
   bus.stickRawX = 512;
@@ -1184,69 +1273,127 @@ void testStick90DegCcwRotationAndHudDot() {
   assert(stick.vx < -0.99f && stick.vy == 0.0f);
   assert(eng.cursorX() < 200 && eng.cursorY() == yAfterUp);
   {
-    DisplayFrame f = renderWithStick(stick);
-    assert(hudHasDotAt(f, 307, 264));  // Left of arena
-    assert(!hudHasDotAt(f, 320, 251));
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 307, 264));  // Left of right arena
   }
 
-  // 3. Previous LEFT (rawX=0, rawY=512) -> NEW DOWN (vx=0, vy=+1).
+  // 3. Right stick DOWN (rawX=1023, rawY=512 -> vx=0, vy=+1) with BOLD click held!
   const int xAfterLeft = eng.cursorX();
   t += 20;
-  bus.stickRawX = 0;
+  bus.stickRawX = 1023;
   bus.stickRawY = 512;
+  bus.stickBtnByte = 0x00;  // Right click held -> BOLD
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   t += 50;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   assert(stick.vx == 0.0f && stick.vy > 0.99f);
+  assert(stick.buttonDown && eng.mode == ToolMode::Bold);
+  assert(eng.brushSize == 3 && eng.effectiveBrushSize() == 6);
   assert(eng.cursorX() == xAfterLeft && eng.cursorY() > yAfterUp);
   {
-    DisplayFrame f = renderWithStick(stick);
-    assert(hudHasDotAt(f, 320, 277));  // Bottom of arena
-    assert(!hudHasDotAt(f, 307, 264));
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 320, 277));  // Bottom of right arena
   }
 
-  // 4. Previous DOWN (rawX=512, rawY=0) -> NEW RIGHT (vx=+1, vy=0) + active-low click erase!
+  // 4. Right stick RIGHT (rawX=512, rawY=0 -> vx=+1, vy=0), release click -> DRAW base 3.
   const int yAfterDown = eng.cursorY();
-  // First seed a mark directly to the right along y=yAfterDown so click+move erases it.
-  eng.canvas.set(xAfterLeft + 4, yAfterDown, true);
-  assert(eng.canvas.get(xAfterLeft + 4, yAfterDown));
-
   t += 20;
   bus.stickRawX = 512;
   bus.stickRawY = 0;
-  bus.stickBtnByte = 0x00;  // Active-low click held -> ERASE
+  bus.stickBtnByte = 0x01;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   t += 50;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
   assert(stick.vx > 0.99f && stick.vy == 0.0f);
-  assert(stick.buttonDown);
-  assert(eng.mode == ToolMode::Erase);
+  assert(!stick.buttonDown && eng.mode == ToolMode::Draw && eng.effectiveBrushSize() == 3);
   assert(eng.cursorX() > xAfterLeft && eng.cursorY() == yAfterDown);
-  assert(!eng.canvas.get(xAfterLeft + 4, yAfterDown));  // Erased along rotated RIGHT!
   {
-    DisplayFrame f = renderWithStick(stick);
-    assert(hudHasDotAt(f, 333, 264));  // Right of arena
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 333, 264));  // Right of right arena
   }
 
-  // Release click at neutral: back to DRAW mode, dot centered.
-  t += 20;
+  // Center right stick, test LEFT Gamepad #5743 stick cardinals (vx=-decodeAxis(raw14), vy=+decodeAxis(raw15)):
   bus.stickRawX = 512;
   bus.stickRawY = 512;
-  bus.stickBtnByte = 0x01;
+
+  // 5. Left stick LEFT (padRawX=1023, padRawY=512 -> vx=-1, vy=0) erases along stroke!
+  const int xBeforeErase = eng.cursorX(), yBeforeErase = eng.cursorY();
+  assert(eng.canvas.get(xBeforeErase - 3, yBeforeErase));
+  t += 20;
+  bus.padRawX = 1023;
+  bus.padRawY = 512;
   ctrl.poll(t, bus, stick, pad);
   eng.step(t, stick, pad);
-  assert(stick.vx == 0.0f && stick.vy == 0.0f);
-  assert(!stick.buttonDown);
-  assert(eng.mode == ToolMode::Draw);
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(pad.vx < -0.99f && pad.vy == 0.0f);
+  assert(eng.mode == ToolMode::Erase);
+  assert(eng.cursorX() < xBeforeErase && eng.cursorY() == yBeforeErase);
+  assert(!eng.canvas.get(xBeforeErase - 3, yBeforeErase));
   {
-    DisplayFrame f = renderWithStick(stick);
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 15, 262));  // Left of left gamepad arena
+  }
+
+  // 6. Left stick UP (padRawX=512, padRawY=0 -> vx=0, vy=-1).
+  t += 20;
+  bus.padRawX = 512;
+  bus.padRawY = 0;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(pad.vx == 0.0f && pad.vy < -0.99f && eng.mode == ToolMode::Erase);
+  {
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 23, 254));  // Top of left gamepad arena
+  }
+
+  // 7. Left stick DOWN (padRawX=512, padRawY=1023 -> vx=0, vy=+1).
+  t += 20;
+  bus.padRawX = 512;
+  bus.padRawY = 1023;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(pad.vx == 0.0f && pad.vy > 0.99f && eng.mode == ToolMode::Erase);
+  {
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 23, 270));  // Bottom of left gamepad arena
+  }
+
+  // 8. Left stick RIGHT (padRawX=0, padRawY=512 -> vx=+1, vy=0).
+  t += 20;
+  bus.padRawX = 0;
+  bus.padRawY = 512;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(pad.vx > 0.99f && pad.vy == 0.0f && eng.mode == ToolMode::Erase);
+  {
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 31, 262));  // Right of left gamepad arena
+  }
+
+  // Center both -> no painting, back to DRAW mode, both HUD dots centered.
+  t += 20;
+  bus.padRawX = 512;
+  bus.padRawY = 512;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  const size_t marksCentered = eng.canvas.markedCount();
+  t += 50;
+  ctrl.poll(t, bus, stick, pad);
+  eng.step(t, stick, pad);
+  assert(eng.mode == ToolMode::Draw);
+  assert(eng.canvas.markedCount() == marksCentered);
+  {
+    DisplayFrame f = renderWithBoth(stick, pad);
+    assert(hudHasDotAt(f, 23, 262));
     assert(hudHasDotAt(f, 320, 264));
   }
-  puts("PASS 90-deg CCW stick rotation (cardinals, neutral, click erase, HUD dot)");
+  puts("PASS dual-stick cardinals (right draw+bold, left seesaw ADC erase), HUD dots & layout");
 }
 
 }  // namespace
@@ -1261,7 +1408,7 @@ int main() {
   testRolloverPauseClampOverlayAndNonPersistence();
   testResponsiveSchedulingSlowTransferAndHud();
   testTransferGapDeadzoneAndFullMetadataBitmap();
-  testStick90DegCcwRotationAndHudDot();
+  testDualStickCardinalsBoldEraseAndHud();
   puts("PASS all SketchToy host tests");
   return 0;
 }

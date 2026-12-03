@@ -36,10 +36,16 @@ void drawSimulatedStickMove(SketchEngine& eng,
     nowMs += 25;
     StickSample stick;
     stick.online = true;
-    stick.buttonDown = erase;
-    stick.vx = vx;
-    stick.vy = vy;
-    eng.step(nowMs, stick, {true});
+    PadEvents pad;
+    pad.online = true;
+    if (erase) {
+      pad.vx = vx;
+      pad.vy = vy;
+    } else {
+      stick.vx = vx;
+      stick.vy = vy;
+    }
+    eng.step(nowMs, stick, pad);
   }
 }
 

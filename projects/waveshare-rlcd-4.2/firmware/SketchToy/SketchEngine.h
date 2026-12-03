@@ -14,10 +14,16 @@ namespace sketch_toy {
 enum class ToolMode : uint8_t {
   Draw = 0,
   Erase = 1,
+  Bold = 2,
 };
 
 inline const char* toolModeName(ToolMode mode) {
-  return mode == ToolMode::Erase ? "ERASE" : "DRAW";
+  switch (mode) {
+    case ToolMode::Erase: return "ERASE";
+    case ToolMode::Bold: return "BOLD";
+    case ToolMode::Draw:
+    default: return "DRAW";
+  }
 }
 
 class SketchEngine {
@@ -52,6 +58,13 @@ class SketchEngine {
     return std::max(0, std::min(kHeight - 1, int(std::lround(posY))));
   }
 
+  int effectiveBrushSize() const {
+    if (mode == ToolMode::Bold) {
+      return std::min(kMaxBrushSize, brushSize * 2);
+    }
+    return brushSize;
+  }
+
   void toggleOverlay() { overlayVisible = !overlayVisible; }
 
   void step(uint32_t nowMs, const StickSample& stick, const PadEvents& pad) {
@@ -74,19 +87,18 @@ class SketchEngine {
       }
     }
 
-    if (!stick.online) {
+    if (!stick.online && !pad.online) {
       stickFrozen = true;
       hasStepTime_ = false;
       mode = ToolMode::Draw;
       return;
     }
 
-    stickFrozen = false;
-    mode = stick.buttonDown ? ToolMode::Erase : ToolMode::Draw;
+    stickFrozen = !stick.online;
 
     uint32_t dtMs = 0;
-    if (hasStepTime_ && !stick.justConnected) {
-      dtMs = nowMs - lastStepMs_;
+    if (hasStepTime_) {
+      dtMs = uint32_t(nowMs - lastStepMs_);
       if (dtMs > kMaxStepMs) {
         dtMs = kMaxStepMs;
       }
@@ -94,33 +106,38 @@ class SketchEngine {
     hasStepTime_ = true;
     lastStepMs_ = nowMs;
 
-    // Suppress motion and painting on reconnect transition frame to avoid scribble.
-    if (stick.justConnected) {
+    const bool rightValid = stick.online && !stick.justConnected;
+    const bool leftValid = pad.online && !pad.justConnected;
+    const bool rightMoving = rightValid && ((stick.vx != 0.0f) || (stick.vy != 0.0f));
+    const bool leftMoving = leftValid && ((pad.vx != 0.0f) || (pad.vy != 0.0f));
+    const bool boldHeld = stick.online && stick.buttonDown;
+
+    // Left stick motion always selects ERASE and wins predictably when both move.
+    // Centered left lets right stick DRAW (or BOLD when right click is held).
+    // Both centered paints nothing (no stationary phantom dots).
+    if (!leftMoving && !rightMoving) {
+      mode = boldHeld ? ToolMode::Bold : ToolMode::Draw;
       return;
     }
 
+    const float vx = leftMoving ? pad.vx : stick.vx;
+    const float vy = leftMoving ? pad.vy : stick.vy;
+    mode = leftMoving ? ToolMode::Erase : (boldHeld ? ToolMode::Bold : ToolMode::Draw);
+
     const int oldX = cursorX();
     const int oldY = cursorY();
-    const bool hasVelocity = (stick.vx != 0.0f) || (stick.vy != 0.0f);
-
-    if (dtMs > 0 && hasVelocity) {
+    if (dtMs > 0) {
       const float dtSec = float(dtMs) * 0.001f;
-      posX = std::max(0.0f, std::min(float(kWidth - 1), posX + stick.vx * kMaxSpeedPxPerSec * dtSec));
-      posY = std::max(0.0f, std::min(float(kHeight - 1), posY + stick.vy * kMaxSpeedPxPerSec * dtSec));
+      posX = std::max(0.0f, std::min(float(kWidth - 1), posX + vx * kMaxSpeedPxPerSec * dtSec));
+      posY = std::max(0.0f, std::min(float(kHeight - 1), posY + vy * kMaxSpeedPxPerSec * dtSec));
     }
 
     const int newX = cursorX();
     const int newY = cursorY();
-    const bool moved = (newX != oldX) || (newY != oldY);
-
-    if (mode == ToolMode::Erase) {
-      if (moved) {
-        strokeBrush(canvas, oldX, oldY, newX, newY, brushSize, brushShape, false);
-      } else {
-        stampBrush(canvas, newX, newY, brushSize, brushShape, false);
-      }
-    } else if (dtMs > 0 && (moved || hasVelocity)) {
-      strokeBrush(canvas, oldX, oldY, newX, newY, brushSize, brushShape, true);
+    if (dtMs > 0) {
+      const bool markInk = (mode != ToolMode::Erase);
+      const int strokeSize = effectiveBrushSize();
+      strokeBrush(canvas, oldX, oldY, newX, newY, strokeSize, brushShape, markInk);
     }
   }
 

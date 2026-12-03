@@ -15,7 +15,7 @@ namespace sketch_toy {
 
 constexpr char appId[] = "sketch-toy";
 constexpr char appName[] = "SKETCHTOY";
-constexpr char version[] = "0.1.1";
+constexpr char version[] = "0.1.2";
 constexpr char created[] = "2026-12-02";
 constexpr char target[] = "waveshare-esp32-s3-rlcd-4.2";
 constexpr char batteryText[] = "BAT --";
@@ -47,6 +47,12 @@ constexpr uint8_t kStickAddr = 0x20;
 constexpr uint8_t kStickExpectedId = 0x20;
 constexpr uint8_t kPadAddr = 0x50;
 constexpr uint16_t kPadExpectedProduct = 5743;
+
+constexpr uint8_t kSeesawAdcBase = 0x09;
+constexpr uint8_t kSeesawAdcChannelOffset = 0x07;
+constexpr uint8_t kSeesawAdcPinX = 14;
+constexpr uint8_t kSeesawAdcPinY = 15;
+constexpr uint16_t kSeesawMaxAdc = 1023;
 
 constexpr uint8_t kPinSelect = 0;
 constexpr uint8_t kPinB = 1;

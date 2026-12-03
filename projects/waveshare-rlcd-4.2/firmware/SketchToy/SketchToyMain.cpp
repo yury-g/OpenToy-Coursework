@@ -82,7 +82,7 @@ bool tasksReady = false;
 
 void reportStatus(uint32_t nowMs) {
   if (telemetry.pending()) return;
-  int cx = 0, cy = 0, sz = kDefaultBrushSize;
+  int cx = 0, cy = 0, sz = kDefaultBrushSize, effSz = kDefaultBrushSize;
   BrushShape shape = BrushShape::Round;
   ToolMode mode = ToolMode::Draw;
   bool overlay = true, frozen = true;
@@ -98,6 +98,7 @@ void reportStatus(uint32_t nowMs) {
   cx = scheduler.engine.cursorX();
   cy = scheduler.engine.cursorY();
   sz = scheduler.engine.brushSize;
+  effSz = scheduler.engine.effectiveBrushSize();
   shape = scheduler.engine.brushShape;
   mode = scheduler.engine.mode;
   overlay = scheduler.engine.overlayVisible;
@@ -126,18 +127,20 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(tSnap.skipped),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "INPUT x=%d y=%d size=%d shape=%s mode=%s frozen=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu marks=%lu\n",
-      cx, cy, sz, brushShapeName(shape), toolModeName(mode), frozen ? 1 : 0,
+      "INPUT x=%d y=%d size=%d eff_size=%d shape=%s mode=%s frozen=%d igap_max_ms=%lu lat_old=%lu lat_new=%lu lat_max=%lu marks=%lu\n",
+      cx, cy, sz, effSz, brushShapeName(shape), toolModeName(mode), frozen ? 1 : 0,
       static_cast<unsigned long>(tSnap.inputMaxGapMs),
       static_cast<unsigned long>(tSnap.lastOldestLatencyMs),
       static_cast<unsigned long>(tSnap.lastLatestLatencyMs),
       static_cast<unsigned long>(tSnap.maxInputLatencyMs),
       static_cast<unsigned long>(marks));
   telemetry.append(
-      "CONTROLS stick_online=%d stick_fw=%u.%u stick_err=%lu pad_online=%d pad_prod=%u pad_err=%lu\n",
+      "CONTROLS stick_online=%d stick_fw=%u.%u stick_x=%u stick_y=%u stick_clk=%d stick_err=%lu pad_online=%d pad_prod=%u pad_x=%u pad_y=%u pad_err=%lu\n",
       dSnap.stickOnline ? 1 : 0, unsigned(dSnap.stickFwMajor),
-      unsigned(dSnap.stickFwMinor), static_cast<unsigned long>(dSnap.stickErrors),
+      unsigned(dSnap.stickFwMinor), unsigned(dSnap.stickRawX), unsigned(dSnap.stickRawY),
+      dSnap.stickButtonDown ? 1 : 0, static_cast<unsigned long>(dSnap.stickErrors),
       dSnap.padOnline ? 1 : 0, unsigned(dSnap.padProduct),
+      unsigned(dSnap.padRawX), unsigned(dSnap.padRawY),
       static_cast<unsigned long>(dSnap.padErrors));
 }
 

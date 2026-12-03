@@ -38,6 +38,7 @@ struct SketchSnapshot {
   int cursorX = kWidth / 2;
   int cursorY = kHeight / 2;
   int brushSize = kDefaultBrushSize;
+  int effectiveBrushSize = kDefaultBrushSize;
   BrushShape brushShape = BrushShape::Round;
   ToolMode mode = ToolMode::Draw;
   bool overlayVisible = true;
@@ -47,6 +48,9 @@ struct SketchSnapshot {
   uint16_t stickRawX = 512;
   uint16_t stickRawY = 512;
   bool padOnline = false;
+  bool padStickMoving = false;
+  uint16_t padRawX = 512;
+  uint16_t padRawY = 512;
   uint32_t padDownMask = 0;
   uint32_t padRecentMask = 0;
   uint32_t snapshotTimeMs = 0;
@@ -80,6 +84,9 @@ class SketchScheduler {
     stickRawX_ = 512;
     stickRawY_ = 512;
     padOnline_ = false;
+    padStickMoving_ = false;
+    padRawX_ = 512;
+    padRawY_ = 512;
     padDownMask_ = 0;
     for (int i = 0; i < 6; ++i) {
       buttonPulseActive_[i] = false;
@@ -112,6 +119,10 @@ class SketchScheduler {
         stick.online && ((stick.rawX != stickRawX_) || (stick.rawY != stickRawY_));
     const bool padPressed = pad.online && (pad.a || pad.b || pad.x || pad.y || pad.select || pad.start);
     const bool padChanged = (pad.online != padOnline_) || (pad.downMask != padDownMask_);
+    const bool padMoved = pad.online && !pad.justConnected &&
+                          ((pad.vx != 0.0f) || (pad.vy != 0.0f));
+    const bool padRawChanged =
+        pad.online && ((pad.rawX != padRawX_) || (pad.rawY != padRawY_));
 
     stickOnline_ = stick.online;
     stickButtonDown_ = stick.online && stick.buttonDown;
@@ -123,6 +134,14 @@ class SketchScheduler {
       stickRawY_ = 512;
     }
     padOnline_ = pad.online;
+    padStickMoving_ = padMoved;
+    if (pad.online) {
+      padRawX_ = pad.rawX;
+      padRawY_ = pad.rawY;
+    } else {
+      padRawX_ = 512;
+      padRawY_ = 512;
+    }
     padDownMask_ = pad.online ? pad.downMask : 0u;
 
     const bool pressedFlags[6] = {pad.a, pad.b, pad.x, pad.y, pad.select, pad.start};
@@ -134,7 +153,9 @@ class SketchScheduler {
     }
 
     const int prevSize = engine.brushSize;
+    const int prevEffSize = engine.effectiveBrushSize();
     const BrushShape prevShape = engine.brushShape;
+    const ToolMode prevMode = engine.mode;
     const bool prevOverlay = engine.overlayVisible;
     const int prevCursorX = engine.cursorX();
     const int prevCursorY = engine.cursorY();
@@ -142,13 +163,17 @@ class SketchScheduler {
     engine.step(nowMs, stick, pad);
 
     const bool engineChanged = (engine.brushSize != prevSize) ||
+                               (engine.effectiveBrushSize() != prevEffSize) ||
                                (engine.brushShape != prevShape) ||
+                               (engine.mode != prevMode) ||
                                (engine.overlayVisible != prevOverlay) ||
                                (engine.cursorX() != prevCursorX) ||
                                (engine.cursorY() != prevCursorY);
-    const bool hudInputChanged = engine.overlayVisible &&
-                                 (stickChanged || stickRawChanged || padPressed || padChanged);
-    const bool meaningful = engineChanged || stickChanged || stickMoved || hudInputChanged;
+    const bool hudInputChanged =
+        engine.overlayVisible &&
+        (stickChanged || stickRawChanged || padPressed || padChanged || padRawChanged);
+    const bool meaningful =
+        engineChanged || stickChanged || stickMoved || padMoved || hudInputChanged;
 
     if (meaningful) {
       if (!pendingHasMeaningful_) {
@@ -178,6 +203,7 @@ class SketchScheduler {
     out.cursorX = engine.cursorX();
     out.cursorY = engine.cursorY();
     out.brushSize = engine.brushSize;
+    out.effectiveBrushSize = engine.effectiveBrushSize();
     out.brushShape = engine.brushShape;
     out.mode = engine.mode;
     out.overlayVisible = engine.overlayVisible;
@@ -187,6 +213,9 @@ class SketchScheduler {
     out.stickRawX = stickRawX_;
     out.stickRawY = stickRawY_;
     out.padOnline = padOnline_;
+    out.padStickMoving = padStickMoving_;
+    out.padRawX = padRawX_;
+    out.padRawY = padRawY_;
     out.padDownMask = padDownMask_;
     out.padRecentMask = computeRecentMask(snapNowMs) & ~padDownMask_;
     out.snapshotTimeMs = snapNowMs;
@@ -310,6 +339,9 @@ class SketchScheduler {
   uint16_t stickRawX_ = 512;
   uint16_t stickRawY_ = 512;
   bool padOnline_ = false;
+  bool padStickMoving_ = false;
+  uint16_t padRawX_ = 512;
+  uint16_t padRawY_ = 512;
   uint32_t padDownMask_ = 0;
   bool buttonPulseActive_[6]{};
   uint32_t buttonLastPressMs_[6]{};

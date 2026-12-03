@@ -24,6 +24,8 @@ class SimI2cBus final : public I2cBus {
 
   bool padOnline = true;
   uint32_t padDownMask = 0;
+  uint16_t padRawX = 512;
+  uint16_t padRawY = 512;
 
   bool write(uint8_t addr, const uint8_t* data, size_t len) override {
     (void)data;
@@ -62,6 +64,16 @@ class SimI2cBus final : public I2cBus {
         rx[1] = uint8_t((levels >> 16) & 0xFF);
         rx[2] = uint8_t((levels >> 8) & 0xFF);
         rx[3] = uint8_t(levels & 0xFF);
+        return true;
+      }
+      if (tx[0] == kSeesawAdcBase && tx[1] == uint8_t(kSeesawAdcChannelOffset + kSeesawAdcPinX) && rxLen == 2) {
+        rx[0] = uint8_t(padRawX >> 8);
+        rx[1] = uint8_t(padRawX & 0xFF);
+        return true;
+      }
+      if (tx[0] == kSeesawAdcBase && tx[1] == uint8_t(kSeesawAdcChannelOffset + kSeesawAdcPinY) && rxLen == 2) {
+        rx[0] = uint8_t(padRawY >> 8);
+        rx[1] = uint8_t(padRawY & 0xFF);
         return true;
       }
     }
@@ -108,6 +120,8 @@ struct SketchSimulator {
   bool userClick = false;
   bool userStickOnline = true;
   uint32_t userPadMask = 0;
+  uint16_t userPadRawX = 512;
+  uint16_t userPadRawY = 512;
   uint32_t padPulseRemainingMs[6]{};
   bool userPadOnline = true;
 
@@ -130,6 +144,8 @@ struct SketchSimulator {
     userClick = false;
     userStickOnline = true;
     userPadMask = 0;
+    userPadRawX = 512;
+    userPadRawY = 512;
     for (int i = 0; i < 6; ++i) {
       padPulseRemainingMs[i] = 0;
     }
@@ -186,6 +202,8 @@ struct SketchSimulator {
       bus.rawY = userRawY;
       bus.clickDown = userClick;
       bus.padOnline = userPadOnline;
+      bus.padRawX = userPadRawX;
+      bus.padRawY = userPadRawY;
       bus.padDownMask = userPadOnline ? ((userPadMask | pulseMask) & kPadMask) : 0u;
       return;
     }
@@ -195,12 +213,16 @@ struct SketchSimulator {
     bus.rawX = 512;
     bus.rawY = 512;
     bus.clickDown = false;
+    bus.padRawX = 512;
+    bus.padRawY = 512;
     bus.padDownMask = 0;
 
+    // Demo trace exercises right stick DRAW, right stick click BOLD, left gamepad stick ERASE,
+    // shapes/sizes, Y HUD toggle, and 100 ms stalls.
     const uint32_t t = demoElapsedMs;
     if (t >= 80 && t < 560) {
-      bus.rawX = 980;
-      bus.rawY = 740;  // Draw up-right diagonal
+      bus.rawX = 200;
+      bus.rawY = 120;  // Right stick DRAW up-right
     } else if (t >= 600 && t < 660) {
       bus.padDownMask = (1u << kPinB) | (1u << kPinStart);  // Square + size 4
     } else if (t >= 700 && t < 760) {
@@ -208,24 +230,24 @@ struct SketchSimulator {
     } else if (t >= 800 && t < 860) {
       bus.padDownMask = (1u << kPinStart);  // size 6
     } else if (t >= 900 && t < 1500) {
-      bus.rawX = 120;
-      bus.rawY = 512;  // Draw left horizontal bar
+      bus.rawX = 512;
+      bus.rawY = 940;  // Right stick DRAW left bar
     } else if (t >= 1560 && t < 1620) {
       bus.padDownMask = (1u << kPinX) | (1u << kPinStart);  // Diamond + size 7
     } else if (t >= 1660 && t < 1720) {
       bus.padDownMask = (1u << kPinStart);  // size 8
     } else if (t >= 1760 && t < 2260) {
-      bus.rawX = 680;
-      bus.rawY = 120;  // Draw down-right diagonal
-    } else if (t >= 2320 && t < 2380) {
-      bus.padDownMask = (1u << kPinA);  // Round
-    } else if (t >= 2420 && t < 2920) {
       bus.rawX = 880;
-      bus.rawY = 820;  // Hold stick click to erase back across stroke!
-      bus.clickDown = true;
+      bus.rawY = 160;
+      bus.clickDown = true;  // Right stick click BOLD down-right (16px)!
+    } else if (t >= 2320 && t < 2380) {
+      bus.padDownMask = (1u << kPinA);  // Round (base size 8 preserved!)
+    } else if (t >= 2420 && t < 2920) {
+      bus.padRawX = 920;
+      bus.padRawY = 120;  // Left gamepad stick ERASE up-left across stroke!
     } else if (t >= 2960 && t < 3320) {
-      bus.rawX = 512;
-      bus.rawY = 180;  // Release click -> immediately resume drawing down!
+      bus.rawX = 900;
+      bus.rawY = 512;  // Left centered -> right stick immediately resumes DRAW down!
       bus.clickDown = false;
     } else if (t >= 3400 && t < 3460) {
       bus.padDownMask = (1u << kPinY);  // Hide HUD
@@ -339,6 +361,13 @@ void sketch_sim_set_pad(void* ptr, uint32_t downMask, int online) {
   static_cast<SketchSimulator*>(ptr)->setUserPad(downMask, online != 0);
 }
 
+void sketch_sim_set_pad_stick(void* ptr, int rawX, int rawY) {
+  if (!ptr) return;
+  auto* sim = static_cast<SketchSimulator*>(ptr);
+  sim->userPadRawX = uint16_t(std::max(0, std::min(1023, rawX)));
+  sim->userPadRawY = uint16_t(std::max(0, std::min(1023, rawY)));
+}
+
 void sketch_sim_set_timing(void* ptr, int baseMs, int stallMs, int stallEveryN) {
   if (!ptr) return;
   auto* sim = static_cast<SketchSimulator*>(ptr);
@@ -385,9 +414,9 @@ int sketch_sim_get_stats(void* ptr, char* buf, int maxLen) {
       "\"inputMaxGapMs\":%lu,\"hasLatency\":%s,\"lastOldestLatencyMs\":%lu,"
       "\"lastLatestLatencyMs\":%lu,\"maxInputLatencyMs\":%lu,\"transfers\":%lu,"
       "\"skipped\":%lu,\"coalescedInputs\":%lu,\"cursorX\":%d,\"cursorY\":%d,"
-      "\"brushSize\":%d,\"brushShape\":\"%s\",\"mode\":\"%s\",\"overlayVisible\":%s,"
+      "\"brushSize\":%d,\"effectiveBrushSize\":%d,\"brushShape\":\"%s\",\"mode\":\"%s\",\"overlayVisible\":%s,"
       "\"stickOnline\":%s,\"rawX\":%u,\"rawY\":%u,\"clickDown\":%s,"
-      "\"padOnline\":%s,\"padDownMask\":%u,\"markedPixels\":%lu,"
+      "\"padOnline\":%s,\"padRawX\":%u,\"padRawY\":%u,\"padDownMask\":%u,\"markedPixels\":%lu,"
       "\"baseTransferMs\":%d,\"stallTransferMs\":%d,\"stallEveryN\":%d}",
       static_cast<unsigned long>(sim->nowMs),
       sim->demoActive ? "true" : "false",
@@ -407,13 +436,14 @@ int sketch_sim_get_stats(void* ptr, char* buf, int maxLen) {
       static_cast<unsigned long>(t.transfers),
       static_cast<unsigned long>(t.skipped),
       static_cast<unsigned long>(t.coalescedInputs),
-      ps.cursorX, ps.cursorY, ps.brushSize,
+      ps.cursorX, ps.cursorY, ps.brushSize, ps.effectiveBrushSize,
       brushShapeName(ps.brushShape), toolModeName(ps.mode),
       ps.overlayVisible ? "true" : "false",
       ps.stickOnline ? "true" : "false",
       unsigned(ps.stickRawX), unsigned(ps.stickRawY),
       ps.stickButtonDown ? "true" : "false",
       ps.padOnline ? "true" : "false",
+      unsigned(ps.padRawX), unsigned(ps.padRawY),
       unsigned(ps.padDownMask),
       static_cast<unsigned long>(eng.canvas.markedCount()),
       sim->baseTransferMs, sim->stallTransferMs, sim->stallEveryN);
