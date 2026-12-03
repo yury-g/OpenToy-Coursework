@@ -1,0 +1,22 @@
+PAUSED 108 combinations x5 redraws changed_pixels=0
+STATIC_LENT_MODE1 algo=1 gray_changed=0 binary_changed=0 dark=0/51591 mid=0/42322 light=0/26087
+STATIC_LENT_MODE1 algo=3 gray_changed=0 binary_changed=0 dark=0/51591 mid=0/42322 light=0/26087
+STATIC_LENT_MODE1 algo=5 gray_changed=0 binary_changed=30927 dark=9218/51591 mid=19732/42322 light=1977/26087
+FIXTURE ramp algo=0 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=1 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=2 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=3 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=4 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=5 same_seed_diff=0 advancing_seed_diff=39896
+FIXTURE ramp algo=6 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=7 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE ramp algo=8 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=0 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=1 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=2 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=3 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=4 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=5 same_seed_diff=0 advancing_seed_diff=19622
+FIXTURE light_checker algo=6 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=7 same_seed_diff=0 advancing_seed_diff=0
+FIXTURE light_checker algo=8 same_seed_diff=0 advancing_seed_diff=0
