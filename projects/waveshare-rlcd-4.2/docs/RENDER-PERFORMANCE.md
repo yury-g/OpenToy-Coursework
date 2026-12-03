@@ -1,6 +1,6 @@
 # RLCD rendering performance
 
-December 3, 2026 experimental target: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1, source [`e60b53d`](https://github.com/yury-g/OpenToy-Coursework/commit/e60b53d59dddd6660aed1e6ca72f64e68f8a17a6). App-only USB installation, payload/padding readback and all outside-flash checks pass. **Performance acceptance is not passed:** several scenes remain below 12 completed transfers/s. High-rate diagnostics also alter cadence; low-query comparison and a bounded correction are in progress. This is not a ready-to-test performance release. The preserved prior installed source is [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), Suite 0.2.4.
+December 3, 2026 experimental target: Suite 0.2.5, Gallery 0.1.4 and Vibes 0.1.1, source [`e60b53d`](https://github.com/yury-g/OpenToy-Coursework/commit/e60b53d59dddd6660aed1e6ca72f64e68f8a17a6). App-only USB installation, payload/padding readback and all outside-flash checks pass. **Performance acceptance is not passed:** several scenes remain below 12 completed transfers/s. High-rate diagnostics also alter cadence; the low-query comparisons below separate that load. A bounded source correction is still pending. This is not a ready-to-test performance release. The preserved prior installed source is [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f), Suite 0.2.4.
 
 The owner's animation floor is 12 completed visible frames per second, with a target of 24–30. Render calls, duplicate frames and requested scheduler rates do not establish visible cadence. Physical flicker is a separate acceptance check.
 
@@ -40,7 +40,31 @@ Twenty paused zoom changes returned ACKs in median 8.41 ms, maximum 9.40 ms. Obs
 
 Functional target checks completed all 72 Gallery and 108 Vibes combinations. A repeated Vibes run passed all 95 enlarged credit pages, pause/overlay restoration and four-app switching. The preceding credit sweep once stopped receiving serial replies, and one fresh reboot reported audio unavailable; both observations remain unresolved despite successful subsequent checks. They are not discarded as passing evidence.
 
-These gains do not satisfy the animation requirement across all modes. A distinctly revision-labelled `e60b53d-O2` build is being evaluated using ordinary speed optimization, without fast-math or source/algorithm changes. It has no accepted target-performance result yet.
+These gains do not satisfy the animation requirement across all modes. Distinctly revision-labelled `e60b53d-O2` and `e60b53d-O3` builds were evaluated using ordinary speed optimization, without fast-math or source/algorithm changes. The compiler comparison is complete; further source hardening remains necessary.
+
+## Speed-optimized build: healthy target comparison
+
+The `e60b53d-O3` build passed all 72 Gallery combinations, all 108 Vibes combinations, 95 credit pages, four-app switching and short latency/health checks on healthy boots. A separate health-gated sweep completed all 19 configurations with audio ready, zero audio short writes and both controllers online. Six-second low-query windows measured:
+
+| Configuration | Changed transfers/s |
+|---|---:|
+| gallery-plasma-bayer4-1x | 8.35 |
+| gallery-plasma-bayer4-4x | 8.37 |
+| gallery-plasma-floyd-1x | 8.26 |
+| vibes-moire-bayer4 | 12.47 |
+| vibes-wave-interference-bayer4 | 12.61 |
+| vibes-lissajous-bayer4 | 8.67 |
+| vibes-moire-floyd | 12.49 |
+| vibes-wave-interference-floyd | 11.53 |
+| vibes-lissajous-floyd | 8.33 |
+
+A separate 12-second RoadChase health window counted 24.99 changed transfers/s, versus 8.32 in the equivalent default-size-optimization window. This is transport evidence, not optical proof. Lissajous and several Gallery modes still miss the 12 FPS floor. No measured 24–30 FPS claim is made for those studies.
+
+Twenty paused zoom changes measured ACK median 8.40 ms / maximum 9.81 ms, and command-to-completed-transfer observation median 86.59 ms / maximum 98.39 ms. These USB observations include polling delay and do not measure input-to-photon latency. The larger HUD adds roughly 3 ms in the optimized paired Plasma test, compared with roughly 11 ms in the size-optimized build.
+
+**Unresolved startup failure:** other boots of the same sources reported audio unavailable with zero primed/played blocks. One earlier O3 sweep ran entirely in that audio-off state and is excluded from the healthy comparison above. A later scene-transition latency test stopped at its initial audio-health gate; it produced no transition result. Successful subsequent boots do not erase these failures. Precise initialization-stage diagnostics and bounded recovery remain required before a ready notice.
+
+The O3 image is 695,280 bytes, SHA-256 `65c9a996089b3a5eabce326302c499b18fc196e850c89a21fab5dc5083e26316`. App-only installation, payload/padding readback and all outside-flash verification pass; original, 0.2.4, size-optimized and O2 recoveries remain private. Ordinary O3 host checks and sanitizers also pass. This experimental build does not yet include the persistent FPS gauge or the static Lenticular correction.
 
 ## Candidate changes and fidelity
 
