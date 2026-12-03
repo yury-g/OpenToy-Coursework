@@ -308,11 +308,23 @@ def run_selftest(capture_dir: Path | None, build_dir: Path | None) -> None:
       px_dg_spiral, st_dg2 = bridge.step(40)
       gif_frames.append(px_dg_spiral)
     assert st_dg2['dgEffect'] == 'spiral'
+    bridge.action(16)  # R-stick up -> Zoom 1.25x
+    bridge.action(12)  # R-stick right -> Spiral speed 2 -> 3
+    _, st_dg_z = bridge.step(40)
+    assert abs(st_dg_z['dgZoom'] - 1.25) < 0.01
+    assert st_dg_z['dgParamVal'] == 3
+    bridge.action(8)   # Solo START tap -> Advanced Params Mode
     bridge.action(11)  # R-stick down -> select param 1 (turns=3)
     bridge.action(12)  # R-stick right -> turns=4
     _, st_dg3 = bridge.step(40)
+    assert st_dg3['dgAdvMode'] is True
     assert st_dg3['dgSelectedParam'] == 1
     assert st_dg3['dgParamVal'] == 4
+    bridge.action(17)  # Right Stick Click -> Reset params + zoom 1.00x
+    bridge.action(8)   # Solo START tap -> return to Speed/Zoom mode
+    _, st_dg_rst = bridge.step(40)
+    assert abs(st_dg_rst['dgZoom'] - 1.0) < 0.01
+    assert st_dg_rst['dgAdvMode'] is False
     bridge.action(6)  # Y hide overlays
     _, st_dg_ov = bridge.step(40)
     assert st_dg_ov['overlayVisible'] is False

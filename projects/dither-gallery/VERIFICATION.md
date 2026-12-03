@@ -1,5 +1,19 @@
 # Dither Gallery verification
 
+## Speed and zoom update — December 3, 2026
+
+Installed **Dither Gallery 0.1.3 in four-app RlcdSuite 0.2.4**, source [`4f13675`](https://github.com/yury-g/OpenToy-Coursework/commit/4f13675c69ebe7c0668269ee86145e26acaf096f). RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0 are present. This section supersedes the installation state below; earlier measurements remain historical.
+
+- **Controls:** Qwiic joystick left/right adjusts speed (Noise: flicker), up/down changes centered 1×–4× zoom. Neutral retains settings; START selects advanced parameter editing. The gamepad joystick retains effect/algorithm selection. Zoom samples grayscale before native dithering. Host tests cover independent/diagonal axes, deadzone/repeat/clamps, reconnect and app-transition latches, menu/chord isolation and access to original parameters.
+- **Host/browser:** Original reference parity, native kernels, zoom identity/paused cache and ASan/UBSan tests pass. Hands-on Chrome checks confirmed speed/zoom, advanced mode, selection and focused-slider behavior; corrected preview slider wiring, synchronization, shortcut and version label were retested. Vibes regenerated its WASM against the exact shared engine and passed its separate 108-combination browser gate.
+- **Target/build:** Immutable source export compiled to 545,898 bytes program storage and 87,204 bytes static RAM. App image is 546,048 bytes, SHA-256 `90229c9254912e07b4e300a6236055c391f6735b14625a63af2b777e71426546`.
+- **USB install:** Exact enrolled identity, previous app, two matching original backups and partition/OTA selection verified. Only 548,864 app0 sector bytes were written. Full payload/padding readback and every byte outside those sectors passed; previous firmware and recovery images remain private and preserved.
+- **Gallery live acceptance:** All 72 effect/algorithm combinations completed frames. All eight effects passed paused 1×/2×/4× zoom, stable redraw and exact 1× image restoration; invalid zoom commands left state unchanged. Stochastic pause/overlay restoration, app transitions and autoplay passed. The run took 127.3 seconds; final Plasma/Bayer4 counted 43 transfers in 5.206 seconds (**8.26 FPS**), with maximum sampled ACK/ERR **12.18 ms**. Both controllers remained online with zero errors, PSRAM was healthy and audio reported zero short writes.
+- **Four-app / Vibes live acceptance:** The same installed image passed all 108 Vibes scene/algorithm combinations with matching completed-frame epochs, 76 offline credit pages across all 12 scenes while overlays were hidden, paused stochastic stability, overlay restoration, browse/live/parameter/info/return and actual switching among all four apps. The 193.8-second run sampled new-study render ranges: Moiré 115.2–153.4 ms, Wave Interference 199.4–236.6 ms, Lissajous 412.0–450.6 ms, Lenticular 286.9–327.1 ms. The maximum sampled Vibes command reply was 747.2 ms; these added studies do not share Gallery's faster timing. Final state returned to playing Gallery Plasma/Bayer4 at 1× with overlay visible.
+- **Limits:** These are host and USB/render checks. Physical joystick feel, optical and acoustic acceptance are separate; no bench camera view was qualified. Battery remains `BAT --`. New sensor/tilt/haptic integration is a separate candidate and is not part of this installed revision.
+
+## Original native port — historical 0.1.2 / Suite 0.2.2
+
 Recorded December 3, 2026. Installed **Dither Gallery 0.1.2 in RlcdSuite 0.2.2**, firmware source [`d554f55`](https://github.com/yury-g/OpenToy-Coursework/commit/d554f5511c1f75e74aa0f368797d40fc3d205a38). The suite also contains RoadChase 0.2.1 and Eyes 1 0.2.1.
 
 | Evidence | Result |

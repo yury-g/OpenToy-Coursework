@@ -1,5 +1,8 @@
 # RLCD verification
 
+**Current installation (December 3, 2026):** four-app Suite 0.2.4 (`4f13675`) with Gallery 0.1.3 speed/zoom, RoadChase 0.2.1, Eyes 1 0.2.1 and Vibes 0.1.0. [Current USB acceptance and timing](../dither-gallery/VERIFICATION.md). Earlier version records below are historical; optical/physical/acoustic acceptance remains separate.
+
+
 ## RlcdSuite 0.2.2 / Dither Gallery 0.1.2 — installed and USB verified
 
 December 3, 2026, firmware source `d554f55`. Native 400×300 rendering, all 72 effect/algorithm pairs, three-app switching, pause/overlay restoration, autoplay and bounded serial commands passed. App-only readback, padding and all outside flash bytes verified. Both controllers and PSRAM are healthy. **Optical, physical-control and acoustic acceptance remain pending.** See the [complete source-linked verification and timing record](../dither-gallery/VERIFICATION.md).

@@ -121,6 +121,7 @@ class VibesSuiteAdapter {
         scratch.vibesLastSceneEpoch = 0u;
         scratch.vibesLastReinitEpoch = 0u;
         scratch.vibesLastVirtualMs = virtualMs;
+        scratch.ditherEngine.resetZoom();  // Gallery viewport is app-local; Vibes starts at native scale.
         scratch.ditherEngine.invalidateBinaryCache();
         scratch.lastActiveRenderer = 2u;
       }

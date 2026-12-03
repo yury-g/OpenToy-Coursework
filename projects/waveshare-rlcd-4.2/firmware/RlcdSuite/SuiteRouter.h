@@ -368,15 +368,23 @@ class SuiteRouter {
         dither_.app().setAutoplay(cmd.boolArg);
         std::snprintf(reply, replyCap, "ACK autoplay=%d\n", cmd.boolArg ? 1 : 0);
         return true;
+      case CMD_DITHER_ZOOM:
+        if (!dither_.app().setZoom(cmd.floatArg)) {
+          std::snprintf(reply, replyCap, "ERR bad_zoom\n");
+          return false;
+        }
+        std::snprintf(reply, replyCap, "ACK zoom=%.2f\n", double(dither_.app().zoom()));
+        return true;
       case CMD_DITHER_STATUS: {
         dither_gallery::GallerySnapshot dg{};
         uint32_t vms = 0;
         dither_.takeSnapshot(nowMs, overlayVisible_, dg, vms);
         std::snprintf(reply, replyCap,
-                      "DITHER effect=%s algo=%s playing=%d autoplay=%d p0=%d p1=%d p2=%d ep=%lu,%lu done_ep=%lu,%lu vms=%lu\n",
+                      "DITHER effect=%s algo=%s playing=%d autoplay=%d zoom=%.2f adv=%d p0=%d p1=%d p2=%d ep=%lu,%lu done_ep=%lu,%lu vms=%lu\n",
                       dither_gallery::effectDescriptor(dg.effect).idStr,
                       dither_gallery::algorithmDescriptor(dg.algorithm).idStr,
                       dg.isPlaying ? 1 : 0, dg.autoplay ? 1 : 0,
+                      double(dg.zoom), dg.advancedParamMode ? 1 : 0,
                       dg.params[0], dg.params[1], dg.params[2],
                       static_cast<unsigned long>(dg.effectEpoch),
                       static_cast<unsigned long>(dg.stateEpoch),
