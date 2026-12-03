@@ -1,6 +1,6 @@
 # Interactive viewers
 
-The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the README itself cannot run.
+The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the README itself cannot run. For how CAD meshes, firmware screen mockups, and browser bundles are produced offline, see [Hardware-to-mockup guide](HARDWARE-TO-MOCKUP.md).
 
 | Project | Open viewer |
 | --- | --- |
