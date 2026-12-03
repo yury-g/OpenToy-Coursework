@@ -38,6 +38,8 @@ Gallery remains approximately at its prior cadence. Rapid continuous status quer
 
 Twenty paused zoom changes returned ACKs in median 8.41 ms, maximum 9.40 ms. Observing the corresponding completed transfer took median 87.06 ms, maximum 100.25 ms, including USB polling delay; this is not physical screen latency. Both controllers remained online with zero errors, audio reported zero short writes, and the calibrated battery node read about 4.12 V without ADC errors. Presence, charge state and percentage remain unknown.
 
+Functional target checks completed all 72 Gallery and 108 Vibes combinations. A repeated Vibes run passed all 95 enlarged credit pages, pause/overlay restoration and four-app switching. The preceding credit sweep once stopped receiving serial replies, and one fresh reboot reported audio unavailable; both observations remain unresolved despite successful subsequent checks. They are not discarded as passing evidence.
+
 These gains do not satisfy the animation requirement across all modes. A distinctly revision-labelled `e60b53d-O2` build is being evaluated using ordinary speed optimization, without fast-math or source/algorithm changes. It has no accepted target-performance result yet.
 
 ## Candidate changes and fidelity
@@ -47,6 +49,12 @@ Vibes batches parameter/scene synchronization into one evaluation, caches static
 Gallery preserves native grayscale-before-dither zoom. It precomputes horizontal sampling coordinates, separates error-diffusion interior pixels from edge checks, and packs monochrome bytes without per-pixel branches. The original 128×64 reference, attribution, algorithm ordering and strict threshold rules remain intact.
 
 The measured custom-scene approximations are not universally bit-exact. Selected moiré cases differ by less than 0.003 grayscale levels; wave cases by less than 0.012 on the 0–255 scale. Error diffusion can propagate these differences into many changed binary dots: tested extreme Floyd cases changed 8,824/120,000 moiré pixels and 36,780/120,000 wave pixels. Selected default Bayer4 cases changed zero and two pixels respectively. Visual comparison and target performance acceptance remain required; a small grayscale error alone is not an appearance guarantee.
+
+## Optical report still unresolved
+
+The owner reports that gradient scenes flicker more noticeably while flat two-color scenes appear smoother. An earlier light-versus-dark explanation was corrected: brightness alone is not consistent. This is direct user observation, not a measured refresh rate or established panel defect. Comparisons must hold motion, cadence and overlays constant, and distinguish changing spatial dither patterns from transfer artifacts. Paused deterministic framebuffer checks do not establish physical optical stability. No panel voltage or undocumented timing changes are justified by this observation alone.
+
+A separate reproducible software issue remains in this candidate: Lenticular mode 1 has unchanged grayscale while playing, but the stochastic kernel receives a new content epoch and changes its dots. All 108 paused combinations remain stable. The next bounded correction will preserve unchanged static content, retain intentional animated noise, and add the owner-requested persistent measured-content FPS/30 target indicator with a 12 FPS minimum mark. The indicator is planned here, not implemented in this source.
 
 ## Reproducing measurements
 
