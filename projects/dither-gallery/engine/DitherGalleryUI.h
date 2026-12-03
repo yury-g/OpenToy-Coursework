@@ -160,6 +160,8 @@ struct GallerySnapshot {
   uint8_t suiteAppCount = 0;
   int8_t suiteSelfIndex = -1;
   const char* suiteAppNames[4] = {nullptr, nullptr, nullptr, nullptr};
+  float zoom = kZoomDefault;
+  bool advancedParamMode = false;
 };
 
 namespace ui_detail {
@@ -301,8 +303,10 @@ class DitherGalleryApp {
     rng_ = (seed != 0u) ? seed : 0xD174E201u;
     effect_ = EffectId::Plasma;
     algorithm_ = AlgorithmId::Bayer4;
+    zoom_ = kZoomDefault;
+    advancedParamMode_ = false;
     resetCurrentParams();
-    selectedParam_ = 0;
+    selectedParam_ = speedParamIndex(effect_);
     isPlaying_ = true;
     autoplay_ = false;
     overlayVisible_ = true;
@@ -323,6 +327,8 @@ class DitherGalleryApp {
     chordTriggered_ = false;
     chordBlocked_ = false;
     chordStartMs_ = nowMs;
+    soloStartPending_ = false;
+    soloStartPendingAtMs_ = nowMs;
 
     keyRawLast_ = false;
     keyStable_ = false;
@@ -490,6 +496,29 @@ class DitherGalleryApp {
     }
   }
 
+  float zoom() const { return zoom_; }
+  bool advancedParamMode() const { return advancedParamMode_; }
+  bool setZoom(float z) {
+    if (!std::isfinite(z)) return false;
+    const float clamped = std::max(kZoomMin, std::min(kZoomMax, z));
+    if (std::fabs(clamped - zoom_) > 1e-5f) {
+      zoom_ = clamped;
+      ++stateEpoch_;
+    }
+    return true;
+  }
+  void resetZoom() { (void)setZoom(kZoomDefault); }
+  void setAdvancedParamMode(bool enabled) {
+    if (advancedParamMode_ != enabled) {
+      advancedParamMode_ = enabled;
+      if (!advancedParamMode_) {
+        selectedParam_ = speedParamIndex(effect_);
+      }
+      ++stateEpoch_;
+    }
+  }
+  void toggleAdvancedParamMode() { setAdvancedParamMode(!advancedParamMode_); }
+
   bool overlayVisible() const { return overlayVisible_; }
   bool autoplay() const { return autoplay_; }
   bool isPlaying() const { return isPlaying_; }
@@ -530,6 +559,7 @@ class DitherGalleryApp {
       chordArming_ = false;
       chordTriggered_ = false;
       chordBlocked_ = false;
+      soloStartPending_ = false;
       leftAxisXDir_ = 0;
       leftAxisYDir_ = 0;
       if (!rawPad.online) {
@@ -537,19 +567,28 @@ class DitherGalleryApp {
         latchedPadMask_ = 0u;
       } else {
         latchedPadMask_ |= rawPad.downMask;
+        if (std::fabs(rawPad.vx) > kAxisThreshold || std::fabs(rawPad.vy) > kAxisThreshold) {
+          latchedAxisUntilNeutral_ = true;
+        }
       }
     }
     if (!rawStick.online || rawStick.justConnected) {
       chordArming_ = false;
       chordTriggered_ = false;
       chordBlocked_ = false;
+      soloStartPending_ = false;
       rightAxisXDir_ = 0;
       rightAxisYDir_ = 0;
       if (!rawStick.online) {
         prevStickClick_ = false;
         latchedStickClick_ = false;
-      } else if (rawStick.buttonDown) {
-        latchedStickClick_ = true;
+      } else {
+        if (rawStick.buttonDown) {
+          latchedStickClick_ = true;
+        }
+        if (std::fabs(rawStick.vx) > kAxisThreshold || std::fabs(rawStick.vy) > kAxisThreshold) {
+          latchedAxisUntilNeutral_ = true;
+        }
       }
     }
 
@@ -613,6 +652,41 @@ class DitherGalleryApp {
     // 4. Play Mode inputs (suppress chord bits while both Select+Start are held).
     const bool suppressChord = bothHeld || chordTriggered_;
 
+    // Solo START tap toggles Advanced All-Params Mode without colliding with SELECT+START chord.
+    bool startTapEdge = false;
+    if (suiteHosted_) {
+      startTapEdge = rawPad.start;
+      soloStartPending_ = false;
+    } else if (rawPad.online && !suppressChord) {
+      constexpr uint32_t kSelectBit = (1u << kPinSelect);
+      constexpr uint32_t kStartBit = (1u << kPinStart);
+      constexpr uint32_t kChordMask = kSelectBit | kStartBit;
+      constexpr uint32_t kSoloStartDisambigMs = 150;
+      const bool startDown = (effDown & kStartBit) != 0u;
+      const bool selectDown = (effDown & kSelectBit) != 0u;
+      if (!soloStartPending_) {
+        if ((pressed & kStartBit) != 0u && !selectDown) {
+          if (stickDeflected) {
+            startTapEdge = true;
+          } else {
+            soloStartPending_ = true;
+            soloStartPendingAtMs_ = nowMs;
+          }
+        }
+      } else {
+        const bool otherActed = (pressed & ~kChordMask) != 0u;
+        if (selectDown) {
+          soloStartPending_ = false;
+        } else if (!startDown || otherActed ||
+                   uint32_t(nowMs - soloStartPendingAtMs_) >= kSoloStartDisambigMs) {
+          startTapEdge = true;
+          soloStartPending_ = false;
+        }
+      }
+    } else {
+      soloStartPending_ = false;
+    }
+
     if (!suiteHosted_ && (pressed & (1u << kPinY)) != 0u) {
       toggleOverlay();
     }
@@ -651,8 +725,19 @@ class DitherGalleryApp {
 
     if (clickEdge) {
       resetCurrentParams();
+      zoom_ = kZoomDefault;
+      if (!advancedParamMode_) {
+        selectedParam_ = speedParamIndex(effect_);
+      }
       ++reinitEpoch_;
       ++stateEpoch_;
+      autoplayTimerMs_ = 0;
+    }
+
+    if (startTapEdge) {
+      toggleAdvancedParamMode();
+      rightAxisXDir_ = 0;
+      rightAxisYDir_ = 0;
       autoplayTimerMs_ = 0;
     }
 
@@ -692,21 +777,44 @@ class DitherGalleryApp {
       }
     }
 
-    // Right Stick (0x20 Qwiic Joystick): U/D selects parameter, L/R adjusts parameter with bounded repeat.
+    // Right Stick (0x20 Qwiic Joystick):
+    // Default mode: L/R adjusts speed (Noise: Flicker), U/D adjusts pre-dither zoom (1x..4x).
+    // Advanced mode (START tap): U/D selects any original param, L/R adjusts value.
     if (rawStick.online && allowAxes) {
-      const uint8_t pCount = effectDescriptor(effect_).paramCount;
-      const int selDir = (rawStick.vy > kAxisThreshold) ? -1 : ((rawStick.vy < -kAxisThreshold) ? 1 : 0);
-      if (selDir == 0) {
-        rightAxisYDir_ = 0;
-      } else if (selDir != rightAxisYDir_ || int32_t(nowMs - rightYRepeatAtMs_) >= 0) {
-        if (pCount > 0) {
-          selectedParam_ = uint8_t((int(selectedParam_) + selDir + int(pCount)) % int(pCount));
+      if (advancedParamMode_) {
+        const uint8_t pCount = effectDescriptor(effect_).paramCount;
+        const int selDir = (rawStick.vy > kAxisThreshold) ? -1 : ((rawStick.vy < -kAxisThreshold) ? 1 : 0);
+        if (selDir == 0) {
+          rightAxisYDir_ = 0;
+        } else if (selDir != rightAxisYDir_ || int32_t(nowMs - rightYRepeatAtMs_) >= 0) {
+          if (pCount > 0) {
+            selectedParam_ = uint8_t((int(selectedParam_) + selDir + int(pCount)) % int(pCount));
+          }
+          rightAxisYDir_ = selDir;
+          rightYRepeatAtMs_ = nowMs + kMenuRepeatMs;
+          ++stateEpoch_;
+          autoplayTimerMs_ = 0;
         }
-        rightAxisYDir_ = selDir;
-        rightYRepeatAtMs_ = nowMs + kMenuRepeatMs;
-        autoplayTimerMs_ = 0;
+      } else {
+        // U/D zooms centered grayscale viewport BEFORE dithering: Up = zoom in, Down = zoom out.
+        const int zoomDir = (rawStick.vy > kAxisThreshold) ? 1 : ((rawStick.vy < -kAxisThreshold) ? -1 : 0);
+        if (zoomDir == 0) {
+          rightAxisYDir_ = 0;
+        } else if (zoomDir != rightAxisYDir_ || int32_t(nowMs - rightYRepeatAtMs_) >= 0) {
+          const float rawNext = zoom_ + float(zoomDir) * kZoomStep;
+          const float quantized = float(std::lround(double(rawNext) * 4.0)) * 0.25f;
+          const float nextZoom = std::max(kZoomMin, std::min(kZoomMax, quantized));
+          if (std::fabs(nextZoom - zoom_) > 1e-5f) {
+            zoom_ = nextZoom;
+            ++stateEpoch_;
+          }
+          rightAxisYDir_ = zoomDir;
+          rightYRepeatAtMs_ = nowMs + kParamAdjustRepeatMs;
+          autoplayTimerMs_ = 0;
+        }
       }
 
+      const uint8_t editIdx = advancedParamMode_ ? selectedParam_ : speedParamIndex(effect_);
       const int adjDir = (rawStick.vx > kAxisThreshold) ? 1 : ((rawStick.vx < -kAxisThreshold) ? -1 : 0);
       if (adjDir == 0) {
         rightAxisXDir_ = 0;
@@ -716,15 +824,19 @@ class DitherGalleryApp {
           rightXHeldSinceMs_ = nowMs;
         }
         if (fresh || int32_t(nowMs - rightXRepeatAtMs_) >= 0) {
-          const auto& pd = effectDescriptor(effect_).params[selectedParam_];
+          const auto& pd = effectDescriptor(effect_).params[editIdx];
           const int range = pd.maxVal - pd.minVal;
           const bool accel = !fresh && (range >= 50) &&
                              (uint32_t(nowMs - rightXHeldSinceMs_) >= kParamAccelAfterMs);
           const int step = accel ? 4 : 1;
-          params_[selectedParam_] = std::max(pd.minVal, std::min(pd.maxVal, params_[selectedParam_] + adjDir * step));
+          const int nextVal = std::max(pd.minVal, std::min(pd.maxVal, params_[editIdx] + adjDir * step));
+          if (params_[editIdx] != nextVal) {
+            params_[editIdx] = nextVal;
+            ++stateEpoch_;
+          }
+          selectedParam_ = editIdx;
           rightAxisXDir_ = adjDir;
           rightXRepeatAtMs_ = nowMs + kParamAdjustRepeatMs;
-          ++stateEpoch_;
           autoplayTimerMs_ = 0;
         }
       }
@@ -766,7 +878,7 @@ class DitherGalleryApp {
     out.effect = effect_;
     out.algorithm = algorithm_;
     for (int i = 0; i < 3; ++i) out.params[i] = params_[i];
-    out.selectedParam = selectedParam_;
+    out.selectedParam = advancedParamMode_ ? selectedParam_ : speedParamIndex(effect_);
     out.isPlaying = isPlaying_;
     out.autoplay = autoplay_;
     out.overlayVisible = overlayVisible_;
@@ -783,6 +895,8 @@ class DitherGalleryApp {
     out.reinitEpoch = reinitEpoch_;
     out.stateEpoch = stateEpoch_;
     out.fps = fps_;
+    out.zoom = zoom_;
+    out.advancedParamMode = advancedParamMode_;
     syncSnapshotToRender(out);
 
     const uint32_t behind = uint32_t(snapNowMs - nextDisplayDeadlineMs_);
@@ -870,6 +984,7 @@ class DitherGalleryApp {
       engine.effects().stepExact(0);
     }
     engine.selectAlgorithm(snap.algorithm);
+    engine.setZoom(snap.zoom);
     if (snap.isPlaying) {
       engine.play();
     } else {
@@ -885,6 +1000,8 @@ class DitherGalleryApp {
   AlgorithmId algorithm_ = AlgorithmId::Bayer4;
   int params_[3] = {5, 10, 0};
   uint8_t selectedParam_ = 0;
+  float zoom_ = kZoomDefault;
+  bool advancedParamMode_ = false;
   bool isPlaying_ = true;
   bool autoplay_ = false;
   bool overlayVisible_ = true;
@@ -913,6 +1030,8 @@ class DitherGalleryApp {
   bool chordTriggered_ = false;
   bool chordBlocked_ = false;
   uint32_t chordStartMs_ = 0;
+  bool soloStartPending_ = false;
+  uint32_t soloStartPendingAtMs_ = 0;
 
   bool keyRawLast_ = false;
   bool keyStable_ = false;
@@ -1273,14 +1392,14 @@ inline void renderCommonMenu(const GallerySnapshot& snap, DisplayFrame& out) {
     fillRect(out, bx + 14, by + 26, bw - 28, 1, false);
     drawTextRaw(out, bx + 18, by + 38, "L-STICK L/R : CYCLE 8 EFFECTS", false, 1);
     drawTextRaw(out, bx + 18, by + 52, "L-STICK U/D : CYCLE 9 ALGORITHMS", false, 1);
-    drawTextRaw(out, bx + 18, by + 66, "R-STICK U/D : SELECT PARAMETER", false, 1);
-    drawTextRaw(out, bx + 18, by + 80, "R-STICK L/R : ADJUST VALUE", false, 1);
-    drawTextRaw(out, bx + 18, by + 94, "R-CLICK     : RESET PARAMS", false, 1);
-    drawTextRaw(out, bx + 18, by + 108, "A: PLAY/PAUSE   B: RANDOMIZE", false, 1);
-    drawTextRaw(out, bx + 18, by + 122, "X: AUTOPLAY     Y: HIDE OVERLAYS", false, 1);
+    drawTextRaw(out, bx + 18, by + 66, "R-STICK L/R : SPEED (NOISE:FLICKER)", false, 1);
+    drawTextRaw(out, bx + 18, by + 80, "R-STICK U/D : ZOOM 1.0X..4.0X", false, 1);
+    drawTextRaw(out, bx + 18, by + 94, "START TAP   : ADV ALL PARAMS MODE", false, 1);
+    drawTextRaw(out, bx + 18, by + 108, "R-CLICK     : RESET PARAMS + ZOOM", false, 1);
+    drawTextRaw(out, bx + 18, by + 122, "A:PLAY/PAUSE  B:RANDOM  X:AUTOPLAY", false, 1);
     drawTextRaw(out, bx + 18, by + 136,
-                snap.suiteHosted ? "SEL:MENU   SEL+STR 0.8S:SUITE MENU"
-                                 : "SEL+STR 0.8S: MENU  KEY: NEXT/MENU",
+                snap.suiteHosted ? "Y:HUD  SEL:MENU  SEL+STR 0.8S:SUITE"
+                                 : "Y:HUD  SEL+STR 0.8S:MENU  KEY:NEXT",
                 false, 1);
     drawMenuRow(by + 168, "BACK", true);
     drawTextRaw(out, bx + 16, by + bh - 16, "A/B:BACK", false, 1);
@@ -1365,19 +1484,28 @@ inline void renderGalleryFrame(const GallerySnapshot& snap,
       const auto& ed = effectDescriptor(snap.effect);
       const auto& ad = algorithmDescriptor(snap.algorithm);
 
-      char row1[64];
-      std::snprintf(row1, sizeof(row1), "%s [%d/8]  %s [%d/9]  %s%s",
+      char row1[80];
+      std::snprintf(row1, sizeof(row1), "%s [%d/8]  %s [%d/9]  ZOOM:%.2fX  %s%s%s",
                     ed.shortName, int(snap.effect) + 1,
                     ad.shortName, int(snap.algorithm) + 1,
+                    double(snap.zoom),
                     snap.isPlaying ? "PLAY" : "PAUSE",
-                    snap.autoplay ? " AUTO" : "");
+                    snap.autoplay ? " AUTO" : "",
+                    snap.advancedParamMode ? " [ADV]" : "");
       drawHaloText(out, 8, 276, row1, 1);
 
-      const uint8_t pIdx = (snap.selectedParam < ed.paramCount) ? snap.selectedParam : 0;
-      const auto& pd = ed.params[pIdx];
-      char row2[72];
-      std::snprintf(row2, sizeof(row2), ">%s:%d [%d..%d]  A:PP B:RND X:AUTO Y:HUD",
-                    pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
+      char row2[92];
+      if (snap.advancedParamMode) {
+        const uint8_t pIdx = (snap.selectedParam < ed.paramCount) ? snap.selectedParam : 0;
+        const auto& pd = ed.params[pIdx];
+        std::snprintf(row2, sizeof(row2), "ADV >%s:%d [%d..%d]  U/D:PARM L/R:VAL  START:SPD/ZM",
+                      pd.label, snap.params[pIdx], pd.minVal, pd.maxVal);
+      } else {
+        const uint8_t sIdx = speedParamIndex(snap.effect);
+        const auto& spd = ed.params[sIdx];
+        std::snprintf(row2, sizeof(row2), "%s:%d [%d..%d]  START:PARM  A:PP B:RND X:AUTO Y:HUD",
+                      spd.label, snap.params[sIdx], spd.minVal, spd.maxVal);
+      }
       drawHaloText(out, 8, 288, row2, 1);
     }
   }

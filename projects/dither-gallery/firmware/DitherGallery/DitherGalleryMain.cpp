@@ -205,10 +205,11 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(doneEffEp), static_cast<unsigned long>(doneStateEp),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "DITHER effect=%s algo=%s ep=%lu,%lu playing=%d autoplay=%d p0=%d p1=%d p2=%d psram_ok=%d free_psram=%lu\n",
+      "DITHER effect=%s algo=%s ep=%lu,%lu playing=%d autoplay=%d zoom=%.2f adv=%d p0=%d p1=%d p2=%d psram_ok=%d free_psram=%lu\n",
       ed.idStr, ad.idStr, static_cast<unsigned long>(snap.effectEpoch),
       static_cast<unsigned long>(snap.stateEpoch),
       snap.isPlaying ? 1 : 0, snap.autoplay ? 1 : 0,
+      double(snap.zoom), snap.advancedParamMode ? 1 : 0,
       snap.params[0], snap.params[1], snap.params[2], engineAllocOk ? 1 : 0,
       static_cast<unsigned long>(ESP.getFreePsram()));
   telemetry.append(

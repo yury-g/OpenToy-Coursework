@@ -77,15 +77,33 @@ void testPlayNavigationAndBoundedRepeats() {
   feed(app, eng, now, 10, 1, makeStick(), makePad(true, 0, 0.0f, +0.9f));  // Up -> back
   assert(eng.algorithm() == startAlgo);
 
-  // Right stick U/D selects param; L/R adjusts param bounded
+  // Default Right stick (0x20 Qwiic Joystick): L/R adjusts speed (Noise: Flicker), U/D adjusts zoom 1x..4x.
+  // First verify Noise L/R -> FLICKER [1..50], U/D -> Zoom 1.0x..4.0x!
   feed(app, eng, now, 10, 2, makeStick(), makePad());
-  assert(app.selectedParam() == 0);
-  feed(app, eng, now, 10, 1, makeStick(true, false, 0.0f, -0.9f), makePad());
-  assert(app.selectedParam() == 1);
-  const int beforeVal = eng.getParam(1);
-  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  assert(eng.effect() == EffectId::Noise);
+  assert(speedParamIndex(EffectId::Noise) == 1);
+  assert(!app.advancedParamMode());
+  assert(std::fabs(app.zoom() - 1.0f) < 1e-5f);
+  const int beforeFlicker = eng.getParam(1);
   feed(app, eng, now, 10, 1, makeStick(true, false, +0.9f, 0.0f), makePad());
-  assert(eng.getParam(1) == beforeVal + 1);
+  assert(eng.getParam(1) == beforeFlicker + 1);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(true, false, 0.0f, +0.9f), makePad());  // Up -> Zoom In 1.25x
+  assert(std::fabs(app.zoom() - 1.25f) < 1e-5f);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(true, false, 0.0f, -0.9f), makePad());  // Down -> Zoom Out 1.00x
+  assert(std::fabs(app.zoom() - 1.00f) < 1e-5f);
+
+  // Diagonal Right Stick (Up-Right) adjusts BOTH Speed/Flicker AND Zoom simultaneously, then R-Click resets both!
+  const int flickerBeforeDiag = eng.getParam(1);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(true, false, +0.9f, +0.9f), makePad());
+  assert(eng.getParam(1) > flickerBeforeDiag);
+  assert(std::fabs(app.zoom() - 1.25f) < 1e-5f);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(true, true, 0.0f, 0.0f), makePad());  // R-Click reset
+  assert(eng.getParam(1) == effectDescriptor(EffectId::Noise).params[1].defaultVal);
+  assert(std::fabs(app.zoom() - 1.0f) < 1e-5f);
 
   // A toggles play/pause; B randomizes + resumes; X toggles autoplay; Y toggles overlay
   feed(app, eng, now, 10, 2, makeStick(), makePad());
@@ -264,11 +282,83 @@ void testKeyAutoplayAndControllers() {
 
 }  // namespace
 
+void testQwiicZoomSpeedSpiralReverseAndAdvancedStartMode() {
+  DitherEngine eng;
+  assert(eng.init(kWidth, kHeight, 0x3333u));
+  DitherGalleryApp app;
+  uint32_t now = 1000;
+  app.reset(now);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+
+  // 1. Zoom bounds: repeat Up to 4.00x cap, Down back to 1.00x floor.
+  feed(app, eng, now, 20, 160, makeStick(true, false, 0.0f, +0.9f), makePad());
+  assert(std::fabs(app.zoom() - 4.0f) < 1e-5f);
+  assert(std::fabs(eng.zoom() - 4.0f) < 1e-5f);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 20, 160, makeStick(true, false, 0.0f, -0.9f), makePad());
+  assert(std::fabs(app.zoom() - 1.0f) < 1e-5f);
+
+  // 2. Rain uses params[1] (SPEED) for horizontal joystick, Spiral reverses cleanly across 0 into [-10..10]!
+  app.setEffectIndex(int(EffectId::Rain));
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  const int rainSpd0 = eng.getParam(1);
+  feed(app, eng, now, 10, 1, makeStick(true, false, +0.9f, 0.0f), makePad());
+  assert(eng.getParam(1) == rainSpd0 + 1);
+
+  app.setEffectIndex(int(EffectId::Spiral));
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  assert(eng.getParam(0) == 2);  // Spiral default speed +2
+  feed(app, eng, now, 20, 45, makeStick(true, false, -0.9f, 0.0f), makePad());
+  assert(eng.getParam(0) < 0);  // Reversed direction natively!
+
+  // 3. Staggered SELECT+START 0.8s Menu chord MUST NOT spuriously toggle Advanced Param Mode!
+  assert(!app.advancedParamMode());
+  feed(app, eng, now, 10, 1, makeStick(), makePad(true, 1u << kPinStart));
+  feed(app, eng, now, 10, 2, makeStick(), makePad(true, (1u << kPinStart) | (1u << kPinSelect)));
+  assert(!app.advancedParamMode());  // Select arriving within 150ms cancels solo START!
+  feed(app, eng, now, 50, 17, makeStick(), makePad(true, (1u << kPinStart) | (1u << kPinSelect)));
+  assert(app.menuOpen());
+  assert(!app.advancedParamMode());
+  // Close menu with B and release
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(), makePad(true, 1u << kPinB));
+  assert(!app.menuOpen());
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+
+  // 4. Solo START tap toggles Advanced Param Mode so ALL original params remain reachable (e.g. Spiral TURNS/WIDTH)!
+  feed(app, eng, now, 10, 2, makeStick(), makePad(true, 1u << kPinStart));
+  feed(app, eng, now, 10, 1, makeStick(), makePad());  // Release completes solo START tap
+  assert(app.advancedParamMode());
+  const uint8_t p0Sel = app.selectedParam();
+  feed(app, eng, now, 10, 1, makeStick(true, false, 0.0f, -0.9f), makePad());  // Down -> next param (TURNS)
+  assert(app.selectedParam() == (p0Sel + 1) % 3);
+  const int beforeTurns = eng.getParam(1);
+  feed(app, eng, now, 10, 2, makeStick(), makePad());
+  feed(app, eng, now, 10, 1, makeStick(true, false, +0.9f, 0.0f), makePad());
+  assert(eng.getParam(1) == beforeTurns + 1);
+  feed(app, eng, now, 10, 1, makeStick(), makePad());
+
+  // Solo START again exits Advanced mode back to Speed + Zoom!
+  feed(app, eng, now, 10, 2, makeStick(), makePad(true, 1u << kPinStart));
+  feed(app, eng, now, 10, 1, makeStick(), makePad());
+  assert(!app.advancedParamMode());
+
+  // 5. Reconnect while Right stick deflected MUST latch until neutral!
+  feed(app, eng, now, 10, 1, makeStick(false), makePad());
+  StickSample rec = makeStick(true, false, +0.95f, +0.95f);
+  rec.justConnected = true;
+  app.onInputPoll(now + 10, rec, makePad(), false, eng);
+  now += 10;
+  assert(std::fabs(app.zoom() - 1.0f) < 1e-5f);
+  eng.release();
+}
+
 int main() {
   testPlayNavigationAndBoundedRepeats();
   testChordEdgeConsumptionDisconnectAndWrap();
   testSuiteAdapterHook();
   testKeyAutoplayAndControllers();
+  testQwiicZoomSpeedSpiralReverseAndAdvancedStartMode();
   std::printf("PASS all Dither Gallery UI, Common Menu, chord, and adapter checks\n");
   return 0;
 }

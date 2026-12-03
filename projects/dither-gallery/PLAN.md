@@ -1,8 +1,8 @@
 # Dither Gallery — Architecture & Integration Plan
 
-Current checkpoint: Gallery 0.1.2 / Suite 0.2.2 installed and USB verified from `d554f55`. [Completed acceptance record](VERIFICATION.md); optical and physical-control checks remain pending. The implementation plan below records its development stages.
+Current checkpoint: Gallery `0.1.2` / Suite `0.2.2` installed and USB verified from `d554f55`; `0.1.3` / `0.2.4` candidate adds Qwiic right-stick Speed/`Noise` `FLICKER` (`X`), centered pre-dither `1.0x..4.0x` zoom (`Y`), `START` Advanced Params Mode, click reset, and `dither zoom` (host-verified & target-compiled, installation pending). [Completed `0.1.2`/`0.2.2` acceptance record](VERIFICATION.md); optical and physical-control checks remain pending. The implementation plan below records its development stages.
 
-Created: `2026-12-03` (`Dither Gallery v0.1.2`, `RlcdSuite v0.2.2` candidate on Waveshare ESP32-S3-RLCD-4.2; `0.1.1`/`0.2.1` commit `399a91e` physically installed & guard bottleneck found, `0.1.2`/`0.2.2` not yet installed).
+Created: `2026-12-03` (`Dither Gallery v0.1.3`, `RlcdSuite v0.2.4` candidate on Waveshare ESP32-S3-RLCD-4.2; `0.1.2`/`0.2.2` commit `d554f55` installed & USB verified).
 
 ## Scope & Provenance
 

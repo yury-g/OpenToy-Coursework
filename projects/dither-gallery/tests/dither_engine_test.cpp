@@ -550,6 +550,95 @@ void testCompletedEpochAndFrameCounters() {
 
 }  // namespace
 
+void testPreDitherViewportZoomAndOom() {
+  // 1. Default 1.0x MUST match unzoomed applyAlgorithm byte-for-byte without touching zoomGray_.
+  DitherEngine engine;
+  assert(engine.init(kWidth, kHeight, 0x9988u));
+  assert(std::fabs(engine.zoom() - kZoomDefault) < 1e-5f);
+  engine.selectEffect(EffectId::Spiral);
+  engine.selectAlgorithm(AlgorithmId::Floyd);
+  for (int i = 0; i < 6; ++i) engine.step(40);
+
+  std::vector<uint8_t> bin1x(kWidth * kHeight, 0);
+  engine.renderBinary(bin1x.data());
+  std::vector<uint8_t> directRef(kWidth * kHeight, 0);
+  uint32_t tmpRng = 0x9988u;
+  applyAlgorithm(AlgorithmId::Floyd, engine.effects().gray(), directRef.data(), kWidth, kHeight,
+                 tmpRng, engine.effects().errScratch(), false);
+  assert(bin1x == directRef);
+
+  // Save untouched gray() before zooming, then zoom while PAUSED!
+  std::vector<float> savedGray(engine.effects().gray(), engine.effects().gray() + kWidth * kHeight);
+  engine.pause();
+  assert(!engine.setZoom(std::numeric_limits<float>::quiet_NaN()));
+  assert(engine.setZoom(2.0f));
+  assert(std::fabs(engine.zoom() - 2.0f) < 1e-5f);
+  const uint32_t rendersBefore = engine.ditherRenderCount();
+
+  std::vector<uint8_t> bin2x(kWidth * kHeight, 0);
+  engine.renderBinary(bin2x.data());
+  assert(engine.ditherRenderCount() == rendersBefore + 1);
+  assert(bin2x != bin1x);  // Viewport crop+zoom changes dithered frame even while paused!
+
+  // Verify effects().gray() remained 100% uncorrupted and center pixel matches zoomed center.
+  for (int i = 0; i < kWidth * kHeight; ++i) {
+    assert(engine.effects().gray()[i] == savedGray[size_t(i)]);
+  }
+  const float* zGray = engine.zoomGrayScratch();
+  assert(zGray != nullptr);
+  const float cx = 0.5f * float(kWidth - 1);
+  const float cy = 0.5f * float(kHeight - 1);
+  const float sy = cy + (float(150) - cy) * 0.5f;
+  const float sx = cx + (float(200) - cx) * 0.5f;
+  const int x0 = int(sx), y0 = int(sy);
+  const float fx = sx - float(x0), fy = sy - float(y0);
+  const float top = savedGray[size_t(y0) * kWidth + size_t(x0)] * (1.0f - fx) +
+                    savedGray[size_t(y0) * kWidth + size_t(x0 + 1)] * fx;
+  const float bot = savedGray[size_t(y0 + 1) * kWidth + size_t(x0)] * (1.0f - fx) +
+                    savedGray[size_t(y0 + 1) * kWidth + size_t(x0 + 1)] * fx;
+  const float expectedZoom = top * (1.0f - fy) + bot * fy;
+  assert(std::fabs(zGray[size_t(150) * kWidth + size_t(200)] - expectedZoom) < 1e-3f);
+
+  // Clamp [1.0..4.0] and verify pause+Stochastic re-dithers ONLY on zoom change, NOT redundant draws!
+  assert(engine.setZoom(9.0f));
+  assert(std::fabs(engine.zoom() - kZoomMax) < 1e-5f);
+  assert(engine.setZoom(0.25f));
+  assert(std::fabs(engine.zoom() - kZoomMin) < 1e-5f);
+  engine.selectAlgorithm(AlgorithmId::Stochastic);
+  std::vector<uint8_t> stoch1x(kWidth * kHeight, 0);
+  engine.renderBinary(stoch1x.data());
+  std::vector<uint8_t> stoch1xRepeat(kWidth * kHeight, 0);
+  engine.renderBinary(stoch1xRepeat.data());
+  assert(stoch1xRepeat == stoch1x);
+
+  assert(engine.setZoom(2.5f));
+  std::vector<uint8_t> stoch25x(kWidth * kHeight, 0);
+  engine.renderBinary(stoch25x.data());
+  assert(stoch25x != stoch1x);
+  std::vector<uint8_t> stoch25xRepeat(kWidth * kHeight, 0);
+  engine.renderBinary(stoch25xRepeat.data());
+  assert(stoch25xRepeat == stoch25x);
+
+  // resetParams resets zoom back to 1.0x cleanly.
+  engine.resetParams();
+  assert(std::fabs(engine.zoom() - kZoomDefault) < 1e-5f);
+  engine.release();
+
+  // OOM on zoomGray_ allocation (7th alloc in DitherEngine::init) must clean up and report invalid.
+  static int failAfter = 0;
+  static int allocCalls = 0;
+  auto countedAlloc = [](size_t bytes) -> void* {
+    if (++allocCalls > failAfter) return nullptr;
+    return DitherEffectEngine::defaultAlloc(bytes);
+  };
+  allocCalls = 0;
+  failAfter = 6;  // Allows 6 internal/effect/binary allocs, fails zoomGray_ (7th)!
+  DitherEngine oomEng;
+  assert(!oomEng.init(kWidth, kHeight, 0x1111u, countedAlloc, DitherEffectEngine::defaultFree));
+  assert(!oomEng.valid());
+  oomEng.release();
+}
+
 int main() {
   testAll72PairsNative400x300();
   testParamBoundsAndRandomize();
@@ -560,6 +649,7 @@ int main() {
   testPausedMenuStochasticGrainFreeze();
   testNativeOrderedExactnessAndErrorDiffusionPrecision();
   testCompletedEpochAndFrameCounters();
+  testPreDitherViewportZoomAndOom();
   std::printf("PASS all 400x300 engine, bounds, pause/no-catchup, OOM, oracle, epoch, and packing checks\n");
   return 0;
 }

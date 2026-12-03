@@ -128,6 +128,10 @@ void dg_sim_select_algo(void* ptr, int algoIdx) {
 void dg_sim_set_param(void* ptr, int paramIdx, int value) {
   auto* sim = static_cast<PreviewSim*>(ptr);
   if (paramIdx < 0 || paramIdx >= 3) return;
+  const bool wasAdv = sim->app.advancedParamMode();
+  if (!wasAdv) {
+    sim->sendPadAction(1u << kPinStart, 0, 0, 0, 0, false, false, 40);
+  }
   // Navigate via right-stick U/D then L/R so host UI uses the exact controller state machine!
   for (int guard = 0; guard < 4 && int(sim->app.selectedParam()) != paramIdx; ++guard) {
     sim->sendPadAction(0, 0.0f, 0.0f, 0.0f, -0.9f, false, false, 20);
@@ -141,12 +145,26 @@ void dg_sim_set_param(void* ptr, int paramIdx, int value) {
       sim->sendPadAction(0, 0.0f, 0.0f, dir, 0.0f, false, false, 20);
     }
   }
+  if (!wasAdv && sim->app.advancedParamMode()) {
+    sim->sendPadAction(1u << kPinStart, 0, 0, 0, 0, false, false, 40);
+  }
+}
+
+void dg_sim_set_zoom(void* ptr, float zoom) {
+  auto* sim = static_cast<PreviewSim*>(ptr);
+  if (sim->app.setZoom(zoom)) {
+    sim->app.takeSnapshot(sim->nowMs, sim->snap);
+    DitherGalleryApp::syncEngine(
+        sim->snap, sim->engine, &sim->lastEffectEpoch, &sim->lastReinitEpoch);
+    renderGalleryFrame(sim->snap, sim->engine, sim->frame);
+  }
 }
 
 // Actions:
 // 1=A(Play/Pause/Select), 2=B(Randomize/Back), 3=X(Autoplay), 4=Y(Overlay),
 // 5=Sel+Str 0.85s(Menu), 6=L-Stick Left, 7=L-Stick Right, 8=L-Stick Up, 9=L-Stick Down,
-// 10=R-Stick Up, 11=R-Stick Down, 12=R-Stick Left, 13=R-Stick Right, 14=R-Click, 15=KEY Short, 16=KEY Hold
+// 10=R-Stick Up(Zoom+/Param), 11=R-Stick Down(Zoom-/Param), 12=R-Stick Left(-), 13=R-Stick Right(+),
+// 14=R-Click(Reset+1x), 15=KEY Short, 16=KEY Hold, 17=START Tap(Adv Params Mode)
 void dg_sim_action(void* ptr, int action) {
   auto* sim = static_cast<PreviewSim*>(ptr);
   switch (action) {
@@ -166,6 +184,7 @@ void dg_sim_action(void* ptr, int action) {
     case 14: sim->sendPadAction(0, 0, 0, 0, 0, true, false, 20); break;
     case 15: sim->sendPadAction(0, 0, 0, 0, 0, false, true, 60); break;
     case 16: sim->sendPadAction(0, 0, 0, 0, 0, false, true, 860); break;
+    case 17: sim->sendPadAction(1u << kPinStart, 0, 0, 0, 0, false, false, 40); break;
     default: break;
   }
 }
@@ -200,13 +219,15 @@ int dg_sim_get_stats(void* ptr, char* outJson, int cap) {
       "{\"appId\":\"%s\",\"version\":\"%s\",\"created\":\"%s\",\"battery\":\"%s\","
       "\"effectIndex\":%d,\"effectId\":\"%s\",\"effectName\":\"%s\","
       "\"algoIndex\":%d,\"algoId\":\"%s\",\"algoName\":\"%s\","
-      "\"selectedParam\":%u,\"isPlaying\":%s,\"autoplay\":%s,"
+      "\"selectedParam\":%u,\"zoom\":%.2f,\"advancedParamMode\":%s,\"isPlaying\":%s,\"autoplay\":%s,"
       "\"overlayVisible\":%s,\"menuOpen\":%s,\"menuPage\":%u,\"menuCursor\":%u,"
       "\"frameHash\":\"%08x\",\"params\":[%s]}",
       appId, version, created, batteryText,
       int(sim->snap.effect), ed.idStr, ed.name,
       int(sim->snap.algorithm), ad.idStr, ad.name,
       unsigned(sim->snap.selectedParam),
+      double(sim->snap.zoom),
+      sim->snap.advancedParamMode ? "true" : "false",
       sim->snap.isPlaying ? "true" : "false",
       sim->snap.autoplay ? "true" : "false",
       sim->snap.overlayVisible ? "true" : "false",
