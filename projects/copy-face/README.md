@@ -21,6 +21,22 @@ footage, a device recording or a performance measurement.*
 [Camera/model evidence](docs/CAMERA-RESEARCH.md) · [Verification](VERIFICATION.md) ·
 [Revision log](CHANGELOG.md) · [CrowPanel hardware track](../crowpanel/README.md)
 
+## Start here
+
+| What to explore | Open |
+| --- | --- |
+| Watch the intended behavior | The labeled synthetic animation above; [preview generator](tools/render_preview.py) |
+| Understand the hardware | [CrowPanel track](../crowpanel/README.md), [archived hardware references](../../hardware/crowpanel/README.md), [camera/model research](docs/CAMERA-RESEARCH.md) and [pinned camera notes](locks/camera-notes.md) |
+| Build without a device | [Build and preview](#build-and-preview): host checks, renderer and separate target compilation |
+| See what actually worked | [Dated verification](VERIFICATION.md) and [revision log](CHANGELOG.md) |
+| Follow physical design work | [Enclosure development record](../3d-printed-designs/DEVELOPMENT.md); a camera mount must follow the exact qualified module/cable, not an assumed camera model |
+
+**Hardware for the current track:** one DHE04209D V1.0 CrowPanel; a local computer/data connection for development; and a compatible, verified camera module/cable for future live tests. The recorded board had no camera attached. The XIAO Sense camera is a separate proposed source, not a proven replacement. Use the linked hardware records before choosing parts.
+
+## Next playtest
+
+The existing simulation can demonstrate gaze and mouth shapes without implying live tracking. First compare the preview against the [host scenarios](VERIFICATION.md). Later, in an authorized hardware session, qualify capture and frame freshness, then orientation and loss/reacquisition. Detailed lip and eyelid tracking still needs its own adapter and evidence; five detected points are insufficient. Record source version, input mode and measured result separately.
+
 ## Camera and mouth view
 
 The small developer preview shows local camera pixels, a green selected-face box
@@ -91,3 +107,23 @@ either board. Keep the Sense camera on its own supported interface. A compatible
 CrowPanel MIPI camera is the direct alternative; verify exact module/cable first.
 Dense lip/eyelid inference is a separate requirement whichever source is used.
 This is roadmap work, not an installed feature.
+
+## Find the code and continue
+
+| Source | Role |
+| --- | --- |
+| [Application and adapters](firmware/main/) | Camera, tracking, rendering and on-device integration |
+| [Host check runner](tools/check.py) | Synthetic tracking, geometry, preview and menu checks |
+| [Preview renderer](tools/render_preview.py) | Reproduce the labeled visual tour |
+| [Build script](tools/build.py) | Compile the pinned target without installing it |
+
+```text
+Continue Copy-Face in the public yury-g/OpenToy-Coursework repository.
+Read projects/copy-face/README.md, VERIFICATION.md, CHANGELOG.md,
+docs/DESIGN.md and locks/camera-notes.md, then the relevant firmware/main code.
+Distinguish the recorded installed 0.2.0 prototype from built-only 0.2.1.
+Start with source/host work. Preserve Simulation labeling, neutral live mouth
+without valid landmarks, and private camera images. Do not assume a camera is
+attached or start a hardware session from an old checkpoint. Record the exact
+revision, checks, remaining limitations and next small experiment.
+```

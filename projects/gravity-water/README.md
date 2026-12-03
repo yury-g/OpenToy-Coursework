@@ -18,6 +18,16 @@ Arduino Nesso N1 + Adafruit Feather · 400 particles · MIT licensed
 
 Water now runs edge-to-edge beneath the status text: Waveshare 1.69 `0.2.2-dev`, Nesso `0.3.1`, and Feather `0.3.0`. All three target builds and the host checks passed. Rainbow 1.69 is installed and USB-checked; the disconnected Feather and Nesso boards have not been updated. Physical screen/touch checks remain open. [1.69 preview and controls](../waveshare-1.69/README.md).
 
+## Choose the build and parts
+
+| Build | Parts for one device | Setup and evidence |
+| --- | --- | --- |
+| Nesso N1 | One Arduino Nesso N1; its screen, motion sensor, touch and buzzer are integrated. USB data connection for setup. | [Install](INSTALL.md) · [hardware archive](../../hardware/nesso-n1/README.md) · [bench results](BENCH.md) |
+| Reverse TFT Feather | One Adafruit #5691, one LSM6DS3TR-C #4503 and a QT/Qwiic cable. Optional #5743 Mini I2C Gamepad on the same bus, with suitable cable routing. | [Parts, wiring, controls and build](FEATHER.md) · [Feather archive](../../hardware/feather/README.md) · [cables/pinouts](../../hardware/CABLES.md) |
+| Waveshare 1.69 | One matching ESP32-S3 Touch-LCD-1.69 board with built-in IMU; USB data connection for setup. | [Exact board, suite and controls](../waveshare-1.69/README.md) |
+
+Use the [enclosure development record](../3d-printed-designs/DEVELOPMENT.md) for printed experiments. A Feather motion sensor needs a fixed, checked orientation before screen-relative tilt can be evaluated; a loose wired sensor is not a qualified mount.
+
 ## Play on either device
 
 **Gravity Water runs on Arduino Nesso N1 and Adafruit Feather ESP32-S3 Reverse TFT.**
@@ -86,7 +96,8 @@ All three targets share the same 400-bead particle model and energy palette. On 
 
 ## Get it onto a Nesso
 
-**Already on the playtest Nesso? Pick it up and play.** v0.3.0 is installed.
+**Recorded playtest Nesso checkpoint:** v0.3.0 was installed. Check the
+[stopping-point record](STOPPING-POINT.md) before assuming a reused board still has it.
 The owner has confirmed boiling, warm/cool colors, cooling, audible sound,
 and responsive touch and shaking on the physical device.
 
@@ -94,11 +105,11 @@ For another Nesso, [download the v0.3.0 source release](https://github.com/yury-
 and follow the [installation guide](INSTALL.md). This is firmware for **Arduino
 Nesso N1 (ESP32-C6)**, not a phone app or a universal one-click installer.
 The release contains source and preview artwork; build the firmware locally.
-OpenToy is currently private, so GitHub access is required to download it.
+OpenToy-Coursework is public. The linked release is source; it is not a prebuilt universal installer.
 
 ## Saved Nesso version
 
-The installed firmware is saved, verified and left running. The
+The recorded installed firmware was saved, verified and left running. The
 [stopping-point note](STOPPING-POINT.md) records the exact version and what has
 been checked. No new hardware changes are needed to keep playing.
 
@@ -127,3 +138,21 @@ The implementation is original C++; no code or assets from that demo are include
 MIT licensed under the [OpenToy license](../../LICENSE).
 
 </details>
+
+## Repeat a playtest
+
+Use the chosen device's controls above: tilt, heat, release, push particles aside, shake, then leave it still. Record whether the pool follows the physical lower edge, input releases cleanly and motion settles. On Nesso, check the generated sound separately. Note the exact firmware, device and IMU mounting; the older bench results do not qualify a newly built version or a different board.
+
+## Continue with an assistant
+
+```text
+Continue Gravity Water from the public yury-g/OpenToy-Coursework repository.
+Read projects/gravity-water/README.md, DEVELOPMENT.md, BENCH.md and
+STOPPING-POINT.md; read FEATHER.md or INSTALL.md for the chosen device.
+Use the existing shared particle code, tests and preview generators.
+Keep built versions separate from dated installed versions. Start with host
+checks and one bounded change, preserve all particles and quiet settling,
+and label scripted previews. Do not assume a loose IMU has the screen's axes.
+Keep current hardware ownership and stop instructions; publish source and
+results without private backups or device identities.
+```

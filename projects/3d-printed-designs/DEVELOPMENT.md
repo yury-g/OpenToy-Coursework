@@ -1,0 +1,67 @@
+# Enclosures — visual development record
+
+[Design gallery](README.md) · [Build pipeline](../../docs/HARDWARE-TO-MOCKUP.md) · [Pick the next task](../../docs/PIPELINE.md)
+
+Follow the experiments from a shape on screen to a printed part that fits. Each revision keeps its own models, print files and evidence. The pictures below are CAD renders or viewer captures, **not photographs of successful physical tests**. Status recorded December 3, 2026; each project guide carries later updates.
+
+## On the bench: parts that can move between enclosures
+
+[![ModMount tolerance feet, removable clips and comparison pieces](modular-accessory-mounts/images/01-first-print-coupons.png)](modular-accessory-mounts/README.md)
+
+**ModMount v0.1:** three clearances test the same keyed foot and replaceable release clip. The goal is to move a component carrier between Retro Mini and ditherCam without redesigning the carrier.
+
+[First-print plate](modular-accessory-mounts/print/first-print-coupons.3mf) · [Individual models](modular-accessory-mounts/print/) · [Editable OpenSCAD](modular-accessory-mounts/cad/modmount.scad) · [Source dimensions and licenses](modular-accessory-mounts/sources.json) · [Validation and reproduction](modular-accessory-mounts/README.md#5-re-run-commands-portable-from-repository-root) · [Physical test sheet](modular-accessory-mounts/ACCEPTANCE.md)
+
+| Revision / experiment | Question | Recorded result | Next test |
+| --- | --- | --- | --- |
+| v0.1 T1 / T2 / T3 | Which per-side clearance works: 0.12 / 0.20 / 0.28 mm? | Mesh and U1 slicing checks passed; **physical fit not tested**. | Seat, release and compare play on the actual printer/material. |
+| v0.1 replaceable clip | Can the carrier hold upside down and still release by hand? | Modeled pinch-release path checked; holding force and PLA life unknown. | Insulated dummy mass over a soft surface, then cycling and dwell; no electronics needed for the first test. |
+| v0.1 case sections | Can the same carrier fit both platforms? | Two case-derived coupon designs published. | Print both sections and cross-fit the same carrier. Retrofit attachment to the existing Retro Mini case remains unresolved. |
+| Labeled revision / fit dashboard — in progress | Can each printed specimen be identified and its result recorded? | New physical IDs, revision records and interactive guidance are being reviewed. **No completion claim here.** | Use the [mount guide](modular-accessory-mounts/README.md) for the reviewed release, printer-specific evidence and current downloads. |
+
+## Retro Mini: a fit problem leads to separate covers
+
+| Separate screen and control covers | Larger control opening |
+| --- | --- |
+| [![Exploded independent covers on the retained Retro Mini base](retro-mini/modular-covers-v0.1/outputs/02-separated-exploded-modules-annotated.png)](retro-mini/modular-covers-v0.1/README.md) | [![Control cutout and printed console labels](retro-mini/modular-covers-v0.1/outputs/04-lower-cover-cutout-and-labels-annotated.png)](retro-mini/modular-covers-v0.1/README.md) |
+
+1. **December 2 — base 07 and cover 08 printed and assembled.** The [frozen STEP files and provenance](retro-mini/README.md#frozen-editable-baseline-cad-reference-mm) preserve that starting point. Earlier 01–06 fit experiments remain described as history, not the active case.
+2. **December 3 — owner fit report on 08:** incomplete seating, X/Y/A/B too flush, and smaller buttons needing a tool. Connector/body interference is suspected, not a confirmed diagnosis. [Recorded report](retro-mini/README.md).
+3. **December 3 — modular covers v0.1:** screen and controls become independently removable parts; the control opening clears the whole gamepad area. The original 07 base remains unchanged. CAD checks passed; **new covers are unprinted**. The lower attachment is friction-fit, not a qualified snap latch.
+4. **Next — test the covers and accessory mounts separately.** A good carrier fit does not prove the cover fits, or that the tray is secured to the case.
+
+[Cover STLs](retro-mini/modular-covers-v0.1/print/) · [Editable design and instructions](retro-mini/modular-covers-v0.1/README.md) · [CAD validation report](retro-mini/modular-covers-v0.1/outputs/covers-validation-report.json) · [Shared cover interface](retro-mini/modular-covers-v0.1/INTERFACE.md) · [Internal accessory layout study](retro-mini/proposals/accessories-v0.1/README.md)
+
+## ditherCam: keep the captive flip, add interchangeable components
+
+| Captive flip enclosure | Shared-mount case study |
+| --- | --- |
+| [![ditherCam captive pod flipping](ditherCam/images/ditherCam-flip.gif)](ditherCam/README.md) | [![ditherCam mount section and motion keepouts](modular-accessory-mounts/images/04-dithercam-vertical-sole-and-keepouts.png)](modular-accessory-mounts/README.md) |
+
+The [23-image visual history](../ditherCam/docs/visual-history.md) and [development log](../ditherCam/docs/DEVELOPMENT-LOG.md) preserve earlier camera mockups and design decisions. The current enclosure has an owner print/fit attempt; that is not a hinge-fatigue or retention qualification. The modular mount section is a separate experiment and does not replace the existing print-in-place camera body.
+
+[Camera print and assembly files](ditherCam/README.md#print) · [Editable CAD and geometry checks](ditherCam/README.md#cad--verification) · [Owner fit notes](ditherCam/README.md#owner-fit--honest-limitations) · [Interactive assembly](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) · [New case-section coupons](modular-accessory-mounts/print/case-section-coupons.3mf)
+
+Test carrier interchangeability, release access, cables and each SD socket while preserving the camera pod's full motion. Camera firmware and stored photos are a separate hardware track.
+
+## Other designs to explore
+
+| Preview | Evolution and files |
+| --- | --- |
+| [<img src="cyd-trifold/folded.png" width="260" alt="Folded A6 three-screen frame CAD">](cyd-trifold/README.md) | **CYD tri-fold:** [original A through A6, including rejected A3](cyd-trifold/README.md#design-history), editable source, print plates and hinge comparisons. A6 digital fold checks passed; physical fit and fatigue remain untested. |
+| [<img src="orange-face/images/02-Electronics-Held-in-Faceplate.png" width="260" alt="Orange Face electronics behind the faceplate CAD">](orange-face/README.md) | **Orange Face:** [design, source, print and clip-release guide](orange-face/README.md). One-piece faceplate with exposed rear electronics; digital checks and slicing are separate from the pending physical fit test. |
+| [<img src="../../companions/nearby-buddy/main/enclosure/images/exploded-studio.png" width="260" alt="Nearby Buddy enclosure exploded CAD render">](../../companions/nearby-buddy/main/enclosure/README.md) | **Nearby Buddy:** [shell, carrier, sliding lid, locking key and joint coupon](../../companions/nearby-buddy/main/enclosure/README.md). A useful small assembly study; physical enclosure fit remains untested. |
+
+## Keep the next revision readable
+
+Add a dated entry to the affected project's history, then link it here. Keep earlier files available, including rejected designs and failed tests; mark historical print files clearly instead of silently replacing them.
+
+Each entry needs:
+
+- **Part ID, revision and compatible interface**, matching the code on the print where possible.
+- **What changed and why**, with a comparable render or labeled photograph. Identify simulation, CAD and physical evidence.
+- **Files:** editable source, exported model, print plate, source hashes, tool versions and reproduction commands. Note any missing generator or upstream asset.
+- **Test record:** date, exact revision/specimen, printer, nozzle, layer height, material, method, result and supporting image/report. Record not-tested, pass, bind, loose, crack or other observed outcome; a pass applies to that specimen and setup.
+- **Next decision:** keep, change, reject, or test again. Separate CAD clearance, successful slicing, actual print quality and real retention.
+
+Keep private device backups and raw personal imagery out of the public history. A browser fit-test export remains local until someone deliberately chooses to share it.
