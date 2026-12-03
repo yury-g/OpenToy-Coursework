@@ -464,7 +464,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
 
-    cxx = os.environ.get("CXX", "g++")
+    cxx = os.environ.get("CXX", "clang++")
     with tempfile.TemporaryDirectory(prefix="ws147b-gif-") as tmp:
         tmp_path = Path(tmp)
         inc_deps = tmp_path / "inc"

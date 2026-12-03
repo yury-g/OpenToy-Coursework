@@ -345,7 +345,7 @@ class DeviceViewerTests(unittest.TestCase):
                     )
 
     def test_cpp_simulation_bridge_debouncer_menu_and_reset_gate(self):
-        cxx = os.environ.get("CXX", "g++")
+        cxx = os.environ.get("CXX", "clang++")
         ws_root = ROOT / "projects/waveshare-1.47b"
         eyes_root = ROOT / "projects/animatronic-eyes"
         with tempfile.TemporaryDirectory(prefix="ws147b-bridge-test-") as tmp:

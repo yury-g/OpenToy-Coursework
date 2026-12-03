@@ -47,6 +47,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Check device renderer provenance and host bridge
+        env:
+          CXX: clang++
         run: python3 -m unittest discover -s tests -p device_viewer_test.py
       - name: Export original interactive viewers and check local links
         run: python3 tools/build_interactive_viewers.py --output _site

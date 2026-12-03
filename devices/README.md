@@ -33,6 +33,8 @@ devices/
 
 ## Reproducible commands (from repository root)
 
+Use Python 3.10+ and Clang C++17 for host checks and preview generation (`CXX=clang++`). This matches the Clang-based WebAssembly build. GCC can collapse the byte-identical staged Orange/Nesso `#pragma once` headers across their distinct namespaces.
+
 ```sh
 # 1. Export all interactive viewers to a clean temp folder and serve on loopback
 VIEWERS_DIR=$(mktemp -d)
