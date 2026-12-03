@@ -359,6 +359,7 @@ int main() {
     DisplayFrame f{};
     f.clearWhite();
     renderVibesCommonMenu(help, f);
+    assert(inkHeight(f, 24, 26, 380, 47) >= 20);
     assert(inkHeight(f, 26, 58, 380, 78) >= 15);
     f.clearWhite();
     renderVibesBrowseCard(help, f);
