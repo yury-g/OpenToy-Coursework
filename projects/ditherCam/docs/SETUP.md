@@ -2,7 +2,7 @@
 
 [← ditherCam overview](../README.md) · [USB & stream protocol](PROTOCOL.md) · [Verification](VERIFICATION.md)
 
-The OpenToy repository (private; access required) includes the firmware source with **dummy** pairing credentials in [`shared/CompileConfig.example.h`](../shared/CompileConfig.example.h) (`FLIPCAM_PAIR_CONFIG_IS_DUMMY = 1`). Never commit real Wi-Fi PSKs, pairing tokens, compiled binaries, or flash backups.
+The public OpenToy-Coursework repository includes the firmware source with **dummy** pairing credentials in [`shared/CompileConfig.example.h`](../shared/CompileConfig.example.h) (`FLIPCAM_PAIR_CONFIG_IS_DUMMY = 1`). Never commit real Wi-Fi PSKs, pairing tokens, compiled binaries, or flash backups.
 
 ---
 

@@ -769,6 +769,83 @@ void testSchedulerCadenceContentTrackerAndSmallAlloc() {
   assert(smallFreeCount == smallAllocCount && bulkFreeCount == bulkAllocCount);
 }
 
+void testFixedPointCachesSmallDimsAndBitExactKernels() {
+  // 1. Verify Plasma scale cache invalidation, shared stateBuf_ handoff, and double oracle across scales.
+  DitherEngine eng;
+  assert(eng.init(kWidth, kHeight, 0xCAFEBABEu));
+  eng.selectEffect(EffectId::Plasma, true);
+  for (int i = 0; i < 8; ++i) eng.step(40);
+  const float* pGray10 = eng.effects().gray();
+  std::vector<float> savedScale10(pGray10, pGray10 + kWidth * kHeight);
+  eng.setParam(1, 35);  // Max-range scale shift: MUST rebuild 10.22 phase cache cleanly!
+  eng.step(40);
+  const float* pGray35 = eng.effects().gray();
+  std::vector<float> savedScale35(pGray35, pGray35 + kWidth * kHeight);
+  assert(savedScale35 != savedScale10);
+
+  // Switch away to Rain and Spiral (both overwrite stateBuf_), then back to Plasma with same scale:
+  eng.selectEffect(EffectId::Rain, true);
+  eng.step(40);
+  eng.selectEffect(EffectId::Spiral, true);
+  for (int i = 0; i < 5; ++i) eng.step(40);
+  eng.selectEffect(EffectId::Plasma, true);
+  eng.setParam(1, 35);
+  eng.step(40);
+  // Confirm rebuilding after Rain+Spiral matches an independent fresh Plasma(scale=35) at the same dt.
+  DitherEngine refEng;
+  assert(refEng.init(kWidth, kHeight, 0xCAFEBABEu));
+  refEng.selectEffect(EffectId::Plasma, true);
+  refEng.setParam(1, 35);
+  refEng.step(40);
+  const float* gA = eng.effects().gray();
+  const float* gB = refEng.effects().gray();
+  for (int i = 0; i < kWidth * kHeight; ++i) {
+    assert(std::fabs(gA[i] - gB[i]) < 0.05f);
+  }
+  refEng.release();
+  eng.release();
+
+  // 2. Odd / small / 1xH / Wx1 dimensions across all unrolled ordered dithers and Floyd-Steinberg:
+  for (std::pair<int, int> dims :
+       {std::make_pair(1, 1), std::make_pair(1, 9), std::make_pair(9, 1),
+        std::make_pair(13, 11), std::make_pair(64, 64)}) {
+    const int W = dims.first;
+    const int H = dims.second;
+    const int N = W * H;
+    DitherEngine sm;
+    assert(sm.init(W, H, 0x3333u));
+    for (EffectId eff : {EffectId::Plasma, EffectId::Spiral, EffectId::Ocean}) {
+      sm.selectEffect(eff, true);
+      sm.setZoom(2.5f);
+      sm.step(40);
+      std::vector<uint8_t> out(N, 0u);
+      for (AlgorithmId alg : {AlgorithmId::Bayer2, AlgorithmId::Bayer4, AlgorithmId::Bayer8,
+                              AlgorithmId::Floyd, AlgorithmId::Atkinson,
+                              AlgorithmId::BlueNoise, AlgorithmId::Halftone}) {
+        sm.selectAlgorithm(alg);
+        sm.renderBinary(out.data());
+        for (uint8_t v : out) assert(v == 0u || v == 1u);
+      }
+      sm.setZoom(1.0f);
+    }
+    sm.release();
+
+    // Exact cross-check of ordered kernels against the reference path on 13x11:
+    if (W == 13 && H == 11) {
+      std::vector<float> gr(N), sc1(size_t(W) * 3u, 0.0f), sc2(size_t(W) * 3u, 0.0f);
+      std::vector<uint8_t> o1(N), o2(N);
+      for (int i = 0; i < N; ++i) gr[i] = float((i * 37) % 256);
+      uint32_t r1 = 1u, r2 = 1u;
+      for (AlgorithmId alg : {AlgorithmId::Bayer2, AlgorithmId::Bayer4, AlgorithmId::Bayer8,
+                              AlgorithmId::BlueNoise, AlgorithmId::Halftone}) {
+        applyAlgorithm(alg, gr.data(), o1.data(), W, H, r1, sc1.data(), true);
+        applyAlgorithm(alg, gr.data(), o2.data(), W, H, r2, sc2.data(), false);
+        assert(o1 == o2);
+      }
+    }
+  }
+}
+
 int main() {
   testAll72PairsNative400x300();
   testParamBoundsAndRandomize();
@@ -781,6 +858,7 @@ int main() {
   testCompletedEpochAndFrameCounters();
   testPreDitherViewportZoomAndOom();
   testSchedulerCadenceContentTrackerAndSmallAlloc();
+  testFixedPointCachesSmallDimsAndBitExactKernels();
   std::printf("PASS all 400x300 engine, bounds, pause/no-catchup, OOM, oracle, epoch, and packing checks\n");
   return 0;
 }

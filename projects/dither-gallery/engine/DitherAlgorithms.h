@@ -120,6 +120,12 @@ DITHER_FORCEINLINE float fastSinRadWithLut(const float* lut, float rad) {
   return fastSinCycWithLut(lut, rad * kInvTwoPi);
 }
 
+// Zero-branch 10.22 fixed-point lookup against interleaved [sin, delta/2^22] pairs.
+DITHER_FORCEINLINE float fastSinFp10_22(const float* lutStep, uint32_t phase10_22) {
+  const float* pair = lutStep + ((phase10_22 >> 21) & 0x7FEu);
+  return std::fmaf(float(int32_t(phase10_22 & 0x3FFFFFu)), pair[1], pair[0]);
+}
+
 inline float fastSinCyc(float cyc) {
   return fastSinCycWithLut(sinLut1024(), cyc);
 }
@@ -210,7 +216,36 @@ inline void orderedDitherImplFast(const float* gray,
     const int rowOff = y * width;
     const float* gRow = gray + rowOff;
     uint8_t* oRow = out01 + rowOff;
-    for (int x = 0; x < width; ++x) {
+    int x = 0;
+    if (Dim == 4) {
+      const float t0 = tRow[0], t1 = tRow[1], t2 = tRow[2], t3 = tRow[3];
+      for (; x + 4 <= width; x += 4) {
+        oRow[x + 0] = (gRow[x + 0] > t0) ? 1u : 0u;
+        oRow[x + 1] = (gRow[x + 1] > t1) ? 1u : 0u;
+        oRow[x + 2] = (gRow[x + 2] > t2) ? 1u : 0u;
+        oRow[x + 3] = (gRow[x + 3] > t3) ? 1u : 0u;
+      }
+    } else if (Dim == 8) {
+      const float t0 = tRow[0], t1 = tRow[1], t2 = tRow[2], t3 = tRow[3];
+      const float t4 = tRow[4], t5 = tRow[5], t6 = tRow[6], t7 = tRow[7];
+      for (; x + 8 <= width; x += 8) {
+        oRow[x + 0] = (gRow[x + 0] > t0) ? 1u : 0u;
+        oRow[x + 1] = (gRow[x + 1] > t1) ? 1u : 0u;
+        oRow[x + 2] = (gRow[x + 2] > t2) ? 1u : 0u;
+        oRow[x + 3] = (gRow[x + 3] > t3) ? 1u : 0u;
+        oRow[x + 4] = (gRow[x + 4] > t4) ? 1u : 0u;
+        oRow[x + 5] = (gRow[x + 5] > t5) ? 1u : 0u;
+        oRow[x + 6] = (gRow[x + 6] > t6) ? 1u : 0u;
+        oRow[x + 7] = (gRow[x + 7] > t7) ? 1u : 0u;
+      }
+    } else if (Dim == 2) {
+      const float t0 = tRow[0], t1 = tRow[1];
+      for (; x + 2 <= width; x += 2) {
+        oRow[x + 0] = (gRow[x + 0] > t0) ? 1u : 0u;
+        oRow[x + 1] = (gRow[x + 1] > t1) ? 1u : 0u;
+      }
+    }
+    for (; x < width; ++x) {
       oRow[x] = (gRow[x] > tRow[x & kMask]) ? 1u : 0u;
     }
     if (yieldFn && ((y & 63) == 63)) {
@@ -279,7 +314,9 @@ inline void errDiffImplExact(const float* gray,
   }
 }
 
-// Fast native 3-row rolling error diffusion using hardware float32 FPU (exact dyadic weights).
+// Fast native error diffusion using hardware float32 FPU (exact dyadic weights).
+// Floyd-Steinberg keeps a single in-place SRAM row buffer plus rolling registers, preserving
+// bit-identical FMA evaluation order while eliminating per-pixel r0/r1 SRAM reloads & next-row copies.
 inline void errDiffImplFast(const float* gray,
                             uint8_t* out01,
                             int width,
@@ -289,6 +326,58 @@ inline void errDiffImplFast(const float* gray,
                             YieldFn yieldFn,
                             void* yieldCtx) {
   if (!gray || !out01 || !scratch3Rows || width <= 0 || height <= 0) return;
+
+  if (!atkinson && width >= 2) {
+    float* buf = scratch3Rows;
+    for (int x = 0; x < width; ++x) {
+      buf[x] = gray[x];
+    }
+    for (int y = 0; y < height - 1; ++y) {
+      const float* src1 = gray + size_t(y + 1) * size_t(width);
+      uint8_t* outRow = out01 + size_t(y) * size_t(width);
+
+      float curR0 = buf[0];
+      const bool white0 = (curR0 >= 128.0f);
+      outRow[0] = white0 ? 1u : 0u;
+      const float err0 = curR0 - (white0 ? 255.0f : 0.0f);
+      curR0 = std::fmaf(err0, 0.4375f, buf[1]);
+      float r1Prev = std::fmaf(err0, 0.3125f, src1[0]);
+      float r1Curr = std::fmaf(err0, 0.0625f, src1[1]);
+
+      for (int x = 1; x < width - 1; ++x) {
+        const bool white = (curR0 >= 128.0f);
+        outRow[x] = white ? 1u : 0u;
+        const float err = curR0 - (white ? 255.0f : 0.0f);
+        const float nextR0 = std::fmaf(err, 0.4375f, buf[x + 1]);
+        buf[x - 1] = std::fmaf(err, 0.1875f, r1Prev);
+        r1Prev = std::fmaf(err, 0.3125f, r1Curr);
+        r1Curr = std::fmaf(err, 0.0625f, src1[x + 1]);
+        curR0 = nextR0;
+      }
+
+      const int lastX = width - 1;
+      const bool whiteLast = (curR0 >= 128.0f);
+      outRow[lastX] = whiteLast ? 1u : 0u;
+      const float errLast = curR0 - (whiteLast ? 255.0f : 0.0f);
+      buf[lastX - 1] = std::fmaf(errLast, 0.1875f, r1Prev);
+      buf[lastX] = std::fmaf(errLast, 0.3125f, r1Curr);
+
+      if (yieldFn && ((y & 63) == 63)) {
+        yieldFn(yieldCtx);
+      }
+    }
+    // Bottom row: no lower-row diffusion, carry horizontally in register.
+    uint8_t* outRow = out01 + size_t(height - 1) * size_t(width);
+    float curR0 = buf[0];
+    for (int x = 0; x < width; ++x) {
+      const bool white = (curR0 >= 128.0f);
+      outRow[x] = white ? 1u : 0u;
+      if (x + 1 < width) {
+        curR0 = std::fmaf(curR0 - (white ? 255.0f : 0.0f), 0.4375f, buf[x + 1]);
+      }
+    }
+    return;
+  }
 
   float* rows[3] = {scratch3Rows, scratch3Rows + width, scratch3Rows + width * 2};
   for (int r = 0; r < 3 && r < height; ++r) {

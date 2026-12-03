@@ -1,6 +1,6 @@
 # ditherCam — Two-Board Wireless Flip Camera
 
-[All projects](../README.md) · [3D enclosure & assembly](../3d-printed-designs/ditherCam/README.md) · [Public assembly webpage](https://dithercam-assembly.narwhal2025.chatgpt.site) · [Development log](docs/DEVELOPMENT-LOG.md) · [Visual history](docs/visual-history.md)
+[All projects](../README.md) · [3D enclosure & assembly](../3d-printed-designs/ditherCam/README.md) · [Interactive assembly guide](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) · [Development log](docs/DEVELOPMENT-LOG.md) · [Visual history](docs/visual-history.md)
 
 A monochrome point-and-shoot camera with a flip-over camera pod, a large reflective viewfinder and a small preview screen. The two boards talk directly over Wi-Fi; photos save to internal flash.
 
@@ -36,6 +36,21 @@ A monochrome point-and-shoot camera with a flip-over camera pod, a large reflect
 - **Mini OLED preview:** The Expansion Base OLED (`128 × 64`) displays a letterboxed preview, free flash, and `LIVE` / `REAR` status.
 
 ---
+
+## Parts, assembly and first test
+
+| Part / step | What to use |
+| --- | --- |
+| Display | One [Waveshare ESP32-S3-RLCD-4.2](../../hardware/waveshare-rlcd/README.md), with its own camera-viewfinder firmware |
+| Camera stack | One [XIAO ESP32-S3 Sense with the documented OV2640 and Expansion Base](../../hardware/xiao/README.md); keep the stack together during assembly |
+| Enclosure | [Captive body/pod, print files and loading guide](../3d-printed-designs/ditherCam/README.md); USB access for setup, optional battery only after checking its actual envelope |
+| Explore before printing | [3D flip viewer](https://yury-g.github.io/OpenToy-Coursework/dithercam/) · [assembly walkthrough](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) |
+| Build and pair | [Pinned setup and two-target build](docs/SETUP.md); private pairing values stay outside Git |
+| Check the result | [Verification record](docs/VERIFICATION.md) · [protocol](docs/PROTOCOL.md) · [enclosure fit limits](../3d-printed-designs/ditherCam/README.md#owner-fit--honest-limitations) |
+
+For the next authorized hardware session, preserve firmware and photos first. Check live preview, one capture, browsing, and manual Selfie/Rear orientation against the controls below. Check the camera's OLED separately. Save the exact source/board versions and observed result; these are proposed repeat checks, not newly completed tests.
+
+[Visual enclosure evolution](../3d-printed-designs/DEVELOPMENT.md) links the retained designs, current print files and shared-mount experiments. The original captive enclosure and new accessory coupons remain separate revisions.
 
 ## Final firmware UI
 
@@ -74,8 +89,29 @@ A monochrome point-and-shoot camera with a flip-over camera pod, a large reflect
 | --- | --- |
 | **Development log** | [Stage-by-stage design & firmware history](docs/DEVELOPMENT-LOG.md) |
 | **Visual design history** | [All 23 preserved historical mockups & CAD studies](docs/visual-history.md) |
-| **3D print & assembly** | [Enclosure print & assembly guide](../3d-printed-designs/ditherCam/README.md) · [Public assembly webpage](https://dithercam-assembly.narwhal2025.chatgpt.site) · [Offline assembly HTML](../3d-printed-designs/ditherCam/assembly/index.html) · [Offline 3D flip viewer](../3d-printed-designs/ditherCam/index.html) |
+| **3D print & assembly** | [Enclosure print & assembly guide](../3d-printed-designs/ditherCam/README.md) · [Interactive assembly guide](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) · [Offline assembly HTML](../3d-printed-designs/ditherCam/assembly/index.html) · [Offline 3D flip viewer](../3d-printed-designs/ditherCam/index.html) |
 | **Hardware references** | [Waveshare ESP32-S3-RLCD-4.2](../../hardware/waveshare-rlcd/README.md) · [XIAO ESP32-S3 Sense](../../hardware/xiao/README.md) |
 | **Build, protocol & checks** | [Setup, pairing & partitions](docs/SETUP.md) · [USB & FMB1 protocol](docs/PROTOCOL.md) · [Verification & bench status](docs/VERIFICATION.md) · [Third-party licenses](docs/LICENSES.md) |
 
 *Source, CAD and development records are public in [OpenToy-Coursework](https://github.com/yury-g/OpenToy-Coursework). The [assembly guide webpage](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) is also public.*
+
+## Find the code and continue
+
+| Source | Role |
+| --- | --- |
+| [RlcdCamera](firmware/RlcdCamera/) | Reflective viewfinder, controls and display-side media |
+| [SenseCamera](firmware/SenseCamera/) | Camera capture, stream and camera-side media |
+| [Shared code](shared/) | Dither/display behavior and pairing/protocol definitions |
+| [Build and UI tools](tools/) | Two-target compilation and reproducible synthetic screen previews |
+| [Development log](docs/DEVELOPMENT-LOG.md) | Decisions and earlier experiments |
+
+```text
+Continue ditherCam from the public yury-g/OpenToy-Coursework repository.
+Read projects/ditherCam/README.md, docs/SETUP.md, docs/VERIFICATION.md and
+docs/DEVELOPMENT-LOG.md, plus the enclosure README and its fit limitations.
+Keep the camera's two firmware roles and photo stores distinct. Start with
+source, host checks or CAD; do not replace camera firmware with the Retro Mini
+suite. Preserve installed firmware/photos before any authorized device work.
+Keep pairing secrets and real captures private. Use the existing CAD and UI
+renderers, label simulations, and record each revision's files and test results.
+```
