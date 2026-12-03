@@ -37,6 +37,8 @@ The contrast matters: daily sensor summaries need little space; long raw motion/
 
 Espressif supplies an [SD update example](https://github.com/espressif/arduino-esp32/blob/master/libraries/Update/examples/SD_Update/SD_Update.ino); its [ESP32-S3 startup documentation](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/startup.html) explains the internal-flash application boot process. These establish upstream mechanisms, not readiness of any installed OpenToy build. A script/interpreter-based cartridge would be another future runtime, not an existing feature.
 
+The [browser content-pack pilot](LOCAL-CONTENT-PACK-PILOT.md) is a proposed off-hardware precursor: bounded user-selected grayscale stills and provenance, no upload, no card driver. Its implementation waits for the active performance review and shared-worker release.
+
 ## Qualification and work order
 
 - **Inventory first:** Record actual board revision, which physical socket is used, card-detect support, bus/pins/conflicts, driver/filesystem, supported card types and tested card. The [RLCD](../hardware/waveshare-rlcd/README.md) and [XIAO/Sense/Expansion Base](../hardware/xiao/README.md) references document slots; ditherCam has multiple boards, so a slot is not automatically shared storage. Audit remaining [family devices](../hardware/README.md) individually; physical presence does not prove firmware support.
