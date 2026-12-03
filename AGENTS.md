@@ -22,7 +22,7 @@ Face v1 (eye puppetry) and Face v2 (doodle puppetry) belong in the active Feathe
 
 The owner named the OpenToy projects **Animatronic Eyes 1 and 2** on November 15, 2026: https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/animatronic-eyes (within OpenToy). Keep both active in the Feather gallery. Use that project folder for current direct QT gamepad builds; retain the historical Face v1/v2 guides and release tags.
 
-3D printed designs belong under `projects/3d-printed-designs/`, with a visual index and each design's own README, print files, CAD, existing renders and assembly/removal guide. Keep the home-page entry compact and link the design from its related hardware project. Reuse existing visuals for documentation organization; distinguish CAD/slicer validation from physical fit tests.
+3D printed designs belong under `projects/3d-printed-designs/`, with a visual index and each design's own README, print files, CAD, existing renders and assembly/removal guide. Keep the home-page entry compact and link the design from its related hardware project. Reuse existing visuals for documentation organization; distinguish CAD/slicer validation from physical fit tests. Manufacturer hardware preservation, checksum verification (`python3 tools/check_hardware_inventory.py`), and headless FreeCAD/OpenSCAD/Blender/viewer workflows are documented in `docs/HARDWARE-TO-MOCKUP.md`.
 
 ## Shared app status bar
 

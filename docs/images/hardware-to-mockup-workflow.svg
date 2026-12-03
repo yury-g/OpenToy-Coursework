@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 265" width="920" height="265" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+  <rect width="920" height="265" rx="10" fill="#0f1720"/>
+  <text x="24" y="28" fill="#eef4f7" font-size="14" font-weight="700">OpenToy hardware-to-mockup pipeline (host artifacts vs browser viewer vs physical bench)</text>
+
+  <!-- Stage 1: Originals -->
+  <rect x="24" y="48" width="160" height="128" rx="8" fill="#182430" stroke="#476278" stroke-width="1.5"/>
+  <text x="36" y="70" fill="#8bd3dd" font-size="12" font-weight="700">1. Vendor originals</text>
+  <text x="36" y="90" fill="#cbd5e1" font-size="11">STEP / STL / DXF / EAGLE</text>
+  <text x="36" y="106" fill="#cbd5e1" font-size="11">KiCad / PDF schematics</text>
+  <text x="36" y="126" fill="#94a3b8" font-size="10">hardware/&lt;dev&gt;/source/</text>
+  <text x="36" y="142" fill="#94a3b8" font-size="10">Pinned URL + SHA-256</text>
+  <text x="36" y="158" fill="#94a3b8" font-size="10">Verified license only</text>
+
+  <path d="M 184 112 L 210 112" stroke="#64748b" stroke-width="2" fill="none"/>
+  <polygon points="210,107 220,112 210,117" fill="#64748b"/>
+
+  <!-- Stage 2: CAD & Firmware Runtime -->
+  <rect x="220" y="48" width="215" height="128" rx="8" fill="#182430" stroke="#476278" stroke-width="1.5"/>
+  <text x="232" y="70" fill="#bcebd5" font-size="12" font-weight="700">2. Host CAD &amp; Render Runtimes</text>
+  <text x="232" y="90" fill="#cbd5e1" font-size="11">FreeCAD (STEP -&gt; mm / STL)</text>
+  <text x="232" y="106" fill="#cbd5e1" font-size="11">OpenSCAD (.scad -&gt; STL / PNG)</text>
+  <text x="232" y="122" fill="#cbd5e1" font-size="11">Blender (mm*0.001 -&gt; PNG / GLB)</text>
+  <text x="232" y="138" fill="#cbd5e1" font-size="11">C++ + Python -&gt; native px PNG/GIF</text>
+  <text x="232" y="158" fill="#94a3b8" font-size="10">tools/, projects/*/tools/</text>
+
+  <path d="M 435 112 L 461 112" stroke="#64748b" stroke-width="2" fill="none"/>
+  <polygon points="461,107 471,112 461,117" fill="#64748b"/>
+
+  <!-- Stage 3: Derived Artifacts -->
+  <rect x="471" y="48" width="195" height="128" rx="8" fill="#182430" stroke="#476278" stroke-width="1.5"/>
+  <text x="483" y="70" fill="#fde68a" font-size="12" font-weight="700">3. Derived Meshes &amp; Previews</text>
+  <text x="483" y="90" fill="#cbd5e1" font-size="11">Binary STLs / GLB / .3mf</text>
+  <text x="483" y="106" fill="#cbd5e1" font-size="11">Dimensions &amp; fit JSONs</text>
+  <text x="483" y="122" fill="#cbd5e1" font-size="11">Native UI PNGs (px -&gt; mm rect)</text>
+  <text x="483" y="142" fill="#94a3b8" font-size="10">Originals never overwritten</text>
+  <text x="483" y="158" fill="#94a3b8" font-size="10">Host geometry checks only</text>
+
+  <path d="M 666 112 L 692 112" stroke="#64748b" stroke-width="2" fill="none"/>
+  <polygon points="692,107 702,112 692,117" fill="#64748b"/>
+
+  <!-- Stage 4: Static Browser Viewer -->
+  <rect x="702" y="48" width="194" height="128" rx="8" fill="#182430" stroke="#476278" stroke-width="1.5"/>
+  <text x="714" y="70" fill="#93c5fd" font-size="12" font-weight="700">4. Browser Viewer Surface</text>
+  <text x="714" y="90" fill="#cbd5e1" font-size="11">Three.js + embedded STL/PNG</text>
+  <text x="714" y="106" fill="#cbd5e1" font-size="11">build_interactive_viewers.py</text>
+  <text x="714" y="122" fill="#cbd5e1" font-size="11">localhost or GitHub Pages</text>
+  <text x="714" y="142" fill="#94a3b8" font-size="10">Offline-safe (no runtime CDN)</text>
+  <text x="714" y="158" fill="#94a3b8" font-size="10">These viewers do not flash devices</text>
+
+  <!-- Separate Physical Bench bar -->
+  <rect x="24" y="194" width="872" height="52" rx="8" fill="#1f1b16" stroke="#b45309" stroke-width="1.5"/>
+  <text x="38" y="216" fill="#fbbf24" font-size="12" font-weight="700">Separate boundary: Physical print, mechanical fit &amp; live hardware validation</text>
+  <text x="38" y="234" fill="#e2e8f0" font-size="11">Check printed fit, hinge movement, buttons, touch and battery readings on real hardware. One operator per device.</text>
+</svg>
