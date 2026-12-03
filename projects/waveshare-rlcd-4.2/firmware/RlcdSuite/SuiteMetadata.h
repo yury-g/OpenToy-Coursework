@@ -16,10 +16,12 @@
 #include "rc/Metadata.h"
 #include "eyes/Metadata.h"
 #include "dg/DitherMetadata.h"
+#include "vibes/VibesMetadata.h"
 #else
 #include "../RoadChase/Metadata.h"
 #include "../RlcdEyes/Metadata.h"
 #include "../../../dither-gallery/engine/DitherMetadata.h"
+#include "../../../vibes/engine/VibesMetadata.h"
 #endif
 
 namespace rlcd_suite {
@@ -43,9 +45,10 @@ enum AppSlot : uint8_t {
   APP_ROADCHASE = 0,
   APP_EYES1 = 1,
   APP_DITHER = 2,
+  APP_VIBES = 3,
 };
 
-constexpr size_t kAppCount = 3;
+constexpr size_t kAppCount = 4;
 
 struct AppRegistryEntry {
   AppSlot slot;
@@ -87,6 +90,16 @@ constexpr AppRegistryEntry kAppRegistry[kAppCount] = {
         dither_gallery::version,
         dither_gallery::created,
         "OLED DITHER BROWSER PORT",
+        false,
+    },
+    {
+        APP_VIBES,
+        vibes_app::appId,
+        "VIBES",
+        "12 STUDIES + 9 DITHERS",
+        vibes_app::version,
+        vibes_app::created,
+        "THEVIBESAREPEOPLE.COM",
         false,
     },
 };

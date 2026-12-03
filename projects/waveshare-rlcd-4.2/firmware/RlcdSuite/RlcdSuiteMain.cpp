@@ -128,6 +128,7 @@ ControllerDiagnostics sharedDiag{};
 uint32_t sharedFrameHash = 0;
 bool lcdReady = false;
 bool dgPsramOk = false;
+bool vibesPsramOk = false;
 bool tasksReady = false;
 
 void reportStatus(uint32_t nowMs) {
@@ -169,6 +170,9 @@ void reportStatus(uint32_t nowMs) {
   dither_gallery::GallerySnapshot dgSnap{};
   uint32_t dgVms = 0;
   router.dither().takeSnapshot(nowMs, ov, dgSnap, dgVms);
+  vibes_app::VibesSnapshot vbSnap{};
+  uint32_t vbVms = 0;
+  router.vibes().takeSnapshot(nowMs, ov, vbSnap, vbVms);
   const auto audCfg = rc.audio;
   const auto audStat = router.roadChase().scheduler().audioStats();
   const auto dSnap = sharedDiag;
@@ -205,7 +209,7 @@ void reportStatus(uint32_t nowMs) {
       static_cast<unsigned long>(doneStateEp),
       static_cast<unsigned long>(hashSnap));
   telemetry.append(
-      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d free_psram=%lu\n",
+      "APPS rc_state=%s rc_score=%lu rc_dist=%lu rc_laps=%lu eyes_persona=%s dg_eff=%s dg_alg=%s dg_ep=%lu,%lu dg_play=%d dg_auto=%d dg_zoom=%.2f dg_adv=%d dg_p0=%d dg_p1=%d dg_p2=%d dg_psram_ok=%d v_scene=%s v_alg=%s v_mode=%s v_ok=%d free_psram=%lu\n",
       stateName(rcState), static_cast<unsigned long>(rcScore),
       static_cast<unsigned long>(rcDist), static_cast<unsigned long>(rcLaps), eyesPers,
       dither_gallery::effectDescriptor(dgEff).idStr,
@@ -215,7 +219,12 @@ void reportStatus(uint32_t nowMs) {
       dgPlay ? 1 : 0, dgAuto ? 1 : 0,
       double(dgSnap.zoom), dgSnap.advancedParamMode ? 1 : 0,
       dgSnap.params[0], dgSnap.params[1], dgSnap.params[2],
-      dgPsramOk ? 1 : 0, static_cast<unsigned long>(ESP.getFreePsram()));
+      dgPsramOk ? 1 : 0,
+      vibes_app::catalog::sceneMeta(vbSnap.sceneIndex).id,
+      dither_gallery::algorithmDescriptor(dither_gallery::AlgorithmId(vbSnap.algoIndex)).idStr,
+      vibes_app::VibesApp::modeLabel(vbSnap.mode),
+      vibesPsramOk ? 1 : 0,
+      static_cast<unsigned long>(ESP.getFreePsram()));
   telemetry.append(
       "CONTROLS stick_on=%d pad_on=%d stick_raw=%u,%u stick_n=%.2f,%.2f pad_raw=%u,%u pad_n=%.2f,%.2f stick_err=%lu pad_err=%lu key=%d boot=res\n",
       dSnap.stickOnline ? 1 : 0, dSnap.padOnline ? 1 : 0,
@@ -414,6 +423,17 @@ void setup() {
   if (!dgPsramOk) {
     telemetry.append("ERROR suite_dither_psram_alloc_failed free_psram=%lu\n",
                      static_cast<unsigned long>(ESP.getFreePsram()));
+  } else {
+    vibesPsramOk = renderScratch.ensureVibesInitialized(
+        suitePsramAlloc,
+        suitePsramFree,
+        (seed ^ 0x561B3501u) ? (seed ^ 0x561B3501u) : 0x561B3501u,
+        suiteDisplayYield,
+        nullptr);
+    if (!vibesPsramOk) {
+      telemetry.append("ERROR suite_vibes_psram_alloc_failed free_psram=%lu\n",
+                       static_cast<unsigned long>(ESP.getFreePsram()));
+    }
   }
 
   router.reset(millis(), seed ? seed : 0x1234567u);

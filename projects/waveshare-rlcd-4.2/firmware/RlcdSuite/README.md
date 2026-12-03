@@ -2,11 +2,15 @@
 
 **Prior installed baseline:** Suite `0.2.2` with Gallery `0.1.2` (`d554f55`, December 3, 2026) is USB verified on the enrolled RLCD. **`RlcdSuite v0.2.4` (`Dither Gallery v0.1.3`)** updates Qwiic `0x20` right-stick controls to Speed/`Noise` `FLICKER` (`X`), pre-dither `1.0x..4.0x` zoom (`Y`), `START` Advanced Params Mode, and `dither zoom`; candidate `0.2.4` is **not yet installed**. [Verification and measured timing](../../../dither-gallery/VERIFICATION.md) keep optical, physical-control and acoustic acceptance separate. SketchToy and music remain preserved standalone projects; they are not launcher entries.
 
+This four-app candidate also includes The Vibes Are People 0.1.0, sharing the same renderer buffers.
+
 ## Hosted apps
 
 1. **`ROADCHASE` (`0.2.1`, MIT / `AGENT RUN` MIT adaptation):** Hosted via unchanged `RoadChaseScheduler` + `renderDisplayFrame`. Default human `MODE_CREATIVE` + `30 s` idle protected 6-terrain `MODE_AUTO` tour + ES8311 DAC speaker music/SFX. Leaving `ROADCHASE` pauses active `MODE_CREATIVE` play (`ST_PAUSE`) and freezes `RoadChaseAdapter`'s virtual clock so timers/idle counters never jump while browsing Menu, `EYES 1`, or `DITHER`; returning via Menu `A`/`START` or `B` preserves paused score, distance, laps, and Pause audio settings without replaying stale voices/SFX.
 2. **`EYES 1` (`0.2.1`, MIT OpenToy `Companion` + `NativeEyes`):** Hosted via `EyesAdapter` calling canonical `feather_face::Companion` and `rlcd_eyes::renderNative(..., header=false)` decoded pixel-for-pixel into display-owned `SuiteRenderScratch` (`black` background, `white` eyes / 2× pupils), keeping audio quiet in Menu and `EYES 1`.
 3. **`DITHER` (`0.1.3`, OpenToy port of Yury Gitman's *OLED Dither Browser*, Feb 2026):** Hosted via `DitherSuiteAdapter` inside PSRAM-backed `SuiteRenderScratch::ditherEngine`. Evaluates all 8 procedural effects across native `400 × 300` pixels with separable precomputation, cached `stateBuf_` radii/phases, hoisted guard-free `sinLut_` lookup + octant `fastAtan2f`, `1.0x..4.0x` centered grayscale viewport zoom before 1-px dithering, `std::nextafter` ordered cutoffs + hardware `std::fmaf` diffusion (`128 × 64` JS exact parity untouched), paused `Stochastic` freeze, and speaker audio muted.
+
+4. **`VIBES` (`0.1.0`, *The Vibes Are People* visual technique explorer):** Hosted via `VibesSuiteAdapter`, reusing the exact same PSRAM `SuiteRenderScratch::ditherEngine` (no duplicate `DitherEngine` buffer; adds only the native `400 × 300` float scratch buffer for studies `8..11`) with Browse -> Live -> Parameter -> Offline Paginated Credits/Sources -> Return flow, per-technique/per-algorithm attribution offline, and speaker audio muted.
 
 ## Controls (`0x50` + `0x20` + `KEY` `GPIO 18`)
 
@@ -34,12 +38,13 @@ These commands are **explicitly synthetic USB test hooks** (never physical contr
 - **`errno`-guarded integer validation:** Negative/out-of-range/huge-int overflow tokens (`errno == ERANGE`) are rejected completely as `ERR` without integer clamping.
 - `H` / `overlay [0|1|show|hide]` — toggles or sets global status/HUD overlay visibility.
 - `menu` — opens `ROUTE_MENU` safely (suspending any active app cleanly).
-- `app <roadchase|eyes1|dither>` — launches the named real app cleanly via `SuiteRouter`.
+- `app <roadchase|eyes1|dither|vibes>` — launches the named real app cleanly via `SuiteRouter`.
 - `dither effect <0..7|name>` (`ocean`, `plasma`, `noise`, `rain`, `stars`, `spiral`, `life`, `waveform`) — switches effect.
 - `dither algo <0..8|name>` (`bayer2`, `bayer4`, `bayer8`, `floyd`, `atkinson`, `stochastic`, `bluenoise`, `halftone`, `threshold`) — switches dither algorithm.
 - `dither param <idx> <val>` — validates active parameter index and range `[min, max]`, returning `ERR range` if out of bounds.
 - `dither zoom <1.0..4.0>` — sets centered pre-dither grayscale viewport zoom cleanly (rejecting NaN/Inf/out-of-range tokens as `ERR bad_zoom`).
 - `dither play` / `dither pause` / `dither autoplay <0|1|on|off>` / `dither randomize` / `dither status` — controls or queries `Dither Gallery`.
+- `vibes scene <0..11|id>` / `vibes algo <0..8|name>` / `vibes param <idx> <val>` / `vibes play` / `vibes pause` / `vibes browse|live|param|info` / `vibes infopage <next|prev|0..N>` / `vibes return` / `vibes status` — controls or queries `Vibes`, with atomic `ERR` rejection on out-of-range parameters/pages.
 
 ## External build & navigation preview (never upload / never commit binaries)
 

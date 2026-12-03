@@ -1,0 +1,58 @@
+# The Vibes Are People — Standalone OpenToy App
+
+[← OpenToy](../../README.md) · [Visual Techniques Catalog](../../library/visual-techniques/catalog.json) · [Class Outline](../../library/visual-techniques/CLASS.md) · [Interactive WASM Viewer](https://yury-g.github.io/OpenToy-Coursework/vibes/) · [Maintainer Guide](../../library/visual-techniques/MAINTAINER.md)
+
+A standalone OpenToy visual-technique application (`VIBES v0.1.0`, created `2026-12-03`) connecting **The Vibes Are People** (<https://thevibesarepeople.com/>) provenance and teaching studies directly to native-pixel C++14/17 engines and hardware targets.
+
+![HOST SIMULATED Vibes App Live Moiré](docs/images/vibes-hero.png) ![HOST SIMULATED Vibes 12-Technique Contact Sheet](docs/images/vibes-contact-sheet.png)
+
+*`HOST_SIMULATED` native `400×300` C++ `VibesEngine` + `VibesApp` renders (not physical hardware camera footage).*
+
+## What It Runs
+
+- **Reuses `projects/dither-gallery/engine/` directly** (`d554f55`, Dither Gallery `0.1.2` / `RlcdSuite v0.2.2`, zero duplication): all **8 procedural scenes** (`Ocean Waves`, `Plasma`, `Noise Field`, `Digital Rain`, `Starfield`, `Spiral`, `Game of Life`, `Waveform`) and all **9 native 1-px dither/halftone kernels** (`Bayer 2x2/4x4/8x8`, `Floyd-Steinberg`, `Atkinson`, `Stochastic`, `Blue Noise 8x8`, `Halftone 8x8`, `128 Threshold`).
+- **Adds 4 Vibes-grounded native procedural studies:**
+  - `Moiré` (`MOIRE`) — superimposed dual line gratings (pitch, angle, drift speed).
+  - `Wave Interference` (`INTERF`) — two-source radial wave superposition (frequency, separation, speed).
+  - `Lissajous / Harmonograph` (`LISSAJ`) — damped coupled orthogonal oscillators (`fx`, `fy`, `damp`).
+  - `Lenticular (View Model)` (`LENTIC`) — conceptual screen view selector (`MODE 0`), two-view interlaced strip prep (`MODE 1`), and opaque slit/barrier occlusion comparison (`MODE 2`). **Conceptual model only — a flat LCD/RLCD cannot produce directional lens-sheet optics.**
+- **Browse -> Live -> Parameter -> Paginated Offline Info/Source -> Return**, plus **Common Menu** (`Return to play · Apps · Personality · Sound · Display · Controls · About`), reversible **Performance mode** (`VIBES V0.1.0 2026-12-03` + `BAT --` 2-px haloed overlay), and offline paginated credits reachable even when overlays are hidden.
+
+[Verification and acceptance boundaries](VERIFICATION.md).
+
+## Port Status & Controls
+
+| Target | Display | Controls | Status |
+| --- | --- | --- | --- |
+| **Browser (Static WASM)** | `400×300` 1-bit canvas | Pointer, sliders, non-stealing keyboard shortcuts, reduced-motion pause | **`host_tested`** (Emscripten `7.0.1`) |
+| **Waveshare ESP32-S3-RLCD-4.2** | `400×300` monochrome `ST7305_U8g2` | `KEY GPIO 18` + dual I2C (`0x50` pad + `0x20` stick); `BOOT GPIO 0` unused; `GPIO 46` quiet | **`target_built`** (install & optical checks pending sole RLCD operator) |
+| **Feather Reverse TFT `#5691`** | `240×135` RGB565 `ST7789` | `D1`/`D2` + optional `0x50` pad (`D0`/`BOOT` excluded) | **`proposed`** (see [porting roadmap](../../library/visual-techniques/PORTING-ROADMAP.md)) |
+
+All 10 family device profiles live in [`library/visual-techniques/devices.json`](../../library/visual-techniques/devices.json).
+
+## RLCD suite and simulator follow-up
+
+Vibes is integrated as the fourth app in [RlcdSuite 0.2.3](../waveshare-rlcd-4.2/firmware/RlcdSuite/README.md), retaining RoadChase, Eyes 1 and Dither Gallery. The four-app candidate is host-tested and target-compiled, not yet installed. The optional standalone build below is for development; the suite is the planned hardware handoff.
+
+The browser app already runs the shared C++ core through WebAssembly. A [Three.js device-shaped simulator](../../library/visual-techniques/PORTING-ROADMAP.md#device-shaped-browser-simulator--proposed) is proposed as a later view of the same running app.
+
+## Reproducible Build & Verification
+
+```sh
+# 1. Regenerate & validate catalog + C++ metadata
+python3 library/visual-techniques/tools/generate_metadata.py
+python3 library/visual-techniques/tools/validate_catalog.py
+
+# 2. Run C++14 ASan/UBSan tests, CPU render benchmarks, WASM provenance & leak scan
+CXX="clang++ -isysroot $(xcrun --show-sdk-path)" python3 projects/vibes/tools/check.py
+
+# 3. Rebuild static WASM bridge (Emscripten 7.0.1)
+EMSDK_QUIET=1 source /path/to/emsdk/emsdk_env.sh
+python3 projects/vibes/wasm/build_wasm.py
+
+# 4. Compile the four-app RLCD suite outside Git (never flashes)
+python3 projects/waveshare-rlcd-4.2/tools/build_rlcd_suite.py --build-path ../build/rlcd-suite-vibes --revision local
+
+# Optional standalone development build
+python3 projects/vibes/tools/build_rlcd.py --build-path ../build/vibes-rlcd --revision local
+```

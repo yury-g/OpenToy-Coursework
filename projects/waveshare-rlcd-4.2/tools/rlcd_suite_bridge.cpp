@@ -364,6 +364,7 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
   uint32_t dgVms = 0;
   r.dither().app().syncSnapshotToRender(dgSnap);
   (void)dgVms;
+  const auto& vb = r.vibes().app();
   return std::snprintf(
       buf, size_t(maxLen),
       "{\"simTimeMs\":%lu,\"route\":\"%s\",\"selected\":\"%s\",\"hasReturnApp\":%s,\"lastApp\":\"%s\","
@@ -372,6 +373,9 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       "\"eyesPersona\":\"%s\",\"eyesPokes\":%lu,"
       "\"dgEffect\":\"%s\",\"dgAlgo\":\"%s\",\"dgPlaying\":%s,\"dgAutoplay\":%s,\"dgMenuOpen\":%s,"
       "\"dgZoom\":%.2f,\"dgAdvMode\":%s,\"dgSelectedParam\":%u,\"dgParamVal\":%d,"
+
+      "\"vibesScene\":\"%s\",\"vibesAlgo\":\"%s\",\"vibesMode\":\"%s\",\"vibesPlaying\":%s,"
+      "\"vibesInfoPage\":%u,\"vibesInfoPageCount\":%u,"
       "\"fps\":%lu,\"transfers\":%lu,\"skipped\":%lu}",
       static_cast<unsigned long>(s->nowMs),
       routeStr(r.route()),
@@ -397,6 +401,12 @@ int suite_sim_get_stats(void* ptr, char* buf, int maxLen) {
       dg.advancedParamMode() ? "true" : "false",
       unsigned(pIdx),
       s->snap.dither.params[pIdx < 3 ? pIdx : 0],
+      vibes_app::catalog::sceneMeta(vb.sceneIndex()).id,
+      dither_gallery::algorithmDescriptor(dither_gallery::AlgorithmId(vb.algorithmIndex())).idStr,
+      vibes_app::VibesApp::modeLabel(vb.mode()),
+      vb.isPlaying() ? "true" : "false",
+      unsigned(vb.infoPage() + 1),
+      unsigned(vb.infoPageCount()),
       static_cast<unsigned long>(r.fps()),
       static_cast<unsigned long>(r.transfers()),
       static_cast<unsigned long>(r.skipped()));

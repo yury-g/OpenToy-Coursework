@@ -1,0 +1,48 @@
+{
+  "artifact": "The Vibes Are People OpenToy canonical C++ WebAssembly simulation bridge",
+  "license": "MIT",
+  "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.1 (ac0578743420bcbe9a4f77d0b6599c25f8d43702)",
+  "reproduce_command": "python3 projects/vibes/wasm/build_wasm.py",
+  "contains_firmware_binary_or_keys": false,
+  "sources": [
+    "library/visual-techniques/catalog.json",
+    "projects/animatronic-eyes/shared/TinyFont3x5.h",
+    "projects/dither-gallery/engine/DitherAlgorithms.h",
+    "projects/dither-gallery/engine/DitherEffects.h",
+    "projects/dither-gallery/engine/DitherEngine.h",
+    "projects/dither-gallery/engine/DitherGalleryUI.h",
+    "projects/dither-gallery/engine/DitherMetadata.h",
+    "projects/vibes/engine/VibesApp.h",
+    "projects/vibes/engine/VibesCatalogGenerated.h",
+    "projects/vibes/engine/VibesEngine.h",
+    "projects/vibes/engine/VibesMetadata.h",
+    "projects/vibes/wasm/build_wasm.py",
+    "projects/vibes/wasm/vibes_sim.cpp"
+  ],
+  "sourceSha256": {
+    "library/visual-techniques/catalog.json": "8f48a71f142ba5368ec527c0fe6170232ed1d07237726abb5abc2079c2a7032e",
+    "projects/animatronic-eyes/shared/TinyFont3x5.h": "294fd918aad35bb68f585715d490444fcf504916cf5df2fac0920d20d4e18c4b",
+    "projects/dither-gallery/engine/DitherAlgorithms.h": "8f185c0bd5ae24d7362bd1de659e581e7025d3372dcfb39a3dc1f5a07e77b111",
+    "projects/dither-gallery/engine/DitherEffects.h": "9d3d968b2eb9cbc3becf05b4513c4b6e2f62b1a41d51f0017a18dfa03a65c7d2",
+    "projects/dither-gallery/engine/DitherEngine.h": "c70664ab6575f852453c272ad235d23212eb05c8296178e1592c9409fcf4767d",
+    "projects/dither-gallery/engine/DitherGalleryUI.h": "377e6d8a4a21a7d7eb9c9f5c9939673b6f46f1a3d0669be3df628d8d790890f2",
+    "projects/dither-gallery/engine/DitherMetadata.h": "f7dad4ee4f1f40ac8c45359d637821298a3a113b19e648f07c138d221dd07518",
+    "projects/vibes/engine/VibesApp.h": "b1f5aee6902ed00cb1d0140dd4bf44e15f46ea785e24a87647920965f92d1ed1",
+    "projects/vibes/engine/VibesCatalogGenerated.h": "6bfcb715bc14d1f112d8f23c31b5c533ff604c32257ff1a7918d47dee97a3b4d",
+    "projects/vibes/engine/VibesEngine.h": "69905e8a7f4d4e238cb7b6667e6a719ca02a44b97f01413d1ac9f5a3939b4b3f",
+    "projects/vibes/engine/VibesMetadata.h": "9e45a5143af63098533812d61069ed83a5cfd6c778892cb05ac980fb9478d0f7",
+    "projects/vibes/wasm/build_wasm.py": "727b8f6d57b89399cf402975b76d61f72f291b2edbd3b9cd81f4f36941750c5e",
+    "projects/vibes/wasm/vibes_sim.cpp": "f0891404c59f5d454e041428da1837ea74b032a0ad99a53892c841addf387e5e"
+  },
+  "runtimeLicenses": "RUNTIME-LICENSES.txt",
+  "outputs": {
+    "vibes_sim.js": {
+      "bytes": 8354,
+      "sha256": "bdc47a291c71a101695d6bc7e63c72ad030ea36029ab3fcf3ccd1f77d2861b29"
+    },
+    "vibes_sim.wasm": {
+      "bytes": 191061,
+      "sha256": "9c26eb86013887e8480f7fb72aaf505fd9dde235c5aa39168ec215ece2c115f7"
+    }
+  }
+}

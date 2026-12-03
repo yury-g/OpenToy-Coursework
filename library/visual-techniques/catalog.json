@@ -1,0 +1,1338 @@
+{
+  "schema": "opentoy.visual-techniques/v1",
+  "version": "0.1.0",
+  "updated": "2026-12-03",
+  "source_inventory": [
+    {
+      "id": "oled-dither-browser",
+      "title": "OLED Dither Browser (V6 Dither Contact Sheet)",
+      "author": "Yury Gitman",
+      "revision_or_date": "February 2026",
+      "local_path": "projects/dither-gallery/reference/index.html",
+      "sha256": "1e784e051cbd844fbd18848cde05702201b870caeb4cae14afa7858988763635",
+      "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+      "license_scope": "Owner-directed OpenToy port; no explicit upstream license notice in retrieved HTML; retain attribution without inventing MIT."
+    },
+    {
+      "id": "dither-gallery-engine",
+      "title": "OpenToy Dither Gallery Portable C++14 Engine (v0.1.2)",
+      "author": "Yury Gitman / OpenToy contributors",
+      "revision_or_date": "d554f5511c1f75e74aa0f368797d40fc3d205a38",
+      "local_path": "projects/dither-gallery/engine/DitherEngine.h",
+      "url": "https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/dither-gallery",
+      "license_scope": "MIT (OpenToy port); Waveshare ST7305_U8g2 driver Apache-2.0."
+    },
+    {
+      "id": "vibes-techniques",
+      "title": "The Vibes Are People — 40 Baseline Studies (commit 7e1bbb9) + 1 Added Lenticular Study (41 Total) & Provenance",
+      "author": "Yury Gitman (sketches); Pardesco (catalog names); individual credited contributors",
+      "revision_or_date": "baseline 7e1bbb9 (40 studies) + 2026-12-03 Lenticular addition (41 total)",
+      "url": "https://thevibesarepeople.com/notes/ingredients/techniques.html",
+      "license_scope": "No blanket Vibes license; credit each person's specific role and preserve per-source rights."
+    },
+    {
+      "id": "lenticular-us1128979a",
+      "title": "Stereoscopic picture (US1128979A)",
+      "author": "Walter Hess",
+      "revision_or_date": "1915-02-16 (filed 1912-06-01)",
+      "url": "https://patents.google.com/patent/US1128979A/en",
+      "license_scope": "Historical patent reference; supports specific cylindrical-lens element and interlaced pair arrangement, not sole-inventor claim."
+    },
+    {
+      "id": "dp-lenticular-faq",
+      "title": "DP Lenticular — Lenticular printing FAQ",
+      "author": "DP Lenticular",
+      "revision_or_date": "Checked 2026-12-03",
+      "url": "https://dplenticular.com/support-service/faq/lenticular-printing/",
+      "license_scope": "Manufacturer technical reference on pitch calibration, output device influence, viewing distance, and lamination."
+    },
+    {
+      "id": "triaxes-pitch-test",
+      "title": "Triaxes — Lenticular pitch test guide",
+      "author": "Triaxes",
+      "revision_or_date": "Checked 2026-12-03",
+      "url": "https://triaxes.com/docs/Pitch-test-en/Description.html",
+      "license_scope": "Calibration guide reference (matching encoded stripes to lens pitch without borderless scaling)."
+    }
+  ],
+  "techniques": [
+    {
+      "id": "ocean",
+      "name": "Ocean Waves",
+      "short_name": "OCEAN",
+      "kind": "scene",
+      "family": "Signal & interference",
+      "mechanism": "Superimposes two traveling sine wave components over a vertical horizon threshold, then quantizes the signed height field with the active 1-px dither kernel.",
+      "teaching_approximation": "Two-component 1D sine heightfield mapped to grayscale slope rather than fluid shallow-water physics.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "freq",
+          "label": "FREQ",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "label": "AMP",
+          "type": "int",
+          "min": 1,
+          "max": 32,
+          "default": 16
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Wave+interference",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png",
+        "projects/vibes/docs/images/vibes-contact-sheet.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Original scene credited to Yury Gitman, OLED Dither Browser (February 2026); no separate historical inventor attribution is established for this composition.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), ocean scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port of owner HTML) reused directly in VibesEngine."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Hold Ocean speed=3, freq=5, amp=16 and compare Bayer 4x4, Floyd-Steinberg, and Halftone 8x8 at native 400x300 vs 128x64."
+      ],
+      "observable_outcomes": [
+        "Describe how wave slope creates a narrow dithered transition band whose grain structure depends on the chosen dither kernel."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "short_name": "PLASMA",
+      "kind": "scene",
+      "family": "Signal & interference",
+      "mechanism": "Sums four periodic sine fields along X, Y, diagonal X+Y, and radial distance sqrt(X^2+Y^2), normalized to [0..255] before 1-bit dithering.",
+      "teaching_approximation": "Classic demoscene four-sine scalar interference field evaluated at native pixels with precomputed 1024-entry LUT.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 10,
+          "default": 5
+        },
+        {
+          "id": "scale",
+          "label": "SCALE",
+          "type": "int",
+          "min": 1,
+          "max": 30,
+          "default": 10
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Wave+interference",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-hero.png",
+        "projects/vibes/docs/images/vibes-hero.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Four-component sine modulation in the 1990s demoscene plasma tradition (distinct from Thomas Young double-slit wave interference).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), plasma scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with guard-free sinLut_ optimization)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Pause Plasma and vary SCALE from 2 to 24 under Bayer 2x2 and Blue Noise 8x8 to observe contour frequency vs dither grid aliasing."
+      ],
+      "observable_outcomes": [
+        "Distinguish smooth isotropic rings produced by native 400x300 evaluation from pixel-grid moire against Bayer matrices."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "noise",
+      "name": "Noise Field",
+      "short_name": "NOISE",
+      "kind": "scene",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Per-pixel random impulses seeded via deterministic xorshift32 relax exponentially toward a target luminance threshold.",
+      "teaching_approximation": "Temporal IIR decay over uncorrelated uniform per-pixel draws (white temporal grain, not gradient Perlin noise).",
+      "parameters": [
+        {
+          "id": "threshold",
+          "label": "THRESH",
+          "type": "int",
+          "min": 0,
+          "max": 255,
+          "default": 128
+        },
+        {
+          "id": "flicker",
+          "label": "FLICKER",
+          "type": "int",
+          "min": 1,
+          "max": 50,
+          "default": 10
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Poisson-disk+%2F+blue+noise",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Original scene credited to Yury Gitman, OLED Dither Browser (February 2026). The port uses deterministic pseudorandom draws for this temporal noise study.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), noise scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port using deterministic xorshift32)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Adjust THRESH from 40 to 215 while keeping FLICKER low, then compare Bayer 8x8 against 128 Threshold."
+      ],
+      "observable_outcomes": [
+        "Show how ordered dithering preserves intermediate grays after temporal decay whereas a fixed 128 threshold collapses pixels to uniform black or white."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "rain",
+      "name": "Digital Rain",
+      "short_name": "RAIN",
+      "kind": "scene",
+      "family": "Pixels & shaders",
+      "mechanism": "Spawns 1-px vertical streak emitters per column, advects luminance downward at integer step speed, and decays trails by 0.8x per step.",
+      "teaching_approximation": "Buffer-feedback column decay (not glyph rendering); illustrates feedback buffers and frame-rate-coupled persistence.",
+      "parameters": [
+        {
+          "id": "density",
+          "label": "DENSITY",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 5,
+          "default": 2
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Feedback+buffers",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Video/raster feedback buffer tradition in Vibes Pixels & shaders family.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), rain scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with proportional 400x300 vertical step)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        },
+        {
+          "short_id": "VIBES-FEEDBACK",
+          "title": "Vibes Feedback buffers",
+          "url": "https://thevibesarepeople.com/#recipe=Feedback+buffers",
+          "role": "Reference family"
+        }
+      ],
+      "exercises": [
+        "Pause Digital Rain, switch between Atkinson and Threshold, and inspect how exponential tail intensity turns into broken dots vs solid cutoffs."
+      ],
+      "observable_outcomes": [
+        "Identify where exponential tail decay falls below 128 and how error diffusion extends tail visibility compared to hard thresholding."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "stars",
+      "name": "Starfield",
+      "short_name": "STARS",
+      "kind": "scene",
+      "family": "Dynamics & attractors",
+      "mechanism": "Advances 2.5D parallax particles horizontally by depth z, draws streak segments from previous to current X, and fades a trails buffer.",
+      "teaching_approximation": "Depth-layered horizontal parallax streaks rather than full 3D perspective projection.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "count",
+          "label": "COUNT",
+          "type": "int",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "blur",
+          "label": "BLUR",
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Feedback+buffers",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Early microcomputer parallax starfield and motion-streak feedback technique.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), stars scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with 400/128 velocity scaling)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Increase BLUR from 0 to 10 and reduce SPEED to observe apparent motion cues vs static streak trails."
+      ],
+      "observable_outcomes": [
+        "Separate step-wise spatial displacement (apparent motion) from trail persistence in the framebuffer."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "spiral",
+      "name": "Spiral",
+      "short_name": "SPIRAL",
+      "kind": "scene",
+      "family": "Geometry operations",
+      "mechanism": "Computes polar angle and isotropic radius around screen center, mapping sin(angle * turns + radius / width - phase) to grayscale.",
+      "teaching_approximation": "Continuous polar phase field cached in static stateBuf_ so per-frame updates only evaluate sin LUT.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": -10,
+          "max": 10,
+          "default": 2
+        },
+        {
+          "id": "turns",
+          "label": "TURNS",
+          "type": "int",
+          "min": 1,
+          "max": 10,
+          "default": 3
+        },
+        {
+          "id": "width",
+          "label": "WIDTH",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Superformula+%2F+supershapes",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Polar coordinate spiral geometry and radial-phase modulation.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), spiral scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with octant atan2 and cached polar base)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Reverse SPEED sign (-6 vs +6) and vary WIDTH=2 with Bayer 2x2 to watch radial aliasing near the center."
+      ],
+      "observable_outcomes": [
+        "Explain why high spatial frequency near the origin exceeds Nyquist resolution and forms secondary moire bands."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "life",
+      "name": "Game of Life",
+      "short_name": "LIFE",
+      "kind": "scene",
+      "family": "Growth & simulation",
+      "mechanism": "Runs Conway B3/S23 rules on a toroidal 100x75 cell grid (4x4 pixels/cell on 400x300) with probabilistic regeneration and native 1-px phosphor decay.",
+      "teaching_approximation": "Toroidal B3/S23 automaton with stochastic spontaneous reseeding (REGEN) and continuous-tone trail buffer.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "default": 10
+        },
+        {
+          "id": "regen",
+          "label": "REGEN",
+          "type": "int",
+          "min": 0,
+          "max": 50,
+          "default": 5
+        },
+        {
+          "id": "glow",
+          "label": "GLOW",
+          "type": "int",
+          "min": 0,
+          "max": 9,
+          "default": 4
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Cellular+automata+beyond+Life",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "John Horton Conway designed Game of Life; Martin Gardner published its rules in Scientific American in October 1970. Stephen Wolfram (1983) is related later cellular-automaton research.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), life scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with 100x75 native scaling and 1-px glow dither)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        },
+        {
+          "short_id": "GARDNER-1970",
+          "title": "Gardner (Oct 1970) Conway Life",
+          "url": "https://www.jstor.org/stable/24927642",
+          "role": "1970 primary SciAm record"
+        },
+        {
+          "short_id": "WOLFRAM-1983",
+          "title": "Wolfram RevModPhys 1983",
+          "url": "https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.55.601",
+          "role": "Related later 1D CA study"
+        }
+      ],
+      "exercises": [
+        "Set REGEN=0 and compare discrete update count (generations) against elapsed virtual time at GLOW=0 vs GLOW=8."
+      ],
+      "observable_outcomes": [
+        "Distinguish discrete CA generation steps from continuous phosphor-trail dithering."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "waveform",
+      "name": "Waveform",
+      "short_name": "WAVE",
+      "kind": "scene",
+      "family": "Signal & interference",
+      "mechanism": "Draws a multi-harmonic oscillating trace into an exponentially decaying persistence buffer with 1-px shoulder anti-aliasing.",
+      "teaching_approximation": "Synthetic harmonic sum (two sine waves) with phosphor decay buffer, not real audio ADC input.",
+      "parameters": [
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 1,
+          "max": 20,
+          "default": 5
+        },
+        {
+          "id": "amp",
+          "label": "AMP",
+          "type": "int",
+          "min": 10,
+          "max": 100,
+          "default": 50
+        },
+        {
+          "id": "decay",
+          "label": "DECAY",
+          "type": "int",
+          "min": 5,
+          "max": 50,
+          "default": 20
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Harmonographs+%2F+Lissajous",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherEffects.h",
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-effects.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Cathode-ray oscilloscope persistence and harmonic trace traditions.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), waveform scene.",
+        "implementation_author_license": "OpenToy DitherEngine (MIT port with 1-px shoulder brightness)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original scene code"
+        }
+      ],
+      "exercises": [
+        "Vary DECAY from 5 to 50 and compare Bayer 4x4 against Floyd-Steinberg on the decaying phosphor envelope."
+      ],
+      "observable_outcomes": [
+        "Observe how ordered Bayer tiles turn smooth trace decay into structured checker steps while Floyd-Steinberg diffuses the envelope."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "moire",
+      "name": "Moiré",
+      "short_name": "MOIRE",
+      "kind": "scene",
+      "family": "Signal & interference",
+      "mechanism": "Multiplies or overlays two periodic line/grating fields at slightly differing spacing and relative angle, producing large low-frequency interference bands.",
+      "teaching_approximation": "Analytic continuous dual-grating intensity product evaluated at native 400x300 pixels; illustrates geometric beating plus display-grid sampling.",
+      "aliases": [
+        "Moire"
+      ],
+      "parameters": [
+        {
+          "id": "pitch",
+          "label": "PITCH",
+          "type": "int",
+          "min": 4,
+          "max": 24,
+          "default": 9
+        },
+        {
+          "id": "angle",
+          "label": "ANGLE",
+          "type": "int",
+          "min": 0,
+          "max": 45,
+          "default": 8
+        },
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 2
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Moir%C3%A9",
+      "runnable_example_paths": [
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/vibes/docs/images/vibes-contact-sheet.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Carlos Cruz-Diez (1964 Chromointerference); Golan Levin & Tega Brain (Code as Creative Medium exercise); Gene Kogan (2012 Interference, artistic reference only — code lost).",
+        "algorithm_reference": "The Vibes Are People dist/notes/techniques/techniques.js (sketch 34) + two-grating geometric superposition.",
+        "implementation_author_license": "OpenToy VibesEngine (MIT original implementation grounded in Vibes provenance)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "CRUZ-DIEZ-1964",
+          "title": "Chromointerference (1964)",
+          "url": "https://cruz-diez.com/works/chromointerference/",
+          "role": "Official Chromointerference 1964 record"
+        },
+        {
+          "short_id": "LEVIN-BRAIN",
+          "title": "Code as Creative Medium Moire",
+          "url": "https://github.com/golanlevin/exercises/tree/main/02_iteration/14_moire_patterns",
+          "role": "Teaching exercise"
+        },
+        {
+          "short_id": "KOGAN-2012",
+          "title": "Interference (2012, code lost)",
+          "url": "https://genekogan.com/works/interference/",
+          "role": "Artistic reference only"
+        }
+      ],
+      "exercises": [
+        "Set ANGLE=0 and sweep PITCH; then set ANGLE=4..15 and compare Threshold against Floyd-Steinberg to separate optical beating from pixel-grid aliasing."
+      ],
+      "observable_outcomes": [
+        "Predict how small angle differences create wide secondary bands perpendicular to the bisector, distinct from pixel-grid Nyquist artifacts."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "wave-interference",
+      "name": "Wave Interference",
+      "short_name": "INTERF",
+      "kind": "scene",
+      "family": "Signal & interference",
+      "mechanism": "Computes constructive and destructive superposition of two coherent circular wave emitters separated horizontally across the canvas.",
+      "teaching_approximation": "Two-point monochromatic sinusoidal sum without 1/sqrt(r) attenuation, diffraction boundaries, or physical wave-equation PDE.",
+      "parameters": [
+        {
+          "id": "freq",
+          "label": "FREQ",
+          "type": "int",
+          "min": 4,
+          "max": 30,
+          "default": 14
+        },
+        {
+          "id": "sep",
+          "label": "SEP",
+          "type": "int",
+          "min": 10,
+          "max": 160,
+          "default": 90
+        },
+        {
+          "id": "speed",
+          "label": "SPEED",
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 3
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Wave+interference",
+      "runnable_example_paths": [
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/vibes/docs/images/vibes-contact-sheet.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Thomas Young (early 19th-century light interference by wave superposition).",
+        "algorithm_reference": "The Vibes Are People dist/notes/techniques/techniques.js (sketch 35) two-source distance superposition.",
+        "implementation_author_license": "OpenToy VibesEngine (MIT native 400x300 implementation)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "YOUNG-IOP",
+          "title": "IOP Superposition",
+          "url": "https://spark.iop.org/collections/superposition",
+          "role": "Foundational physics"
+        },
+        {
+          "short_id": "VIBES-WAVE",
+          "title": "Vibes Wave interference",
+          "url": "https://thevibesarepeople.com/#recipe=Wave+interference",
+          "role": "Vibes reference study"
+        }
+      ],
+      "exercises": [
+        "Increase emitter separation SEP while keeping FREQ fixed and count the nodal hyperbolae crossing the top edge."
+      ],
+      "observable_outcomes": [
+        "Connect integer path-length differences |d1 - d2| = (n + 0.5)*lambda to stationary nodal curves."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "lissajous",
+      "name": "Lissajous / Harmonograph",
+      "short_name": "LISSAJ",
+      "kind": "scene",
+      "family": "Dynamics & attractors",
+      "mechanism": "Traces coupled orthogonal sinusoids x(s) = A*sin(fx*s + phase)*exp(-damp*s), y(s) = B*sin(fy*s)*exp(-damp*s) into a native anti-aliased raster buffer.",
+      "teaching_approximation": "Kinematic damped harmonic parameter curve rather than a physical multi-pendulum ODE.",
+      "parameters": [
+        {
+          "id": "fx",
+          "label": "FREQ X",
+          "type": "int",
+          "min": 1,
+          "max": 9,
+          "default": 3
+        },
+        {
+          "id": "fy",
+          "label": "FREQ Y",
+          "type": "int",
+          "min": 1,
+          "max": 9,
+          "default": 4
+        },
+        {
+          "id": "damp",
+          "label": "DAMP",
+          "type": "int",
+          "min": 0,
+          "max": 20,
+          "default": 4
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Harmonographs+%2F+Lissajous",
+      "runnable_example_paths": [
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/vibes/docs/images/vibes-contact-sheet.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Jules Lissajous studied optical vibration curves in the 1850s. The Science Museum documents John Browning's related sympalmograph, c.1877. Teaching reference: Zach Lieberman, ofBook, with edits by tpltnt and Kayla Lewis.",
+        "algorithm_reference": "The Vibes Are People dist/notes/techniques/techniques.js (sketch 21) & ofBook animation chapter.",
+        "implementation_author_license": "OpenToy VibesEngine (MIT native 400x300 segment-rasterized curve)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "SMG-SYMPALMO",
+          "title": "Science Museum Sympalmograph",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co60446/sympalmograph-in-fitted-box",
+          "role": "Later instrument record (c.1877)"
+        },
+        {
+          "short_id": "OFBOOK-ANIM",
+          "title": "ofBook Animation (Lieberman)",
+          "url": "https://openframeworks.cc/ofBook/chapters/animation.html#lissajous-figures",
+          "role": "Teaching chapter (edits: tpltnt, K. Lewis)"
+        }
+      ],
+      "exercises": [
+        "Set DAMP=0 with FX=2, FY=3 vs FX=3, FY=5, then enable DAMP=8 to observe envelope contraction."
+      ],
+      "observable_outcomes": [
+        "Relate rational frequency ratios fx:fy to horizontal/vertical lobe counts and distinguish closed Lissajous loops from damped harmonograph spirals."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "lenticular",
+      "name": "Lenticular (View Model)",
+      "short_name": "LENTIC",
+      "kind": "scene",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Models two-view vertical stripe interlacing with exact integer repeat period (fractional midpoint split) and normalized view-mix scanning (0..100%); toggles between view selector, strip prep, and slit barrier.",
+      "teaching_approximation": "CONCEPTUAL SCREEN MODEL ONLY: normalized 0..100% view selector is NOT a physical angle in degrees, and an ordinary LCD or RLCD lacks a cylindrical lens array.",
+      "aliases": [
+        "Lensticular",
+        "Lenticular"
+      ],
+      "parameters": [
+        {
+          "id": "view",
+          "label": "MIX %",
+          "type": "int",
+          "min": 0,
+          "max": 100,
+          "default": 25
+        },
+        {
+          "id": "pitch",
+          "label": "PITCH",
+          "type": "int",
+          "min": 2,
+          "max": 24,
+          "default": 8
+        },
+        {
+          "id": "mode",
+          "label": "MODE",
+          "type": "int",
+          "min": 0,
+          "max": 2,
+          "default": 0
+        }
+      ],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Lenticular",
+      "runnable_example_paths": [
+        "projects/vibes/engine/VibesEngine.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/vibes/docs/images/vibes-lenticular-model.png",
+        "projects/vibes/docs/images/vibes-contact-sheet.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Walter Hess (US1128979A, 1912/1915 cylindrical-lens array & subdivided image pair; not sole-inventor claim).",
+        "algorithm_reference": "DP Lenticular pitch calibration & Triaxes pitch-test procedure (stripe width matching lens pitch).",
+        "implementation_author_license": "OpenToy VibesEngine (MIT conceptual interlacing & view-selector model; physical print test pending)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "HESS-US1128979A",
+          "title": "Hess US1128979A (1915)",
+          "url": "https://patents.google.com/patent/US1128979A/en",
+          "role": "Patented lens arrangement"
+        },
+        {
+          "short_id": "DP-LENTICULAR",
+          "title": "DP Lenticular FAQ",
+          "url": "https://dplenticular.com/support-service/faq/lenticular-printing/",
+          "role": "Pitch & lamination guide"
+        },
+        {
+          "short_id": "TRIAXES-PITCH",
+          "title": "Triaxes Pitch Test",
+          "url": "https://triaxes.com/docs/Pitch-test-en/Description.html",
+          "role": "Printer calibration procedure"
+        }
+      ],
+      "exercises": [
+        "Switch MODE 0 (conceptual view selector) -> MODE 1 (two-view interlaced strips) -> MODE 2 (opaque slit barrier occlusion), then run the paper pitch-calibration activity on Vibes /notes/lenticular/."
+      ],
+      "observable_outcomes": [
+        "Distinguish image interlacing from refractive lens-sheet routing and from opaque slit/barrier occlusion; identify registration crosstalk."
+      ],
+      "browser_status": "wasm_conceptual_model",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "bayer2",
+      "name": "Bayer 2x2",
+      "short_name": "BAYER2",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "2x2 ordered threshold matrix [0,2; 3,1] comparing (gray / 255) > (v / 3) per pixel.",
+      "teaching_approximation": "Preserves exact OLED Dither Browser strict '>' endpoint quirk (gray=255 yields 0 at matrix max 3).",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Halftone+systems",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Bryce E. Bayer (1973 optimum two-level rendition ordered dispersion matrix).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), bayer2 kernel.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "BAYER-1973",
+          "title": "Bayer (1973) ICC Index",
+          "url": "https://ndlsearch.ndl.go.jp/en/books/R100000136-I1570009749134624128",
+          "role": "Bibliographic index record (not PDF)"
+        },
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        }
+      ],
+      "exercises": [
+        "Compare tonal bands of Plasma under Bayer 2x2 (5 levels) vs Bayer 8x8 (65 levels)."
+      ],
+      "observable_outcomes": [
+        "Observe 2x2 checkerboard quantization steps vs finer 8x8 tonal gradation."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "bayer4",
+      "name": "Bayer 4x4",
+      "short_name": "BAYER4",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "4x4 dispersed-dot ordered threshold matrix comparing (gray / 255) > (v / 15).",
+      "teaching_approximation": "Preserves exact OLED Dither Browser strict '>' endpoint quirk (gray=255 yields 0 at v=15).",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Halftone+systems",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/ditherCam/shared/FlipCamDither.h"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Bryce E. Bayer (1973 ordered dithering).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), bayer4 kernel; OpenToy FlipCamDither.h.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "BAYER-1973",
+          "title": "Bayer (1973) ICC Index",
+          "url": "https://ndlsearch.ndl.go.jp/en/books/R100000136-I1570009749134624128",
+          "role": "Bibliographic index record (not PDF)"
+        },
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        }
+      ],
+      "exercises": [
+        "Inspect 4x4 Bayer over Ocean Waves and notice how high-frequency diagonals resist flicker compared to Stochastic."
+      ],
+      "observable_outcomes": [
+        "Identify temporal stability of fixed ordered thresholds on moving scenes."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "bayer8",
+      "name": "Bayer 8x8",
+      "short_name": "BAYER8",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "8x8 dispersed-dot ordered threshold matrix comparing (gray / 255) > (v / 63).",
+      "teaching_approximation": "Preserves exact OLED Dither Browser strict '>' endpoint quirk (gray=255 yields 0 at v=63).",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Halftone+systems",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Bryce E. Bayer (1973 recursive dispersion matrix).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), bayer8 kernel.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "BAYER-1973",
+          "title": "Bayer (1973) ICC Index",
+          "url": "https://ndlsearch.ndl.go.jp/en/books/R100000136-I1570009749134624128",
+          "role": "Bibliographic index record (not PDF)"
+        }
+      ],
+      "exercises": [
+        "Compare Bayer 8x8 and Halftone 8x8 (same 64-entry resolution, different spatial dispersion vs radial clustering)."
+      ],
+      "observable_outcomes": [
+        "Explain why dispersed threshold rank tables maximize spatial frequency while clustered tables mimic print dots."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "floyd",
+      "name": "Floyd-Steinberg",
+      "short_name": "FLOYD",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Quantizes row-major pixels at >= 128 and diffuses error to neighbors with weights 7/16 right, 3/16 down-left, 5/16 down, 1/16 down-right.",
+      "teaching_approximation": "3-row rolling buffer error diffusion; bit-exact with full-frame Float32 buffer while using zero per-frame heap allocation.",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Dithering+as+art",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Robert W. Floyd & Louis Steinberg (1976 An Adaptive Algorithm for Spatial Greyscale).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), floyd kernel.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT rolling-buffer port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "FLOYD-1976",
+          "title": "Floyd & Steinberg (1976) Index",
+          "url": "https://isgwww.cs.uni-magdeburg.de/~stefans/npr/entry-Floyd-1976-AAS.html",
+          "role": "Bibliographic index record (not PDF)"
+        }
+      ],
+      "exercises": [
+        "Compare Floyd-Steinberg against Atkinson on Waveform and Lissajous to inspect full vs 6/8 error conservation."
+      ],
+      "observable_outcomes": [
+        "Identify worm artifacts in mid-tones and higher global contrast retention in Atkinson vs full tonal conservation in Floyd-Steinberg."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "atkinson",
+      "name": "Atkinson",
+      "short_name": "ATKINSON",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Quantizes at >= 128 and diffuses 6/8 of quantization error equally across six neighbors (two right, three next row, one two rows down).",
+      "teaching_approximation": "Discards 25% of error per pixel intentionally, clamping highlight/shadow midtone drift for crisp line art.",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Dithering+as+art",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "The source names this kernel for Bill Atkinson. Computer History Museum documents his authorship of Apple MacPaint and QuickDraw; the six-neighbor diffusion weights here are taken from the credited OLED Dither Browser implementation.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), atkinson kernel.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT 3-row rolling port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "CHM-MACPAINT",
+          "title": "CHM MacPaint & QuickDraw Archive",
+          "url": "https://computerhistory.org/blog/macpaint-and-quickdraw-source-code/",
+          "role": "Institutional source archive and authorship history; not kernel derivation"
+        },
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        },
+        {
+          "short_id": "FLOYD-1976",
+          "title": "Floyd & Steinberg (1976) Index",
+          "url": "https://isgwww.cs.uni-magdeburg.de/~stefans/npr/entry-Floyd-1976-AAS.html",
+          "role": "Bibliographic index (earlier precedent)"
+        }
+      ],
+      "exercises": [
+        "Run Atkinson on Ocean Waves and Lissajous and observe crisp black/white edges."
+      ],
+      "observable_outcomes": [
+        "Explain why propagating 6/8 of the error brightens highlights and deepens shadows compared to 16/16 Floyd-Steinberg."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "stochastic",
+      "name": "Stochastic",
+      "short_name": "STOCH",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Compares normalized pixel gray / 255 against an independent uniform pseudo-random draw per pixel.",
+      "teaching_approximation": "White spatial noise threshold using xorshift32; binary output cached while paused so grain stays frozen during menu/overlay redraws.",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Dithering+as+art",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Uniform random-threshold dithering exercise (Golan Levin / Tega Brain); related broader stochastic sampling theory in Robert L. Cook (ACM TOG 1986).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), stochastic kernel.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port with paused cache freeze)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "LEVIN-DITHER",
+          "title": "Random-dot dithering exercise",
+          "url": "https://github.com/golanlevin/exercises/tree/main/12_image/04_random_dot_dithering",
+          "role": "Teaching exercise"
+        },
+        {
+          "short_id": "COOK-1986",
+          "title": "Cook (1986) ACM TOG 5(1)",
+          "url": "https://doi.org/10.1145/7529.8927",
+          "role": "Related stochastic sampling paper"
+        },
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        }
+      ],
+      "exercises": [
+        "Pause Plasma under Stochastic and verify the grain stops flickering while toggling overlays."
+      ],
+      "observable_outcomes": [
+        "Contrast white-noise low-frequency clumping against blue-noise and Bayer dispersion."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "bluenoise",
+      "name": "Blue Noise 8x8",
+      "short_name": "BLUENOISE",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Applies an 8x8 threshold table labeled Blue Noise in the original OLED Dither Browser.",
+      "teaching_approximation": "SOURCE LABEL QUIRK PRESERVED: matrix preserves verbatim duplicate 4 at (0,2) and (5,7) with 44 omitted; a table name alone does not verify blue-noise spectrum.",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Poisson-disk+%2F+blue+noise",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Ordered 8x8 threshold table labeled 'Blue Noise' in OLED Dither Browser (distinct from Bridson Poisson-disk / spectral void-and-cluster masks).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), bluenoise 8x8 table (verbatim).",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT verbatim port preserving duplicate 4)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Source 8x8 matrix"
+        },
+        {
+          "short_id": "COOK-1986",
+          "title": "Cook (1986) ACM TOG 5(1)",
+          "url": "https://doi.org/10.1145/7529.8927",
+          "role": "Related spectral sampling context"
+        }
+      ],
+      "exercises": [
+        "Inspect the 8x8 tiling repeat across Ocean Waves and verify why an 8x8 periodic table still shows coarse repeats."
+      ],
+      "observable_outcomes": [
+        "Distinguish a historical/teaching matrix label from verified spectral blue noise (typically 64x64+ void-and-cluster masks)."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "halftone",
+      "name": "Halftone 8x8",
+      "short_name": "HALFTONE",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Clustered-dot 8x8 rank matrix sorted radially from cell center so darker/brighter tones grow/shrink circular dot clusters.",
+      "teaching_approximation": "Orthogonal 8x8 radial cluster dot (no angled screen rotation; preserves strict '>' endpoint quirk).",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Halftone+systems",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/vibes/viewer/index.html"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Clustered-dot amplitude-modulated print halftone tradition (distinct from Bayer dispersed matrices and Floyd-Steinberg diffusion; grouped in Vibes Halftone systems).",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), radial halftone 8x8 matrix.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        },
+        {
+          "short_id": "VIBES-HALFTONE",
+          "title": "Vibes Halftone systems",
+          "url": "https://thevibesarepeople.com/#recipe=Halftone+systems",
+          "role": "Related Vibes taxonomy page"
+        }
+      ],
+      "exercises": [
+        "View Plasma and Ocean Waves with Halftone 8x8 and observe how 8x8 dot clusters act as macro-pixels."
+      ],
+      "observable_outcomes": [
+        "Contrast clustered-dot spatial resolution trade-off against dispersed Bayer 8x8."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    },
+    {
+      "id": "threshold",
+      "name": "128 Threshold",
+      "short_name": "THRESH",
+      "kind": "kernel",
+      "family": "Sampling, texture & tone",
+      "mechanism": "Hard 1-bit cutoff outputting 1 where gray >= 128 and 0 otherwise.",
+      "teaching_approximation": "Baseline zero-neighborhood quantization for revealing pure contour boundaries without halftoning.",
+      "parameters": [],
+      "vibes_deep_link": "https://thevibesarepeople.com/#recipe=Dithering+as+art",
+      "runnable_example_paths": [
+        "projects/dither-gallery/engine/DitherAlgorithms.h",
+        "projects/ditherCam/shared/FlipCamDither.h"
+      ],
+      "visual_example_paths": [
+        "projects/dither-gallery/docs/images/dither-gallery-algorithms.png"
+      ],
+      "provenance_roles": {
+        "historical_contribution": "Baseline bi-level quantization prior to spatial halftoning.",
+        "algorithm_reference": "Yury Gitman, OLED Dither Browser (Feb 2026), threshold kernel; OpenToy FlipCamDither.h.",
+        "implementation_author_license": "OpenToy DitherAlgorithms.h (MIT port)."
+      },
+      "primary_sources": [
+        {
+          "short_id": "GITMAN-2026",
+          "title": "OLED Dither Browser",
+          "url": "https://b.parsons.edu/~gitmany/lab/dither-contact-v6/",
+          "role": "Original JS kernel"
+        }
+      ],
+      "exercises": [
+        "Toggle between 128 Threshold and Bayer 4x4 on Wave Interference and Moire to isolate scalar contour bands."
+      ],
+      "observable_outcomes": [
+        "Demonstrate why threshold collapses tonal gradients into sharp iso-contours."
+      ],
+      "browser_status": "wasm_exact_core",
+      "device_status": {
+        "waveshare-rlcd-4.2": "target_built",
+        "feather": "proposed"
+      }
+    }
+  ]
+}
