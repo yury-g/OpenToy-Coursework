@@ -1,0 +1,1609 @@
+{
+  "source_commit": "e60b53d59dddd6660aed1e6ca72f64e68f8a17a6",
+  "runtime_revision": "e60b53d-O3",
+  "suite_version": "0.2.5",
+  "compiler_optimization": "-O3",
+  "fast_math": false,
+  "recorded_date": "2026-12-03",
+  "image_sha256": "65c9a996089b3a5eabce326302c499b18fc196e850c89a21fab5dc5083e26316",
+  "evidence_kind": "USB firmware counters and sampled timings",
+  "optical_verified": false,
+  "metric": "changed composed-frame transfers per second; includes overlays",
+  "content_only_accounting": false,
+  "notes": [
+    "Six-second low-query steady windows after matching completed epochs and two warmup frames.",
+    "Interval statistics retain consecutive observed counters only; low capture coverage does not establish full cadence percentiles.",
+    "Phase distributions are sampled; firmware maxima are independently accumulated between perf reset calls.",
+    "Lenticular intentionally holds images. Composed-frame changes can include battery/HUD changes.",
+    "This healthy sweep excludes an earlier audio-unavailable O3 run. Intermittent startup failures remain unresolved."
+  ],
+  "records": [
+    {
+      "name": "gallery-plasma-bayer4-1x",
+      "window_ms": 5990,
+      "frames": 50,
+      "transfers": 50,
+      "render_fps": 8.347245409015025,
+      "changed_transfer_fps": 8.347245409015025,
+      "captured_render_fraction": 0.5,
+      "captured_transfer_fraction": 0.5,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.953333988552913,
+        "median": 11.230895994231105,
+        "p95": 12.875165994046256,
+        "max": 13.15316601539962
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 59635,
+          "median": 59823.5,
+          "p95": 59897,
+          "max": 60854
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16249,
+          "median": 17158.0,
+          "p95": 17229,
+          "max": 17973
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 8142,
+          "median": 8197.5,
+          "p95": 8238,
+          "max": 8311
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6351,
+          "median": 6384.0,
+          "p95": 6424,
+          "max": 6428
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 83646,
+          "median": 84664.5,
+          "p95": 85674,
+          "max": 85691
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 87742,
+        "max_gray": 61736,
+        "max_dith": 20076,
+        "max_spi": 6445,
+        "max_ygap": 13378,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1945,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "gallery-plasma-bayer4-4x",
+      "window_ms": 5855,
+      "frames": 49,
+      "transfers": 49,
+      "render_fps": 8.368915456874467,
+      "changed_transfer_fps": 8.368915456874467,
+      "captured_render_fraction": 0.5102040816326531,
+      "captured_transfer_fraction": 0.5102040816326531,
+      "render_interval_ms": {
+        "n": 1,
+        "min": 122,
+        "median": 122,
+        "p95": 122,
+        "max": 122
+      },
+      "changed_transfer_interval_ms": {
+        "n": 1,
+        "min": 122,
+        "median": 122,
+        "p95": 122,
+        "max": 122
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.118165977066383,
+        "median": 10.779395990539342,
+        "p95": 12.638124986551702,
+        "max": 13.797458988847211
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 59624,
+          "median": 59824.0,
+          "p95": 60719,
+          "max": 61825
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 23656,
+          "median": 23702.5,
+          "p95": 23857,
+          "max": 23875
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 17166,
+          "median": 17182.5,
+          "p95": 17240,
+          "max": 17260
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 8263,
+          "median": 8372.5,
+          "p95": 8546,
+          "max": 8590
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6337,
+          "median": 6366.5,
+          "p95": 6407,
+          "max": 6408
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 108455,
+          "median": 108568.5,
+          "p95": 109490,
+          "max": 110566
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 110602,
+        "max_gray": 61825,
+        "max_dith": 18282,
+        "max_spi": 7524,
+        "max_ygap": 13946,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1943,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "gallery-plasma-floyd-1x",
+      "window_ms": 5930,
+      "frames": 49,
+      "transfers": 49,
+      "render_fps": 8.263069139966273,
+      "changed_transfer_fps": 8.263069139966273,
+      "captured_render_fraction": 0.5102040816326531,
+      "captured_transfer_fraction": 0.5102040816326531,
+      "render_interval_ms": {
+        "n": 2,
+        "min": 119,
+        "median": 119.5,
+        "p95": 120,
+        "max": 120
+      },
+      "changed_transfer_interval_ms": {
+        "n": 2,
+        "min": 119,
+        "median": 119.5,
+        "p95": 120,
+        "max": 120
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.038708998356014,
+        "median": 10.004208495956846,
+        "p95": 12.735083990264684,
+        "max": 12.75183301186189
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 57838,
+          "median": 58919.0,
+          "p95": 59918,
+          "max": 59919
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 30818,
+          "median": 31570.0,
+          "p95": 31716,
+          "max": 31742
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 8205,
+          "median": 8228.5,
+          "p95": 8286,
+          "max": 8302
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6368,
+          "median": 6424.0,
+          "p95": 6475,
+          "max": 6485
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 96322,
+          "median": 98242.5,
+          "p95": 99193,
+          "max": 99210
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 100802,
+        "max_gray": 60905,
+        "max_dith": 32668,
+        "max_spi": 7663,
+        "max_ygap": 14101,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1904,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-ocean-bayer4",
+      "window_ms": 5825,
+      "frames": 73,
+      "transfers": 73,
+      "render_fps": 12.532188841201716,
+      "changed_transfer_fps": 12.532188841201716,
+      "captured_render_fraction": 0.3424657534246575,
+      "captured_transfer_fraction": 0.3424657534246575,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.207541977753863,
+        "median": 10.312958518625237,
+        "p95": 12.679416016908363,
+        "max": 13.257125014206395
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 17051,
+          "median": 18035.0,
+          "p95": 18090,
+          "max": 18090
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 17773,
+          "median": 17901.5,
+          "p95": 19025,
+          "max": 19046
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7593,
+          "median": 7673.0,
+          "p95": 7732,
+          "max": 7738
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6382,
+          "median": 6438.0,
+          "p95": 6504,
+          "max": 6507
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 41973,
+          "median": 43113.5,
+          "p95": 44196,
+          "max": 44198
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 45747,
+        "max_gray": 20136,
+        "max_dith": 20790,
+        "max_spi": 7586,
+        "max_ygap": 13874,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1972,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-plasma-bayer4",
+      "window_ms": 5805,
+      "frames": 49,
+      "transfers": 49,
+      "render_fps": 8.440999138673558,
+      "changed_transfer_fps": 8.440999138673558,
+      "captured_render_fraction": 0.5102040816326531,
+      "captured_transfer_fraction": 0.5102040816326531,
+      "render_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "changed_transfer_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.716124993748963,
+        "median": 10.579771012999117,
+        "p95": 12.332541984505951,
+        "max": 12.463999999454245
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 57825,
+          "median": 58920.5,
+          "p95": 59921,
+          "max": 59938
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16042,
+          "median": 16096.5,
+          "p95": 16188,
+          "max": 17008
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7651,
+          "median": 7721.0,
+          "p95": 7807,
+          "max": 7839
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6414,
+          "median": 6471.5,
+          "p95": 6520,
+          "max": 6529
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 81164,
+          "median": 82619.0,
+          "p95": 83199,
+          "max": 83220
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 86252,
+        "max_gray": 61681,
+        "max_dith": 19140,
+        "max_spi": 7701,
+        "max_ygap": 13728,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1980,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-noise-bayer4",
+      "window_ms": 5830,
+      "frames": 73,
+      "transfers": 73,
+      "render_fps": 12.521440823327616,
+      "changed_transfer_fps": 12.521440823327616,
+      "captured_render_fraction": 0.3424657534246575,
+      "captured_transfer_fraction": 0.3424657534246575,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.264208008768037,
+        "median": 10.281521506840363,
+        "p95": 12.25912498193793,
+        "max": 13.05595799931325
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 27315,
+          "median": 27591.5,
+          "p95": 28362,
+          "max": 28369
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16254,
+          "median": 17388.5,
+          "p95": 17523,
+          "max": 17578
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7814,
+          "median": 7904.0,
+          "p95": 8077,
+          "max": 8110
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6350,
+          "median": 6425.5,
+          "p95": 6529,
+          "max": 6543
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 51171,
+          "median": 52188.0,
+          "p95": 53270,
+          "max": 53274
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 56268,
+        "max_gray": 30454,
+        "max_dith": 20461,
+        "max_spi": 7546,
+        "max_ygap": 13361,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1981,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-rain-bayer4",
+      "window_ms": 5895,
+      "frames": 74,
+      "transfers": 74,
+      "render_fps": 12.553011026293468,
+      "changed_transfer_fps": 12.553011026293468,
+      "captured_render_fraction": 0.33783783783783783,
+      "captured_transfer_fraction": 0.33783783783783783,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.59808298991993,
+        "median": 11.175874999025837,
+        "p95": 13.032957998802885,
+        "max": 13.225915987277403
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 16564,
+          "median": 16625.0,
+          "p95": 17498,
+          "max": 17499
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 17122,
+          "median": 17169.0,
+          "p95": 17370,
+          "max": 17425
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7733,
+          "median": 7787.5,
+          "p95": 7873,
+          "max": 7894
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6365,
+          "median": 6408.0,
+          "p95": 6447,
+          "max": 6450
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 40998,
+          "median": 41082.5,
+          "p95": 42139,
+          "max": 42141
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 44235,
+        "max_gray": 19585,
+        "max_dith": 20061,
+        "max_spi": 7624,
+        "max_ygap": 13250,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1929,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-stars-bayer4",
+      "window_ms": 5975,
+      "frames": 75,
+      "transfers": 75,
+      "render_fps": 12.552301255230125,
+      "changed_transfer_fps": 12.552301255230125,
+      "captured_render_fraction": 0.3333333333333333,
+      "captured_transfer_fraction": 0.3333333333333333,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.858208002289757,
+        "median": 11.726520984666422,
+        "p95": 12.800625001545995,
+        "max": 13.151708000805229
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 14922,
+          "median": 14982.0,
+          "p95": 15025,
+          "max": 15031
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 17798,
+          "median": 17852.0,
+          "p95": 17910,
+          "max": 17919
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7754,
+          "median": 7778.0,
+          "p95": 7804,
+          "max": 7808
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6359,
+          "median": 6392.5,
+          "p95": 6424,
+          "max": 6424
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 40051,
+          "median": 40109.5,
+          "p95": 40135,
+          "max": 40149
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 42598,
+        "max_gray": 16681,
+        "max_dith": 20475,
+        "max_spi": 6554,
+        "max_ygap": 20137,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1980,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-spiral-bayer4",
+      "window_ms": 5960,
+      "frames": 50,
+      "transfers": 50,
+      "render_fps": 8.389261744966444,
+      "changed_transfer_fps": 8.389261744966444,
+      "captured_render_fraction": 0.5,
+      "captured_transfer_fraction": 0.5,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.179416006896645,
+        "median": 10.760208999272436,
+        "p95": 13.000042003113776,
+        "max": 13.141333009116352
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 53905,
+          "median": 53945.0,
+          "p95": 53960,
+          "max": 54027
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 18909,
+          "median": 18937.0,
+          "p95": 18965,
+          "max": 18980
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7694,
+          "median": 7788.5,
+          "p95": 7813,
+          "max": 7826
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6404,
+          "median": 6443.0,
+          "p95": 6488,
+          "max": 6538
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 80118,
+          "median": 80162.0,
+          "p95": 80189,
+          "max": 80195
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 81188,
+        "max_gray": 56100,
+        "max_dith": 18983,
+        "max_spi": 6523,
+        "max_ygap": 12437,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1908,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-life-bayer4",
+      "window_ms": 5970,
+      "frames": 75,
+      "transfers": 75,
+      "render_fps": 12.56281407035176,
+      "changed_transfer_fps": 12.56281407035176,
+      "captured_render_fraction": 0.3333333333333333,
+      "captured_transfer_fraction": 0.3333333333333333,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.5989579781889915,
+        "median": 9.61674950667657,
+        "p95": 12.495292001403868,
+        "max": 13.02733298507519
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 15875,
+          "median": 21477.5,
+          "p95": 25903,
+          "max": 25979
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 15798,
+          "median": 17741.5,
+          "p95": 17871,
+          "max": 18978
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7594,
+          "median": 7721.0,
+          "p95": 7764,
+          "max": 7771
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6359,
+          "median": 6400.5,
+          "p95": 6436,
+          "max": 6441
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 40065,
+          "median": 46963.0,
+          "p95": 51003,
+          "max": 51004
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 54087,
+        "max_gray": 28908,
+        "max_dith": 20022,
+        "max_spi": 6566,
+        "max_ygap": 13598,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1994,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-waveform-bayer4",
+      "window_ms": 5890,
+      "frames": 74,
+      "transfers": 74,
+      "render_fps": 12.563667232597624,
+      "changed_transfer_fps": 12.563667232597624,
+      "captured_render_fraction": 0.33783783783783783,
+      "captured_transfer_fraction": 0.33783783783783783,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.262000017566606,
+        "median": 10.484979502507485,
+        "p95": 13.145792006980628,
+        "max": 14.89320900873281
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 25026,
+          "median": 25146.0,
+          "p95": 25196,
+          "max": 25232
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16462,
+          "median": 17571.0,
+          "p95": 17732,
+          "max": 17792
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7616,
+          "median": 7666.0,
+          "p95": 7782,
+          "max": 7797
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6362,
+          "median": 6425.0,
+          "p95": 6461,
+          "max": 6483
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 48852,
+          "median": 49871.5,
+          "p95": 50068,
+          "max": 50110
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 52541,
+        "max_gray": 27048,
+        "max_dith": 19711,
+        "max_spi": 7688,
+        "max_ygap": 30465,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1996,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-moire-bayer4",
+      "window_ms": 5855,
+      "frames": 73,
+      "transfers": 73,
+      "render_fps": 12.46797608881298,
+      "changed_transfer_fps": 12.46797608881298,
+      "captured_render_fraction": 0.3424657534246575,
+      "captured_transfer_fraction": 0.3424657534246575,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.930207997560501,
+        "median": 10.605937510263175,
+        "p95": 13.48683299147524,
+        "max": 14.116874983301386
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 18400,
+          "median": 20706.0,
+          "p95": 21150,
+          "max": 21150
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 17058,
+          "median": 17614.5,
+          "p95": 18582,
+          "max": 18625
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7617,
+          "median": 7781.5,
+          "p95": 7852,
+          "max": 7895
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6282,
+          "median": 6361.5,
+          "p95": 6413,
+          "max": 6416
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 42910,
+          "median": 45951.0,
+          "p95": 46073,
+          "max": 47099
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 48131,
+        "max_gray": 23241,
+        "max_dith": 19432,
+        "max_spi": 7567,
+        "max_ygap": 12309,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1949,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-wave-interference-bayer4",
+      "window_ms": 5790,
+      "frames": 73,
+      "transfers": 73,
+      "render_fps": 12.607944732297064,
+      "changed_transfer_fps": 12.607944732297064,
+      "captured_render_fraction": 0.3424657534246575,
+      "captured_transfer_fraction": 0.3424657534246575,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.063749992288649,
+        "median": 10.784145502839237,
+        "p95": 13.003332976950333,
+        "max": 13.017082994338125
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 31668,
+          "median": 31714.5,
+          "p95": 31752,
+          "max": 31775
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16975,
+          "median": 17039.5,
+          "p95": 17105,
+          "max": 17105
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7790,
+          "median": 7859.0,
+          "p95": 7926,
+          "max": 7955
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6295,
+          "median": 6348.0,
+          "p95": 6412,
+          "max": 6440
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 56008,
+          "median": 56058.0,
+          "p95": 56102,
+          "max": 56113
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 58952,
+        "max_gray": 33253,
+        "max_dith": 18777,
+        "max_spi": 7390,
+        "max_ygap": 12196,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1973,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-lissajous-bayer4",
+      "window_ms": 5885,
+      "frames": 51,
+      "transfers": 51,
+      "render_fps": 8.666100254885302,
+      "changed_transfer_fps": 8.666100254885302,
+      "captured_render_fraction": 0.49019607843137253,
+      "captured_transfer_fraction": 0.49019607843137253,
+      "render_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "changed_transfer_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.783208002569154,
+        "median": 11.12893749086652,
+        "p95": 13.11333299963735,
+        "max": 13.195999985327944
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 45075,
+          "median": 50101.5,
+          "p95": 51078,
+          "max": 51080
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 16731,
+          "median": 17683.0,
+          "p95": 17823,
+          "max": 18515
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7576,
+          "median": 7714.0,
+          "p95": 7812,
+          "max": 7860
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6298,
+          "median": 6366.5,
+          "p95": 6439,
+          "max": 6569
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 70065,
+          "median": 75019.0,
+          "p95": 75980,
+          "max": 76041
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 78126,
+        "max_gray": 53851,
+        "max_dith": 19852,
+        "max_spi": 7392,
+        "max_ygap": 18878,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1895,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-lenticular-bayer4",
+      "window_ms": 5915,
+      "frames": 74,
+      "transfers": 17,
+      "render_fps": 12.510566356720203,
+      "changed_transfer_fps": 2.8740490278951816,
+      "captured_render_fraction": 0.33783783783783783,
+      "captured_transfer_fraction": 0.4117647058823529,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": {
+        "n": 1,
+        "min": 80,
+        "median": 80,
+        "p95": 80,
+        "max": 80
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 9.084499994060025,
+        "median": 10.854437496163882,
+        "p95": 12.921290996018797,
+        "max": 13.237000006483868
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 18718,
+          "median": 20149.5,
+          "p95": 20231,
+          "max": 20304
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 15954,
+          "median": 17629.0,
+          "p95": 18637,
+          "max": 18641
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7222,
+          "median": 7325.0,
+          "p95": 7917,
+          "max": 8010
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 6387,
+          "max": 6468
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 41888,
+          "median": 45119.5,
+          "p95": 46193,
+          "max": 46199
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 48098,
+        "max_gray": 22176,
+        "max_dith": 19713,
+        "max_spi": 6468,
+        "max_ygap": 12396,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1975,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-moire-floyd",
+      "window_ms": 5925,
+      "frames": 74,
+      "transfers": 74,
+      "render_fps": 12.48945147679325,
+      "changed_transfer_fps": 12.48945147679325,
+      "captured_render_fraction": 0.33783783783783783,
+      "captured_transfer_fraction": 0.33783783783783783,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 8.402000006753951,
+        "median": 10.354750003898516,
+        "p95": 12.993958021979779,
+        "max": 13.124083023285493
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 18372,
+          "median": 20191.0,
+          "p95": 21140,
+          "max": 21140
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 31283,
+          "median": 31396.0,
+          "p95": 32365,
+          "max": 32366
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7703,
+          "median": 7776.5,
+          "p95": 8014,
+          "max": 8035
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6310,
+          "median": 6391.5,
+          "p95": 6447,
+          "max": 6448
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 57822,
+          "median": 59638.5,
+          "p95": 59803,
+          "max": 59809
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 62261,
+        "max_gray": 22237,
+        "max_dith": 34044,
+        "max_spi": 7948,
+        "max_ygap": 12472,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1999,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-wave-interference-floyd",
+      "window_ms": 5900,
+      "frames": 68,
+      "transfers": 68,
+      "render_fps": 11.525423728813559,
+      "changed_transfer_fps": 11.525423728813559,
+      "captured_render_fraction": 0.36764705882352944,
+      "captured_transfer_fraction": 0.36764705882352944,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.9388330050278455,
+        "median": 11.364478996256366,
+        "p95": 12.744125007884577,
+        "max": 12.784708989784122
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 31692,
+          "median": 31796.0,
+          "p95": 31850,
+          "max": 31855
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 29700,
+          "median": 31718.5,
+          "p95": 31838,
+          "max": 31845
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7617,
+          "median": 7686.5,
+          "p95": 7762,
+          "max": 7762
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6347,
+          "median": 6423.0,
+          "p95": 6484,
+          "max": 6501
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 68698,
+          "median": 70680.5,
+          "p95": 70753,
+          "max": 70762
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 72730,
+        "max_gray": 33840,
+        "max_dith": 32798,
+        "max_spi": 7667,
+        "max_ygap": 12583,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 2002,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-lissajous-floyd",
+      "window_ms": 5880,
+      "frames": 49,
+      "transfers": 49,
+      "render_fps": 8.333333333333334,
+      "changed_transfer_fps": 8.333333333333334,
+      "captured_render_fraction": 0.5102040816326531,
+      "captured_transfer_fraction": 0.5102040816326531,
+      "render_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "changed_transfer_interval_ms": {
+        "n": 1,
+        "min": 121,
+        "median": 121,
+        "p95": 121,
+        "max": 121
+      },
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.934624998597428,
+        "median": 10.194395479629748,
+        "p95": 12.631583987968042,
+        "max": 12.860582995926961
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 44056,
+          "median": 50251.5,
+          "p95": 52020,
+          "max": 53273
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 31360,
+          "median": 31623.5,
+          "p95": 32134,
+          "max": 32855
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7547,
+          "median": 7722.0,
+          "p95": 7810,
+          "max": 7834
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 6348,
+          "median": 6399.0,
+          "p95": 6462,
+          "max": 6479
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 83950,
+          "median": 89195.5,
+          "p95": 90665,
+          "max": 91853
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 92913,
+        "max_gray": 53818,
+        "max_dith": 33532,
+        "max_spi": 7641,
+        "max_ygap": 18748,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1940,
+        "battery_adc_errors": 0
+      }
+    },
+    {
+      "name": "vibes-lenticular-floyd",
+      "window_ms": 5880,
+      "frames": 74,
+      "transfers": 15,
+      "render_fps": 12.585034013605442,
+      "changed_transfer_fps": 2.5510204081632653,
+      "captured_render_fraction": 0.33783783783783783,
+      "captured_transfer_fraction": 0.4,
+      "render_interval_ms": null,
+      "changed_transfer_interval_ms": null,
+      "status_reply_ms": {
+        "n": 26,
+        "min": 7.861167017836124,
+        "median": 10.082958498969674,
+        "p95": 12.705916014965624,
+        "max": 12.894707993837073
+      },
+      "phase_us": {
+        "gray_us": {
+          "n": 26,
+          "min": 17333,
+          "median": 19192.0,
+          "p95": 20168,
+          "max": 20240
+        },
+        "zoom_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 0,
+          "max": 0
+        },
+        "dither_us": {
+          "n": 26,
+          "min": 31196,
+          "median": 31430.0,
+          "p95": 32210,
+          "max": 32263
+        },
+        "pack_us": {
+          "n": 26,
+          "min": 7243,
+          "median": 7279.0,
+          "p95": 7920,
+          "max": 7986
+        },
+        "spi_us": {
+          "n": 26,
+          "min": 0,
+          "median": 0.0,
+          "p95": 6428,
+          "max": 6460
+        },
+        "ren_us": {
+          "n": 26,
+          "min": 56787,
+          "median": 57889.0,
+          "p95": 58820,
+          "max": 58856
+        }
+      },
+      "firmware_window_maxima": {
+        "max_ren_us": 60825,
+        "max_gray": 23204,
+        "max_dith": 33346,
+        "max_spi": 7659,
+        "max_ygap": 12629,
+        "in_max_ms": 10
+      },
+      "health": {
+        "audio_ready": true,
+        "audio_short_writes": 0,
+        "both_controllers_online": true,
+        "max_stick_errors": 0,
+        "max_pad_errors": 0,
+        "max_battery_sample_age_ms": 1983,
+        "battery_adc_errors": 0
+      }
+    }
+  ],
+  "physical_controls_verified": false
+}

@@ -44,6 +44,8 @@ These gains do not satisfy the animation requirement across all modes. Distinctl
 
 ## Speed-optimized build: healthy target comparison
 
+[All 19 sampled configurations and health/coverage metadata](performance/e60b53d-o3-healthy-summary.json) are preserved as a sanitized data artifact. These counters describe changed composed-frame transfers, including any HUD changes; the planned gauge will count content separately.
+
 The `e60b53d-O3` build passed all 72 Gallery combinations, all 108 Vibes combinations, 95 credit pages, four-app switching and short latency/health checks on healthy boots. A separate health-gated sweep completed all 19 configurations with audio ready, zero audio short writes and both controllers online. Six-second low-query windows measured:
 
 | Configuration | Changed transfers/s |
