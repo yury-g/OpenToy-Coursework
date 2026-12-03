@@ -11,6 +11,11 @@ The live mouth stays neutral. The owner confirmed no camera is connected to the
 panel; installed0.2.0 is left in labeled Simulation, and0.2.1 is built only. See [verification](VERIFICATION.md) for the separate
 build, installation and physical-camera evidence.
 
+**0.2.2-proto source-only follow-up:** the [revision log](CHANGELOG.md) records an
+existing [dense lip/eyelid landmark adapter](core/LipLandmarkAdapter.h) and its
+[host tests](tests/lip_landmarks.cpp). Live dense-landmark inference/integration
+and physical evidence remain unfinished; this source candidate is not installed.
+
 ![Copy-Face synthetic native-renderer preview](images/copy-face.gif)
 
 *Explicit simulation: scripted lip contours, eye activity and gaze, rendered with
@@ -35,7 +40,7 @@ footage, a device recording or a performance measurement.*
 
 ## Next playtest
 
-The existing simulation can demonstrate gaze and mouth shapes without implying live tracking. First compare the preview against the [host scenarios](VERIFICATION.md). Later, in an authorized hardware session, qualify capture and frame freshness, then orientation and loss/reacquisition. Detailed lip and eyelid tracking still needs its own adapter and evidence; five detected points are insufficient. Record source version, input mode and measured result separately.
+The existing simulation can demonstrate gaze and mouth shapes without implying live tracking. First compare the preview against the [host scenarios](VERIFICATION.md). Later, in an authorized hardware session, qualify capture and frame freshness, then orientation and loss/reacquisition. Reuse the source-only dense-landmark adapter; live inference/integration and physical validation are still needed. Five detected points are insufficient. Record source version, input mode and measured result separately.
 
 ## Camera and mouth view
 
@@ -50,7 +55,9 @@ Its explicit simulation demonstrates smile, frown, neutral and open shapes,
 asymmetric curves, and a single estimated contact line where the lip samples
 meet. Open sections draw two edges. Contact is a geometric tolerance, not proof
 of physical touching. Shape labels describe visible geometry, not feelings.
-A validated live lip-contour adapter remains required to drive this from camera.
+The [portable landmark adapter](core/LipLandmarkAdapter.h) exists; a validated
+live dense-landmark model and camera integration are still required. See the
+[feasibility record](docs/LIP-MODEL-FEASIBILITY.md).
 
 ## Controls
 
@@ -112,7 +119,8 @@ This is roadmap work, not an installed feature.
 
 | Source | Role |
 | --- | --- |
-| [Application and adapters](firmware/main/) | Camera, tracking, rendering and on-device integration |
+| [Application and device adapters](firmware/main/) | Camera and on-device integration |
+| [Portable core](core/) | Tracking, geometry, rendering and the existing dense-landmark adapter |
 | [Host check runner](tools/check.py) | Synthetic tracking, geometry, preview and menu checks |
 | [Preview renderer](tools/render_preview.py) | Reproduce the labeled visual tour |
 | [Build script](tools/build.py) | Compile the pinned target without installing it |
@@ -121,7 +129,9 @@ This is roadmap work, not an installed feature.
 Continue Copy-Face in the public yury-g/OpenToy-Coursework repository.
 Read projects/copy-face/README.md, VERIFICATION.md, CHANGELOG.md,
 docs/DESIGN.md and locks/camera-notes.md, then the relevant firmware/main code.
-Distinguish the recorded installed 0.2.0 prototype from built-only 0.2.1.
+Distinguish recorded installed 0.2.0, built-only diagnostic 0.2.1, and source-only
+0.2.2. Read core/LipLandmarkAdapter.h, tests/lip_landmarks.cpp and
+docs/LIP-MODEL-FEASIBILITY.md; reuse the adapter rather than recreating it.
 Start with source/host work. Preserve Simulation labeling, neutral live mouth
 without valid landmarks, and private camera images. Do not assume a camera is
 attached or start a hardware session from an old checkpoint. Record the exact
