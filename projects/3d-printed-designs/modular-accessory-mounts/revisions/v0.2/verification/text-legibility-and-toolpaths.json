@@ -1,0 +1,1895 @@
+{
+  "schema": "opentoy-modmount-text-toolpath-verification-v0.2",
+  "design_release": "0.2.0",
+  "part_revision": "R2",
+  "date": "2026-12-03",
+  "physical_legibility_disclaimer": "G-code outer-wall and top-layer toolpaths are verified across every character bounding box in both Snapmaker Orca (U1 0.4 nozzle / 0.20 mm PLA) and BambuStudio (A1 mini 0.4 nozzle / 0.20 mm PLA) under stock Classic wall generation (detect_thin_wall=0). Physical visual contrast, stringing, and surface legibility remain unverified until printed.",
+  "parts": {
+    "coupon_substrate_3x3": {
+      "short_code": "SUB R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.4,
+      "min_stroke_width_mm": 0.88,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 2.2,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "SUB R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 317,
+        "total_label_extruded_e_mm": 7.8324,
+        "characters": [
+          {
+            "char": "S",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5353,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "U",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.4523,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "B",
+            "segment_count": 69,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 1.6787,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 95,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.631,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5353,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "SUB R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 316,
+        "total_label_extruded_e_mm": 7.863,
+        "characters": [
+          {
+            "char": "S",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5575,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "U",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.4733,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "B",
+            "segment_count": 72,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 1.7019,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 91,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.5728,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5575,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          }
+        ]
+      }
+    },
+    "coupon_foot_T1": {
+      "short_code": "FT1 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "FT1 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 294,
+        "total_label_extruded_e_mm": 7.4837,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4195,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1561,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "1",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.0765,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 108,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0482,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7834,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "FT1 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 288,
+        "total_label_extruded_e_mm": 7.5833,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4399,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1728,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "1",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.0924,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 102,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.069,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8093,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    },
+    "coupon_foot_T2": {
+      "short_code": "FT2 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "FT2 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 303,
+        "total_label_extruded_e_mm": 8.1906,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4195,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1561,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7834,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 108,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0482,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7834,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "FT2 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 297,
+        "total_label_extruded_e_mm": 8.3003,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4399,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1728,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8093,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 102,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.069,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8093,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    },
+    "coupon_foot_T3": {
+      "short_code": "FT3 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "FT3 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 303,
+        "total_label_extruded_e_mm": 8.1375,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4195,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1561,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "3",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7302,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 108,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0482,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7834,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "FT3 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 297,
+        "total_label_extruded_e_mm": 8.2461,
+        "characters": [
+          {
+            "char": "F",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.4399,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "T",
+            "segment_count": 33,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1728,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "3",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7551,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 102,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.069,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8093,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    },
+    "modmount_clip": {
+      "short_code": "CLP R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.6,
+      "min_stroke_width_mm": 0.86,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.1,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "CLP R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 55,
+        "total_label_extruded_e_mm": 2.0269,
+        "characters": [
+          {
+            "char": "C",
+            "segment_count": 8,
+            "outer_wall_segments": 8,
+            "extruded_e_mm": 0.3738,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "L",
+            "segment_count": 6,
+            "outer_wall_segments": 6,
+            "extruded_e_mm": 0.2956,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 10,
+            "outer_wall_segments": 10,
+            "extruded_e_mm": 0.4132,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 19,
+            "outer_wall_segments": 15,
+            "extruded_e_mm": 0.4924,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 12,
+            "outer_wall_segments": 12,
+            "extruded_e_mm": 0.4519,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "CLP R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 55,
+        "total_label_extruded_e_mm": 2.056,
+        "characters": [
+          {
+            "char": "C",
+            "segment_count": 8,
+            "outer_wall_segments": 8,
+            "extruded_e_mm": 0.3792,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "L",
+            "segment_count": 6,
+            "outer_wall_segments": 6,
+            "extruded_e_mm": 0.2999,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 10,
+            "outer_wall_segments": 10,
+            "extruded_e_mm": 0.4192,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 19,
+            "outer_wall_segments": 15,
+            "extruded_e_mm": 0.4993,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 12,
+            "outer_wall_segments": 12,
+            "extruded_e_mm": 0.4585,
+            "sliced_z_layers_mm": [
+              2.4
+            ]
+          }
+        ]
+      }
+    },
+    "duplo_comparator_base_2x2": {
+      "short_code": "DB2 R2",
+      "mode": "debossed",
+      "cap_height_mm": 5.2,
+      "min_stroke_width_mm": 0.72,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.2,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "DB2 R2",
+        "mode": "debossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 135,
+        "total_label_extruded_e_mm": 7.277,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 25,
+            "outer_wall_segments": 25,
+            "extruded_e_mm": 1.388,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "B",
+            "segment_count": 30,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.6008,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.4284,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 32,
+            "outer_wall_segments": 32,
+            "extruded_e_mm": 1.4314,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.4284,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "DB2 R2",
+        "mode": "debossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 138,
+        "total_label_extruded_e_mm": 9.531,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 28,
+            "outer_wall_segments": 28,
+            "extruded_e_mm": 1.8763,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "B",
+            "segment_count": 32,
+            "outer_wall_segments": 32,
+            "extruded_e_mm": 1.8954,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.9383,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 30,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.8828,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.9383,
+            "sliced_z_layers_mm": [
+              0.2,
+              0.4
+            ]
+          }
+        ]
+      }
+    },
+    "duplo_comparator_plate_2x2": {
+      "short_code": "DP2 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.6,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.8,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "DP2 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 294,
+        "total_label_extruded_e_mm": 10.5424,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 2.1914,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.9179,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.0471,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 84,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.339,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.0471,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "DP2 R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 303,
+        "total_label_extruded_e_mm": 10.6207,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 57,
+            "outer_wall_segments": 27,
+            "extruded_e_mm": 2.1481,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.9456,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.077,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 84,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.3731,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.0769,
+            "sliced_z_layers_mm": [
+              9.8,
+              10.0,
+              10.2
+            ]
+          }
+        ]
+      }
+    },
+    "section_retromini_staggered": {
+      "short_code": "RMS R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.8,
+      "min_stroke_width_mm": 0.8096,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 2.2,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "RMS R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 378,
+        "total_label_extruded_e_mm": 8.5514,
+        "characters": [
+          {
+            "char": "R",
+            "segment_count": 94,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.8041,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "M",
+            "segment_count": 76,
+            "outer_wall_segments": 60,
+            "extruded_e_mm": 1.7142,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "S",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6145,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 94,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.8041,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6145,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "RMS R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 364,
+        "total_label_extruded_e_mm": 8.552,
+        "characters": [
+          {
+            "char": "R",
+            "segment_count": 92,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.8105,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "M",
+            "segment_count": 66,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.6551,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "S",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6379,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 92,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.8105,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6379,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          }
+        ]
+      }
+    },
+    "section_dithercam_rear_sole": {
+      "short_code": "DCS R2",
+      "mode": "debossed",
+      "cap_height_mm": 6.0,
+      "min_stroke_width_mm": 0.8,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.0,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "DCS R2",
+        "mode": "debossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 382,
+        "total_label_extruded_e_mm": 12.3129,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 103,
+            "outer_wall_segments": 103,
+            "extruded_e_mm": 2.9805,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "C",
+            "segment_count": 56,
+            "outer_wall_segments": 56,
+            "extruded_e_mm": 1.8894,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "S",
+            "segment_count": 57,
+            "outer_wall_segments": 57,
+            "extruded_e_mm": 2.1559,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 109,
+            "outer_wall_segments": 109,
+            "extruded_e_mm": 3.1311,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 57,
+            "extruded_e_mm": 2.1559,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "DCS R2",
+        "mode": "debossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 390,
+        "total_label_extruded_e_mm": 12.4914,
+        "characters": [
+          {
+            "char": "D",
+            "segment_count": 106,
+            "outer_wall_segments": 106,
+            "extruded_e_mm": 3.0236,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "C",
+            "segment_count": 54,
+            "outer_wall_segments": 54,
+            "extruded_e_mm": 1.9168,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "S",
+            "segment_count": 53,
+            "outer_wall_segments": 53,
+            "extruded_e_mm": 2.1872,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 124,
+            "outer_wall_segments": 124,
+            "extruded_e_mm": 3.1765,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 53,
+            "outer_wall_segments": 53,
+            "extruded_e_mm": 2.1872,
+            "sliced_z_layers_mm": [
+              11.0,
+              11.2,
+              11.4,
+              11.6,
+              11.8,
+              12.0,
+              12.2,
+              12.4,
+              12.6,
+              12.8,
+              13.0,
+              13.2,
+              13.4,
+              13.6,
+              13.8,
+              14.0,
+              14.2,
+              14.4,
+              14.6,
+              14.8,
+              15.0,
+              15.2,
+              15.4,
+              15.6,
+              15.8,
+              16.0,
+              16.2,
+              16.4,
+              16.6
+            ]
+          }
+        ]
+      }
+    },
+    "carrier_imu_4503": {
+      "short_code": "IMU R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "min_stroke_width_mm": 0.828,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "IMU R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 329,
+        "total_label_extruded_e_mm": 8.6573,
+        "characters": [
+          {
+            "char": "I",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.1399,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "M",
+            "segment_count": 82,
+            "outer_wall_segments": 60,
+            "extruded_e_mm": 1.9279,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "U",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.8141,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 103,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0225,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7529,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "IMU R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 322,
+        "total_label_extruded_e_mm": 8.7012,
+        "characters": [
+          {
+            "char": "I",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.1463,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "M",
+            "segment_count": 73,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 1.8946,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "U",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.8405,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 105,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0414,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7784,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    },
+    "carrier_haptic_rob17590": {
+      "short_code": "HAP R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "HAP R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 307,
+        "total_label_extruded_e_mm": 9.2661,
+        "characters": [
+          {
+            "char": "H",
+            "segment_count": 51,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.827,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "A",
+            "segment_count": 60,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.9591,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 42,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.6699,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 97,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.0267,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.7834,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "HAP R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 304,
+        "total_label_extruded_e_mm": 9.3744,
+        "characters": [
+          {
+            "char": "H",
+            "segment_count": 51,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8532,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "A",
+            "segment_count": 60,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.9876,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "P",
+            "segment_count": 45,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.6923,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 91,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 2.032,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8093,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    },
+    "carrier_pressure_blank_open": {
+      "short_code": "BLK R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.0,
+      "min_stroke_width_mm": 0.774,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "snapmaker_u1_toolpaths": {
+        "short_code": "BLK R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 343,
+        "total_label_extruded_e_mm": 8.2447,
+        "characters": [
+          {
+            "char": "B",
+            "segment_count": 69,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 1.9078,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "L",
+            "segment_count": 24,
+            "outer_wall_segments": 18,
+            "extruded_e_mm": 1.0838,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "K",
+            "segment_count": 96,
+            "outer_wall_segments": 39,
+            "extruded_e_mm": 1.7018,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 97,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.8998,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6514,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      },
+      "bambu_a1_mini_toolpaths": {
+        "short_code": "BLK R2",
+        "mode": "embossed",
+        "all_characters_resolved_in_gcode": true,
+        "character_count_verified": 5,
+        "total_label_segments": 343,
+        "total_label_extruded_e_mm": 8.3336,
+        "characters": [
+          {
+            "char": "B",
+            "segment_count": 72,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 1.9334,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "L",
+            "segment_count": 24,
+            "outer_wall_segments": 18,
+            "extruded_e_mm": 1.0995,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "K",
+            "segment_count": 90,
+            "outer_wall_segments": 39,
+            "extruded_e_mm": 1.7176,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "R",
+            "segment_count": 100,
+            "outer_wall_segments": 45,
+            "extruded_e_mm": 1.9075,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          },
+          {
+            "char": "2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.6755,
+            "sliced_z_layers_mm": [
+              6.4,
+              6.6,
+              6.8
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

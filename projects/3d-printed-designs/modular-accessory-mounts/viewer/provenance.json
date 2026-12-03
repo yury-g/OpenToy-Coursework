@@ -1,0 +1,33 @@
+{
+  "schema": "opentoy-viewer-provenance-v1",
+  "viewer": "modmount",
+  "design_release": "0.2.0",
+  "part_revision": "R2",
+  "interface_version": "opentoy-modmount-v0.1",
+  "threejs_version": "0.185.1",
+  "sourceSha256": {
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/modmount_v02.scad": "3f833d338fd915fe75b98b81ea0967bd5512f1ed86f205fded3c376ab398f306",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/parameters_v02.json": "1d55b19eeac2bf3a33b8fc478b0de54fd2a6639d841150a8446e9157e7bc7f01",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/part-ids.json": "2a5f42dac9401e71cdb4938084decc006b4c89c5bcbe7e311c98c3972b2b65b8",
+    "projects/3d-printed-designs/modular-accessory-mounts/source/vendor/LEGO.scad": "b59f692bdf805602288fa306d8877e0e90f802909eab3b08219c9ce333361ed7",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/carrier_haptic_rob17590.stl": "b901d33442687ef9019bf70ef5e3f6fb32ff4298c355f43bff8f99a8083eba40",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/carrier_imu_4503.stl": "dd1216a5d5481641f8a9739db37eba527861843ac12e38a581736056e4730ae8",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/carrier_pressure_blank_open.stl": "6a83b60896f787f3180e090b4329676675aa0018234ba78c712d5eedb9e294fe",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/coupon_foot_T1_tight.stl": "da1d30849e5f2374a378102ce04b5839fcbed1d660afddf0099861f00bfb852d",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/coupon_foot_T2_nominal.stl": "e73c2a261f58023c57f5cf064f396b31924c6f92755fe3cd02873da1aba529d5",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/coupon_foot_T3_loose.stl": "23480d58b8749caefa5eae81ac4cae2d93e001a39c6fc32be23f6f3f9fbeaf53",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/coupon_substrate_3x3.stl": "090bcb683f4c368d448d78de3f3167e28b87455762f233eb0ed03c182c808af8",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/duplo_comparator_base_2x2.stl": "69770d8705e0eeb3c9057461a56a5c35437077bb9a5ca1bbc43f00e0374a8a17",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/duplo_comparator_plate_2x2.stl": "8d7de04cfa35b1103f0b093f7a11fce51a151fc887522d66ffb27bdf437a03f0",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/modmount_clip.stl": "4b1f73e77a84858b006dde174dfd338d8218765c4695569ecee142287f3bb599",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/section_dithercam_rear_sole.stl": "75facce2f285af02a24afcd96a197626a60c2696686ec63896775c2d375e3e74",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/section_retromini_staggered.stl": "1ae5bc5e51fe230ec3ff8c9ad84bcfc75cfc06977f5772e05e9ad8b8f671e9fe",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/candidate-carriers-v02.3mf": "4d26508f67eaa451d972222c20d35faac8b089c438089269de8914903fbd1ac1",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/case-section-coupons-v02.3mf": "f54efde529cb85f7033e2587cf334421a96bd710cd44bcd53df3a4c422d3f250",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/print/first-print-coupons-v02.3mf": "890d118673d9628709ca18bdf14e316c5584dc1ebf7cd7b286b24e1bb1d15dd5",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/sim/sim_modmount_clip_full_pinch_1p40mm.stl": "f2f3bc7863aa3bad0c59e3a41ab2a86f33ce8d5ed5d1027b2f6fa29cf126ce3b",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/sim/sim_modmount_clip_half_pinch_0p70mm.stl": "f452a73c3ed90b5e1dd830b045bd38697e2d2c72f27ac06a54e2f95708e019d9",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/sim/sim_ref_pcb_haptic_rob17590.stl": "fa68128292860c7f9614ead1c10b9062ced8fd6b20f612313843f81b5d5aa50b",
+    "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/sim/sim_ref_pcb_imu_4503.stl": "d6405a44eaf0a48b08b356b4f1bf698fff757cf3eab3c706fbf1e431cfb67df3"
+  }
+}

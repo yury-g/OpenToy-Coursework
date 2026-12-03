@@ -1,9 +1,10 @@
 {
-  "project": "OpenToy Modular Accessory Mounts v0.1 (Retro Mini + ditherCam)",
+  "project": "OpenToy Modular Accessory Mounts v0.2 (R2 Parts + Fit Dashboard; Retro Mini + ditherCam)",
   "compatibility_version": "opentoy-modmount-v0.1",
+  "part_revision": "R2",
   "task_source_date": "2026-12-03",
   "units": "mm",
-  "status": "Stage 1 fit/tolerance coupons CAD, mesh, and Snapmaker U1 CLI slicer verified; physical PLA fit, retention cycling, and candidate accessory SKUs remain unproven on hardware.",
+  "status": "Stage 1 R2 fit/tolerance coupons CAD, mesh, character toolpath, and dual-printer (Snapmaker U1 + Bambu Lab A1 mini) CLI slicer verified; physical PLA fit, printed text legibility, retention cycling, Retro Mini 07 attachment, and candidate accessory breakout SKUs remain unproven on hardware.",
   "resources": [
     {
       "id": "cfinke-lego-scad",
@@ -122,6 +123,17 @@
       "revision": "DocID030071 Rev 3",
       "license": "STMicroelectronics datasheet, linked only; no redistribution grant assumed",
       "notes": "Figure 4 pin-1 and positive-axis orientation; carrier axes also checked against board silkscreen. Physical revision and firmware signs remain unverified."
+    },
+    {
+      "id": "threejs-0-185-1-mit",
+      "category": "Vendored offline 3D browser viewer runtime",
+      "status": "mirrored",
+      "archived_path": "viewer/vendor/three.module.min.js",
+      "license_path": "viewer/vendor/THREE-LICENSE.txt",
+      "landing_page": "https://github.com/mrdoob/three.js/releases/tag/r185",
+      "checked_at": "2026-12-03",
+      "license": "MIT (Copyright (c) 2010-2026 Three.js authors; copied from canonical devices/shared/vendor/)",
+      "notes": "Powers the offline/Pages /modmount/ Three.js fit-test dashboard (`viewer/`) alongside `OrbitControls.js`."
     }
   ]
 }

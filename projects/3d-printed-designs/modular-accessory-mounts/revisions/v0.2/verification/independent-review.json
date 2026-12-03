@@ -1,0 +1,13 @@
+{
+  "scope": "Independent release corrections; digital checks only",
+  "duplo_entire_deck_and_studs_change_mm3": 0.0,
+  "pinch_assisted_descent_samples": 141,
+  "pinch_assisted_descent_max_overlap_mm3": 0.0,
+  "physical_status": "Not tested",
+  "software_regressions": [
+    "Full-pinch descent until seated",
+    "localStorage getter denial retains memory export",
+    "Selected specimen/setup restored on reload",
+    "Three.js scene module imported with bundled core dependency"
+  ]
+}

@@ -1,0 +1,700 @@
+{
+  "schema": "opentoy-modmount-part-ids-v0.2",
+  "design_release": "0.2.0",
+  "part_revision": "R2",
+  "interface_version": "opentoy-modmount-v0.1",
+  "generated_timestamp_utc": "2026-12-03T23:58:16Z",
+  "source_hashes": {
+    "modmount_v02.scad": "3f833d338fd915fe75b98b81ea0967bd5512f1ed86f205fded3c376ab398f306",
+    "parameters_v02.json": "1d55b19eeac2bf3a33b8fc478b0de54fd2a6639d841150a8446e9157e7bc7f01",
+    "LEGO.scad": "b59f692bdf805602288fa306d8877e0e90f802909eab3b08219c9ce333361ed7"
+  },
+  "parts": {
+    "coupon_substrate_3x3": {
+      "short_code": "SUB R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Common 3x3 substrate coupon",
+      "stl_file": "revisions/v0.2/print/coupon_substrate_3x3.stl",
+      "stl_sha256": "090bcb683f4c368d448d78de3f3167e28b87455762f233eb0ed03c182c808af8",
+      "stl_bytes": 40284,
+      "extents_mm": [
+        32.0,
+        32.0,
+        6.85
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 3.4,
+        "nominal_bar_stroke_mm": 0.88,
+        "min_stroke_width_mm": 0.88,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 2.2,
+        "label_bbox_mm": [
+          -7.692,
+          -15.55,
+          2.2,
+          7.692,
+          -12.15,
+          2.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 317,
+            "label_extruded_e_mm": 7.8324
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 316,
+            "label_extruded_e_mm": 7.863
+          }
+        }
+      }
+    },
+    "coupon_foot_T1": {
+      "short_code": "FT1 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Tight mating foot coupon (T1 = 0.12 mm/side)",
+      "stl_file": "revisions/v0.2/print/coupon_foot_T1_tight.stl",
+      "stl_sha256": "da1d30849e5f2374a378102ce04b5839fcbed1d660afddf0099861f00bfb852d",
+      "stl_bytes": 142984,
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.2,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -7.647,
+          0.0,
+          6.2,
+          7.647,
+          4.2,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 294,
+            "label_extruded_e_mm": 7.4837
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 288,
+            "label_extruded_e_mm": 7.5833
+          }
+        }
+      }
+    },
+    "coupon_foot_T2": {
+      "short_code": "FT2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Nominal mating foot coupon (T2 = 0.20 mm/side)",
+      "stl_file": "revisions/v0.2/print/coupon_foot_T2_nominal.stl",
+      "stl_sha256": "e73c2a261f58023c57f5cf064f396b31924c6f92755fe3cd02873da1aba529d5",
+      "stl_bytes": 142984,
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.2,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -8.039,
+          0.0,
+          6.2,
+          8.039,
+          4.2,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 303,
+            "label_extruded_e_mm": 8.1906
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 297,
+            "label_extruded_e_mm": 8.3003
+          }
+        }
+      }
+    },
+    "coupon_foot_T3": {
+      "short_code": "FT3 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Loose mating foot coupon (T3 = 0.28 mm/side)",
+      "stl_file": "revisions/v0.2/print/coupon_foot_T3_loose.stl",
+      "stl_sha256": "23480d58b8749caefa5eae81ac4cae2d93e001a39c6fc32be23f6f3f9fbeaf53",
+      "stl_bytes": 143784,
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.2,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -8.039,
+          0.0,
+          6.2,
+          8.039,
+          4.2,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 303,
+            "label_extruded_e_mm": 8.1375
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 297,
+            "label_extruded_e_mm": 8.2461
+          }
+        }
+      }
+    },
+    "modmount_clip": {
+      "short_code": "CLP R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Replaceable in-layer twin-cantilever V-detent LockClip",
+      "stl_file": "revisions/v0.2/print/modmount_clip.stl",
+      "stl_sha256": "4b1f73e77a84858b006dde174dfd338d8218765c4695569ecee142287f3bb599",
+      "stl_bytes": 88384,
+      "extents_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 3.6,
+        "nominal_bar_stroke_mm": 0.86,
+        "min_stroke_width_mm": 0.86,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.1,
+        "label_bbox_mm": [
+          -1.8,
+          -3.198,
+          2.1,
+          1.8,
+          10.598,
+          2.5
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 55,
+            "label_extruded_e_mm": 2.0269
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 55,
+            "label_extruded_e_mm": 2.056
+          }
+        }
+      }
+    },
+    "duplo_comparator_base_2x2": {
+      "short_code": "DB2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "16 mm major-pitch DUPLO 2x2 comparator baseplate",
+      "stl_file": "revisions/v0.2/print/duplo_comparator_base_2x2.stl",
+      "stl_sha256": "69770d8705e0eeb3c9057461a56a5c35437077bb9a5ca1bbc43f00e0374a8a17",
+      "stl_bytes": 413884,
+      "extents_mm": [
+        31.8,
+        31.8,
+        7.1
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "debossed",
+        "cap_height_mm": 5.2,
+        "nominal_bar_stroke_mm": 0.72,
+        "min_stroke_width_mm": 0.72,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.2,
+        "label_bbox_mm": [
+          -10.329,
+          -2.6,
+          0.0,
+          10.329,
+          2.6,
+          0.4
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 135,
+            "label_extruded_e_mm": 7.277
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 138,
+            "label_extruded_e_mm": 9.531
+          }
+        }
+      }
+    },
+    "duplo_comparator_plate_2x2": {
+      "short_code": "DP2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "16 mm major-pitch DUPLO 2x2 comparator smooth-top plate",
+      "stl_file": "revisions/v0.2/print/duplo_comparator_plate_2x2.stl",
+      "stl_sha256": "8d7de04cfa35b1103f0b093f7a11fce51a151fc887522d66ffb27bdf437a03f0",
+      "stl_bytes": 70784,
+      "extents_mm": [
+        31.8,
+        31.8,
+        10.2
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.6,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.8,
+        "label_bbox_mm": [
+          -8.93,
+          0.9,
+          9.6,
+          8.93,
+          5.5,
+          10.2
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 294,
+            "label_extruded_e_mm": 10.5424
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 303,
+            "label_extruded_e_mm": 10.6207
+          }
+        }
+      }
+    },
+    "section_retromini_staggered": {
+      "short_code": "RMS R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Retro Mini horizontal staggered 3-bay floor section coupon (loose tray; attachment unqualified)",
+      "stl_file": "revisions/v0.2/print/section_retromini_staggered.stl",
+      "stl_sha256": "1ae5bc5e51fe230ec3ff8c9ad84bcfc75cfc06977f5772e05e9ad8b8f671e9fe",
+      "stl_bytes": 95684,
+      "extents_mm": [
+        89.0,
+        60.0,
+        6.85
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 3.8,
+        "nominal_bar_stroke_mm": 0.88,
+        "min_stroke_width_mm": 0.8096,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 2.2,
+        "label_bbox_mm": [
+          -8.974,
+          23.8,
+          2.2,
+          6.974,
+          27.6,
+          2.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 378,
+            "label_extruded_e_mm": 8.5514
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 364,
+            "label_extruded_e_mm": 8.552
+          }
+        }
+      }
+    },
+    "section_dithercam_rear_sole": {
+      "short_code": "DCS R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "ditherCam vertical-print right rear sole section coupon",
+      "stl_file": "revisions/v0.2/print/section_dithercam_rear_sole.stl",
+      "stl_sha256": "75facce2f285af02a24afcd96a197626a60c2696686ec63896775c2d375e3e74",
+      "stl_bytes": 42284,
+      "extents_mm": [
+        35.5,
+        10.0,
+        27.5
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "debossed",
+        "cap_height_mm": 6.0,
+        "nominal_bar_stroke_mm": 0.8,
+        "min_stroke_width_mm": 0.8,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.0,
+        "label_bbox_mm": [
+          -11.748,
+          4.1,
+          10.75,
+          10.248,
+          4.5,
+          16.75
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 382,
+            "label_extruded_e_mm": 12.3129
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 390,
+            "label_extruded_e_mm": 12.4914
+          }
+        }
+      }
+    },
+    "carrier_imu_4503": {
+      "short_code": "IMU R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Candidate Adafruit #4503 LSM6DS3TR-C IMU carrier (bench qualification pending)",
+      "stl_file": "revisions/v0.2/print/carrier_imu_4503.stl",
+      "stl_sha256": "dd1216a5d5481641f8a9739db37eba527861843ac12e38a581736056e4730ae8",
+      "stl_bytes": 294384,
+      "extents_mm": [
+        23.6,
+        29.2,
+        11.55
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.2,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.828,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -2.9,
+          -8.932,
+          6.2,
+          1.3,
+          6.532,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 329,
+            "label_extruded_e_mm": 8.6573
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 322,
+            "label_extruded_e_mm": 8.7012
+          }
+        }
+      }
+    },
+    "carrier_haptic_rob17590": {
+      "short_code": "HAP R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Candidate SparkFun ROB-17590 DA7280 + LRA haptic carrier (bench qualification pending)",
+      "stl_file": "revisions/v0.2/print/carrier_haptic_rob17590.stl",
+      "stl_sha256": "b901d33442687ef9019bf70ef5e3f6fb32ff4298c355f43bff8f99a8083eba40",
+      "stl_bytes": 350584,
+      "extents_mm": [
+        31.4,
+        28.8,
+        10.5
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.2,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -6.0,
+          -8.764,
+          6.2,
+          -1.8,
+          7.164,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 307,
+            "label_extruded_e_mm": 9.2661
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 304,
+            "label_extruded_e_mm": 9.3744
+          }
+        }
+      }
+    },
+    "carrier_pressure_blank_open": {
+      "short_code": "BLK R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "role": "Open 3x3 reservation blank for BMP390 chip (0x77 / ID 0x60) on unidentified breakout SKU",
+      "stl_file": "revisions/v0.2/print/carrier_pressure_blank_open.stl",
+      "stl_sha256": "6a83b60896f787f3180e090b4329676675aa0018234ba78c712d5eedb9e294fe",
+      "stl_bytes": 166784,
+      "extents_mm": [
+        23.6,
+        23.6,
+        7.8
+      ],
+      "shells": 1,
+      "lettering": {
+        "mode": "embossed",
+        "cap_height_mm": 4.0,
+        "nominal_bar_stroke_mm": 0.9,
+        "min_stroke_width_mm": 0.774,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "label_bbox_mm": [
+          -7.456,
+          -0.5,
+          6.2,
+          7.456,
+          3.5,
+          6.8
+        ],
+        "physical_legibility_status": "Sliced toolpaths verified locally (U1 + A1 mini); physical print legibility unverified until printed.",
+        "toolpath_verified_printers": {
+          "snapmaker_u1": {
+            "all_characters_resolved": true,
+            "label_segments": 343,
+            "label_extruded_e_mm": 8.2447
+          },
+          "bambu_a1_mini": {
+            "all_characters_resolved": true,
+            "label_segments": 343,
+            "label_extruded_e_mm": 8.3336
+          }
+        }
+      }
+    }
+  },
+  "simulation_meshes": {
+    "sim_modmount_clip_half_pinch_0p70mm.stl": {
+      "source_part": "modmount_clip",
+      "extra_args": [
+        "-D",
+        "pinch_paddle_mm=0.70"
+      ],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_modmount_clip_half_pinch_0p70mm.stl",
+      "sha256": "f452a73c3ed90b5e1dd830b045bd38697e2d2c72f27ac06a54e2f95708e019d9",
+      "bytes": 98784,
+      "faces": 1974,
+      "bounds_min_mm": [
+        -13.91,
+        -11.45,
+        0.0
+      ],
+      "bounds_max_mm": [
+        13.91,
+        11.2,
+        2.5
+      ]
+    },
+    "sim_modmount_clip_full_pinch_1p40mm.stl": {
+      "source_part": "modmount_clip",
+      "extra_args": [
+        "-D",
+        "pinch_paddle_mm=1.40"
+      ],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_modmount_clip_full_pinch_1p40mm.stl",
+      "sha256": "f2f3bc7863aa3bad0c59e3a41ab2a86f33ce8d5ed5d1027b2f6fa29cf126ce3b",
+      "bytes": 99584,
+      "faces": 1990,
+      "bounds_min_mm": [
+        -13.21,
+        -11.45,
+        0.0
+      ],
+      "bounds_max_mm": [
+        13.21,
+        11.2,
+        2.5
+      ]
+    },
+    "sim_ref_pcb_imu_4503.stl": {
+      "source_part": "ref_pcb_imu_4503",
+      "extra_args": [],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_ref_pcb_imu_4503.stl",
+      "sha256": "d6405a44eaf0a48b08b356b4f1bf698fff757cf3eab3c706fbf1e431cfb67df3",
+      "bytes": 120284,
+      "faces": 2404,
+      "bounds_min_mm": [
+        -8.89,
+        -20.0,
+        7.2
+      ],
+      "bounds_max_mm": [
+        8.89,
+        20.0,
+        13.4
+      ]
+    },
+    "sim_ref_pcb_haptic_rob17590.stl": {
+      "source_part": "ref_pcb_haptic_rob17590",
+      "extra_args": [],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_ref_pcb_haptic_rob17590.stl",
+      "sha256": "fa68128292860c7f9614ead1c10b9062ced8fd6b20f612313843f81b5d5aa50b",
+      "bytes": 162184,
+      "faces": 3242,
+      "bounds_min_mm": [
+        -14.605,
+        -17.5,
+        7.2
+      ],
+      "bounds_max_mm": [
+        14.605,
+        17.5,
+        14.5
+      ]
+    }
+  },
+  "plates_3mf": {
+    "first-print-coupons-v02.3mf": {
+      "file": "revisions/v0.2/print/first-print-coupons-v02.3mf",
+      "sha256": "890d118673d9628709ca18bdf14e316c5584dc1ebf7cd7b286b24e1bb1d15dd5",
+      "bytes": 224599,
+      "object_count": 9,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        22.0,
+        22.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        149.8,
+        147.9,
+        10.2
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "case-section-coupons-v02.3mf": {
+      "file": "revisions/v0.2/print/case-section-coupons-v02.3mf",
+      "sha256": "f54efde529cb85f7033e2587cf334421a96bd710cd44bcd53df3a4c422d3f250",
+      "bytes": 25813,
+      "object_count": 2,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        45.5,
+        36.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        134.5,
+        130.5,
+        27.5
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "candidate-carriers-v02.3mf": {
+      "file": "revisions/v0.2/print/candidate-carriers-v02.3mf",
+      "sha256": "4d26508f67eaa451d972222c20d35faac8b089c438089269de8914903fbd1ac1",
+      "bytes": 199914,
+      "object_count": 6,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        31.39,
+        51.4,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        148.61,
+        129.2,
+        11.55
+      ],
+      "archive_entries": [
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "3D/3dmodel.model"
+      ],
+      "contains_gcode_or_machine_credentials": false
+    }
+  }
+}
