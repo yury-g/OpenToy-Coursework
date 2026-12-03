@@ -9,6 +9,14 @@ on:
       - 'projects/3d-printed-designs/cyd-trifold/**'
       - 'companions/nearby-buddy/main/enclosure/viewer/**'
       - 'docs/simulations/face-v2-fragment.html'
+      - 'devices/**'
+      - 'projects/waveshare-1.47b/**'
+      - 'projects/animatronic-eyes/**'
+      - 'projects/gravity-water/firmware/**'
+      - 'projects/orange-face/firmware/**'
+      - 'projects/nesso-n1/firmware/**'
+      - 'projects/waveshare-1.69/firmware/Curious169/Qmi8658.h'
+      - 'tests/device_viewer_test.py'
       - 'LICENSE'
   pull_request:
     paths:
@@ -18,6 +26,14 @@ on:
       - 'projects/3d-printed-designs/cyd-trifold/**'
       - 'companions/nearby-buddy/main/enclosure/viewer/**'
       - 'docs/simulations/face-v2-fragment.html'
+      - 'devices/**'
+      - 'projects/waveshare-1.47b/**'
+      - 'projects/animatronic-eyes/**'
+      - 'projects/gravity-water/firmware/**'
+      - 'projects/orange-face/firmware/**'
+      - 'projects/nesso-n1/firmware/**'
+      - 'projects/waveshare-1.69/firmware/Curious169/Qmi8658.h'
+      - 'tests/device_viewer_test.py'
       - 'LICENSE'
   workflow_dispatch:
 permissions:
@@ -30,6 +46,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check device renderer provenance and host bridge
+        env:
+          CXX: clang++
+        run: python3 -m unittest discover -s tests -p device_viewer_test.py
       - name: Export original interactive viewers and check local links
         run: python3 tools/build_interactive_viewers.py --output _site
       - uses: actions/upload-pages-artifact@v4

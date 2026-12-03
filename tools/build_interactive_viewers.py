@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export only interactive HTML viewers for GitHub Pages. READMEs remain the home."""
-import argparse, json, re, shutil, subprocess
+import argparse, hashlib, json, re, shutil, subprocess
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -11,6 +11,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path, help='Empty output directory')
     args = parser.parse_args()
+    # Refuse to publish cached browser renderers after their canonical sources change.
+    for provenance in (ROOT / 'devices').glob('*/wasm/provenance.json'):
+        metadata = json.loads(provenance.read_text())
+        if not metadata.get('sourceSha256'):
+            raise SystemExit(f'Missing source hashes: {provenance.relative_to(ROOT)}')
+        for relative, expected in metadata['sourceSha256'].items():
+            source = ROOT / relative
+            if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != expected:
+                raise SystemExit(f'Stale viewer WASM: {relative}; rebuild {provenance.parent.relative_to(ROOT)}')
     out = args.output.resolve()
     if out.exists() and any(out.iterdir()):
         parser.error('Output must be empty.')
@@ -36,6 +45,32 @@ def main():
     copy('companions/nearby-buddy/main/enclosure/viewer/index.html', 'nearby-buddy/index.html')
     face=(ROOT/'docs/simulations/face-v2-fragment.html').read_text()
     write('face-v2/index.html', '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenToy · Doodle face</title><style>body{margin:0 auto;padding:28px;max-width:960px;background:#0b1017;color:#eef4f7;font:16px/1.5 system-ui}button{font:inherit;padding:8px 14px;margin:3px;border:1px solid #465563;border-radius:6px;background:#1c2835;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#bcebd5;color:#122821}.viz-row{margin:12px 0}label{display:block}input[type=range]{width:100%;accent-color:#bcebd5}legend{font-weight:bold}select{font:inherit}a{color:#bcebd5}</style><a href="'''+REPO+'''/tree/main/projects/animatronic-eyes">Animatronic Eyes guide</a>'''+face+'</html>')
+    devices_root = ROOT / 'devices'
+    runtime_extensions = {'.html', '.js', '.css', '.json', '.wasm', '.txt', '.png', '.gif', '.svg', '.webp'}
+    if (devices_root / 'shared').is_dir():
+        for p in sorted((devices_root / 'shared').rglob('*')):
+            if p.is_file() and not p.name.startswith('.') and p.suffix in runtime_extensions:
+                copy(p.relative_to(ROOT), p.relative_to(ROOT))
+        for dev_dir in sorted(devices_root.iterdir()):
+            if not dev_dir.is_dir() or dev_dir.name == 'shared' or not (dev_dir / 'index.html').is_file():
+                continue
+            for p in sorted(dev_dir.rglob('*')):
+                if not p.is_file() or p.name.startswith('.') or p.suffix not in runtime_extensions:
+                    continue
+                rel_in_dev = p.relative_to(dev_dir)
+                if 'tools' in rel_in_dev.parts or p.suffix in {'.cpp', '.py', '.md'}:
+                    continue
+                if p.name == 'index.html':
+                    dev_html = p.read_text()
+                    dev_html = re.sub(
+                        r'href="\.\./\.\./((?:projects|hardware|docs)/[^"]+)"',
+                        lambda m: f'href="{REPO}/blob/main/{m.group(1)}"',
+                        dev_html,
+                    )
+                    dev_html = dev_html.replace('href="../../LICENSE"', 'href="../../LICENSE.txt"')
+                    write(p.relative_to(ROOT), dev_html)
+                else:
+                    copy(p.relative_to(ROOT), p.relative_to(ROOT))
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

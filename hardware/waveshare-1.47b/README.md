@@ -1,10 +1,12 @@
 # Waveshare ESP32-S3-LCD-1.47B
 
-[← Hardware gallery](../README.md) · [OpenToy 1.47B app suite](../../projects/waveshare-1.47b/README.md) · [Verification record](../../projects/waveshare-1.47b/RESULT.md) · [Cables & connectors](../CABLES.md#1-connector-family-matrix--verified-outer-dimensions) · [Timestamped manifest (`sources.json`)](sources.json)
+[← Hardware gallery](../README.md) · [OpenToy 1.47B app suite](../../projects/waveshare-1.47b/README.md) · [Interactive 3D viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) · [Verification record](../../projects/waveshare-1.47b/RESULT.md) · [Cables & connectors](../CABLES.md#1-connector-family-matrix--verified-outer-dimensions) · [Timestamped manifest (`sources.json`)](sources.json)
 
 **`ESP32-S3-LCD-1.47B`** (`ESP32-S3R8`, `1.47"` `172 × 320` non-touch ST7789 display + `QMI8658` IMU + RGB LED). Distinct from the non-B `LCD-1.47` (no IMU), `Touch-LCD-1.47`, and `Touch-LCD-1.69`. Checked **2026-12-03**. [Waveshare 1.47B docs](https://docs.waveshare.com/ESP32-S3-LCD-1.47B)
 
-<img src="previews/product.jpg" width="300" alt="Waveshare ESP32-S3-LCD-1.47B product photograph">
+<img src="previews/product.jpg" width="260" alt="Waveshare ESP32-S3-LCD-1.47B product photograph"> [<img src="../../projects/waveshare-1.47b/previews/waveshare-1.47b-tour.gif" width="330" alt="Simulated C++ Scene.h 320x172 6-app tour for Waveshare ESP32-S3-LCD-1.47B">](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/)
+
+*Left: manufacturer photograph (`Apache-2.0`). Right: simulated `320 × 172` C++ `Scene.h` renderer preview; [open simplified mm-scale Three.js viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) ([viewer guide](../../devices/README.md)).*
 
 ## Resource coverage matrix
 

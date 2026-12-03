@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Waveshare ESP32-S3-LCD-1.47B 3D Viewer | OpenToy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23121a23'/%3E%3Ccircle cx='5' cy='8' r='2.2' fill='%234ce0d2'/%3E%3Ccircle cx='11' cy='8' r='2.2' fill='%234ce0d2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../shared/device-viewer.css">
+</head>
+<body>
+  <a href="#viewer-heading" class="skip-link visually-hidden">Skip to viewer</a>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="viewer-header">
+    <div class="header-identity">
+      <div class="header-title-row">
+        <h1 id="viewer-heading" tabindex="-1">Waveshare ESP32-S3-LCD-1.47B</h1>
+        <div class="badge-row">
+          <span class="badge badge--sim">Browser Simulation</span>
+          <span class="badge badge--sim">Simulated tilt</span>
+          <span class="badge">Simplified model</span>
+          <span class="badge">Non-touch</span>
+          <span class="badge">BAT --</span>
+        </div>
+      </div>
+      <p class="card-sub">
+        Live apps from the shared firmware renderer (v0.1.0). No physical device connected.
+      </p>
+    </div>
+
+    <nav aria-label="Project documentation" class="header-nav">
+      <ul>
+        <li><a href="../../projects/waveshare-1.47b/README.md">1.47B App Guide</a></li>
+        <li><a href="../../hardware/waveshare-1.47b/README.md">Hardware Reference</a></li>
+        <li><a href="../../projects/waveshare-1.47b/RESULT.md">Bench Record</a></li>
+        <li><a href="../../docs/INTERACTIVE-VIEWERS.md">All Viewers</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div id="file-warning" class="file-protocol-warning" hidden>
+    <strong>Local HTTP server needed for WebAssembly &amp; ES modules:</strong>
+    Browsers block <code>.wasm</code> and ES module imports over <code>file://</code>. Run
+    <code>python3 -m http.server 8768 --bind 127.0.0.1</code> from the repository root and open
+    <code>http://127.0.0.1:8768/devices/waveshare-1.47b/</code>.
+  </div>
+
+  <main class="viewer-workspace">
+    <div class="stage-column">
+      <div class="stage-toolbar">
+        <div class="toolbar-group">
+          <button type="button" data-cam-preset="angled" aria-pressed="true">3D View</button>
+          <button type="button" data-cam-preset="front" aria-pressed="false">Front Screen</button>
+          <button type="button" data-cam-preset="rear" aria-pressed="false">Rear PCB</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="btn-pause">Pause Simulation</button>
+          <button type="button" id="btn-tour">Start Autoplay Tour</button>
+        </div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <canvas
+          id="stage-canvas"
+          class="stage-canvas"
+          tabindex="0"
+          aria-label="Interactive 3D simplified model of Waveshare ESP32-S3-LCD-1.47B in millimeters. Drag or use arrow keys to rotate, scroll to zoom, or click the green BOOT switch on the +Y edge."
+        ></canvas>
+        <div class="stage-overlay-note">
+          <span id="stage-hint" class="stage-pill">Drag to rotate · Scroll to zoom</span>
+          <span class="stage-pill">Board: 36.37 × 20.32 mm</span>
+        </div>
+      </div>
+
+      <div id="tour-banner" class="tour-banner" hidden></div>
+    </div>
+
+    <div class="controls-column">
+      <!-- 1. Live 1:1 Pixel Mirror & Firmware Status -->
+      <section class="control-card">
+        <h2>
+          <span>Screen · 320×172</span>
+        </h2>
+        <div class="mirror-frame">
+          <canvas
+            id="mirror-canvas"
+            class="mirror-canvas"
+            width="320"
+            height="172"
+            role="img"
+            aria-label="Crisp 320 by 172 pixel mirror of the canonical Waveshare 1.47B firmware framebuffer"
+          ></canvas>
+        </div>
+        <div class="status-grid">
+          <div class="status-kv"><span class="status-k">Mode</span><span id="st-app" class="status-v">EYES1</span></div>
+          <div class="status-kv"><span class="status-k">Overlay</span><span id="st-overlay" class="status-v">EYES1 V0.1.0 · BAT --</span></div>
+          <div class="status-kv"><span class="status-k">BOOT Evts</span><span id="st-boot" class="status-v">S:0 L:0</span></div>
+          <div class="status-kv"><span class="status-k">Sim IMU</span><span id="st-imu" class="status-v">0.00, 0.00 g</span></div>
+          <div class="status-kv"><span class="status-k">Display</span><span id="st-orient" class="status-v">ROT1 · 0°</span></div>
+          <div class="status-kv"><span class="status-k">Frames</span><span id="st-frames" class="status-v">1</span></div>
+        </div>
+      </section>
+
+      <!-- 3. Viewer Direct App & Menu Shortcuts -->
+      <section class="control-card">
+        <h2>
+          <span>Apps &amp; Menu</span>
+          <span class="badge">Viewer shortcuts</span>
+        </h2>
+        <p class="card-sub">Choose an app (keys 1–6):</p>
+        <div id="app-shortcuts" class="app-grid"></div>
+
+        <div class="card-sub">Eyes 1 Personalities:</div>
+        <div id="persona-shortcuts" class="btn-row"></div>
+
+        <div class="card-sub">Menu &amp; Display Shortcuts:</div>
+        <div class="btn-row">
+          <button type="button" data-shortcut-action="openMenu">Open Menu</button>
+          <button type="button" data-shortcut-action="nextItem">Menu Next</button>
+          <button type="button" data-shortcut-action="selectFocused">Menu Select</button>
+          <button type="button" data-shortcut-action="back">Menu Back</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-shortcut-perf" data-shortcut-action="togglePerformance" aria-pressed="false">Performance Overlay</button>
+          <button type="button" id="btn-shortcut-rot" data-shortcut-action="toggleOrientation" aria-pressed="false">Orientation: ROT1</button>
+          <button type="button" id="btn-shortcut-imuaxis" data-shortcut-action="cycleImuAxis">IMU Axis: 0°</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" data-shortcut-action="poke">Poke Eyes 1</button>
+          <button type="button" data-shortcut-action="tickle">Smile (Orange / Nesso)</button>
+        </div>
+      </section>
+
+      <!-- 2. Exact Owner-Exception BOOT Button & Hardware RESET -->
+      <section class="control-card">
+        <h2>
+          <span>Board Controls</span>
+          <span class="badge">BOOT exception · this board only</span>
+        </h2>
+        <p class="card-sub">
+          This board has no other user button or touchscreen. Short tap (&lt;0.8 s, 30 ms debounced) cycles apps in Play or moves Next in Menu; hold (≥0.8 s) opens Menu or selects once (release-gated).
+        </p>
+
+        <button type="button" id="btn-boot" class="btn-boot-primary">
+          <span>Hold or Tap BOOT (GPIO 0) [Key: B]</span>
+          <span class="btn-boot-sub">Play: Tap = Next App · Hold 0.8 s = Menu | Menu: Tap = Next · Hold 0.8 s = Select</span>
+        </button>
+        <div class="hold-meter" aria-hidden="true">
+          <div id="hold-meter-fill" class="hold-meter-fill"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-boot-tap">Short Tap (&lt;0.8 s) [T]</button>
+          <button type="button" id="btn-boot-hold">Hold 0.8 s (Select/Menu) [H]</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-reset" class="btn-reset-hw">Hardware RESET (CHIP_PU)</button>
+        </div>
+        <label class="check-label" for="chk-hold-boot-reset">
+          <input type="checkbox" id="chk-hold-boot-reset">
+          <span>Hold BOOT across Reset (tests firmware boot-held GPIO 0 gate; real hardware enters ROM loader on BOOT+RESET)</span>
+        </label>
+      </section>
+
+      <!-- 4. Simulated QMI8658 6-DoF IMU -->
+      <section class="control-card">
+        <h2>
+          <span>Simulated Tilt &amp; Shake</span>
+          <span class="badge badge--sim">Simulated Sensor</span>
+        </h2>
+        <p class="card-sub">Drives Gravity Water (400 beads), Orange Face gaze/dizzy, Nesso Face reactions, and Hello / About readouts:</p>
+
+        <div class="slider-row">
+          <div class="slider-label-line">
+            <label for="slider-tilt-x">Tilt X (Left / Right)</label>
+            <span id="val-tilt-x">+0.00 g</span>
+          </div>
+          <input type="range" id="slider-tilt-x" min="-1" max="1" step="0.02" value="0">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label-line">
+            <label for="slider-tilt-y">Tilt Y (Up / Down)</label>
+            <span id="val-tilt-y">+0.00 g</span>
+          </div>
+          <input type="range" id="slider-tilt-y" min="-1" max="1" step="0.02" value="0">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-imu-shake">Shake Burst</button>
+          <button type="button" id="btn-imu-level">Level (0, 0 g)</button>
+        </div>
+
+        <label class="check-label" for="chk-imu-online">
+          <input type="checkbox" id="chk-imu-online" checked>
+          <span>Simulated IMU online (uncheck for 0g)</span>
+        </label>
+        <label class="check-label" for="chk-tilt-3d">
+          <input type="checkbox" id="chk-tilt-3d" checked>
+          <span>Tilt 3D board pose with simulated gravity</span>
+        </label>
+        <label class="check-label" for="chk-reduced-motion">
+          <input type="checkbox" id="chk-reduced-motion">
+          <span>Reduced motion mode (pauses continuous loop &amp; board tilt)</span>
+        </label>
+      </section>
+
+      <!-- 5. Dimensions, Provenance & Limitations -->
+      <section class="control-card">
+        <h2><span>Dimensions, Provenance &amp; Limitations</span></h2>
+        <p class="card-sub">
+          Sourced from official <a href="https://docs.waveshare.com/ESP32-S3-LCD-1.47B#dimensions">Waveshare ESP32-S3-LCD-1.47B Dimensions</a> (checked 2026-12-03): <code>36.37 × 20.32 mm</code> PCB, <code>17.78 mm</code> × <code>2.54 mm</code> 2×9 headers, M2 standoffs, and <code>32.35 × 17.39 mm</code> active landscape LCD. Vendor CAD ZIP stays <a href="https://files.waveshare.com/wiki/ESP32-S3-LCD-1.47B/ESP32-S3-LCD-1.47B_20260204.zip">linked-only</a> (no explicit license).
+        </p>
+
+        <details class="prov-details">
+          <summary>Known approximations &amp; simulation boundaries</summary>
+          <ul id="approx-list" class="prov-list" role="list"></ul>
+        </details>
+
+        <details class="prov-details">
+          <summary>Licenses &amp; source provenance</summary>
+          <ul class="prov-list" role="list">
+            <li>OpenToy viewer, WASM bridge, and firmware UI headers: MIT License (<a href="../../LICENSE">LICENSE</a>).</li>
+            <li>Vendored Three.js <code>0.185.1</code> + <code>OrbitControls</code>: MIT License (<a href="../shared/vendor/THREE-LICENSE.txt">THREE-LICENSE.txt</a>).</li>
+            <li>WebAssembly runtime: <a href="wasm/RUNTIME-LICENSES.txt">Emscripten and library notices</a>.</li>
+            <li>Waveshare V1.2 schematic reference: Apache-2.0 (<code>waveshareteam@61051c7a</code>).</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      var warn = document.getElementById('file-warning');
+      if (warn) warn.hidden = false;
+    }
+  </script>
+  <script type="module">
+    import { mountDeviceViewer } from '../shared/device-viewer.js';
+    import { createDeviceAdapter } from './adapter.js';
+
+    mountDeviceViewer({
+      manifestUrl: './manifest.json',
+      createAdapter: createDeviceAdapter,
+    }).catch((err) => {
+      console.error('OpenToy viewer failed to initialize:', err);
+      const hint = document.getElementById('stage-hint');
+      if (hint) hint.textContent = 'Viewer initialization error: ' + err.message;
+    });
+  </script>
+</body>
+</html>

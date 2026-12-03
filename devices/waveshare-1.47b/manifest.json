@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "id": "waveshare-1.47b",
+  "name": "Waveshare ESP32-S3-LCD-1.47B",
+  "shortTitle": "ESP32-S3-LCD-1.47B",
+  "firmwareBuild": "waveshare-1.47b-0.1.0",
+  "firmwareVersion": "0.1.0",
+  "firmwareCreated": "2026-12-02",
+  "units": "mm",
+  "simulationBadges": [
+    "Browser Simulation",
+    "Simplified 3D Board",
+    "Simulated QMI8658 IMU",
+    "Non-Touch 172x320 ST7789",
+    "BAT --"
+  ],
+  "links": {
+    "projectGuide": "../../projects/waveshare-1.47b/README.md",
+    "verificationRecord": "../../projects/waveshare-1.47b/RESULT.md",
+    "hardwareGuide": "../../hardware/waveshare-1.47b/README.md",
+    "viewersIndex": "../../docs/INTERACTIVE-VIEWERS.md"
+  },
+  "provenance": {
+    "modelType": "Original simplified dimension-based parametric Three.js geometry (not converted vendor CAD)",
+    "primaryDimensionUrl": "https://docs.waveshare.com/ESP32-S3-LCD-1.47B#dimensions",
+    "dimensionDiagramUrl": "https://docs.waveshare.com/assets/images/ESP32-S3-LCD-1.47B-details-size-4e7ffaa310eb284d0e46b4f0ec9e69ec.webp",
+    "resourcesLandingUrl": "https://docs.waveshare.com/ESP32-S3-LCD-1.47B/Resources-And-Documents",
+    "dimensionCheckedAt": "2026-12-03T11:40:51Z",
+    "hardwareSourcesPath": "../../hardware/waveshare-1.47b/sources.json",
+    "schematicCommit": "61051c7abe6c07e7559f4dcb481eee2c569871ac",
+    "schematicLicense": "Apache-2.0",
+    "vendorCadArchive": {
+      "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-1.47B/ESP32-S3-LCD-1.47B_20260204.zip",
+      "status": "linked_only",
+      "reason": "Waveshare file-server CAD ZIP has no explicit redistribution license; archive is neither copied into Git nor converted to published meshes."
+    }
+  },
+  "axes": {
+    "handedness": "right-handed",
+    "origin": "Main PCB mid-plane center (0, 0, 0) mm",
+    "x": "+X right along 36.37 mm board length (USB Type-C at -X = -18.185 mm; ceramic antenna at +X = +18.185 mm)",
+    "y": "+Y up along 20.32 mm board width (BOOT GPIO0 tactile switch on +Y = +10.16 mm edge; RESET CHIP_PU tactile switch on -Y = -10.16 mm edge)",
+    "z": "+Z out of front ST7789 display glass toward viewer; rear SMD components and USB-C shell on -Z"
+  },
+  "sourcedDimensionsMm": {
+    "pcbLengthX": 36.37,
+    "pcbWidthY": 20.32,
+    "headerRowSpacingY": 17.78,
+    "headerPinPitchX": 2.54,
+    "headerPinsPerRow": 9,
+    "headerFirstPinFromUsbEdgeX": 11.31,
+    "mountingThread": "M2",
+    "standoffUsbEndFromEdges": {
+      "fromUsbEdgeX": 2.40,
+      "fromLongEdgeY": 2.00
+    },
+    "standoffAntennaEndFromEdges": {
+      "fromAntennaEdgeX": 1.97,
+      "fromLongEdgeY": 3.52
+    },
+    "activeDisplayLandscape": {
+      "widthX": 32.35,
+      "heightY": 17.39
+    }
+  },
+  "knownApproximations": [
+    "Z-axis stack thicknesses (1.60 mm main PCB, 2.10 mm brass standoff gap, 1.20 mm clear acrylic diffuser plate, 1.25 mm top display bezel/glass) are simplified approximations because the vendor STEP/DWG archive stays linked-only.",
+    "Outer board corner radius (3.0 mm), SMD IC footprints (ESP32-S3R8, SOIC-8 flash, microSD slot, QMI8658 IMU, WS2812B LED, ceramic antenna, USB-C receptacle), and 0.45 mm tactile button travel are illustrative geometric primitives.",
+    "Active LCD X center (+0.80 mm toward +X away from the folded FPC ribbon at -X) is approximated from official Waveshare product/resource diagrams.",
+    "WebAssembly executes canonical C++ Scene.h, AppMenu.h, ButtonInput.h, and Qmi8658Adapter.h in the browser; it does not emulate the ESP32-S3 MCU, SPI/I2C buses, ROM bootloader, or physical LCD optical contrast.",
+    "Physical ST7789 ROT1/ROT3 orientation, BOOT tactile feel, QMI8658 tilt sign, and GPIO1 battery ADC calibration await owner confirmation on hardware (BAT -- remains displayed)."
+  ],
+  "apps": {
+    "catalogSource": "projects/waveshare-1.47b/firmware/Waveshare147b/Metadata.h; canonical runtime labels and menu from adapter.catalog",
+    "runnable": [
+      {
+        "id": 0,
+        "name": "Eyes 1"
+      },
+      {
+        "id": 1,
+        "name": "Eyes 2"
+      },
+      {
+        "id": 2,
+        "name": "Gravity Water"
+      },
+      {
+        "id": 3,
+        "name": "Orange Face"
+      },
+      {
+        "id": 4,
+        "name": "Nesso Face"
+      },
+      {
+        "id": 5,
+        "name": "Hello / Diag"
+      }
+    ],
+    "eyes1Personalities": [
+      "Curious",
+      "Dreamy",
+      "Cheeky",
+      "Classic"
+    ]
+  },
+  "capabilities": {
+    "touchscreen": false,
+    "audio": false,
+    "camera": false,
+    "blePeer": false,
+    "battery": "BAT -- (GPIO1 3:1 divider unqualified)",
+    "imu": "Simulated QMI8658 6-DoF in browser (onboard 0x6B on GPIO48/47)",
+    "rgbLed": "WS2812B-0807 on GPIO38 (kept OFF)"
+  },
+  "screen": {
+    "controller": "ST7789",
+    "touch": false,
+    "nativePortraitPx": [172, 320],
+    "rendererLandscapePx": [320, 172],
+    "st7789Offsets": {
+      "col": 34,
+      "row": 0
+    },
+    "planeTransformMm": {
+      "center": [0.80, 0.0, 3.62],
+      "size": [32.35, 17.39],
+      "rotationEulerRad": [0.0, 0.0, 0.0],
+      "normal": [0, 0, 1]
+    },
+    "uv": {
+      "textureFlipY": false,
+      "magFilter": "NearestFilter",
+      "minFilter": "LinearFilter",
+      "colorSpace": "SRGBColorSpace",
+      "orientations": {
+        "ROT1": {
+          "topLeft": [0, 0],
+          "topRight": [1, 0],
+          "bottomLeft": [0, 1],
+          "bottomRight": [1, 1],
+          "description": "Default landscape: framebuffer (0,0) at (-X,+Y) top-left, (319,171) at (+X,-Y) bottom-right."
+        },
+        "ROT3": {
+          "topLeft": [1, 1],
+          "topRight": [0, 1],
+          "bottomLeft": [1, 0],
+          "bottomRight": [0, 0],
+          "description": "180-degree flipped landscape matching ST7789 setRotation(3)."
+        }
+      }
+    }
+  },
+  "controls": {
+    "ownerExceptionNote": "Owner-specific exception for Waveshare ESP32-S3-LCD-1.47B ONLY: BOOT (GPIO 0, active LOW) is assigned as the single OpenToy app button because no other user button or touchscreen exists on this board. RESET (CHIP_PU) remains hardware reset only, and holding BOOT across reset/boot is ignored until released.",
+    "debounceMs": 30,
+    "holdThresholdMs": 800,
+    "primaryButton": {
+      "id": "boot",
+      "label": "BOOT (GPIO 0)",
+      "playShort": "Cycle next runnable app (6 apps)",
+      "playHold": "Open Common Menu / restore status overlay (fires once, release-gated)",
+      "menuShort": "Move focus to next menu item (wraps)",
+      "menuHold": "Select focused menu item (fires once, release-gated)"
+    },
+    "resetButton": {
+      "id": "reset",
+      "label": "RESET (CHIP_PU)",
+      "role": "Hardware reset only — restarts simulated firmware at boot (never an app or menu control); preserves boot-held GPIO 0 gate if BOOT is held."
+    }
+  },
+  "cameraPresets": {
+    "angled": {
+      "label": "3D Hero",
+      "position": [-23.0, -27.0, 58.0],
+      "target": [-0.5, 0.0, 1.0],
+      "up": [0, 1, 0]
+    },
+    "front": {
+      "label": "Front Screen",
+      "position": [0.0, 0.0, 62.0],
+      "target": [0.0, 0.0, 3.6],
+      "up": [0, 1, 0]
+    },
+    "rear": {
+      "label": "Rear PCB",
+      "position": [10.0, -12.0, -62.0],
+      "target": [-0.5, 0.0, -1.0],
+      "up": [0, 1, 0]
+    }
+  },
+  "geometry": {
+    "pcb": {
+      "lengthX": 36.37,
+      "widthY": 20.32,
+      "thicknessZ": 1.60,
+      "cornerRadius": 3.0,
+      "zCenter": 0.0,
+      "color": "#171c21"
+    },
+    "acrylicPlate": {
+      "lengthX": 36.37,
+      "widthY": 20.32,
+      "thicknessZ": 1.15,
+      "cornerRadius": 3.0,
+      "zCenter": 1.75,
+      "color": "#a8c5d8",
+      "opacity": 0.34
+    },
+    "displayBezel": {
+      "lengthX": 36.37,
+      "widthY": 20.32,
+      "thicknessZ": 1.25,
+      "cornerRadius": 3.0,
+      "zCenter": 2.98,
+      "color": "#0b0e12"
+    },
+    "standoffs": [
+      { "x": -15.785, "y": 8.16 },
+      { "x": -15.785, "y": -8.16 },
+      { "x": 16.215, "y": 6.64 },
+      { "x": 16.215, "y": -6.64 }
+    ],
+    "standoffSpec": {
+      "outerRadius": 1.85,
+      "holeRadius": 1.0,
+      "zBottom": -1.35,
+      "zTop": 2.40,
+      "color": "#d4a843"
+    },
+    "headerRows": {
+      "firstPinX": -6.875,
+      "pitchX": 2.54,
+      "count": 9,
+      "rowY": [8.89, -8.89],
+      "padOuterRadius": 0.82,
+      "drillRadius": 0.48,
+      "topLabels": ["VBUS", "G", "3V3", "GP0", "GP2", "GP3", "GP4", "GP5", "GP6"],
+      "bottomLabels": ["TXD", "RXD", "BAT", "G", "GP11", "GP10", "GP9", "GP8", "GP7"]
+    },
+    "fpcRibbon": {
+      "center": [-16.85, 0.0, 2.25],
+      "size": [2.2, 12.6, 2.1],
+      "color": "#c97428"
+    },
+    "usbTypeC": {
+      "center": [-15.2, 0.0, -2.35],
+      "size": [7.4, 8.94, 3.15],
+      "protrusionNote": "USB Type-C shell extends slightly past -X PCB edge",
+      "color": "#bfc7cf"
+    },
+    "buttons": [
+      {
+        "id": "boot",
+        "label": "BOOT",
+        "housingCenter": [-11.35, 8.85, -1.55],
+        "housingSize": [4.2, 2.9, 1.5],
+        "actuatorCenter": [-11.35, 10.55, -1.55],
+        "actuatorSize": [2.2, 1.15, 1.1],
+        "pressAxis": [0, -0.45, 0],
+        "housingColor": "#ebeef2",
+        "actuatorColor": "#1f8f7a"
+      },
+      {
+        "id": "reset",
+        "label": "RST",
+        "housingCenter": [-11.35, -8.85, -1.55],
+        "housingSize": [4.2, 2.9, 1.5],
+        "actuatorCenter": [-11.35, -10.55, -1.55],
+        "actuatorSize": [2.2, 1.15, 1.1],
+        "pressAxis": [0, 0.45, 0],
+        "housingColor": "#ebeef2",
+        "actuatorColor": "#47515c"
+      }
+    ],
+    "components": [
+      {
+        "name": "ESP32-S3R8",
+        "center": [7.6, 0.2, -1.25],
+        "size": [7.0, 7.0, 0.9],
+        "color": "#232930"
+      },
+      {
+        "name": "16MB Flash",
+        "center": [0.3, 0.2, -1.35],
+        "size": [5.3, 6.2, 1.1],
+        "color": "#262c34"
+      },
+      {
+        "name": "MicroSD / TF Slot",
+        "center": [-6.9, 0.0, -1.75],
+        "size": [6.6, 11.2, 1.85],
+        "color": "#cfd6de"
+      },
+      {
+        "name": "Ceramic Antenna C3",
+        "center": [16.5, 0.0, -1.35],
+        "size": [2.1, 5.4, 1.1],
+        "color": "#c6392f"
+      },
+      {
+        "name": "QMI8658 6-DoF IMU (0x6B)",
+        "center": [3.8, -1.8, 1.02],
+        "size": [2.5, 3.0, 0.45],
+        "color": "#2b333c"
+      },
+      {
+        "name": "WS2812B-0807 RGB LED (OFF)",
+        "center": [3.8, 2.2, 1.02],
+        "size": [1.6, 1.6, 0.45],
+        "color": "#444c54"
+      }
+    ]
+  }
+}

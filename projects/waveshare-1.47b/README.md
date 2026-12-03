@@ -2,7 +2,11 @@
 
 **0.1.0 · 2026-12-02 · Full-color native `320×172` landscape 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with single-button Common Menu and onboard QMI8658 6-DoF IMU.**
 
-Target board: **Waveshare ESP32-S3-LCD-1.47B** (B variant ONLY — not non-B `LCD-1.47`, not `Touch-LCD-1.47`, not `1.69`). See [hardware reference](../../hardware/waveshare-1.47b/README.md) and [verification record](RESULT.md).
+Target board: **Waveshare ESP32-S3-LCD-1.47B** (B variant ONLY — not non-B `LCD-1.47`, not `Touch-LCD-1.47`, not `1.69`). See [hardware reference](../../hardware/waveshare-1.47b/README.md), [verification record](RESULT.md), and [interactive 3D browser viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) ([local viewer source](../../devices/waveshare-1.47b/index.html)).
+
+[<img src="previews/waveshare-1.47b-tour.gif" width="420" alt="Simulated 320x172 C++ Scene.h tour across Eyes 1, Common Menu, Eyes 2, Gravity Water, Orange Face, Nesso Face, and Hello diagnostic">](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/)
+
+*Deterministic simulation preview generated from the canonical C++ `Scene.h` renderers (`python3 devices/waveshare-1.47b/tools/generate_preview_gif.py`), not camera footage. [Open interactive 3D viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) (`BAT --`, simulated QMI8658 tilt/shake, simplified dimension-based board).*
 
 Installed on the enrolled board on **2026-12-02**. App-only flash verification, live USB/IMU checks, and synthetic button navigation pass. Physical screen appearance, BOOT feel, and tilt direction await owner confirmation; see the [verification record](RESULT.md).
 
