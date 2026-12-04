@@ -273,6 +273,27 @@ void testMonoMenuRenderBoundsAndContrast() {
   ctx.displays = &dualCtrl;
   renderMonoMenuOverlay(singleMono, ui, ctx);
   assert(std::memcmp(mono, singleMono, kMonoBytes) != 0);
+
+  // Quad & Penta About OLED row must differ from Triple and from each other.
+  Sh1106MuxController quadCtrl = tripleCtrl;
+  quadCtrl.discovery.status = DiscoveryStatus::QuadOled;
+  quadCtrl.discovery.displayCount = 4;
+  quadCtrl.discovery.displays[3] = {0x70, 1, 0x3C};
+  quadCtrl.displayStats[3].initialized = true;
+  ctx.displays = &quadCtrl;
+  uint8_t quadMono[kMonoBytes] = {};
+  renderMonoMenuOverlay(quadMono, ui, ctx);
+  assert(std::memcmp(mono, quadMono, kMonoBytes) != 0);
+
+  Sh1106MuxController pentaCtrl = quadCtrl;
+  pentaCtrl.discovery.status = DiscoveryStatus::PentaOled;
+  pentaCtrl.discovery.displayCount = 5;
+  pentaCtrl.discovery.displays[4] = {0x70, 2, 0x3C};
+  pentaCtrl.displayStats[4].initialized = true;
+  ctx.displays = &pentaCtrl;
+  uint8_t pentaMono[kMonoBytes] = {};
+  renderMonoMenuOverlay(pentaMono, ui, ctx);
+  assert(std::memcmp(quadMono, pentaMono, kMonoBytes) != 0);
 }
 
 }  // namespace

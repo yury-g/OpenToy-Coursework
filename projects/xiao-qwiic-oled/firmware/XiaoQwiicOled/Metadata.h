@@ -5,12 +5,13 @@
 
 namespace xiao_qwiic {
 
-constexpr const char* version = "0.4.0";
-constexpr const char* buildId = "xiao-qwiic-oled-0.4.0";
-constexpr const char* created = "2026-12-02";
-constexpr const char* board = "xiao-esp32s3-qwiic-sh1106";
+constexpr const char* version = "0.5.0";
+constexpr const char* buildId = "xiao-qwiic-oled-0.5.0";
+constexpr const char* created = "2026-12-04";
+constexpr const char* board = "xiao-esp32s3-qwiic-oled";
 constexpr const char* batteryText = "BAT --";
 constexpr const char* controllerStatus = "SH1106 configured, not detected";
+constexpr const char* multiControllerStatus = "SH1106+SSD1306 configured, not detected";
 
 // XIAO ESP32-S3 Qwiic / I2C wiring: D4=GPIO5 (SDA, BLUE), D5=GPIO6 (SCL, YELLOW).
 constexpr uint8_t kSdaPin = 5;

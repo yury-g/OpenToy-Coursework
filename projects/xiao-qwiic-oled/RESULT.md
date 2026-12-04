@@ -1,8 +1,35 @@
 # XIAO Qwiic OLED — verification
 
+## 0.5.0 — 2026-12-04 (installed and checked over USB)
+
+Build ID: `xiao-qwiic-oled-0.5.0`, version `0.5.0`, created `2026-12-04`. Extends `XiaoQwiicOled` to recognize the known mux `0x70` topology with the three existing `128×64` SH1106 displays (`ch0` `LEFT`, `ch5` `RIGHT`, `ch7` `THIRD` Dreamy, `colOffset=2`) plus `ch1` (`FOURTH` Cheeky) and optionally one other free mux channel (`ch2`/`3`/`4`/`6`, `FIFTH` Classic) driving `0.96"` white GME12864-11 `128×64` SSD1306 displays (full `128×64` SSD1306 init, page mode, `colOffset=0`).
+
+### Five-screen hardware check
+
+Installed the 356,800-byte Eyes 1 build in the verified active app slot. The prior recovery bytes and write digest matched the hardware, and the flash outside the app write span matched before and after. Live discovery found mux 0x70 with five separate 0x3C endpoints, and each display reported 54/54 acknowledged frames in the final sample with zero I²C errors. Driver and role mapping were SH1106 Left/0, Right/5 and Dreamy/7, plus SSD1306 Cheeky/1 and Classic/6. USB-driven swaps moved only Left/Right, then restored the original mapping. Screen appearance and physical gamepad feel remain for hands-on confirmation.
+
+### Host tests & target builds (0.5.0)
+
+- **`python3 projects/xiao-qwiic-oled/tools/check.py` (ASan + UBSan, `-Wall -Wextra -Werror`):** all 5 suites PASS:
+  - `mux_discovery_test`: `QuadOled` (`0/5/7/1`, `readyMask() == 0x0F`) and `PentaOled` (`0/5/7/1/<extraCh>`, `readyMask() == 0x1F`), SH1106 `col=2` on slots `0..2` vs SSD1306 `0x8D 0x14` + `col=0` on slots `3..4`, `Swap` stability on `Third`/`Fourth`/`Fifth`, unsupported 4/5/6 `AmbiguousOled` refusal, per-display fault isolation on `ch1` without affecting `ch7`/`ch0`/`ch5`, independent `1000 ms` recovery, and preserved 1/2/3 fallbacks.
+  - `gamepad_seesaw_test`: PASS.
+  - `imu_lsm6ds3trc_test`: PASS.
+  - `app_menu_test`: `QUAD` / `PENTA` vs `TRIPLE` `About` OLED tags and Common Menu bounds PASS.
+  - `scene_overlay_test`: independent out-of-phase autonomous `Cheeky` (`Fourth`, `2350 ms` lead) and `Classic` (`Fifth`, `3150 ms` lead) eyes with zero gamepad/poke/wink/short-blink leakage, `uint32_t` wraparound safety, `Swap` stability on slots `2..4`, single-step mirroring across 5 displays, 5 distinct `Hello` screens, and `< 1024`-byte 5-display `status` (`11` lines, `UINT32_MAX` counters) and `hw` reports.
+- **Affected canonical tests PASS:** `projects/animatronic-eyes/tools/check.py` (all 16 suites + unchanged upstream renderer/telemetry digests; canonical files untouched).
+- **Target builds (`esp32:esp32:XIAO_ESP32S3:USBMode=hwcdc,CDCOnBoot=default,PartitionScheme=default_8MB`, Arduino ESP32 core `3.3.10`, GNU C++17):**
+  - `hello`: `<external-build>/hello/XiaoQwiicOled.ino.bin` (`356,800` bytes; Arduino reports `356,655` bytes program storage, `35,844` bytes global RAM; SHA-256 `3bc5bd3c34f442959c2f36d8e5de032a9ab52867452aa3392a8d4e267ef853ef`).
+  - `curious` (App System default boot): `<external-build>/curious/XiaoQwiicOled.ino.bin` (`356,800` bytes; Arduino reports `356,651` bytes program storage, `35,844` bytes global RAM; SHA-256 `c6ce9e79bc43c63705300860e02b94e4e7b9b025a07f50c9de706de5230687b5`).
+
+### Remaining acceptance (0.5.0)
+
+- OLED visual check (column alignment `col=0` on GME12864-11 vs `col=2` on SH1106, `EYES1` Cheeky/Classic/Dreamy independence, `EYES2`/`WATER`/`ORANGE`/`NESSO`/`HELLO` mirroring, Common Menu `Select+Start` `0.8 s` hold, `Swap Eyes`), and physical gamepad/IMU checks remain open.
+
+---
+
 ## 0.4.0 — 2026-12-02 (installed)
 
-Build ID: `xiao-qwiic-oled-0.4.0`, version `0.4.0`, created `2026-12-02`. Extends `XiaoQwiicOled` to up to 3 × `128×64` SH1106 OLEDs (`LEFT` ch0, `RIGHT` ch5, `THIRD` ch7) with an independent autonomous `Dreamy` (`personality 2`) third eye on `EYES1`, `Swap Eyes` exchanging only `LEFT`/`RIGHT` while keeping `THIRD` stable, full-scene mirroring across all 3 OLEDs for `EYES2`/`WATER`/`ORANGE`/`NESSO`/Common Menu, per-display `HELLO` endpoints, and compacted `< 1024`-byte status telemetry. **`0.4.0` is installed on the physical XIAO ESP32-S3.**
+Build ID: `xiao-qwiic-oled-0.4.0`, version `0.4.0`, created `2026-12-02`. Extends `XiaoQwiicOled` to up to 3 × `128×64` SH1106 OLEDs (`LEFT` ch0, `RIGHT` ch5, `THIRD` ch7) with an independent autonomous `Dreamy` (`personality 2`) third eye on `EYES1`, `Swap Eyes` exchanging only `LEFT`/`RIGHT` while keeping `THIRD` stable, full-scene mirroring across all 3 OLEDs for `EYES2`/`WATER`/`ORANGE`/`NESSO`/Common Menu, per-display `HELLO` endpoints, and compacted `< 1024`-byte status telemetry. **`0.4.0` was installed on the physical XIAO ESP32-S3 at this checkpoint.**
 
 ### Host tests & target builds (0.4.0)
 

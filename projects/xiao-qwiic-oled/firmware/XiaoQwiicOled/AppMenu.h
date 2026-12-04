@@ -545,7 +545,9 @@ inline void renderMonoMenuOverlay(uint8_t* mono,
           label = lineBuf;
           break;
         case 1:
-          label = "XIAO ESP32-S3 SH1106";
+          label = (ctx.displays && ctx.displays->discovery.displayCount >= 4)
+              ? "XIAO S3 SH1106+1306"
+              : "XIAO ESP32-S3 SH1106";
           break;
         case 2:
           label = "BAT --  NO GAUGE/ADC";
@@ -553,6 +555,8 @@ inline void renderMonoMenuOverlay(uint8_t* mono,
         case 3:
           if (ctx.displays) {
             const char* modeTag =
+                ctx.displays->discovery.displayCount == 5 ? "PENTA" :
+                ctx.displays->discovery.displayCount == 4 ? "QUAD" :
                 ctx.displays->discovery.displayCount == 3 ? "TRIPLE" :
                 ctx.displays->discovery.displayCount == 2 ? "DUAL" :
                 ctx.displays->discovery.displayCount == 1 ? "SINGLE" : "NONE";
