@@ -90,3 +90,7 @@ python3 -m unittest discover -s tests -p modmount_dashboard_test.py
 ## Independent release review
 
 [Review evidence](verification/independent-review.json) records zero change throughout the DUPLO upper mating deck/studs and zero clip/substrate overlap across 141 pinch-assisted descent poses. Regression tests cover early clip release, denied storage access, specimen/setup restoration, and loading the Three.js core dependency. These corrections were completed before the first public R2 release. Deployed browser checks are recorded separately from physical testing.
+
+### Bench guide 0.2.1
+
+Hands-on review of the first deployment found that the comparator and case sections inherited coupon-only instructions. Guide 0.2.1 gives coupons eight tests, the friction comparator three applicable tests, and each case section three later-stage tests. JSON exports include the guide version and only the displayed tests; older unrelated test IDs are not treated as passes for the new instructions. Physical R2 parts and their hashes are unchanged. ID highlights now use manifest bounds, including DB2 R2 underneath, and release highlights follow the moving carrier.

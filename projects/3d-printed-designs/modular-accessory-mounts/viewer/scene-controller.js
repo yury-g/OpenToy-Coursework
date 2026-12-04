@@ -150,9 +150,14 @@ export function createSceneController({ container, assetBase, onMeshLoadError })
   let loadedClipKind = null;
   let loadToken = 0;
 
-  function clearGroup(grp) {
+  function clearGroup(grp, dispose = false) {
     while (grp.children.length > 0) {
-      grp.remove(grp.children[0]);
+      const child = grp.children[0];
+      if (dispose) child.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.isLineSegments && obj.material) obj.material.dispose();
+      });
+      grp.remove(child);
     }
   }
 
@@ -177,12 +182,21 @@ export function createSceneController({ container, assetBase, onMeshLoadError })
   }
 
   function buildHighlights(highlightMode, snapshot) {
-    clearGroup(highlightsHolder);
+    clearGroup(highlightsHolder, true);
     if (!highlightMode || highlightMode === 'none') return;
     const v = snapshot.kinematics.variant;
     const [sx, sy] = v.slotLocalXYMm || [0, 0];
     const z0 = v.seatedDatumZMm;
-    const cz = snapshot.kinematics.carrierPos[2];
+    const kin = snapshot.kinematics;
+    if (!v.clipPartId && highlightMode !== 'part_ids') return;
+    function addCarrierOverlay(box, onClip=false) {
+      const group = new THREE.Group();
+      group.position.fromArray(kin.carrierPos);
+      group.rotation.z = kin.carrierRotZRad;
+      if (onClip) box.position.add(new THREE.Vector3(...kin.clipLocalPos));
+      group.add(box);
+      highlightsHolder.add(group);
+    }
 
     if (highlightMode === 'corner_keys') {
       for (const dx of [-8, 8]) {
@@ -209,30 +223,27 @@ export function createSceneController({ container, assetBase, onMeshLoadError })
         );
       }
     } else if (highlightMode === 'pinch_paddles') {
-      for (const sgn of [-1, 1]) {
-        highlightsHolder.add(
-          makeWireBox(
-            [sx + sgn * 12.2 - 2.6, sy - 11.6, cz + 2.2],
-            [sx + sgn * 12.2 + 2.6, sy - 6.6, cz + 4.7],
-            mats.highlightGold,
-            0xfacc15
-          )
-        );
+      for (const sgn of [-1,1]) {
+        addCarrierOverlay(makeWireBox(
+          [sgn*12.2-2.6,-11.6,-0.25], [sgn*12.2+2.6,-6.6,2.25],
+          mats.highlightGold,0xfacc15),true);
       }
     } else if (highlightMode === 'part_ids') {
-      // Highlight carrier & substrate physical R2 ID bounding zones
-      highlightsHolder.add(
-        makeWireBox(
-          [sx - 8.4, sy - 4.5, cz + 6.0],
-          [sx + 8.4, sy + 5.0, cz + 7.1],
-          mats.highlightCyan,
-          0x38bdf8
-        )
-      );
-      if (v.substratePartId === 'coupon_substrate_3x3') {
-        highlightsHolder.add(
-          makeWireBox([-8.0, -15.7, 2.1], [8.0, -12.0, 3.0], mats.highlightGold, 0xfacc15)
-        );
+      for (const part of snapshot.selectedParts) {
+        const b=part.labelBbox;
+        if (!b || b.length !== 6) continue;
+        const box=makeWireBox(b.slice(0,3).map(n=>n-0.12),b.slice(3).map(n=>n+0.12),mats.highlightCyan,0x38bdf8);
+        if (part.slotRole !== 'substrate') {
+          addCarrierOverlay(box,part.slotRole === 'retention_clip');
+        } else {
+          if (v.substratePartId === 'section_dithercam_rear_sole') {
+            const group=new THREE.Group();
+            group.rotation.x=-Math.PI/2;
+            group.position.set(3.25,-15,4.50);
+            group.add(box);
+            highlightsHolder.add(group);
+          } else highlightsHolder.add(box);
+        }
       }
     }
   }
