@@ -16,6 +16,9 @@ def main():
     vibes_prov = ROOT / 'projects/vibes/viewer/wasm/provenance.json'
     if vibes_prov.is_file():
         prov_paths.append(vibes_prov)
+    modmount_prov = ROOT / 'projects/3d-printed-designs/modular-accessory-mounts/viewer/provenance.json'
+    if modmount_prov.is_file():
+        prov_paths.append(modmount_prov)
     for provenance in prov_paths:
         metadata = json.loads(provenance.read_text())
         if not metadata.get('sourceSha256'):
@@ -92,6 +95,39 @@ def main():
                 write(Path('vibes') / rel_in_vibes, vhtml)
             else:
                 copy(p.relative_to(ROOT), Path('vibes') / rel_in_vibes)
+    modmount_root = ROOT / 'projects/3d-printed-designs/modular-accessory-mounts'
+    modmount_viewer = modmount_root / 'viewer'
+    if (modmount_viewer / 'index.html').is_file():
+        mm_exts = runtime_extensions | {'.md'}
+        for p in sorted(modmount_viewer.rglob('*')):
+            if not p.is_file() or p.name.startswith('.') or p.suffix not in mm_exts:
+                continue
+            rel_in_mm = p.relative_to(modmount_viewer)
+            if p.name == 'index.html':
+                mhtml = p.read_text()
+                mhtml = mhtml.replace('data-asset-base="../revisions/v0.2"', 'data-asset-base="revisions/v0.2"')
+                mhtml = mhtml.replace(
+                    'href="../revisions/v0.2/README.md"',
+                    f'href="{REPO}/blob/main/projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/README.md"',
+                )
+                mhtml = re.sub(
+                    r'href="\.\./((?:README|SPEC|ACCEPTANCE|COMPARISON)\.md)"',
+                    lambda m: f'href="{REPO}/blob/main/projects/3d-printed-designs/modular-accessory-mounts/{m.group(1)}"',
+                    mhtml,
+                )
+                mhtml = mhtml.replace('href="../revisions/v0.2/', 'href="revisions/v0.2/')
+                write(Path('modmount') / rel_in_mm, mhtml)
+            else:
+                copy(p.relative_to(ROOT), Path('modmount') / rel_in_mm)
+        mm_rev = modmount_root / 'revisions/v0.2'
+        if (mm_rev / 'part-ids.json').is_file():
+            copy((mm_rev / 'part-ids.json').relative_to(ROOT), 'modmount/revisions/v0.2/part-ids.json')
+        for p in sorted((mm_rev / 'print').glob('*')):
+            if p.is_file() and p.suffix in {'.stl', '.3mf'}:
+                copy(p.relative_to(ROOT), Path('modmount/revisions/v0.2/print') / p.name)
+        for p in sorted((mm_rev / 'cad/sim').glob('*.stl')):
+            if p.is_file():
+                copy(p.relative_to(ROOT), Path('modmount/revisions/v0.2/cad/sim') / p.name)
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

@@ -1,10 +1,10 @@
 # OpenToy ModMount v0.1 — Mechanical Interface Specification
 
-- **Compatibility version:** `opentoy-modmount-v0.1` (`2026-12-03`)
+- **Compatibility version:** `opentoy-modmount-v0.1` (`2026-12-03` — mating geometry retained unchanged across `v0.1` `R1` and [`revisions/v0.2/`](revisions/v0.2/README.md) `R2` physically identified parts)
 - **Verification & release status:**
-  - **CAD, mesh topology, interference & Snapmaker U1 CLI slicing:** **PASS** ([`verification/geometry-verification.json`](verification/geometry-verification.json), [`verification/slicer-verification.json`](verification/slicer-verification.json)).
-  - **Released for first physical print:** **Stage 1 tolerance & comparator coupon set** ([`print/first-print-coupons.3mf`](print/first-print-coupons.3mf)).
-  - **Unproven pending physical PLA print & hardware check:** Physical clutch/detent force, reseat yaw play, PLA cycling/dwell creep, retrofit attachment to existing printed cases (`0` floor holes in Retro Mini `07`), and physical accessory SKUs/revisions (`#4503`, `ROB-17590`, and unknown `"BMP3090"` pressure board).
+  - **CAD, mesh topology, interference & dual-printer (`Snapmaker U1` + `Bambu Lab A1 mini`) CLI slicing:** **PASS** ([`revisions/v0.2/verification/geometry-verification.json`](revisions/v0.2/verification/geometry-verification.json), [`slicer-verification.json`](revisions/v0.2/verification/slicer-verification.json), [`text-legibility-and-toolpaths.json`](revisions/v0.2/verification/text-legibility-and-toolpaths.json); archived `v0.1` reports in [`verification/`](verification/)).
+  - **Released for first physical print:** **Stage 1 `R2` tolerance & comparator coupon set** ([`revisions/v0.2/print/first-print-coupons-v02.3mf`](revisions/v0.2/print/first-print-coupons-v02.3mf) + interactive [`/modmount/`](https://yury-g.github.io/OpenToy-Coursework/modmount/) workbench).
+  - **Unproven pending physical PLA print & hardware check:** Physical clutch/detent force, visual surface legibility of `R2` codes, reseat yaw play, PLA cycling/dwell creep, **retrofit attachment to existing printed cases** (`0` floor holes in Retro Mini `07` — loose `RMS R2` tray is **not** retained), and physical accessory breakout outlines/revisions (`Suite 0.2.9` in [`ACCESSORIES.md`](../../waveshare-rlcd-4.2/docs/ACCESSORIES.md) detected `0x6A` IMU, `0x77` `BMP390` `0x60`, `0x4A` `DA7280` `0xBA`; chip IDs do **not** identify breakout vendor, holes, or vent).
 - **Selection authority:** Designer engineering choice following source comparison ([`COMPARISON.md`](COMPARISON.md)) and December 3 Retro Mini / ditherCam CAD handoffs — not a purported owner interface selection. An actual MIT `cfinke/LEGO.scad` DUPLO-style `2 × 2` comparator pair is built alongside `ModMount v0.1` so tactile preference is evaluated physically.
 
 ---
@@ -46,11 +46,11 @@ All dimensions are in **millimeters (`mm`)** in right-handed Cartesian coordinat
 3. **Clearance Parameter Definition (`c_per_side_mm` vs `c_diametral_mm`):**
    - **`c_per_side_mm` (planar / normal offset per mating wall):** Outward offset applied to each of the 5 walls of the 4 corner female sockets relative to the nominal male boss (`c_diametral_mm = 2 × c_per_side_mm` total across opposing `-X/+X` or `-Y/+Y` walls).
 
-| Variant ID | Embossed Label | `c_per_side_mm` (per wall) | `c_diametral_mm` (across pair) | Geometric Max Yaw Bound | Intended Coupon Role |
-| --- | --- | --- | --- | --- | --- |
-| **`T1`** | `T1 0.12` | **`0.12 mm`** | **`0.24 mm`** | `±0.86°` | Tight fit bound |
-| **`T2`** *(default)* | `T2 0.20` | **`0.20 mm`** | **`0.40 mm`** | `±1.43°` | Nominal standard-PLA target (`0.4 mm` nozzle) |
-| **`T3`** | `T3 0.28` | **`0.28 mm`** | **`0.56 mm`** | `±2.00°` | Loose / high-flow PLA slip-fit bound |
+| Variant ID | `v0.1` Label | `v0.2` (`R2`) Code | `c_per_side_mm` (per wall) | `c_diametral_mm` (across pair) | Geometric Max Yaw Bound | Intended Coupon Role |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`T1`** | `T1 0.12` | **`FT1 R2`** (`0.12`) | **`0.12 mm`** | **`0.24 mm`** | `±0.86°` | Tight fit bound |
+| **`T2`** *(default)* | `T2 0.20` | **`FT2 R2`** (`0.20`) | **`0.20 mm`** | **`0.40 mm`** | `±1.43°` | Nominal standard-PLA target (`0.4 mm` nozzle) |
+| **`T3`** | `T3 0.28` | **`FT3 R2`** (`0.28`) | **`0.28 mm`** | **`0.56 mm`** | `±2.00°` | Loose / high-flow PLA slip-fit bound |
 
 ---
 

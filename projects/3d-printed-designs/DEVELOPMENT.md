@@ -10,14 +10,18 @@ Follow the experiments from a shape on screen to a printed part that fits. Each 
 
 **ModMount v0.1:** three clearances test the same keyed foot and replaceable release clip. The goal is to move a component carrier between Retro Mini and ditherCam without redesigning the carrier.
 
-[First-print plate](modular-accessory-mounts/print/first-print-coupons.3mf) · [Individual models](modular-accessory-mounts/print/) · [Editable OpenSCAD](modular-accessory-mounts/cad/modmount.scad) · [Source dimensions and licenses](modular-accessory-mounts/sources.json) · [Validation and reproduction](modular-accessory-mounts/README.md#5-re-run-commands-portable-from-repository-root) · [Physical test sheet](modular-accessory-mounts/ACCEPTANCE.md)
+[First-print plate](modular-accessory-mounts/print/first-print-coupons.3mf) · [Individual models](modular-accessory-mounts/print/) · [Editable OpenSCAD](modular-accessory-mounts/cad/modmount.scad) · [Source dimensions and licenses](modular-accessory-mounts/sources.json) · [Validation and reproduction](modular-accessory-mounts/verification/geometry-verification.json) · [Physical test sheet](modular-accessory-mounts/ACCEPTANCE.md)
 
 | Revision / experiment | Question | Recorded result | Next test |
 | --- | --- | --- | --- |
 | v0.1 T1 / T2 / T3 | Which per-side clearance works: 0.12 / 0.20 / 0.28 mm? | Mesh and U1 slicing checks passed; **physical fit not tested**. | Seat, release and compare play on the actual printer/material. |
 | v0.1 replaceable clip | Can the carrier hold upside down and still release by hand? | Modeled pinch-release path checked; holding force and PLA life unknown. | Insulated dummy mass over a soft surface, then cycling and dwell; no electronics needed for the first test. |
 | v0.1 case sections | Can the same carrier fit both platforms? | Two case-derived coupon designs published. | Print both sections and cross-fit the same carrier. Retrofit attachment to the existing Retro Mini case remains unresolved. |
-| Labeled revision / fit dashboard — in progress | Can each printed specimen be identified and its result recorded? | New physical IDs, revision records and interactive guidance are being reviewed. **No completion claim here.** | Use the [mount guide](modular-accessory-mounts/README.md) for the reviewed release, printer-specific evidence and current downloads. |
+| [v0.2 / R2 identified parts and fit dashboard](modular-accessory-mounts/revisions/v0.2/README.md) | Can each printed specimen be identified and its result recorded? | Twelve labeled meshes, unchanged mating interface, [U1/A1 mini slice and glyph checks](modular-accessory-mounts/revisions/v0.2/verification/), and a local specimen log. **Physical fit: Not tested.** | [Print the R2 coupons](modular-accessory-mounts/revisions/v0.2/print/first-print-coupons-v02.3mf), follow the [bench dashboard](https://yury-g.github.io/OpenToy-Coursework/modmount/), and export exact specimen results. |
+
+[![R2 adds physical part codes while preserving v0.1 mating geometry](modular-accessory-mounts/revisions/v0.2/images/01-first-print-coupons-v02.png)](modular-accessory-mounts/revisions/v0.2/README.md)
+
+R2 adds readable design codes and specimen records; the original v0.1 files above remain available. [Choose a reproduction stage](modular-accessory-mounts/PIPELINE.md) for CAD, checks, slicing, print files, viewer deployment or physical acceptance.
 
 ## Retro Mini: a fit problem leads to separate covers
 

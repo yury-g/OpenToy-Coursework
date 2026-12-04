@@ -1,0 +1,1822 @@
+{
+  "schema": "opentoy-modmount-geometry-verification-v0.2",
+  "design_release": "0.2.0",
+  "part_revision": "R2",
+  "interface_version": "opentoy-modmount-v0.1",
+  "generated_timestamp_utc": "2026-12-03T23:58:16Z",
+  "units": "mm",
+  "tools": {
+    "openscad": "OpenSCAD version 2026.03.16",
+    "freecad": "1.1.1"
+  },
+  "source_sha256": {
+    "modmount_v02.scad": "3f833d338fd915fe75b98b81ea0967bd5512f1ed86f205fded3c376ab398f306",
+    "parameters_v02.json": "1d55b19eeac2bf3a33b8fc478b0de54fd2a6639d841150a8446e9157e7bc7f01",
+    "LEGO.scad": "b59f692bdf805602288fa306d8877e0e90f802909eab3b08219c9ce333361ed7"
+  },
+  "v01_archive_untouched": {
+    "all_v01_sources_12_stls_and_3_plates_byte_identical": true,
+    "verified_counts": {
+      "sources": 3,
+      "stls": 12,
+      "plates_3mf": 3
+    },
+    "hashes": {
+      "v01_sources": {
+        "modmount.scad": "a2a4765a54041bbf1e67c5b49630c0d101781bab2560a94dd2829e31fac8abf6",
+        "parameters.json": "dc0e386f7b443167109b1c49ca47002c7d69c76ebcaa7f9ef847675a80993317",
+        "LEGO.scad": "b59f692bdf805602288fa306d8877e0e90f802909eab3b08219c9ce333361ed7"
+      },
+      "v01_stls": {
+        "print/coupon_substrate_3x3.stl": "ef46d8fb3b00548b601f18e4c68bd99a4b2c5367329a93cdc1590b4bf341c6b4",
+        "print/coupon_foot_T1_tight.stl": "de44e9c8eed02708ab140aaa70b977fc438e16a07e19c01a4bd56dd963fc8125",
+        "print/coupon_foot_T2_nominal.stl": "1c46f8ee65b6f18911ad0222c29833b8e8ed49f4e325c815a2c00070ffa217c2",
+        "print/coupon_foot_T3_loose.stl": "f7db760055a608a5113656d2601d36e2152cb46d8b6355cd4a6362b50b4b901e",
+        "print/modmount_clip.stl": "99946732a9c43f9e3f1619d81788a94f2d157ffc0236992e718048ce9f562202",
+        "print/duplo_comparator_base_2x2.stl": "9030828bfbe9851c3ddc640e4579d572e07f2c175e47f768b035133249ab8f10",
+        "print/duplo_comparator_plate_2x2.stl": "c6d54a8404418a864dfef8ec51a1aa9cfc2b3027ef3c9e4bed239a5957719bc6",
+        "print/section_retromini_staggered.stl": "cb1586d3ca4df328351f517526f01440294fd882296eadc84c631d3cb970bd87",
+        "print/section_dithercam_rear_sole.stl": "6680539e984d85e018073c9e115d064d26e946354b3f6313b6c733d8f9dace24",
+        "print/carrier_imu_4503.stl": "a3e15c4ca0f84aac4362039540e82c4ce37c70a28554882417cb67d37f3da105",
+        "print/carrier_haptic_rob17590.stl": "6b42f440da2716a902e4eb72dc5e9f5b08ca838d582ef7f6258768b9fbba8e72",
+        "print/carrier_pressure_blank_open.stl": "2391baf66d107123279ca04d488f71df68032be26c2873417a96ace1bc059a5c"
+      },
+      "v01_3mfs": {
+        "print/first-print-coupons.3mf": "001695ef8f20a627b85fbb0de865e9d96ed7dd53b77c3b091e72c0e96e78e36b",
+        "print/case-section-coupons.3mf": "cc4ae25cac7449300fcb6de568c58a2b49c6d8270baa0ab95111f0e5fca61508",
+        "print/candidate-carriers.3mf": "8409a1a3db4d18daf674cd19f98268b2d5cc077a0f36b9cef6d5a94bcfe1c403"
+      }
+    }
+  },
+  "baseline_unchanged_checks": {
+    "dithercam_all_11_files_match": true,
+    "retromini_frozen_inputs_match": true,
+    "retromini_verified_sha256": {
+      "07_unibody": "710243468fe371c17e774491d1e734467db921cebe1966710e5d382b2798022d",
+      "08_cover": "334da04cfbc19790767997a79c44666e2a634912a3cb0a2d77e0e552c1c5f006",
+      "extracted_board_geometry": "84198efbe77b024a2c8408d331df4f22138bd5e8b818d3a6c7ebee298ed923a0",
+      "layout_clearance_report": "203b127cd9f2a8ac2274325e74fb109ca920a9b9e668bf48281b3011578934e0"
+    },
+    "dithercam_sha256": {
+      "Camera-print.3mf": "c84caab742214237e12fcb953f25338b8daf7d398f389a518db981a4e2aefaff",
+      "parameters.json": "5c2071d11a0cdd06d5099dec971a744bc54deb0ca8275892b9b13371eab828f4",
+      "Camera.scad": "04f08f09f1289ff6a7dc8ddca70248c3e6146755ebb3cb388469d2e738207e37",
+      "body.stl": "b41a81f5097a8dfc349eecebfc437fa478566bcb7cf63426db781a235469d6a9",
+      "hw_xiao_stack.stl": "c9b3c9b21a37ff8c94cb295fdb4f51d17745f277e6b1f58a1490804fba51e7c0",
+      "hw_xiao_pod.stl": "6936bfa7760578eca43e0fed6fefdae3135947651e0ce9bb119ce2a6d4f659ae",
+      "pod.stl": "8661fcea3cf6bed0cac2063bdeca971a41decf2aa0df73a355f603ff5e7cbe2a",
+      "hw_lens_cone.stl": "9eb60d73a0b74a0955cc5d75a58279cc1d80b3d15a74fc0a48c353cfbdbecc0c",
+      "Camera-print.stl": "12daa7501b12f63aa9f26cab4f3e7364f6c73e894815a2a1cc0235dd0dc81260",
+      "hw_oled_active.stl": "1a8fe385f36db0219b09e68e9d4c52d9a173b8a415f5c2b7d2e7eb62798bfe5f",
+      "hw_rlcd.stl": "1f6c92e6140c4de08975d28e3b10d5bb0af5dbc513f7b6354ecaa35174329ef6"
+    }
+  },
+  "negative_assert_tests": {
+    "clearance_too_small": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    },
+    "clearance_too_large": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    },
+    "slab_too_thin": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    },
+    "invalid_pitch": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    },
+    "pinch_overtravel": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    },
+    "unknown_part": {
+      "rejected_as_expected": true,
+      "returncode": 1
+    }
+  },
+  "meshes": {
+    "coupon_substrate_3x3": {
+      "part_id": "coupon_substrate_3x3",
+      "short_code": "SUB R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/coupon_substrate_3x3.stl",
+      "sha256": "090bcb683f4c368d448d78de3f3167e28b87455762f233eb0ed03c182c808af8",
+      "bytes": 40284,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2605.964,
+      "shells": 1,
+      "faces": 804,
+      "bounds_min_mm": [
+        -16.0,
+        -16.0,
+        0.0
+      ],
+      "bounds_max_mm": [
+        16.0,
+        16.0,
+        6.85
+      ],
+      "extents_mm": [
+        32.0,
+        32.0,
+        6.85
+      ],
+      "label_bbox_mm": [
+        -7.692,
+        -15.55,
+        2.2,
+        7.692,
+        -12.15,
+        2.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "S",
+          "bbox_min_mm": [
+            -7.692,
+            -15.55,
+            2.2
+          ],
+          "bbox_max_mm": [
+            -5.342,
+            -12.15,
+            2.8
+          ]
+        },
+        {
+          "char": "U",
+          "bbox_min_mm": [
+            -4.822,
+            -15.55,
+            2.2
+          ],
+          "bbox_max_mm": [
+            -2.472,
+            -12.15,
+            2.8
+          ]
+        },
+        {
+          "char": "B",
+          "bbox_min_mm": [
+            -1.952,
+            -15.55,
+            2.2
+          ],
+          "bbox_max_mm": [
+            0.398,
+            -12.15,
+            2.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.472,
+            -15.55,
+            2.2
+          ],
+          "bbox_max_mm": [
+            4.822,
+            -12.15,
+            2.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            5.342,
+            -15.55,
+            2.2
+          ],
+          "bbox_max_mm": [
+            7.692,
+            -12.15,
+            2.8
+          ]
+        }
+      ]
+    },
+    "coupon_foot_T1": {
+      "part_id": "coupon_foot_T1",
+      "short_code": "FT1 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/coupon_foot_T1_tight.stl",
+      "sha256": "da1d30849e5f2374a378102ce04b5839fcbed1d660afddf0099861f00bfb852d",
+      "bytes": 142984,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2256.423,
+      "shells": 1,
+      "faces": 2858,
+      "bounds_min_mm": [
+        -11.8,
+        -11.8,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.8,
+        11.8,
+        6.8
+      ],
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "label_bbox_mm": [
+        -7.647,
+        0.0,
+        6.2,
+        7.647,
+        4.2,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "F",
+          "bbox_min_mm": [
+            -7.647,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -5.197,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "T",
+          "bbox_min_mm": [
+            -4.647,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -2.197,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "1",
+          "bbox_min_mm": [
+            -1.647,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            0.019,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.197,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            4.647,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            5.197,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            7.647,
+            4.2,
+            6.8
+          ]
+        }
+      ]
+    },
+    "coupon_foot_T2": {
+      "part_id": "coupon_foot_T2",
+      "short_code": "FT2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/coupon_foot_T2_nominal.stl",
+      "sha256": "e73c2a261f58023c57f5cf064f396b31924c6f92755fe3cd02873da1aba529d5",
+      "bytes": 142984,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2251.748,
+      "shells": 1,
+      "faces": 2858,
+      "bounds_min_mm": [
+        -11.8,
+        -11.8,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.8,
+        11.8,
+        6.8
+      ],
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "label_bbox_mm": [
+        -8.039,
+        0.0,
+        6.2,
+        8.039,
+        4.2,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "F",
+          "bbox_min_mm": [
+            -8.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -5.589,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "T",
+          "bbox_min_mm": [
+            -5.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -2.589,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -2.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            0.411,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.589,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            5.039,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            5.589,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            8.039,
+            4.2,
+            6.8
+          ]
+        }
+      ]
+    },
+    "coupon_foot_T3": {
+      "part_id": "coupon_foot_T3",
+      "short_code": "FT3 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/coupon_foot_T3_loose.stl",
+      "sha256": "23480d58b8749caefa5eae81ac4cae2d93e001a39c6fc32be23f6f3f9fbeaf53",
+      "bytes": 143784,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2243.035,
+      "shells": 1,
+      "faces": 2874,
+      "bounds_min_mm": [
+        -11.8,
+        -11.8,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.8,
+        11.8,
+        6.8
+      ],
+      "extents_mm": [
+        23.6,
+        23.6,
+        6.8
+      ],
+      "label_bbox_mm": [
+        -8.039,
+        0.0,
+        6.2,
+        8.039,
+        4.2,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "F",
+          "bbox_min_mm": [
+            -8.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -5.589,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "T",
+          "bbox_min_mm": [
+            -5.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -2.589,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "3",
+          "bbox_min_mm": [
+            -2.039,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            0.411,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.589,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            5.039,
+            4.2,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            5.589,
+            0.0,
+            6.2
+          ],
+          "bbox_max_mm": [
+            8.039,
+            4.2,
+            6.8
+          ]
+        }
+      ]
+    },
+    "modmount_clip": {
+      "part_id": "modmount_clip",
+      "short_code": "CLP R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/modmount_clip.stl",
+      "sha256": "4b1f73e77a84858b006dde174dfd338d8218765c4695569ecee142287f3bb599",
+      "bytes": 88384,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 431.687,
+      "shells": 1,
+      "faces": 1766,
+      "bounds_min_mm": [
+        -14.61,
+        -11.45,
+        0.0
+      ],
+      "bounds_max_mm": [
+        14.61,
+        11.2,
+        2.5
+      ],
+      "extents_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "label_bbox_mm": [
+        -1.8,
+        -3.198,
+        2.1,
+        1.8,
+        10.598,
+        2.5
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "bbox_min_mm": [
+            -1.8,
+            -3.198,
+            2.1
+          ],
+          "bbox_max_mm": [
+            1.8,
+            -1.048,
+            2.5
+          ]
+        },
+        {
+          "char": "L",
+          "bbox_min_mm": [
+            -1.8,
+            -0.628,
+            2.1
+          ],
+          "bbox_max_mm": [
+            1.8,
+            1.522,
+            2.5
+          ]
+        },
+        {
+          "char": "P",
+          "bbox_min_mm": [
+            -1.8,
+            1.942,
+            2.1
+          ],
+          "bbox_max_mm": [
+            1.8,
+            4.092,
+            2.5
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            -1.8,
+            5.878,
+            2.1
+          ],
+          "bbox_max_mm": [
+            1.8,
+            8.028,
+            2.5
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -1.8,
+            8.448,
+            2.1
+          ],
+          "bbox_max_mm": [
+            1.8,
+            10.598,
+            2.5
+          ]
+        }
+      ]
+    },
+    "duplo_comparator_base_2x2": {
+      "part_id": "duplo_comparator_base_2x2",
+      "short_code": "DB2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/duplo_comparator_base_2x2.stl",
+      "sha256": "69770d8705e0eeb3c9057461a56a5c35437077bb9a5ca1bbc43f00e0374a8a17",
+      "bytes": 413884,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 3714.466,
+      "shells": 1,
+      "faces": 8276,
+      "bounds_min_mm": [
+        -15.9,
+        -15.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        15.9,
+        15.9,
+        7.1
+      ],
+      "extents_mm": [
+        31.8,
+        31.8,
+        7.1
+      ],
+      "label_bbox_mm": [
+        -10.329,
+        -2.6,
+        0.0,
+        10.329,
+        2.6,
+        0.4
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "D",
+          "bbox_min_mm": [
+            -10.329,
+            -2.6,
+            0.0
+          ],
+          "bbox_max_mm": [
+            -7.129,
+            2.6,
+            0.4
+          ]
+        },
+        {
+          "char": "B",
+          "bbox_min_mm": [
+            -6.479,
+            -2.6,
+            0.0
+          ],
+          "bbox_max_mm": [
+            -3.279,
+            2.6,
+            0.4
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -2.629,
+            -2.6,
+            0.0
+          ],
+          "bbox_max_mm": [
+            0.571,
+            2.6,
+            0.4
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            3.279,
+            -2.6,
+            0.0
+          ],
+          "bbox_max_mm": [
+            6.479,
+            2.6,
+            0.4
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            7.129,
+            -2.6,
+            0.0
+          ],
+          "bbox_max_mm": [
+            10.329,
+            2.6,
+            0.4
+          ]
+        }
+      ]
+    },
+    "duplo_comparator_plate_2x2": {
+      "part_id": "duplo_comparator_plate_2x2",
+      "short_code": "DP2 R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/duplo_comparator_plate_2x2.stl",
+      "sha256": "8d7de04cfa35b1103f0b093f7a11fce51a151fc887522d66ffb27bdf437a03f0",
+      "bytes": 70784,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 3152.579,
+      "shells": 1,
+      "faces": 1414,
+      "bounds_min_mm": [
+        -15.9,
+        -15.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        15.9,
+        15.9,
+        10.2
+      ],
+      "extents_mm": [
+        31.8,
+        31.8,
+        10.2
+      ],
+      "label_bbox_mm": [
+        -8.93,
+        0.9,
+        9.6,
+        8.93,
+        5.5,
+        10.2
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "D",
+          "bbox_min_mm": [
+            -8.93,
+            0.9,
+            9.6
+          ],
+          "bbox_max_mm": [
+            -6.18,
+            5.5,
+            10.2
+          ]
+        },
+        {
+          "char": "P",
+          "bbox_min_mm": [
+            -5.6,
+            0.9,
+            9.6
+          ],
+          "bbox_max_mm": [
+            -2.85,
+            5.5,
+            10.2
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -2.27,
+            0.9,
+            9.6
+          ],
+          "bbox_max_mm": [
+            0.48,
+            5.5,
+            10.2
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.85,
+            0.9,
+            9.6
+          ],
+          "bbox_max_mm": [
+            5.6,
+            5.5,
+            10.2
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            6.18,
+            0.9,
+            9.6
+          ],
+          "bbox_max_mm": [
+            8.93,
+            5.5,
+            10.2
+          ]
+        }
+      ]
+    },
+    "section_retromini_staggered": {
+      "part_id": "section_retromini_staggered",
+      "short_code": "RMS R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/section_retromini_staggered.stl",
+      "sha256": "1ae5bc5e51fe230ec3ff8c9ad84bcfc75cfc06977f5772e05e9ad8b8f671e9fe",
+      "bytes": 95684,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 11330.614,
+      "shells": 1,
+      "faces": 1912,
+      "bounds_min_mm": [
+        -44.5,
+        -30.0,
+        0.0
+      ],
+      "bounds_max_mm": [
+        44.5,
+        30.0,
+        6.85
+      ],
+      "extents_mm": [
+        89.0,
+        60.0,
+        6.85
+      ],
+      "label_bbox_mm": [
+        -8.974,
+        23.8,
+        2.2,
+        6.974,
+        27.6,
+        2.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            -8.974,
+            23.8,
+            2.2
+          ],
+          "bbox_max_mm": [
+            -6.624,
+            27.6,
+            2.8
+          ]
+        },
+        {
+          "char": "M",
+          "bbox_min_mm": [
+            -6.104,
+            23.8,
+            2.2
+          ],
+          "bbox_max_mm": [
+            -3.19,
+            27.6,
+            2.8
+          ]
+        },
+        {
+          "char": "S",
+          "bbox_min_mm": [
+            -2.67,
+            23.8,
+            2.2
+          ],
+          "bbox_max_mm": [
+            -0.32,
+            27.6,
+            2.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            1.754,
+            23.8,
+            2.2
+          ],
+          "bbox_max_mm": [
+            4.104,
+            27.6,
+            2.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            4.624,
+            23.8,
+            2.2
+          ],
+          "bbox_max_mm": [
+            6.974,
+            27.6,
+            2.8
+          ]
+        }
+      ]
+    },
+    "section_dithercam_rear_sole": {
+      "part_id": "section_dithercam_rear_sole",
+      "short_code": "DCS R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/section_dithercam_rear_sole.stl",
+      "sha256": "75facce2f285af02a24afcd96a197626a60c2696686ec63896775c2d375e3e74",
+      "bytes": 42284,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 3666.859,
+      "shells": 1,
+      "faces": 844,
+      "bounds_min_mm": [
+        -17.75,
+        -5.5,
+        0.0
+      ],
+      "bounds_max_mm": [
+        17.75,
+        4.5,
+        27.5
+      ],
+      "extents_mm": [
+        35.5,
+        10.0,
+        27.5
+      ],
+      "label_bbox_mm": [
+        -11.748,
+        4.1,
+        10.75,
+        10.248,
+        4.5,
+        16.75
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "D",
+          "bbox_min_mm": [
+            6.848,
+            4.1,
+            10.75
+          ],
+          "bbox_max_mm": [
+            10.248,
+            4.5,
+            16.75
+          ]
+        },
+        {
+          "char": "C",
+          "bbox_min_mm": [
+            2.748,
+            4.1,
+            10.75
+          ],
+          "bbox_max_mm": [
+            6.148,
+            4.5,
+            16.75
+          ]
+        },
+        {
+          "char": "S",
+          "bbox_min_mm": [
+            -1.352,
+            4.1,
+            10.75
+          ],
+          "bbox_max_mm": [
+            2.048,
+            4.5,
+            16.75
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            -7.648,
+            4.1,
+            10.75
+          ],
+          "bbox_max_mm": [
+            -4.248,
+            4.5,
+            16.75
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -11.748,
+            4.1,
+            10.75
+          ],
+          "bbox_max_mm": [
+            -8.348,
+            4.5,
+            16.75
+          ]
+        }
+      ]
+    },
+    "carrier_imu_4503": {
+      "part_id": "carrier_imu_4503",
+      "short_code": "IMU R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/carrier_imu_4503.stl",
+      "sha256": "dd1216a5d5481641f8a9739db37eba527861843ac12e38a581736056e4730ae8",
+      "bytes": 294384,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 3249.159,
+      "shells": 1,
+      "faces": 5886,
+      "bounds_min_mm": [
+        -11.8,
+        -14.6,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.8,
+        14.6,
+        11.55
+      ],
+      "extents_mm": [
+        23.6,
+        29.2,
+        11.55
+      ],
+      "label_bbox_mm": [
+        -2.9,
+        -8.932,
+        6.2,
+        1.3,
+        6.532,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "I",
+          "bbox_min_mm": [
+            -2.9,
+            -8.932,
+            6.2
+          ],
+          "bbox_max_mm": [
+            1.3,
+            -7.3,
+            6.8
+          ]
+        },
+        {
+          "char": "M",
+          "bbox_min_mm": [
+            -2.9,
+            -6.78,
+            6.2
+          ],
+          "bbox_max_mm": [
+            1.3,
+            -3.804,
+            6.8
+          ]
+        },
+        {
+          "char": "U",
+          "bbox_min_mm": [
+            -2.9,
+            -3.284,
+            6.2
+          ],
+          "bbox_max_mm": [
+            1.3,
+            -0.884,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            -2.9,
+            1.212,
+            6.2
+          ],
+          "bbox_max_mm": [
+            1.3,
+            3.612,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -2.9,
+            4.132,
+            6.2
+          ],
+          "bbox_max_mm": [
+            1.3,
+            6.532,
+            6.8
+          ]
+        }
+      ]
+    },
+    "carrier_haptic_rob17590": {
+      "part_id": "carrier_haptic_rob17590",
+      "short_code": "HAP R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/carrier_haptic_rob17590.stl",
+      "sha256": "b901d33442687ef9019bf70ef5e3f6fb32ff4298c355f43bff8f99a8083eba40",
+      "bytes": 350584,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2816.931,
+      "shells": 1,
+      "faces": 7010,
+      "bounds_min_mm": [
+        -15.7,
+        -14.4,
+        0.0
+      ],
+      "bounds_max_mm": [
+        15.7,
+        14.4,
+        10.5
+      ],
+      "extents_mm": [
+        31.4,
+        28.8,
+        10.5
+      ],
+      "label_bbox_mm": [
+        -6.0,
+        -8.764,
+        6.2,
+        -1.8,
+        7.164,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "H",
+          "bbox_min_mm": [
+            -6.0,
+            -8.764,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -1.8,
+            -6.314,
+            6.8
+          ]
+        },
+        {
+          "char": "A",
+          "bbox_min_mm": [
+            -6.0,
+            -5.794,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -1.8,
+            -3.344,
+            6.8
+          ]
+        },
+        {
+          "char": "P",
+          "bbox_min_mm": [
+            -6.0,
+            -2.824,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -1.8,
+            -0.374,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            -6.0,
+            1.744,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -1.8,
+            4.194,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            -6.0,
+            4.714,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -1.8,
+            7.164,
+            6.8
+          ]
+        }
+      ]
+    },
+    "carrier_pressure_blank_open": {
+      "part_id": "carrier_pressure_blank_open",
+      "short_code": "BLK R2",
+      "part_revision": "R2",
+      "interface_version": "opentoy-modmount-v0.1",
+      "file": "revisions/v0.2/print/carrier_pressure_blank_open.stl",
+      "sha256": "6a83b60896f787f3180e090b4329676675aa0018234ba78c712d5eedb9e294fe",
+      "bytes": 166784,
+      "watertight": true,
+      "winding_consistent": true,
+      "positive_volume": true,
+      "volume_mm3": 2509.442,
+      "shells": 1,
+      "faces": 3334,
+      "bounds_min_mm": [
+        -11.8,
+        -11.8,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.8,
+        11.8,
+        7.8
+      ],
+      "extents_mm": [
+        23.6,
+        23.6,
+        7.8
+      ],
+      "label_bbox_mm": [
+        -7.456,
+        -0.5,
+        6.2,
+        7.456,
+        3.5,
+        6.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "B",
+          "bbox_min_mm": [
+            -7.456,
+            -0.5,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -5.156,
+            3.5,
+            6.8
+          ]
+        },
+        {
+          "char": "L",
+          "bbox_min_mm": [
+            -4.676,
+            -0.5,
+            6.2
+          ],
+          "bbox_max_mm": [
+            -2.376,
+            3.5,
+            6.8
+          ]
+        },
+        {
+          "char": "K",
+          "bbox_min_mm": [
+            -1.896,
+            -0.5,
+            6.2
+          ],
+          "bbox_max_mm": [
+            0.404,
+            3.5,
+            6.8
+          ]
+        },
+        {
+          "char": "R",
+          "bbox_min_mm": [
+            2.376,
+            -0.5,
+            6.2
+          ],
+          "bbox_max_mm": [
+            4.676,
+            3.5,
+            6.8
+          ]
+        },
+        {
+          "char": "2",
+          "bbox_min_mm": [
+            5.156,
+            -0.5,
+            6.2
+          ],
+          "bbox_max_mm": [
+            7.456,
+            3.5,
+            6.8
+          ]
+        }
+      ]
+    }
+  },
+  "simulation_helper_meshes": {
+    "sim_modmount_clip_half_pinch_0p70mm.stl": {
+      "source_part": "modmount_clip",
+      "extra_args": [
+        "-D",
+        "pinch_paddle_mm=0.70"
+      ],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_modmount_clip_half_pinch_0p70mm.stl",
+      "sha256": "f452a73c3ed90b5e1dd830b045bd38697e2d2c72f27ac06a54e2f95708e019d9",
+      "bytes": 98784,
+      "faces": 1974,
+      "bounds_min_mm": [
+        -13.91,
+        -11.45,
+        0.0
+      ],
+      "bounds_max_mm": [
+        13.91,
+        11.2,
+        2.5
+      ]
+    },
+    "sim_modmount_clip_full_pinch_1p40mm.stl": {
+      "source_part": "modmount_clip",
+      "extra_args": [
+        "-D",
+        "pinch_paddle_mm=1.40"
+      ],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_modmount_clip_full_pinch_1p40mm.stl",
+      "sha256": "f2f3bc7863aa3bad0c59e3a41ab2a86f33ce8d5ed5d1027b2f6fa29cf126ce3b",
+      "bytes": 99584,
+      "faces": 1990,
+      "bounds_min_mm": [
+        -13.21,
+        -11.45,
+        0.0
+      ],
+      "bounds_max_mm": [
+        13.21,
+        11.2,
+        2.5
+      ]
+    },
+    "sim_ref_pcb_imu_4503.stl": {
+      "source_part": "ref_pcb_imu_4503",
+      "extra_args": [],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_ref_pcb_imu_4503.stl",
+      "sha256": "d6405a44eaf0a48b08b356b4f1bf698fff757cf3eab3c706fbf1e431cfb67df3",
+      "bytes": 120284,
+      "faces": 2404,
+      "bounds_min_mm": [
+        -8.89,
+        -20.0,
+        7.2
+      ],
+      "bounds_max_mm": [
+        8.89,
+        20.0,
+        13.4
+      ]
+    },
+    "sim_ref_pcb_haptic_rob17590.stl": {
+      "source_part": "ref_pcb_haptic_rob17590",
+      "extra_args": [],
+      "printable": false,
+      "file": "revisions/v0.2/cad/sim/sim_ref_pcb_haptic_rob17590.stl",
+      "sha256": "fa68128292860c7f9614ead1c10b9062ced8fd6b20f612313843f81b5d5aa50b",
+      "bytes": 162184,
+      "faces": 3242,
+      "bounds_min_mm": [
+        -14.605,
+        -17.5,
+        7.2
+      ],
+      "bounds_max_mm": [
+        14.605,
+        17.5,
+        14.5
+      ]
+    }
+  },
+  "lettering_and_mating_invariance": {
+    "coupon_substrate_3x3": {
+      "short_code": "SUB R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.4,
+      "nominal_bar_stroke_mm": 0.88,
+      "min_stroke_width_mm": 0.88,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 2.2,
+      "label_volume_delta_vs_v01_mm3": 27.8777,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "coupon_foot_T1": {
+      "short_code": "FT1 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 45.298,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "coupon_foot_T2": {
+      "short_code": "FT2 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 50.2993,
+      "protected_mating_flex_zone_delta_mm3": 2e-06
+    },
+    "coupon_foot_T3": {
+      "short_code": "FT3 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 50.4556,
+      "protected_mating_flex_zone_delta_mm3": 2e-06
+    },
+    "modmount_clip": {
+      "short_code": "CLP R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.6,
+      "nominal_bar_stroke_mm": 0.86,
+      "min_stroke_width_mm": 0.86,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.1,
+      "label_volume_delta_vs_v01_mm3": 11.5918,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "duplo_comparator_base_2x2": {
+      "short_code": "DB2 R2",
+      "mode": "debossed",
+      "cap_height_mm": 5.2,
+      "nominal_bar_stroke_mm": 0.72,
+      "min_stroke_width_mm": 0.72,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.2,
+      "label_volume_delta_vs_v01_mm3": 19.9298,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "duplo_comparator_plate_2x2": {
+      "short_code": "DP2 R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.6,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.8,
+      "label_volume_delta_vs_v01_mm3": 54.446,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "section_retromini_staggered": {
+      "short_code": "RMS R2",
+      "mode": "embossed",
+      "cap_height_mm": 3.8,
+      "nominal_bar_stroke_mm": 0.88,
+      "min_stroke_width_mm": 0.8096,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 2.2,
+      "label_volume_delta_vs_v01_mm3": 41.9897,
+      "protected_mating_flex_zone_delta_mm3": 0.0
+    },
+    "section_dithercam_rear_sole": {
+      "short_code": "DCS R2",
+      "mode": "debossed",
+      "cap_height_mm": 6.0,
+      "nominal_bar_stroke_mm": 0.8,
+      "min_stroke_width_mm": 0.8,
+      "relief_depth_mm": 0.4,
+      "residual_wall_mm": 2.0,
+      "label_volume_delta_vs_v01_mm3": 25.682,
+      "protected_mating_flex_zone_delta_mm3": 7e-06
+    },
+    "carrier_imu_4503": {
+      "short_code": "IMU R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.828,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 31.3963,
+      "protected_mating_flex_zone_delta_mm3": 2e-06
+    },
+    "carrier_haptic_rob17590": {
+      "short_code": "HAP R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.2,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.9,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 29.1872,
+      "protected_mating_flex_zone_delta_mm3": 2e-06
+    },
+    "carrier_pressure_blank_open": {
+      "short_code": "BLK R2",
+      "mode": "embossed",
+      "cap_height_mm": 4.0,
+      "nominal_bar_stroke_mm": 0.9,
+      "min_stroke_width_mm": 0.774,
+      "relief_depth_mm": 0.6,
+      "residual_wall_mm": 1.45,
+      "label_volume_delta_vs_v01_mm3": 40.3542,
+      "protected_mating_flex_zone_delta_mm3": 2e-06
+    }
+  },
+  "cross_revision_mating_checks": {
+    "interface_compatibility_retained": "opentoy-modmount-v0.1",
+    "v02_T2_foot_on_v01_substrate_mm3": 6e-06,
+    "v01_T2_foot_on_v02_substrate_mm3": 5e-06,
+    "v02_CLP_R2_in_v01_T2_foot": {
+      "captive_detent_zone_mm": [
+        -2.9,
+        2.5,
+        2.4,
+        2.9,
+        4.5,
+        4.6
+      ],
+      "intentional_captive_detent_mm3": 0.35853,
+      "unintended_outside_detent_mm3": 0.0
+    },
+    "v01_clip_in_v02_FT2_R2_foot": {
+      "captive_detent_zone_mm": [
+        -2.9,
+        2.5,
+        2.4,
+        2.9,
+        4.5,
+        4.6
+      ],
+      "intentional_captive_detent_mm3": 0.35853,
+      "unintended_outside_detent_mm3": 0.0
+    },
+    "duplo_R2_base_vs_plate_mated_mm3": 0.0
+  },
+  "mating_and_key_checks": {
+    "coupon_foot_T1": {
+      "seated_0deg_intersection_mm3": 6e-06,
+      "poka_yoke_wrong_orientations_blocked": {
+        "rot_90deg_interference_mm3": 4.284,
+        "rot_180deg_interference_mm3": 7.566,
+        "rot_270deg_interference_mm3": 4.284
+      }
+    },
+    "coupon_foot_T2": {
+      "seated_0deg_intersection_mm3": 6e-06,
+      "poka_yoke_wrong_orientations_blocked": {
+        "rot_90deg_interference_mm3": 2.703,
+        "rot_180deg_interference_mm3": 5.859,
+        "rot_270deg_interference_mm3": 2.703
+      }
+    },
+    "coupon_foot_T3": {
+      "seated_0deg_intersection_mm3": 6e-06,
+      "poka_yoke_wrong_orientations_blocked": {
+        "rot_90deg_interference_mm3": 1.955,
+        "rot_180deg_interference_mm3": 4.429,
+        "rot_270deg_interference_mm3": 1.955
+      }
+    },
+    "lock_clip": {
+      "mechanism": "45-deg V-detent twin cantilever (nominally unloaded at upright rest; pinch-released)",
+      "clip_vs_substrate_at_rest_mm3": 0.0,
+      "unpinched_lift_dz0p80_detent_interference_mm3": 0.9973,
+      "pinched_1p40mm_lift_0_to_16mm_max_vs_substrate_mm3": 0.0,
+      "carrier_slot_detent_and_clearance_checks": {
+        "rest_vs_T2": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "half_pinch_0p70mm_vs_T2": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "pinched_1p40mm_vs_T2": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "near_stop_1p78mm_vs_T2": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "over_stop_2p00mm_engages_wall_mm3": 1.0488,
+        "pinched_vs_carrier_imu_4503": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "pinched_vs_carrier_haptic_rob17590": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        },
+        "pinched_vs_carrier_pressure_blank_open": {
+          "captive_detent_zone_mm": [
+            -2.9,
+            2.5,
+            2.4,
+            2.9,
+            4.5,
+            4.6
+          ],
+          "intentional_captive_detent_mm3": 0.35853,
+          "unintended_outside_detent_mm3": 0.0
+        }
+      }
+    }
+  },
+  "carrier_board_checks": {
+    "carrier_imu_4503_vs_board_pth_plugs_mm3": 0.0,
+    "carrier_haptic_rob17590_vs_board_lra_slot_plugs_mm3": -0.0,
+    "all_carriers_seat_on_substrate_0_mm3": true
+  },
+  "dithercam_integration_checks": {
+    "path_sampling_method": "36 rigid poses at 1.0 mm steps (dz_use = 0..35 mm) with pinched_clip (1.40 mm paddle squeeze) + 181-pose pod flip sweep (0..180 deg)",
+    "bay_features_vs_body_ribs_arms_mm3": 0.00084,
+    "section_vs_hw_rlcd_18650_mm3": 0.0,
+    "pinched_route_0_to_35mm_vs_body_mm3": 8e-05,
+    "pinched_route_0_to_35mm_vs_hw_rlcd_mm3": 0.0,
+    "pinched_route_1_to_35mm_vs_own_section_mm3": 0.0,
+    "pod_hinge_181_poses_vs_seated_mount_mm3": 0.0,
+    "fwd_minusY_plug_vs_18650_keepout_warning_mm3": 2.778
+  },
+  "retromini_removal_and_freecad_checks": {
+    "attachment_status": "UNQUALIFIED (Retro Mini 07 floor has 0 holes; loose tray coupon only)",
+    "section_slab_vs_07_unibody_mm3": 0.0,
+    "pairwise_seated_neighbors_mm3": {
+      "imu_vs_haptic_mm3": 0.0,
+      "imu_vs_blank_mm3": 0.0,
+      "haptic_vs_blank_mm3": 0.0
+    },
+    "manifold3d_deliberate_crossbar_dz18_negative_control_mm3": 0.20905,
+    "pinched_two_leg_sampled_routes": {
+      "imu": {
+        "method": "1.0 mm sampled rigid poses along two-leg route (dz=0..16 mm, then Y->150 mm at Z=22.40 mm) with pinched_clip (1.40 mm paddle squeeze)",
+        "sample_count": 55,
+        "all_sampled_mesh_bounds_inside_continuous_leg_boxes": true,
+        "max_intersection_mm3": {
+          "base07": 0.0,
+          "own_insert_section": 0.0,
+          "rlcd_18650_holder_and_cell": 0.0,
+          "rlcd_gpio_i2c_header_and_jumper": 0.0,
+          "rlcd_right_edge_usbc_socket_and_plug": 0.0,
+          "rlcd_right_edge_microsd_socket_idx255": 0.0,
+          "rlcd_right_edge_microsd_card_and_finger_corridor": 0.0,
+          "seated_neighbor_haptic": 0.0,
+          "seated_neighbor_blank": 0.0
+        }
+      },
+      "haptic": {
+        "method": "1.0 mm sampled rigid poses along two-leg route (dz=0..16 mm, then Y->150 mm at Z=22.40 mm) with pinched_clip (1.40 mm paddle squeeze)",
+        "sample_count": 55,
+        "all_sampled_mesh_bounds_inside_continuous_leg_boxes": true,
+        "max_intersection_mm3": {
+          "base07": 0.0,
+          "own_insert_section": 0.0,
+          "rlcd_18650_holder_and_cell": 0.0,
+          "rlcd_gpio_i2c_header_and_jumper": 0.0,
+          "rlcd_right_edge_usbc_socket_and_plug": 0.0,
+          "rlcd_right_edge_microsd_socket_idx255": 0.0,
+          "rlcd_right_edge_microsd_card_and_finger_corridor": 0.0,
+          "seated_neighbor_imu": 0.0,
+          "seated_neighbor_blank": 0.0
+        }
+      },
+      "blank": {
+        "method": "1.0 mm sampled rigid poses along two-leg route (dz=0..16 mm, then Y->150 mm at Z=22.40 mm) with pinched_clip (1.40 mm paddle squeeze)",
+        "sample_count": 87,
+        "all_sampled_mesh_bounds_inside_continuous_leg_boxes": true,
+        "max_intersection_mm3": {
+          "base07": 0.0,
+          "own_insert_section": 0.0,
+          "rlcd_18650_holder_and_cell": 0.0,
+          "rlcd_gpio_i2c_header_and_jumper": 0.0,
+          "rlcd_right_edge_usbc_socket_and_plug": 0.0,
+          "rlcd_right_edge_microsd_socket_idx255": 0.0,
+          "rlcd_right_edge_microsd_card_and_finger_corridor": 0.0,
+          "seated_neighbor_imu": 0.0,
+          "seated_neighbor_haptic": 0.0
+        }
+      }
+    },
+    "freecad_occt_continuous_swept_box_checks": {
+      "freecad_version": "1.1.1",
+      "s07_is_valid": true,
+      "s08_is_valid": true,
+      "full_route_brep_is_valid": true,
+      "full_route_brep_solids_count": 1,
+      "full_route_brep_volume_mm3": 137133.03,
+      "occt_full_route_brep_vs_07_unibody_mm3": 0.0,
+      "occt_deliberate_penetration_negative_control_mm3": 220.0,
+      "occt_full_route_vs_overhead_keepouts_mm3": {
+        "rlcd_18650_holder_and_cell": 0.0,
+        "rlcd_gpio_i2c_header_and_jumper": 0.0,
+        "rlcd_right_edge_usbc_socket_and_plug": 0.0,
+        "rlcd_right_edge_microsd_socket_idx255": 0.0,
+        "rlcd_right_edge_microsd_card_and_finger_corridor": 0.0,
+        "forward_crossbar_ceiling_above_32p01": 0.0
+      }
+    }
+  }
+}

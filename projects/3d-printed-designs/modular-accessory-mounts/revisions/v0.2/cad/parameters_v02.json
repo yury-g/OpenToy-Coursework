@@ -1,0 +1,257 @@
+{
+  "schema": "opentoy-modmount-parameters-v0.2",
+  "design_release": "0.2.0",
+  "part_revision": "R2",
+  "interface_version": "opentoy-modmount-v0.1",
+  "interface_compatibility_note": "Mating bosses, sockets, T1/T2/T3 per-side offsets, side keeper V-grooves, LockClip cantilever beams, and carrier board standoffs are byte-identical in dimension to v0.1; only non-mating deterministic R2 short-code identifiers and dual-printer plate coordinates changed.",
+  "date": "2026-12-03",
+  "units": "mm",
+  "printer_targets": {
+    "snapmaker_u1": {
+      "machine": "Snapmaker U1",
+      "bed_xy_mm": [
+        270.0,
+        270.0
+      ],
+      "slicer": "Snapmaker Orca 01.10.01.50",
+      "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+      "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+      "filament_profile": "Snapmaker PLA SnapSpeed @U1 0.4 nozzle",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "wall_loops": 4,
+      "infill_percent": 20,
+      "supports": false,
+      "brim": false
+    },
+    "bambu_a1_mini": {
+      "machine": "Bambu Lab A1 mini",
+      "bed_xy_mm": [
+        180.0,
+        180.0
+      ],
+      "slicer": "BambuStudio 02.08.02.61",
+      "machine_profile": "Bambu Lab A1 mini 0.4 nozzle",
+      "process_profile": "0.20mm Standard @BBL A1M",
+      "filament_profile": "Bambu PLA Basic @BBL A1M",
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "wall_loops": 4,
+      "infill_percent": 20,
+      "supports": false,
+      "brim": false
+    }
+  },
+  "part_identification": {
+    "generator": "Deterministic OpenSCAD monoline block-stroke vector primitives (OS-font-independent)",
+    "part_revision_code": "R2",
+    "embossed_min_stroke_mm": 0.774,
+    "debossed_min_groove_mm": 0.72,
+    "classic_outer_wall_width_mm": 0.42,
+    "parts": {
+      "coupon_substrate_3x3": {
+        "short_code": "SUB R2",
+        "secondary_mark": "N \u25b2",
+        "mode": "embossed",
+        "surface": "Outer South horizontal apron (+Z_slab = 2.20 mm, Y in [-15.60, -12.20] mm)",
+        "cap_height_mm": 3.4,
+        "min_stroke_mm": 0.88,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 2.2,
+        "nominal_bar_stroke_mm": 0.88
+      },
+      "coupon_foot_T1": {
+        "short_code": "FT1 R2",
+        "secondary_mark": "0.12 \u25b2",
+        "mode": "embossed",
+        "surface": "Top horizontal deck (Z = 6.20 mm)",
+        "cap_height_mm": 4.2,
+        "min_stroke_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "coupon_foot_T2": {
+        "short_code": "FT2 R2",
+        "secondary_mark": "0.20 \u25b2",
+        "mode": "embossed",
+        "surface": "Top horizontal deck (Z = 6.20 mm)",
+        "cap_height_mm": 4.2,
+        "min_stroke_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "coupon_foot_T3": {
+        "short_code": "FT3 R2",
+        "secondary_mark": "0.28 \u25b2",
+        "mode": "embossed",
+        "surface": "Top horizontal deck (Z = 6.20 mm)",
+        "cap_height_mm": 4.2,
+        "min_stroke_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "modmount_clip": {
+        "short_code": "CLP R2",
+        "secondary_mark": "",
+        "mode": "embossed",
+        "surface": "Rigid central anti-rotation spine (Z = 2.10 mm, |X| <= 1.80 mm, >=7.70 mm clear of flexing beams)",
+        "cap_height_mm": 3.6,
+        "min_stroke_mm": 0.86,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.1,
+        "specimen_note": "Identical clip copies share molded code CLP R2; bench dashboard tracks individual specimens (Clip #1, Clip #2, Clip #3).",
+        "nominal_bar_stroke_mm": 0.86
+      },
+      "duplo_comparator_base_2x2": {
+        "short_code": "DB2 R2",
+        "secondary_mark": "",
+        "mode": "debossed",
+        "surface": "Underside Z=0, recessed +0.40 mm into deck; flip about X to read. Entire upper mating deck and studs unchanged.",
+        "cap_height_mm": 5.2,
+        "min_stroke_mm": 0.72,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.2,
+        "nominal_bar_stroke_mm": 0.72
+      },
+      "duplo_comparator_plate_2x2": {
+        "short_code": "DP2 R2",
+        "secondary_mark": "16MM",
+        "mode": "embossed",
+        "surface": "Top smooth roof (Z = 9.60 mm)",
+        "cap_height_mm": 4.6,
+        "min_stroke_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.8,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "section_retromini_staggered": {
+        "short_code": "RMS R2",
+        "secondary_mark": "L / R / C \u25b2",
+        "mode": "embossed",
+        "surface": "Aft-center non-mating floor aisle (Z = 2.20 mm, X in [-9.2, +7.2], Y in [+23.8, +27.6] mm)",
+        "cap_height_mm": 3.8,
+        "min_stroke_mm": 0.8096,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 2.2,
+        "nominal_bar_stroke_mm": 0.88
+      },
+      "section_dithercam_rear_sole": {
+        "short_code": "DCS R2",
+        "secondary_mark": "",
+        "mode": "debossed",
+        "surface": "Exterior vertical rear-sole face (Y_print = 104.50 mm / Y_coupon = +4.50 mm)",
+        "cap_height_mm": 6.0,
+        "min_stroke_mm": 0.8,
+        "relief_depth_mm": 0.4,
+        "residual_wall_mm": 2.0,
+        "nominal_bar_stroke_mm": 0.8
+      },
+      "carrier_imu_4503": {
+        "short_code": "IMU R2",
+        "secondary_mark": "+X \u25b2",
+        "mode": "embossed",
+        "surface": "Recessed deck floor (Z = 6.20 mm, 2.00 mm below PCB bottom & clear of JP1/JP2/SJ1)",
+        "cap_height_mm": 4.2,
+        "min_stroke_mm": 0.828,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "carrier_haptic_rob17590": {
+        "short_code": "HAP R2",
+        "secondary_mark": "\u25b2",
+        "mode": "embossed",
+        "surface": "Recessed deck floor (Z = 6.20 mm, X in [-6.0, -1.8] mm, clear of LRA, slot, M1 & PTH pins)",
+        "cap_height_mm": 4.2,
+        "min_stroke_mm": 0.9,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      },
+      "carrier_pressure_blank_open": {
+        "short_code": "BLK R2",
+        "secondary_mark": "ID? \u25b2",
+        "mode": "embossed",
+        "surface": "Open reservation deck floor (Z = 6.20 mm, 1.00 mm below Z = 7.80 mm rim)",
+        "cap_height_mm": 4.0,
+        "min_stroke_mm": 0.774,
+        "relief_depth_mm": 0.6,
+        "residual_wall_mm": 1.45,
+        "nominal_bar_stroke_mm": 0.9
+      }
+    },
+    "nominal_embossed_bar_stroke_range_mm": [
+      0.86,
+      0.9
+    ],
+    "minimum_stroke_note": "Conservative glyph stroke bound includes M/N round diagonals and K square diagonals; toolpath survival verified in both profiles."
+  },
+  "electronic_detection_context": {
+    "source_doc": "projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md",
+    "observed_suite": "Suite 0.2.9 (2026-12-03)",
+    "detected_devices": {
+      "0x6A": "ST IMU WHO_AM_I = 0x6A (compatible with LSM6DS3TR-C / #4503 candidate geometry; physical board hole/outline check still required)",
+      "0x77": "Bosch BMP390 CHIP_ID = 0x60 (spoken note said BMP3090; chip ID does NOT identify breakout vendor, board outline, hole pattern, or vent position -> BLK R2 remains an open blank, not verified Adafruit #4816)",
+      "0x4A": "Dialog DA7280 CHIP_REV = 0xBA (compatible with SparkFun ROB-17590 candidate geometry; physical revision/motor clearance check still required)"
+    }
+  },
+  "grid": {
+    "minor_pitch_mm": 8.0,
+    "major_pitch_mm": 16.0,
+    "standard_foot_cells": [
+      3,
+      3
+    ],
+    "bay_with_rails_occupancy_cells": [
+      4,
+      3
+    ],
+    "standard_foot_nominal_mm": [
+      24.0,
+      24.0
+    ],
+    "standard_foot_outer_mm": [
+      23.6,
+      23.6
+    ],
+    "outer_corner_radius_mm": 2.0,
+    "substrate_slab_thickness_mm": 2.2,
+    "boss_height_mm": 1.8,
+    "boss_half_x_mm": 2.6,
+    "boss_south_y_mm": 2.4,
+    "boss_north_tip_y_mm": 3.5,
+    "socket_roof_z_mm": 2.15,
+    "non_contact_boss_clearance_per_side_mm": 0.75,
+    "rail_inner_x_mm": 12.0,
+    "rail_outer_x_mm": 14.2,
+    "rail_height_mm": 4.65,
+    "rail_center_y_mm": -1.8,
+    "rail_top_flat_half_y_mm": 2.0,
+    "v_groove_apex_z_mm": 3.5,
+    "v_groove_depth_x_mm": 0.7,
+    "carrier_base_deck_z_mm": 6.2
+  },
+  "tolerances": {
+    "definition": "c_per_side_mm is planar/normal offset applied outward to each mating female corner-socket wall; c_diametral_mm = 2 * c_per_side_mm across opposing walls.",
+    "variants": {
+      "T1": {
+        "part_code": "FT1 R2",
+        "c_per_side_mm": 0.12,
+        "c_diametral_mm": 0.24
+      },
+      "T2": {
+        "part_code": "FT2 R2",
+        "c_per_side_mm": 0.2,
+        "c_diametral_mm": 0.4
+      },
+      "T3": {
+        "part_code": "FT3 R2",
+        "c_per_side_mm": 0.28,
+        "c_diametral_mm": 0.56
+      }
+    }
+  }
+}

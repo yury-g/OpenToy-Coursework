@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-asset-base="../revisions/v0.2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenToy ModMount v0.2 (R2) · Fit-Test Dashboard &amp; Bench Guide</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>OpenToy ModMount v0.2 (R2) · Interactive Fit-Test Dashboard</h1>
+      <p class="subtitle">
+        Interface <code>opentoy-modmount-v0.1</code> · Physically identified <code>R2</code> meshes · Local-only specimen bench log (zero cloud/hardware/motor actions)
+      </p>
+    </div>
+    <nav class="nav-links" aria-label="Project documentation">
+      <a href="../README.md">ModMount Guide</a>
+      <a href="../revisions/v0.2/README.md">v0.2 (R2) Release</a>
+      <a href="../SPEC.md">Interface Spec</a>
+      <a href="../ACCEPTANCE.md">Acceptance Sheet</a>
+      <a href="../COMPARISON.md">Comparison</a>
+      <a href="./vendor/THIRD-PARTY.md">Three.js MIT Notice</a>
+    </nav>
+  </header>
+
+  <section class="status-strip" aria-label="Separated CAD vs Physical Status Channels">
+    <div class="channel-card">
+      <span class="channel-label">Designed fit · CAD only</span>
+      <div id="designed-state-badge" class="badge" data-state="seated">Seated (0.00 mm³ unloaded rest)</div>
+      <br>
+      <div id="attachment-state-badge" class="badge" data-unqualified="false">Stage 1 Bench Coupon</div>
+      <p id="attachment-note" class="small-note"></p>
+    </div>
+    <div class="channel-card">
+      <span class="channel-label">Your observation · selected specimen</span>
+      <div id="observed-result-badge" class="badge" data-result="Not tested">Not tested</div>
+      <p class="small-note">
+        Every specimen starts <strong>Not tested</strong>. Animating CAD poses never marks a physical pass; passes apply only to the exact recorded specimen, <code>R2</code> STL hash, printer, and PLA lot.
+      </p>
+    </div>
+  </section>
+
+  <div id="storage-warning-banner" class="banner-warn" role="status" hidden></div>
+  <div id="mesh-error-banner" class="banner-warn" role="alert" hidden></div>
+
+  <main class="workbench-grid">
+    <!-- Left Column: 3D STL Inspector & Kinematic Route Controls -->
+    <section class="panel" aria-labelledby="cad-panel-heading">
+      <h2 id="cad-panel-heading">1. Select R2 Assembly &amp; Inspect Source-Backed Mating / Release Route</h2>
+
+      <div class="form-grid">
+        <label class="field">
+          Assembly / Tolerance Variant
+          <select id="variant-select"></select>
+        </label>
+        <label class="field">
+          Highlight Functional Surfaces
+          <select id="highlight-select"></select>
+        </label>
+      </div>
+      <p id="highlight-desc" class="small-note"></p>
+
+      <div id="viewport-canvas-wrap" class="viewport-wrap" role="region" aria-label="3D ModMount R2 STL viewport"></div>
+
+      <div class="controls-block">
+        <div id="pose-buttons" class="chip-row" role="group" aria-label="CAD pose presets"></div>
+
+        <div class="chip-row">
+          <button type="button" id="anim-play-btn" class="primary-btn">Animate Route</button>
+          <button type="button" id="anim-reset-btn">Reset Pose &amp; Camera</button>
+          <label class="result-choice">
+            <input type="checkbox" id="board-envelope-toggle" checked>
+            <span>Show Candidate PCB / LRA Envelope</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            Insertion / 1.40 mm Pinch / Removal Timeline
+            <input type="range" id="timeline-slider" min="0" max="1" step="0.01" value="0.45">
+          </label>
+          <label class="field">
+            Explode Parts (+Z / +Y Clip)
+            <input type="range" id="explode-slider" min="0" max="1" step="0.02" value="0">
+          </label>
+        </div>
+        <p class="small-note">
+          Note: Pinch clip poses (<code>0.70</code> / <code>1.40 mm/side</code>) use OpenSCAD Euler-Bernoulli modeled beam meshes from <code>modmount_v02.scad</code>, not physical PLA stress/creep proof. The 45° V-detent has cam-out faces rather than a deadbolt.
+        </p>
+      </div>
+
+      <div class="parts-box">
+        <strong>Active Physical R2 Parts &amp; Provenance:</strong>
+        <ul id="selected-parts-list"></ul>
+        <div class="chip-row">
+          <a id="plate-download-link" href="../revisions/v0.2/print/first-print-coupons-v02.3mf">Download first-print-coupons-v02.3mf</a>
+          <span>·</span>
+          <a href="../revisions/v0.2/print/case-section-coupons-v02.3mf">case-section-coupons-v02.3mf</a>
+          <span>·</span>
+          <a href="../revisions/v0.2/print/candidate-carriers-v02.3mf">candidate-carriers-v02.3mf</a>
+          <span>·</span>
+          <a id="manifest-link" href="../revisions/v0.2/part-ids.json">part-ids.json</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Specimen Identity & One-Test-At-A-Time Bench Guide -->
+    <aside class="panel" aria-labelledby="bench-panel-heading">
+      <h2 id="bench-panel-heading">2. Specimen Setup &amp; One-Test-At-A-Time Bench Record</h2>
+
+      <div class="form-grid">
+        <label class="field">
+          Printer &amp; 0.4 mm / 0.20 mm Profile
+          <select id="printer-select"></select>
+        </label>
+        <label class="field">
+          Material / Spool / Lot (isolates records)
+          <input type="text" id="material-input" maxlength="120" value="Ordinary PLA (Lot Unspecified)">
+        </label>
+        <label class="field">
+          Specimen Copy Label (e.g. 3× CLP R2 copies)
+          <select id="specimen-select"></select>
+          <input type="text" id="specimen-custom" maxlength="80" placeholder="Enter specimen ID" hidden>
+          <span class="small-note">For each new print batch, choose Custom and use a unique label, such as Dec 4 / Clip 1. Reusing a label restores its earlier results.</span>
+        </label>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;">
+
+      <div id="step-tabs" class="step-pills" role="navigation" aria-label="Bench test steps"></div>
+
+      <div>
+        <span id="step-tier-tag" class="tier-tag" data-tier="primary">Primary</span>
+        <h3 id="step-title" style="margin:4px 0 6px;font-size:0.95rem;"></h3>
+        <p id="step-action" style="margin:0 0 6px;"></p>
+        <p id="step-target" class="small-note" style="margin:0 0 6px;"></p>
+        <div id="step-stop-cue" class="stop-box"></div>
+      </div>
+
+      <div class="chip-row" style="margin-bottom:10px;">
+        <button type="button" id="prev-step-btn">&larr; Previous Step</button>
+        <button type="button" id="next-step-btn">Next Step &rarr;</button>
+      </div>
+
+      <fieldset style="border:1px solid var(--border);border-radius:8px;padding:10px;margin:0;">
+        <legend style="padding:0 6px;font-weight:600;font-size:0.84rem;">Record Physical Observation (Plain Text Only)</legend>
+        <div id="result-radios" class="result-choices" role="radiogroup" aria-label="Observed test result"></div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span id="measurement-label">Optional measurement</span>
+            <input type="number" id="measurement-input" step="any" placeholder="Leave blank if unmeasured">
+          </label>
+        </div>
+
+        <label class="field" style="margin-top:8px;">
+          Bench Notes (plain text; no HTML)
+          <textarea id="notes-input" rows="2" maxlength="600" placeholder="Record tactile feel, play, whitening check, or stop reason..."></textarea>
+        </label>
+
+        <div class="chip-row" style="margin-top:10px;">
+          <button type="button" id="save-step-btn" class="primary-btn">Save Step Result</button>
+          <button type="button" id="export-json-btn">Export Specimen JSON</button>
+          <button type="button" id="clear-scope-btn" class="danger-btn">Reset Specimen</button>
+        </div>
+        <p id="save-feedback" class="small-note" role="status"></p>
+        <p id="recorded-timestamp" class="small-note"></p>
+      </fieldset>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
