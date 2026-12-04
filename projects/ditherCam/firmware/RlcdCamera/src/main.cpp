@@ -82,6 +82,7 @@ volatile bool g_peerConfigDirty = true;
 
 uint8_t* g_galleryGray = nullptr;
 uint8_t* g_galleryScratchGray = nullptr;
+flipcam::DitherScratch* g_ditherScratch = nullptr;
 int g_galleryW = 0;
 int g_galleryH = 0;
 uint32_t g_loadedGalleryStillId = 0;
@@ -97,6 +98,7 @@ uint16_t g_peerPid = 0;
 char g_peerPreviewRes[16] = "";
 char g_peerStillRes[16] = "";
 char g_peerOrientation[16] = "unknown";
+char g_peerLook[20] = "unknown";
 uint32_t g_peerReconnects = 0;
 
 // Worker queues / flags (guarded by g_stateMutex)
@@ -260,6 +262,7 @@ bool fetchPeerInfo(WiFiClient& client) {
       std::snprintf(g_peerPreviewRes, sizeof(g_peerPreviewRes), "%s", doc["preview_res"] | "");
       std::snprintf(g_peerStillRes, sizeof(g_peerStillRes), "%s", doc["still_res"] | "");
       std::snprintf(g_peerOrientation, sizeof(g_peerOrientation), "%s", doc["orientation"] | "unknown");
+      std::snprintf(g_peerLook, sizeof(g_peerLook), "%s", doc["look"] | "unknown");
       ok = true;
     }
   }
@@ -298,6 +301,7 @@ bool pushPeerConfig(WiFiClient& client) {
       if (!g_peerConfigDirty) {
         std::snprintf(g_peerOrientation, sizeof(g_peerOrientation), "%s",
                       flipcam::orientationName(orientation));
+        std::snprintf(g_peerLook, sizeof(g_peerLook), "%s", flipcam::lookName(look));
       }
       xSemaphoreGive(g_stateMutex);
     }
@@ -449,6 +453,8 @@ void netWorkerTask(void*) {
   rxBuf.reserve(flipcam::kFmbMaxPayloadBytes);
   uint32_t lastInfoMs = 0;
   uint32_t lastConfigAttemptMs = 0;
+  uint32_t lastConfigAttemptGen = 0;
+  bool lastConfigFailed = false;
   uint32_t lastConnectAttemptMs = 0;
   uint32_t rxWinStartMs = millis();
   uint32_t rxWinCount = 0;
@@ -472,6 +478,7 @@ void netWorkerTask(void*) {
         g_peerSyncedGen = 0;
         g_peerConfigDirty = true;
         std::snprintf(g_peerOrientation, sizeof(g_peerOrientation), "unknown");
+        std::snprintf(g_peerLook, sizeof(g_peerLook), "unknown");
         if (g_ui.captureBusy || g_pendingCaptureReqId != 0 || g_ui.recording || g_recStartPending) {
           g_ui.captureBusy = false;
           g_pendingCaptureReqId = 0;
@@ -510,9 +517,19 @@ void netWorkerTask(void*) {
       }
     }
 
-    if (g_peerConfigDirty && (now - lastConfigAttemptMs >= 400)) {
-      lastConfigAttemptMs = now;
-      pushPeerConfig(httpClient);
+    if (g_peerConfigDirty) {
+      uint32_t pendingGen = 0;
+      if (xSemaphoreTake(g_stateMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
+        pendingGen = g_settingsGen;
+        xSemaphoreGive(g_stateMutex);
+      }
+      if (!lastConfigFailed || pendingGen != lastConfigAttemptGen || (now - lastConfigAttemptMs >= 400)) {
+        lastConfigAttemptMs = now;
+        lastConfigAttemptGen = pendingGen;
+        lastConfigFailed = !pushPeerConfig(httpClient);
+      }
+    } else {
+      lastConfigFailed = false;
     }
 
     // Photos-only build: prioritize still capture requests above preview stream
@@ -529,7 +546,7 @@ void netWorkerTask(void*) {
     if (capReq > 0) {
       if (g_peerConfigDirty) {
         lastConfigAttemptMs = millis();
-        pushPeerConfig(httpClient);
+        lastConfigFailed = !pushPeerConfig(httpClient);
       }
       executePeerCapture(httpClient, capReq, capSynth, capOrient);
       continue;
@@ -837,6 +854,8 @@ void sendUsbStatus(bool extended) {
     doc["ap_stations"] = WiFi.softAPgetStationNum();
     doc["reconnects"] = g_peerReconnects;
     doc["mode"] = flipcam::modeName(g_ui.mode);
+    doc["look"] = flipcam::lookName(g_ui.settings.look);
+    doc["peer_look"] = g_peerLook;
     doc["orientation"] = flipcam::orientationName(g_ui.settings.orientation);
     doc["peer_orientation"] = g_peerOrientation;
     doc["peer_config_dirty"] = static_cast<bool>(g_peerConfigDirty);
@@ -856,8 +875,11 @@ void sendUsbStatus(bool extended) {
     btns["snap_hold_progress"] = g_buttons.snap().holdProgress;
     btns["browse_phys_press"] = g_buttons.browse().physPressCount;
     btns["browse_phys_tap"] = g_buttons.browse().physTapCount;
+    btns["browse_phys_hold"] = g_buttons.browse().physHoldCount;
     btns["browse_inj_press"] = g_buttons.browse().injPressCount;
     btns["browse_inj_tap"] = g_buttons.browse().injTapCount;
+    btns["browse_inj_hold"] = g_buttons.browse().injHoldCount;
+    btns["browse_hold_progress"] = g_buttons.browse().holdProgress;
     btns["boot_suppressed"] = g_buttons.snap().bootSuppressed || g_buttons.browse().bootSuppressed;
 
     auto cam = doc["camera"].to<JsonObject>();
@@ -1092,13 +1114,14 @@ void handleUsbLine(const char* line) {
           }
         }
         const auto prevOrient = g_ui.settings.orientation;
+        const auto prevLook = g_ui.settings.look;
         const auto uiCmd = g_ui.applyButtonEvents(ev, now);
         applyUiCommandLocked(uiCmd);
-        if (g_ui.settings.orientation != prevOrient) {
+        if (g_ui.settings.orientation != prevOrient || g_ui.settings.look != prevLook) {
           g_settingsGen++;
           g_peerConfigDirty = true;
         }
-        if (ok || ev.snapTap || ev.snapHold || ev.browseTap) {
+        if (ok || ev.snapTap || ev.snapHold || ev.browseTap || ev.browseHold) {
           g_forceRender = true;
         }
         xSemaphoreGive(g_stateMutex);
@@ -1187,12 +1210,22 @@ void setup() {
   pinMode(kPinBootBrowse, INPUT_PULLUP);
   const bool snapAtBoot = (digitalRead(kPinKeySnap) == LOW);
   const bool browseAtBoot = (digitalRead(kPinBootBrowse) == LOW);
-  // RLCD enables SNAP ~1s hold (Selfie/Rear180 toggle) and keeps BROWSE hold disabled
-  g_buttons.init(snapAtBoot, browseAtBoot, millis(), true, false);
+  // RLCD enables SNAP ~1s hold (Selfie/Rear180 toggle) and BROWSE ~1s hold (pattern cycle in LIVE)
+  g_buttons.init(snapAtBoot, browseAtBoot, millis(), true, true);
 
   rlcd_hw::panelBegin();
   rlcd_hw::batteryBegin();
   rlcd_hw::audioBegin();
+
+  g_ditherScratch = static_cast<flipcam::DitherScratch*>(
+      heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  if (!g_ditherScratch) {
+    g_ditherScratch = static_cast<flipcam::DitherScratch*>(
+        heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_8BIT));
+  }
+  if (g_ditherScratch) {
+    std::memset(g_ditherScratch, 0, sizeof(flipcam::DitherScratch));
+  }
 
   g_galleryGray = static_cast<uint8_t*>(heap_caps_malloc(kGrayCap, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
   g_galleryScratchGray = static_cast<uint8_t*>(heap_caps_malloc(kGrayCap, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
@@ -1264,24 +1297,27 @@ void loop() {
       const bool prevSnapAct = g_buttons.snap().active;
       const bool prevBrowseAct = g_buttons.browse().active;
       const int prevProgressStep = static_cast<int>(g_buttons.snap().holdProgress * 20.0f);
+      const int prevBrowseProgressStep = static_cast<int>(g_buttons.browse().holdProgress * 20.0f);
       const auto prevMode = g_ui.mode;
       const int prevIdx = g_ui.stillIndex;
       const uint8_t prevOrient = g_ui.settings.orientation;
+      const uint8_t prevLook = g_ui.settings.look;
       const auto ev = g_buttons.update(snapRaw, browseRaw, now);
       const auto cmd1 = g_ui.applyButtonEvents(ev, now);
       applyUiCommandLocked(cmd1);
       const auto cmd2 = g_ui.tick(now);
       applyUiCommandLocked(cmd2);
-      if (g_ui.settings.orientation != prevOrient) {
+      if (g_ui.settings.orientation != prevOrient || g_ui.settings.look != prevLook) {
         g_settingsGen++;
         g_peerConfigDirty = true;
       }
       const int curProgressStep = static_cast<int>(g_buttons.snap().holdProgress * 20.0f);
+      const int curBrowseProgressStep = static_cast<int>(g_buttons.browse().holdProgress * 20.0f);
       if (g_buttons.snap().active != prevSnapAct || g_buttons.browse().active != prevBrowseAct ||
-          curProgressStep != prevProgressStep ||
+          curProgressStep != prevProgressStep || curBrowseProgressStep != prevBrowseProgressStep ||
           g_ui.mode != prevMode || g_ui.stillIndex != prevIdx ||
-          g_ui.settings.orientation != prevOrient ||
-          ev.snapTap || ev.snapHold || ev.browseTap) {
+          g_ui.settings.orientation != prevOrient || g_ui.settings.look != prevLook ||
+          ev.snapTap || ev.snapHold || ev.browseTap || ev.browseHold) {
         g_forceRender = true;
       }
       xSemaphoreGive(g_stateMutex);
@@ -1375,6 +1411,7 @@ void loop() {
       rctx.testMode = btnSnap.isTestMode();
       rctx.peerCamOk = peerCamSnap;
       rctx.peerMicOk = peerMicSnap;
+      rctx.ditherScratch = g_ditherScratch;
       flipcam::renderRlcdFrame(g_fb, rctx);
       g_lastFbCrc = g_fb.crc32();
       rlcd_hw::panelPresent(g_fb);

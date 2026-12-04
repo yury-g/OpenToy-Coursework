@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 #pragma once
+#include <cctype>
 #include <cstddef>
 #include <cstdint>
 
 namespace flipcam {
 
-constexpr const char* kFwVersion = "1.0.0";
+constexpr const char* kFwVersion = "1.1.0";
 constexpr const char* kMediaPartitionLabel = "media";
 
 enum class AppMode : uint8_t {
@@ -13,9 +14,17 @@ enum class AppMode : uint8_t {
   GALLERY = 1,
 };
 
+// Binary values 0 (Bayer4 / legacy DITHER) and 1 (legacy THRESHOLD) preserve
+// on-flash FlipCamSettings and MediaEntry compatibility.
 enum class LookMode : uint8_t {
   DITHER = 0,
+  BAYER4 = 0,
   THRESHOLD = 1,
+  BAYER8 = 2,
+  FLOYD = 3,
+  ATKINSON = 4,
+  STOCHASTIC = 5,
+  COUNT = 6,
 };
 
 enum class ContrastLevel : uint8_t {
@@ -86,8 +95,88 @@ inline const char* modeName(AppMode m) {
   return "live";
 }
 
+inline bool isValidLookMode(uint8_t look) {
+  return look < static_cast<uint8_t>(LookMode::COUNT);
+}
+
+// Cycle order: Bayer4 -> Bayer8 -> Threshold -> Floyd-Steinberg -> Atkinson -> Stochastic -> Bayer4
+inline uint8_t nextLookMode(uint8_t look) {
+  switch (static_cast<LookMode>(look)) {
+    case LookMode::BAYER4: return static_cast<uint8_t>(LookMode::BAYER8);
+    case LookMode::BAYER8: return static_cast<uint8_t>(LookMode::THRESHOLD);
+    case LookMode::THRESHOLD: return static_cast<uint8_t>(LookMode::FLOYD);
+    case LookMode::FLOYD: return static_cast<uint8_t>(LookMode::ATKINSON);
+    case LookMode::ATKINSON: return static_cast<uint8_t>(LookMode::STOCHASTIC);
+    case LookMode::STOCHASTIC:
+    default:
+      return static_cast<uint8_t>(LookMode::BAYER4);
+  }
+}
+
 inline const char* lookName(uint8_t look) {
-  return look == static_cast<uint8_t>(LookMode::THRESHOLD) ? "threshold" : "dither";
+  switch (static_cast<LookMode>(look)) {
+    case LookMode::BAYER8: return "bayer8";
+    case LookMode::THRESHOLD: return "threshold";
+    case LookMode::FLOYD: return "floyd";
+    case LookMode::ATKINSON: return "atkinson";
+    case LookMode::STOCHASTIC: return "stochastic";
+    case LookMode::BAYER4:
+    default:
+      return "bayer4";
+  }
+}
+
+inline const char* lookLabel(uint8_t look) {
+  switch (static_cast<LookMode>(look)) {
+    case LookMode::BAYER8: return "BAYER8";
+    case LookMode::THRESHOLD: return "THRESHOLD";
+    case LookMode::FLOYD: return "FLOYD";
+    case LookMode::ATKINSON: return "ATKINSON";
+    case LookMode::STOCHASTIC: return "STOCHASTIC";
+    case LookMode::BAYER4:
+    default:
+      return "BAYER4";
+  }
+}
+
+inline bool eqAsciiNoCase(const char* a, const char* b) {
+  if (!a || !b) return false;
+  for (size_t i = 0;; ++i) {
+    const unsigned char ca = static_cast<unsigned char>(a[i]);
+    const unsigned char cb = static_cast<unsigned char>(b[i]);
+    if (std::tolower(ca) != std::tolower(cb)) return false;
+    if (ca == '\0') return true;
+  }
+}
+
+inline bool parseLookMode(const char* val, uint8_t& outLook) {
+  if (!val || !val[0]) return false;
+  if (eqAsciiNoCase(val, "bayer4") || eqAsciiNoCase(val, "dither")) {
+    outLook = static_cast<uint8_t>(LookMode::BAYER4);
+    return true;
+  }
+  if (eqAsciiNoCase(val, "bayer8")) {
+    outLook = static_cast<uint8_t>(LookMode::BAYER8);
+    return true;
+  }
+  if (eqAsciiNoCase(val, "threshold") || eqAsciiNoCase(val, "thresh")) {
+    outLook = static_cast<uint8_t>(LookMode::THRESHOLD);
+    return true;
+  }
+  if (eqAsciiNoCase(val, "floyd") || eqAsciiNoCase(val, "floyd-steinberg") ||
+      eqAsciiNoCase(val, "floyd_steinberg")) {
+    outLook = static_cast<uint8_t>(LookMode::FLOYD);
+    return true;
+  }
+  if (eqAsciiNoCase(val, "atkinson")) {
+    outLook = static_cast<uint8_t>(LookMode::ATKINSON);
+    return true;
+  }
+  if (eqAsciiNoCase(val, "stochastic") || eqAsciiNoCase(val, "stoch")) {
+    outLook = static_cast<uint8_t>(LookMode::STOCHASTIC);
+    return true;
+  }
+  return false;
 }
 
 inline const char* contrastName(uint8_t c) {

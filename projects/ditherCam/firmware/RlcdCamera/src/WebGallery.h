@@ -33,7 +33,7 @@ const char kWebGalleryHtml[] PROGMEM = R"HTML(<!doctype html>
   <button onclick="loadAll()">Refresh</button>
 </div>
 <div class="bar pill">
-  <label>Look <select id="look" onchange="saveSet()"><option value="dither">Dither</option><option value="threshold">Threshold</option></select></label>
+  <label>Look <select id="look" onchange="saveSet()"><option value="bayer4">Bayer 4x4</option><option value="bayer8">Bayer 8x8</option><option value="threshold">Threshold</option><option value="floyd">Floyd-Steinberg</option><option value="atkinson">Atkinson</option><option value="stochastic">Stochastic</option></select></label>
   <label>Contrast <select id="contrast" onchange="saveSet()"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></label>
   <label>Mirror <select id="mirror" onchange="saveSet()"><option value="0">Off</option><option value="1">On</option></select></label>
   <label>Orientation <select id="orientation" onchange="saveSet()"><option value="selfie">Selfie</option><option value="rear">Rear 180</option></select></label>
@@ -56,7 +56,7 @@ async function saveSet(){
 }
 async function loadStatus(){
   const s = await api('/api/status');
-  document.getElementById('look').value = s.settings.look;
+  document.getElementById('look').value = s.settings.look || 'bayer4';
   document.getElementById('contrast').value = s.settings.contrast;
   document.getElementById('mirror').value = String(s.settings.mirror);
   document.getElementById('orientation').value = s.settings.orientation || 'selfie';

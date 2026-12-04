@@ -14,8 +14,8 @@ Both `RlcdCamera` and `SenseCamera` accept line-oriented ASCII commands over USB
 | `LIST` | List stored still photos (`id`, `type`, `width`, `height`, `bytes`, `crc32`, `synthetic`) | Single-line JSON |
 | `DELETE <id>` | Delete media item `<id>` (positive integer ID validated; rejects path traversal) | `{"ok":true/false,"cmd":"DELETE","id":...}` |
 | `TONE [freq_hz] [ms]` | Diagnostic audio tone (`100..8000` Hz, `20..3000` ms): RLCD plays 16kHz PCM sine over ES8311+PA; XIAO chirps D3 buzzer | JSON with `i2s_tx_bytes` / `buzzer_gpio` |
-| `SET <key> <val>` | Update `look` (`dither`/`threshold`), `contrast` (`low`/`normal`/`high`), `mirror` (`0`/`1`), `sound` (`0`/`1`), `orientation` (`selfie`/`rear`) — persists only when changed; RLCD pushes `/peer/config` | `{"ok":true/false,"cmd":"SET"}` |
-| `GET SETTINGS` | Print active settings JSON (defaults: `look="dither"`, `contrast="high"`, `mirror=0`, `sound=1`, `orientation="selfie"`) | Single-line JSON |
+| `SET <key> <val>` | Update `look` (`bayer4`, `bayer8`, `threshold`, `floyd`, `atkinson`, `stochastic`; legacy `dither` maps to `bayer4`), `contrast` (`low`/`normal`/`high`), `mirror` (`0`/`1`), `sound` (`0`/`1`), `orientation` (`selfie`/`rear`) — persists only when changed; RLCD pushes `/peer/config` | `{"ok":true/false,"cmd":"SET"}` |
+| `GET SETTINGS` | Print active settings JSON (defaults: `look="bayer4"`, `contrast="high"`, `mirror=0`, `sound=1`, `orientation="selfie"`) | Single-line JSON |
 | `SCREENSHOT` | Dump current native 1-bit framebuffer (`400x300` ST7305 `15000` bytes on RLCD; `128x64` SSD1306 `1024` bytes on XIAO) in bounded 120-char base64 lines with header & end CRC32 | `SCREENSHOT <w> <h> <bytes> <crc32_hex>` ... `SCREENSHOT_END <crc32_hex>` |
 | `TESTMODE ON` / `TESTMODE OFF` | Explicitly enable/disable `INJECT` and `CAPTURE SYNTH` | `{"ok":true,"test_mode":...}` |
 | `INJECT <SNAP\|BROWSE> <DOWN\|UP\|TAP\|HOLD\|CANCEL>` | Inject test input into `ButtonController` (increments `inj_*` counters, never `phys_*`; rejected if `TESTMODE OFF`) | `{"ok":true/false,"cmd":"INJECT"}` |
@@ -30,7 +30,8 @@ Both `RlcdCamera` and `SenseCamera` accept line-oriented ASCII commands over USB
   - On XIAO `D1`: Long-hold is explicitly disabled (`allowSnapHold=false`); releasing `D1` triggers one tap capture.
   - In `GALLERY`: Tap returns to `LIVE` on the first tap (`SNAP:LIVE`). Hold `SNAP` in `GALLERY` is a deliberate no-op (stored photos are never rerotated).
 - **BOOT (`GPIO0`, Browse on RLCD)**:
-  - Reverse-chronological STILL photo browser only (newest to oldest, stops at `OLDEST` with no wrap, no menus, no hold action or autorepeat).
+  - Tap opens or advances the still photo browser (newest to oldest, stops at `OLDEST`).
+  - Hold for about 1 s in live view to cycle the dither once. Release does not browse. Hold has no action in the gallery; boot-held suppression still applies.
 - **PWR**: Hardware power latch (static label removed from full-screen overlay).
 - **Battery Icon**: Both RLCD (`400x300`) and OLED (`128x64`) render a graphical battery icon (`drawBatteryIcon`). RLCD scales fill from ADC4 (`GPIO4`, 3x divider) inside valid 18650 range (`2750..4230 mV`, spread `<= 120 mV`); otherwise shows `?`. XIAO always shows `?`.
 

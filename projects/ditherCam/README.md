@@ -66,7 +66,8 @@ For the next authorized hardware session, preserve firmware and photos first. Ch
 | --- | --- | --- |
 | **RLCD `KEY` (`Snap`) — tap** | Take photo (live) / Return to live (gallery) | Saves `600 × 450` grayscale JPEG; brief pause during capture |
 | **RLCD `KEY` (`Snap`) — hold ~1 s** | Toggle **`SELFIE` / `REAR`** (live only) | Badge shows hold progress; releasing after switch does not shoot; no-op in gallery |
-| **RLCD `BOOT` (`Browse`) — tap** | Browse saved photos newest → older | Stops at `OLDEST` (no wraparound, no menus, no hold action) |
+| **RLCD `BOOT` (`Browse`) — tap** | Browse saved photos newest → older | Stops at `OLDEST` (no wraparound) |
+| **RLCD `BOOT` (`Browse`) — hold ~1 s** | Cycle the dither pattern (live only) | Shows the pattern name briefly; release does not open the gallery |
 | **Expansion Base `D1` — tap** | Save photo directly on camera board | Separate XIAO flash store; hold disabled |
 | **RLCD `PWR`** | Hardware power latch | Power control only |
 
@@ -74,6 +75,14 @@ For the next authorized hardware session, preserve firmware and photos first. Ch
 > **Prototype exceptions:** `RLCD Browse` uses `BOOT` (`GPIO0`) per owner request as an explicit exception to [OpenToy's shared control rules](../../docs/CONTROLS.md), and the full-screen viewfinder omits the [family version/date status bar](../../docs/APP-STATUS-BAR.md).
 
 ---
+
+## Dither patterns
+
+With the viewfinder live, hold **Browse** for about one second. Each hold advances once:
+
+**Bayer 4×4 → Bayer 8×8 → Threshold → Floyd–Steinberg → Atkinson → Stochastic → Bayer 4×4.**
+
+Bayer 4×4 is the original look. The new options span a finer ordered grid, hard black and white, two error diffusion styles, and a fixed grain pattern. The selected look is saved. Both boards need the 1.1.0 paired firmware for the new looks. Photos are still saved as grayscale JPEGs; each photo keeps its recorded look for playback.
 
 ## Manual mode & orientation
 

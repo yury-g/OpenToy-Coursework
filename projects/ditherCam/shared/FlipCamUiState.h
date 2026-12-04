@@ -111,16 +111,25 @@ class FlipCamUiState {
   // Processes physical/injected button events and returns at most one requested action
   UiCommand applyButtonEvents(const ButtonEvents& ev, uint32_t nowMs) {
     if (mode == AppMode::LIVE) {
-      if (ev.snapHold) {
-        if (captureBusy || recording) {
-          showToast("BUSY: WAIT", nowMs, 1500);
-          return UiCommand::NONE;
+      if (ev.snapHold || ev.browseHold) {
+        if (ev.snapHold) {
+          if (captureBusy || recording) {
+            showToast("BUSY: WAIT", nowMs, 1500);
+          } else {
+            const bool toRear = (settings.orientation != static_cast<uint8_t>(OrientationMode::REAR));
+            settings.orientation = toRear ? static_cast<uint8_t>(OrientationMode::REAR)
+                                          : static_cast<uint8_t>(OrientationMode::SELFIE);
+            settingsDirty = true;
+            showToast(toRear ? "MODE: REAR 180" : "MODE: SELFIE", nowMs, 1600);
+          }
         }
-        const bool toRear = (settings.orientation != static_cast<uint8_t>(OrientationMode::REAR));
-        settings.orientation = toRear ? static_cast<uint8_t>(OrientationMode::REAR)
-                                      : static_cast<uint8_t>(OrientationMode::SELFIE);
-        settingsDirty = true;
-        showToast(toRear ? "MODE: REAR 180" : "MODE: SELFIE", nowMs, 1600);
+        if (ev.browseHold) {
+          settings.look = nextLookMode(settings.look);
+          settingsDirty = true;
+          char msg[40];
+          std::snprintf(msg, sizeof(msg), "LOOK: %s", lookLabel(settings.look));
+          showToast(msg, nowMs, 1600);
+        }
         return UiCommand::NONE;
       }
       if (ev.snapTap) {
@@ -182,9 +191,9 @@ class FlipCamUiState {
     if (!key || !val) return false;
     FlipCamSettings next = settings;
     if (std::strcmp(key, "look") == 0) {
-      if (std::strcmp(val, "dither") == 0) next.look = static_cast<uint8_t>(LookMode::DITHER);
-      else if (std::strcmp(val, "threshold") == 0) next.look = static_cast<uint8_t>(LookMode::THRESHOLD);
-      else return false;
+      uint8_t parsed = 0;
+      if (!parseLookMode(val, parsed)) return false;
+      next.look = parsed;
     } else if (std::strcmp(key, "contrast") == 0) {
       if (std::strcmp(val, "low") == 0) next.contrast = static_cast<uint8_t>(ContrastLevel::C_LOW);
       else if (std::strcmp(val, "normal") == 0) next.contrast = static_cast<uint8_t>(ContrastLevel::C_NORMAL);

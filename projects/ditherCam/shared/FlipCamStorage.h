@@ -368,6 +368,9 @@ class MediaStore {
     const uint32_t crc = crc32Compute(reinterpret_cast<const uint8_t*>(&s),
                                       sizeof(FlipCamSettings) - sizeof(uint32_t));
     if (crc != s.crc32) return false;
+    if (!isValidLookMode(s.look)) {
+      s.look = static_cast<uint8_t>(LookMode::BAYER4);
+    }
     if (s.orientation > static_cast<uint8_t>(OrientationMode::REAR)) {
       s.orientation = static_cast<uint8_t>(OrientationMode::SELFIE);
     }
