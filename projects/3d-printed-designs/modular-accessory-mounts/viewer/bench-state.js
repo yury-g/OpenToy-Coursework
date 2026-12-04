@@ -3,7 +3,7 @@
 
 import {
   ASSEMBLY_VARIANTS,
-  BENCH_STEPS,
+  getBenchSteps,
   HIGHLIGHT_MODES,
   POSE_PRESETS,
   PRINTER_PROFILES,
@@ -102,7 +102,8 @@ export function createBenchController({
   }
 
   function getSnapshot() {
-    const step = BENCH_STEPS[state.activeStepIndex] || BENCH_STEPS[0];
+    const steps = getBenchSteps(state.variantId);
+    const step = steps[state.activeStepIndex] || steps[0];
     const kinematics = computeKinematicState(
       state.variantId,
       state.poseId,
@@ -113,7 +114,7 @@ export function createBenchController({
     const scopeKey = currentScopeKey();
     const activeObservation = getObservationForStep(step.id);
 
-    const stepSummaries = BENCH_STEPS.map((s) => ({
+    const stepSummaries = steps.map((s) => ({
       id: s.id,
       number: s.number,
       tier: s.tier,
@@ -127,6 +128,7 @@ export function createBenchController({
       selectedParts,
       compositeHashSignature,
       activeStep: step,
+      stepCount: steps.length,
       activeObservation,
       stepSummaries,
       kinematics,
@@ -143,13 +145,13 @@ export function createBenchController({
   function selectVariant(variantId) {
     if (!ASSEMBLY_VARIANTS[variantId]) return;
     state.variantId = variantId;
+    state.activeStepIndex = 0;
+    if (ASSEMBLY_VARIANTS[variantId].routeKind === 'duplo_pry') state.highlightMode = 'none';
     persistContext();
     state.isPlaying = false;
-    // Keep pose coherent when switching to/from comparator
-    if (ASSEMBLY_VARIANTS[variantId].routeKind === 'duplo_pry' && state.poseId === 'pinched') {
-      state.poseId = 'seated';
-      state.timelineT = 0.45;
-    }
+    state.poseId = 'seated';
+    state.timelineT = 0.45;
+    state.explode = 0.0;
     emit();
   }
 
@@ -227,11 +229,12 @@ export function createBenchController({
   }
 
   function selectStep(index, syncRecommendedPose = true) {
-    const idx = Math.max(0, Math.min(BENCH_STEPS.length - 1, Number(index) || 0));
+    const steps = getBenchSteps(state.variantId);
+    const idx = Math.max(0, Math.min(steps.length - 1, Number(index) || 0));
     state.activeStepIndex = idx;
     state.isPlaying = false;
     if (syncRecommendedPose) {
-      const step = BENCH_STEPS[idx];
+      const step = steps[idx];
       const preset = POSE_PRESETS.find((p) => p.id === step.recommendedPose);
       if (preset) {
         state.poseId = preset.id;
@@ -245,7 +248,8 @@ export function createBenchController({
   }
 
   function saveStepObservation({ stepId, result, measuredValue, notes }) {
-    const targetStep = BENCH_STEPS.find((s) => s.id === (stepId || BENCH_STEPS[state.activeStepIndex].id));
+    const steps = getBenchSteps(state.variantId);
+    const targetStep = steps.find((s) => s.id === (stepId || steps[state.activeStepIndex].id));
     if (!targetStep) throw new Error(`Unknown bench step: ${stepId}`);
     if (!VALID_RESULTS.includes(result)) {
       throw new Error(`Invalid observed result: ${result}`);

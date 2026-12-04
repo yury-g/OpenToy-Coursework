@@ -161,6 +161,28 @@ function assert(cond, msg) {{
 
 const manifest = {part_ids_json_str};
 
+// Variant-specific guides must never instruct a comparator user to install a clip.
+const variantCtrl=createBenchController({{partIdsManifest:manifest,storageAdapter:createStorageAdapter(null)}});
+variantCtrl.selectVariant('duplo_comparator');
+let variantSnap=variantCtrl.getSnapshot();
+assert(variantSnap.stepCount === 3, 'comparator needs its own three tests');
+assert(variantSnap.stepSummaries.every(s=>s.id.startsWith('comparator_')), 'comparator cannot inherit clip tests');
+assert(variantSnap.activeStep.action.includes('underneath'), 'comparator base ID is underneath');
+assert(variantSnap.selectedParts.every(p=>p.labelBbox.length===6), 'source ID bounds must reach renderer');
+let rejected=false;
+try {{variantCtrl.saveStepObservation({{stepId:'step_02_clip_install_and_pinch',result:'Pass'}});}} catch(e) {{rejected=true;}}
+assert(rejected,'irrelevant coupon test cannot be saved on comparator');
+for(const variantId of ['retromini_slot_C','retromini_slot_L','dithercam_rear_sole']) {{
+  variantCtrl.selectVariant(variantId);
+  const actual=variantCtrl.getSnapshot();
+  assert(actual.variantId === variantId, 'case variant must exist');
+  assert(actual.stepCount===3 && actual.stepSummaries.every(s=>s.id.startsWith('case_')), 'case guide must omit 32mm coupon test');
+  variantCtrl.selectStep(999);
+  assert(variantCtrl.getSnapshot().activeStepIndex===2,'case step navigation clamps correctly');
+  assert(variantCtrl.exportCurrentRecordJson().tests.length===3,'case export must match visible tests');
+}}
+assert(variantCtrl.exportCurrentRecordJson().benchGuideVersion==='0.2.1','export needs guide version');
+
 // 1. Mock working localStorage
 function makeMemoryStorage() {{
   const map = new Map();

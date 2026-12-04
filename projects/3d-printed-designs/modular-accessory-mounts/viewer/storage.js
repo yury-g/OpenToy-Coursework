@@ -3,7 +3,8 @@
 
 import {
   ASSEMBLY_VARIANTS,
-  BENCH_STEPS,
+  getBenchSteps,
+  BENCH_GUIDE_VERSION,
   DESIGN_RELEASE,
   INTERFACE_VERSION,
   PART_REVISION,
@@ -46,6 +47,7 @@ export function computeVariantPartSummary(variantId, partIdsManifest) {
       partRevision: sub.part_revision || PART_REVISION,
       stlFile: sub.stl_file,
       stlSha256: sub.stl_sha256,
+      labelBbox: sub.lettering?.label_bbox_mm,
     });
   }
   if (car) {
@@ -56,6 +58,7 @@ export function computeVariantPartSummary(variantId, partIdsManifest) {
       partRevision: car.part_revision || PART_REVISION,
       stlFile: car.stl_file,
       stlSha256: car.stl_sha256,
+      labelBbox: car.lettering?.label_bbox_mm,
     });
   }
   if (clp) {
@@ -66,6 +69,7 @@ export function computeVariantPartSummary(variantId, partIdsManifest) {
       partRevision: clp.part_revision || PART_REVISION,
       stlFile: clp.stl_file,
       stlSha256: clp.stl_sha256,
+      labelBbox: clp.lettering?.label_bbox_mm,
     });
   }
 
@@ -222,7 +226,7 @@ export function buildExportPayload({
     partIdsManifest
   );
 
-  const stepsPayload = BENCH_STEPS.map((step) => {
+  const stepsPayload = getBenchSteps(variant.id).map((step) => {
     const obs = (scopeObservations && scopeObservations[step.id]) || createDefaultObservation();
     const validRes = VALID_RESULTS.includes(obs.result) ? obs.result : 'Not tested';
     return {
@@ -240,6 +244,7 @@ export function buildExportPayload({
 
   return {
     schema: SCHEMA_BENCH_RECORD,
+    benchGuideVersion: BENCH_GUIDE_VERSION,
     scopeNotice:
       'Applies ONLY to the recorded physical specimen, exact R2 part revision/STL hashes, and printer/material setup below. Never a global PLA fatigue, thermal, or case-attachment certification.',
     designRelease: (partIdsManifest && partIdsManifest.design_release) || DESIGN_RELEASE,

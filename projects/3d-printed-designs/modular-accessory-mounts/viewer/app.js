@@ -3,7 +3,6 @@
 
 import {
   ASSEMBLY_VARIANTS,
-  BENCH_STEPS,
   HIGHLIGHT_MODES,
   POSE_PRESETS,
   PRINTER_PROFILES,
@@ -174,7 +173,7 @@ function renderUI(snap) {
   els.attachmentNote.textContent = v.attachmentNote;
 
   const obs = snap.activeObservation;
-  els.observedBadge.textContent = `${obs.result} (Step ${snap.activeStep.number}/${BENCH_STEPS.length} · ${snap.specimenLabel})`;
+  els.observedBadge.textContent = `${obs.result} (Step ${snap.activeStep.number}/${snap.stepCount} · ${snap.specimenLabel})`;
   els.observedBadge.dataset.result = obs.result;
 
   // Storage accessibility banner
@@ -187,6 +186,8 @@ function renderUI(snap) {
 
   // Viewport controls
   for (const btn of els.poseButtonsWrap.querySelectorAll('button')) {
+    btn.hidden = !v.clipPartId && btn.dataset.poseId === 'pinched';
+    if (btn.dataset.poseId === 'wrong_90') btn.textContent = v.clipPartId ? '90° Blocked Key' : '90° Symmetry';
     btn.setAttribute('aria-pressed', btn.dataset.poseId === snap.poseId ? 'true' : 'false');
   }
   els.playBtn.textContent = snap.reducedMotion
@@ -197,6 +198,7 @@ function renderUI(snap) {
   els.playBtn.disabled = snap.reducedMotion;
   els.timelineSlider.value = String(snap.timelineT);
   els.explodeSlider.value = String(snap.explode);
+  for (const option of els.highlightSelect.options) option.disabled = !v.clipPartId && !['none','part_ids'].includes(option.value);
   els.highlightSelect.value = snap.highlightMode;
   const hmObj = HIGHLIGHT_MODES.find((h) => h.id === snap.highlightMode) || HIGHLIGHT_MODES[0];
   els.highlightDesc.textContent = hmObj.description;
@@ -220,15 +222,15 @@ function renderUI(snap) {
   const step = snap.activeStep;
   els.stepTierTag.textContent =
     step.tier === 'primary'
-      ? 'Primary · First-Print Coupon Test'
+      ? (v.group === 'case_sections' ? 'Case-section test' : v.routeKind === 'duplo_pry' ? 'First-print comparison' : 'Primary · First-print coupon test')
       : 'Secondary · Extended / Case Qualification';
   els.stepTierTag.dataset.tier = step.tier;
-  els.stepTitle.textContent = `Step ${step.number} of ${BENCH_STEPS.length} — ${step.title}`;
+  els.stepTitle.textContent = `Step ${step.number} of ${snap.stepCount} — ${step.title}`;
   els.stepAction.textContent = step.action;
   els.stepTarget.textContent = step.target;
   els.stepStop.textContent = step.stopCue;
   els.prevStepBtn.disabled = snap.activeStepIndex === 0;
-  els.nextStepBtn.disabled = snap.activeStepIndex === BENCH_STEPS.length - 1;
+  els.nextStepBtn.disabled = snap.activeStepIndex === snap.stepCount - 1;
   els.measurementLabel.textContent = step.measurementLabel;
 
   const stepScopeId = `${snap.scopeKey}::${step.id}`;

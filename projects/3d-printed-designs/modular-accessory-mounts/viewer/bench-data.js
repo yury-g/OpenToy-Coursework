@@ -2,6 +2,7 @@
 // highlight regions, and one-test-at-a-time bench protocol (DOM-free ES module).
 
 export const SCHEMA_BENCH_RECORD = 'opentoy-modmount-bench-record-v0.2';
+export const BENCH_GUIDE_VERSION = '0.2.1';
 export const DESIGN_RELEASE = '0.2.0';
 export const PART_REVISION = 'R2';
 export const INTERFACE_VERSION = 'opentoy-modmount-v0.1';
@@ -254,7 +255,7 @@ export const HIGHLIGHT_MODES = [
   },
   {
     id: 'v_detent',
-    label: '±X 45° V-Detent & Hooks',
+    label: 'Substrate V-Keepers (Engagement Area)',
     description: 'Spring V-detent at |X|=12.0..12.7 mm, Y=-1.8 mm, Z_bay=3.5 mm (45° cam faces, not a deadbolt).',
   },
   {
@@ -415,6 +416,49 @@ export const BENCH_STEPS = [
     measurementUnit: 'mm',
   },
 ];
+
+export function getBenchSteps(variantId) {
+  const v = ASSEMBLY_VARIANTS[variantId] || ASSEMBLY_VARIANTS.coupon_T2;
+  const step = (id, title, action, target, pose='seated', highlight='part_ids') => ({
+    id, title, action, target, tier:'primary', recommendedPose:pose,
+    recommendedHighlight:highlight, stopCue:'Stop if a part binds, cracks, whitens, or needs force.',
+    measurementLabel:'Optional measured clearance / play (mm)', measurementUnit:'mm',
+  });
+  let steps;
+  if (v.routeKind === 'duplo_pry') {
+    steps = [
+      step('comparator_01_ids','Inspect DB2 R2 and DP2 R2',
+        'Read DB2 R2 underneath the base and DP2 R2 on the plate. Inspect studs, tube surfaces and first layers for blobs or bridging.',
+        'Use only these two comparator parts; no release clip is fitted.'),
+      step('comparator_02_seat','Seat the friction comparator',
+        'Align the four studs and lower DP2 R2 onto DB2 R2 by hand. Try a 90° rotation: this symmetric comparator has no directional key.',
+        'Record binding or play. Designed seated stack is 12.20 mm; physical clutch force is unknown.'),
+      step('comparator_03_release','Separate and compare feel',
+        'Support DB2 R2 and lift DP2 R2 apart by hand. Compare its friction release with the separately tested ModMount coupon; there are no pinch paddles here.',
+        'Record separation feel and any whitening. Do not infer a global pass from one specimen.','removable','none'),
+    ];
+  } else if (v.group === 'case_sections') {
+    const retro = v.routeKind === 'retromini_two_leg';
+    steps = [
+      step('case_01_ids','Inspect the selected case-section parts',
+        'Match every code in the active-parts list to your printed section, carrier and clip. Inspect the bay and slot first layers before fitting any electronics.',
+        retro ? 'RMS R2 is a loose test insert. Its attachment to the original 07 case is unqualified.'
+          : 'DCS R2 is a separate vertical-print section coupon; it does not replace or qualify the full camera case.'),
+      step('case_02_route','Test seating and the removal route',
+        retro ? 'With an empty carrier, pinch both paddles about 1.40 mm inward, lift 16 mm, then move rearward until the carrier center reaches case Y=150 mm. Reverse this route to insert; release when seated.'
+          : 'Seat the same empty carrier used on the Retro section. Pinch both paddles about 1.40 mm inward and lift clear in the shown bay-up direction.',
+        'Check finger access and clearance throughout the route. Carrier fit does not prove section-to-case retention.','removable','pinch_paddles'),
+      {...BENCH_STEPS[8], id:'case_03_connectors', tier:'secondary',
+        title:'Later: qualified board, cable and SD access',
+        action: (retro ? 'After physical board SKU/revision confirmation, dry-fit the selected unpowered board and check connector insertion, cable bends, pinch access and RLCD SD service access. '
+          : 'After physical board SKU/revision confirmation, dry-fit the selected unpowered board. With the 18650 envelope present use the rear +Y Qwiic port; preserve pod motion, optical paths and each separate SD socket. ')
+          + 'Keep BLK R2 empty: the BMP390 breakout geometry is unidentified. See the acceptance sheet for later sensor-axis, vent and motor-coupling tests.'},
+    ];
+  } else {
+    steps = BENCH_STEPS.slice(0,8);
+  }
+  return steps.map((s,i) => ({...s,number:i+1}));
+}
 
 function lerp(a, b, u) {
   return a + (b - a) * Math.max(0, Math.min(1, u));
