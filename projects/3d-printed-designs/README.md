@@ -1,5 +1,7 @@
 # 3D printed designs
 
+[Visual development history](DEVELOPMENT.md)
+
 [Retro Mini enclosure & modular covers](retro-mini/README.md) · [ditherCam captive flip enclosure](ditherCam/README.md) · [Modular accessory mounts (`v0.2` · `R2`)](modular-accessory-mounts/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
 
 [All projects](../README.md) · [Feather projects](../feather/README.md) · [Nesso projects](../nesso/README.md) · [Home](../../README.md)
