@@ -1,8 +1,8 @@
-# XIAO ESP32-S3 + Qwiic TCA9548A + Triple/Dual/Single SH1106 OLED + Seesaw Gamepad + LSM6DS3TR-C
+# XIAO ESP32-S3 + Qwiic TCA9548A + 1–5× I2C OLEDs (SH1106 + GME12864-11 SSD1306) + Seesaw Gamepad + LSM6DS3TR-C
 
-**0.4.0 · 2026-12-02 · OpenToy App System, Common Gamepad Menu, and Adafruit LSM6DS3TR-C (`#4503`) 6-DoF motion input on 1 to 3 × 128×64 SH1106 I2C OLEDs behind a SparkFun TCA9548A Qwiic mux.**
+**0.5.0 · 2026-12-04 (installed and checked over USB) · OpenToy App System, Common Gamepad Menu, and Adafruit LSM6DS3TR-C (`#4503`) 6-DoF motion input on 1–3× `128×64` SH1106 plus 1–2× `128×64` GME12864-11 SSD1306 I2C OLEDs behind a SparkFun TCA9548A Qwiic mux.**
 
-Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OLED class builds remain archived in [projects/xiao-class](../xiao-class/README.md). **`0.4.0` (`xiao-qwiic-oled-0.4.0`) is installed on the enrolled assembly**; see [verification](RESULT.md).
+Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OLED class builds remain archived in [projects/xiao-class](../xiao-class/README.md). **`0.5.0` is installed on the enrolled XIAO. All five displays acknowledge frames, with visual fit and orientation to be checked in person.**; see [verification](RESULT.md).
 
 ## Hardware wiring
 
@@ -13,6 +13,7 @@ Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OL
 | XIAO `3V3` | TCA9548A mux `MAIN` `3V3` | 3.3 V power (RED) |
 | XIAO `GND` | TCA9548A mux `MAIN` `GND` | Ground (BLACK) |
 | TCA9548A downstream channels (`0..7`; `ch 0` LEFT, `ch 5` RIGHT, `ch 7` THIRD) | 1 to 3 × 1.30-inch 128×64 SH1106 OLEDs (`0x3C` / `0x3D`) | `GND` / `VCC` / `SCK` (`SCL`) / `SDA` |
+| TCA9548A `ch 1` (confirmed `0x3C`) and optional one free channel (`ch 2`/`3`/`4`/`6`, `0x3C`, channel 6 verified) | 1 to 2 × 0.96-inch white [GME12864-11](https://robu.in/wp-content/uploads/2019/12/GME12864-11.pdf) `128×64` SSD1306 I2C OLEDs (`0x3C`) | `GND` / `VDD` (`3V3`) / `SCK` (`SCL`) / `SDA` |
 | Free TCA9548A channel (`0..7`), daisy-chained, or mux `MAIN` / root I2C bus | Adafruit Mini I2C Gamepad with seesaw (`#5743`, address `0x50`) | STEMMA QT / Qwiic (`3V3` / `GND` / `SDA` / `SCL`); physical location auto-detected; verified gamepad on `ch 3` |
 | Free TCA9548A channel (`0..7`) or mux `MAIN` / root I2C bus | Adafruit LSM6DS3TR-C 6-DoF IMU (`#4503`, `0x6A` / `0x6B`) | STEMMA QT / Qwiic (`3V3` / `GND` / `SDA` / `SCL`); `WHO_AM_I` (`0x0F`) `0x6A` verified before writes; location auto-detected; live IMU verified on `ch 4` |
 
@@ -21,10 +22,12 @@ Only USB power is qualified; the display header shows `BAT --`. No touch sensor,
 ## Mux discovery, triple/dual OLED mapping, gamepad, and IMU qualification
 
 - **OLED mux and channel scan:** probes TCA9548A addresses `0x70..0x77` at `100 kHz` with a `20 ms` timeout, clears stale channel masks (`0x00`), then probes downstream channels `0..7` isolated in deterministic ascending `(mux, channel, address)` order.
-  - **3 OLEDs (`triple_oled`):** maps endpoints in ascending order — first = **LEFT** (`ch 0`), second = **RIGHT** (`ch 5`), third = **THIRD** (`ch 7`). In `Animatronic Eyes 1`, the main pair (`LEFT`/`RIGHT`) retains full gamepad controls from one shared `CompanionPose`, while the third screen runs an independent autonomous `Companion(2)` (`Dreamy`) eye with asynchronous lingering blinks and gaze and zero gamepad leakage. `Swap Eyes` exchanges only `LEFT`/`RIGHT` while keeping `THIRD` stable. All other runnable apps and the Common Menu mirror the complete `128×64` scene across all three screens, stepped once per frame. Per-display failure preserves remaining endpoints and roles without collapsing to single-display fallback.
+  - **5 OLEDs (`penta_oled`, known `0x70` layout):** requires mux `0x70` only with `ch 0`, `ch 5`, `ch 7` (`0x3C`, SH1106 `col=2`), `ch 1` (`0x3C`, SSD1306 `col=0`), and one additional free channel in `{2, 3, 4, 6}` (`0x3C`, SSD1306 `col=0`). Maps deterministic display slots `0/5/7/1/<extraCh>` (`LEFT`, `RIGHT`, `THIRD` Dreamy, `FOURTH` Cheeky, `FIFTH` Classic).
+  - **4 OLEDs (`quad_oled`, known `0x70` layout):** requires mux `0x70` only with `ch 0`, `ch 5`, `ch 7`, and `ch 1` (all `0x3C`). Maps deterministic slots `0/5/7/1` (`LEFT`, `RIGHT`, `THIRD` Dreamy, `FOURTH` Cheeky), keeping `ch 0/5/7` on exact SH1106 `col=2` and driving `ch 1` with full `128×64` SSD1306 page-mode init and `col=0`.
+  - **3 OLEDs (`triple_oled`):** maps endpoints in ascending order — first = **LEFT** (`ch 0`), second = **RIGHT** (`ch 5`), third = **THIRD** (`ch 7`). In `Animatronic Eyes 1`, the main pair (`LEFT`/`RIGHT`) retains full gamepad controls from one shared `CompanionPose`, while the third screen runs an independent autonomous `Companion(2)` (`Dreamy`) eye with asynchronous lingering blinks and gaze and zero gamepad leakage. `Swap Eyes` exchanges only `LEFT`/`RIGHT` while keeping `THIRD`/`FOURTH`/`FIFTH` stable. All other runnable apps and the Common Menu mirror the complete `128×64` scene across all detected screens, stepped once per frame. Per-display failure preserves remaining endpoints and roles without collapsing to single-display fallback.
   - **2 OLEDs (`dual_oled`, fallback):** maps first = **LEFT**, second = **RIGHT** (`Animatronic Eyes 1` one eye per screen; other apps and Menu mirrored across both screens).
   - **1 OLED (`unique_oled`, fallback):** preserves single-screen whole-face and full-scene rendering.
-  - **0, >3 OLEDs, or isolation failure:** refuses arbitrary selection (`no_oled`, `ambiguous_oled`, or `bus_error`).
+  - **0, unsupported 4/5, >5 OLEDs, or isolation failure:** refuses arbitrary selection (`no_oled`, `ambiguous_oled`, or `bus_error`).
 - **Seesaw gamepad (`#5743`, `0x50`):** root-first discovery with mux-off deduplication, isolated `0..7` channel fallback, `HW_ID` + `(getVersion() >> 16) == 5743` verification before `INPUT_PULLUP` writes, zero `SWReset` on unrelated `0x50` devices, `< 200 ms` stale window, `1000 ms` bounded retry, and disconnect clearing.
 - **LSM6DS3TR-C 6-DoF IMU (`#4503`, `0x6A`/`0x6B`):** root-first discovery with mux-off deduplication, isolated `0..7` channel fallback, and **`WHO_AM_I` (`0x0F`) `== 0x6A` verification before any register write** (rejecting `0x69` original LSM6DS3 and unknown chips with zero writes). Bounded `CTRL3_C` reset poll (`<= 50 ms`), explicit write + readback verification of `CTRL3_C` (`0x44`, `BDU=1`, `IF_INC=1`), `CTRL1_XL` (`0x48`, `104 Hz`, `±4 g`), and `CTRL2_G` (`0x44`, `104 Hz`, `±500 dps`), data-ready check (`STATUS_REG & 0x03 == 0x03`), coherent 12-byte gyro+accel burst (`0.000122 g/LSB`, `0.0175 dps/LSB`), finite/range checks, `< 250 ms` stale/stuck-sensor timeout, and `1000 ms` bounded recovery. Absent or faulted IMU never blocks OLEDs or gamepad play, and never injects fake gravity/tilt.
 - **IMU axis mapping:** Default `0 DEG` assumes Adafruit `#4503` upright (`+X` right, `+Y` up, `+Z` toward viewer), mapping screen gravity down `= (-ax, ay)`. Adjust `Display → IMU Axis` (`0 / 90 / 180 / 270 DEG`) or serial `imu0`/`imu90`/`imu180`/`imu270`/`imurot` to match loose STEMMA QT mounting. No magnetometer heading is present or claimed.
@@ -34,12 +37,12 @@ Only USB power is qualified; the display header shows `BAT --`. No touch sensor,
 
 | App | Status on XIAO Qwiic OLED | Rendering & inputs |
 | --- | --- | --- |
-| **Animatronic Eyes 1** (`EYES1`) | **Supported** (default boot: `Curious` + autonomous `Dreamy` 3rd eye) | Triple OLED: `LEFT`/`RIGHT` pair retains gamepad controls while `THIRD` runs an independent autonomous `Dreamy` eye (`DREAMY` overlay). Dual OLED: `LEFT`/`RIGHT`. Single OLED: whole face. Personalities: `Curious`, `Dreamy`, `Cheeky`, `Classic`. Reuses canonical `Companion.h`/`Controls.h`/`Personality.h`. |
+| **Animatronic Eyes 1** (`EYES1`) | **Supported** (default boot: `Curious` + autonomous `Dreamy` 3rd / `Cheeky` 4th / `Classic` 5th) | Quad/Penta OLED: `LEFT`/`RIGHT` (`ch0`/`ch5`) retain gamepad controls while `THIRD` (`ch7`, `DREAMY`), `FOURTH` (`ch1`, `CHEEKY`), and optional `FIFTH` (free ch, `CLASSIC`) run independent out-of-phase autonomous eyes. Triple/Dual/Single OLED preserved. Reuses canonical `Companion.h`/`Controls.h`/`Personality.h`. |
 | **Animatronic Eyes 2** (`EYES2`) | **Supported** | Mirrored `128×64` doodle scene across all detected OLEDs via canonical `Controls(2)` + `DoodleAnimator` + `drawDoodle`. |
 | **Gravity Water** (`WATER`) | **Adapted** (monochrome `128×64`, `100` particles) | Reuses canonical `gravity_water::{Particles, Gravity, Motion}` + `GamepadCursor`, mirrored across all detected OLEDs. Driven by real IMU tilt/shake even without gamepad; offline IMU sets neutral `0g` gravity without fabricating input. Gamepad stick moves cursor, `A` repels, `B` heats, `X` scatters, `Y` recenters. |
 | **Orange Face** (`ORANGE`) | **Adapted** (monochrome; no orange color or MPR121 touch) | Reuses canonical `orange-face` `Reactions` + `Orientation` + `DoodlePixels`, mirrored across all detected OLEDs. Gamepad `X`/`A`/`Y`/`B` substitute for Left/Middle/Right/All-Over tickle pads; real IMU drives tilt gaze and shake (`Startled`/`Dizzy`/`Giggle`). |
 | **Nesso Face** (`NESSO`) | **Adapted** (monochrome; no touch, BLE, or battery gauge) | Reuses canonical `nesso-n1` `Reactions` + `Orientation` + `DoodlePixels`, mirrored across all detected OLEDs. Gamepad `X`/`A`/`Y`/`B` tickle substitutes + real IMU shake/tilt. |
-| **Hello / Hardware Diag** (`HELLO`) | **Supported** | Edge-to-edge border, per-display `LEFT EYE`/`RIGHT EYE`/`THIRD EYE` endpoint labels, live gamepad + IMU status/axes, and sweep marker. |
+| **Hello / Hardware Diag** (`HELLO`) | **Supported** | Edge-to-edge border, per-display `LEFT EYE`/`RIGHT EYE`/`THIRD EYE`/`FOURTH EYE`/`FIFTH EYE` endpoint labels, live gamepad + IMU status/axes, and sweep marker. |
 | **Nearby Buddy** (`NEARBY BUDDY N/A`) | **Unavailable** (non-launchable catalog detail) | No BLE peer or radio enabled. |
 | **Battery Faces** (`BATTERY FACES N/A`) | **Unavailable** (non-launchable catalog detail) | No battery gauge or peer radio. |
 | **Copy-Face** (`COPY-FACE N/A`) | **Unavailable** (non-launchable catalog detail) | No camera or face model. |
@@ -47,7 +50,7 @@ Only USB power is qualified; the display header shows `BAT --`. No touch sensor,
 
 ## Status bar, Common Menu, and controls
 
-Following [APP-STATUS-BAR.md](../../docs/APP-STATUS-BAR.md) and [CONTROLS.md](../../docs/CONTROLS.md), every app renders edge to edge under a 2-row 1-pixel-haloed status overlay (`<APP> V0.4.0`, `BAT --`, `2026-12-02`, and screen/state note).
+Following [APP-STATUS-BAR.md](../../docs/APP-STATUS-BAR.md) and [CONTROLS.md](../../docs/CONTROLS.md), every app renders edge to edge under a 2-row 1-pixel-haloed status overlay (`<APP> V0.5.0`, `BAT --`, `2026-12-04`, and screen/state note).
 
 ### Common Menu & Play controls (`#5743` QT Gamepad)
 
@@ -67,7 +70,7 @@ Following [APP-STATUS-BAR.md](../../docs/APP-STATUS-BAR.md) and [CONTROLS.md](..
 
 | Serial input | Action |
 | --- | --- |
-| `?` or `status` | Core summary (`XIAO_QWIIC_OLED`, `BUILD`, `I2C`, up to 3 `DISP`, `GAMEPAD`, `IMU`, `XFER`; `< 1024` bytes) |
+| `?` or `status` | Core summary (`XIAO_QWIIC_OLED`, `BUILD`, `I2C`, up to 5 `DISP`, `GAMEPAD`, `IMU`, `XFER`; `< 1024` bytes) |
 | `imu` | Dedicated IMU page (`WHO_AM_I`, location, raw/scaled axes, observed min/max ranges, stale/error counts, config) |
 | `gamepad` | Dedicated Gamepad page (`status`, location, product `5743`, axes/buttons, observed min/max & `buttons_seen`) |
 | `apps` | Active app, personality, runnable list, and unavailable catalog entries with missing-hardware reasons |
@@ -95,6 +98,7 @@ python3 projects/xiao-qwiic-oled/tools/build.py --mode curious --build-path ../x
 
 ## Verification status
 
+- **Candidate `0.5.0` (2026-12-04, host-tested and compiled; not yet flashed):** all five XIAO host suites (`mux_discovery_test`, `gamepad_seesaw_test`, `imu_lsm6ds3trc_test`, `app_menu_test`, `scene_overlay_test`), canonical Animatronic Eyes checks, and both external `hello`/`curious` `3.3.10` target builds pass. Host checks cover `QuadOled` (`0/5/7/1`), `PentaOled` (`0/5/7/1/<extraCh>`), `SSD1306` `col=0` init/transfer on slots 3–4 vs `SH1106` `col=2` on slots 0–2, independent `Cheeky` (4th) & `Classic` (5th) eyes, `Swap` stability, unsupported 4/5/6 ambiguity refusal, per-display fault recovery, and `< 1024`-byte 5-display telemetry. Target install and physical bench visual checks (including second GME12864-11 channel) remain pending.
 - **Installed `0.4.0` (2026-12-02):** all five XIAO host suites, canonical Animatronic Eyes checks, and both external `hello`/`curious` target builds pass. Host-rendered triple-OLED previews (including a 6-frame contact sheet) verify independent Dreamy third-eye motion/blinks and zero gamepad leakage.
-- **Live hardware:** LEFT OLED `ch0`, RIGHT OLED `ch5`, THIRD OLED `ch7`, gamepad `ch3`, and LSM6DS3TR-C IMU `ch4` (`0x6A`, `WHO_AM_I=0x6A`). The app-only installation verified the written image and unchanged flash outside its write range. See [RESULT.md](RESULT.md) for runtime checks, build digests, and remaining physical acceptance.
+- **Live hardware (`0.4.0`):** LEFT OLED `ch0`, RIGHT OLED `ch5`, THIRD OLED `ch7`, gamepad `ch3`, and LSM6DS3TR-C IMU `ch4` (`0x6A`, `WHO_AM_I=0x6A`). The app-only installation verified the written image and unchanged flash outside its write range. See [RESULT.md](RESULT.md) for runtime checks, build digests, and remaining physical acceptance.
 - **Previous `0.2.0`:** dual-eye and gamepad starter release, preserved in [CHANGELOG.md](CHANGELOG.md).

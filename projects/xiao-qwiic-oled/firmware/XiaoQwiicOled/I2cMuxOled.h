@@ -13,8 +13,9 @@ constexpr uint8_t kMaxChannels = 8;
 constexpr uint8_t kOledAddrPrimary = 0x3C;
 constexpr uint8_t kOledAddrSecondary = 0x3D;
 constexpr uint8_t kSh1106ColOffset = 2;
+constexpr uint8_t kSsd1306ColOffset = 0;
 constexpr size_t kMaxCandidates = 16;
-constexpr uint8_t kMaxDisplays = 3;
+constexpr uint8_t kMaxDisplays = 5;
 constexpr size_t kSh1106ChunkBytes = 64;
 
 constexpr uint32_t kDiscoveryRetryMs = 1000;
@@ -43,6 +44,8 @@ enum class EyeSide : uint8_t {
   Left = 1,
   Right = 2,
   Third = 3,
+  Fourth = 4,
+  Fifth = 5,
 };
 
 inline const char* eyeSideName(EyeSide side) {
@@ -51,8 +54,23 @@ inline const char* eyeSideName(EyeSide side) {
     case EyeSide::Left: return "left";
     case EyeSide::Right: return "right";
     case EyeSide::Third: return "third";
+    case EyeSide::Fourth: return "fourth";
+    case EyeSide::Fifth: return "fifth";
   }
   return "unknown";
+}
+
+enum class DisplayDriver : uint8_t {
+  Sh1106 = 0,
+  Ssd1306 = 1,
+};
+
+inline const char* displayDriverName(DisplayDriver d) {
+  return d == DisplayDriver::Ssd1306 ? "ssd1306" : "sh1106";
+}
+
+inline const char* displayDriverShort(DisplayDriver d) {
+  return d == DisplayDriver::Ssd1306 ? "ssd" : "sh";
 }
 
 enum class DiscoveryStatus : uint8_t {
@@ -64,6 +82,8 @@ enum class DiscoveryStatus : uint8_t {
   AmbiguousOled = 5,
   BusError = 6,
   TripleOled = 7,
+  QuadOled = 8,
+  PentaOled = 9,
 };
 
 inline const char* discoveryStatusName(DiscoveryStatus s) {
@@ -76,6 +96,8 @@ inline const char* discoveryStatusName(DiscoveryStatus s) {
     case DiscoveryStatus::AmbiguousOled: return "ambiguous_oled";
     case DiscoveryStatus::BusError: return "bus_error";
     case DiscoveryStatus::TripleOled: return "triple_oled";
+    case DiscoveryStatus::QuadOled: return "quad_oled";
+    case DiscoveryStatus::PentaOled: return "penta_oled";
   }
   return "unknown";
 }
@@ -205,8 +227,53 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
     res.displays[2] = res.candidates[2];
     res.hasSelected = true;
     res.selected = res.candidates[0];
+  } else if ((res.totalCandidates == 4 || res.totalCandidates == 5) &&
+             res.muxCount == 1 && res.muxAddrs[0] == kMuxAddrMin &&
+             res.candidateCount == res.totalCandidates) {
+    // Only recognize known mux 0x70 layout: required ch0, ch5, ch7 + ch1 (all 0x3C),
+    // and optionally one free channel in {2, 3, 4, 6} (0x3C).
+    int idxByCh[kMaxChannels] = {-1, -1, -1, -1, -1, -1, -1, -1};
+    bool validSet = true;
+    int extraIdx = -1;
+    for (uint8_t i = 0; i < res.candidateCount; ++i) {
+      const auto& c = res.candidates[i];
+      if (c.muxAddr != kMuxAddrMin || c.oledAddr != kOledAddrPrimary ||
+          c.channel >= kMaxChannels || idxByCh[c.channel] >= 0) {
+        validSet = false;
+        break;
+      }
+      idxByCh[c.channel] = int(i);
+      if (c.channel != 0 && c.channel != 1 && c.channel != 5 && c.channel != 7) {
+        if (extraIdx >= 0) {
+          validSet = false;
+          break;
+        }
+        extraIdx = int(i);
+      }
+    }
+    if (validSet && idxByCh[0] >= 0 && idxByCh[1] >= 0 && idxByCh[5] >= 0 && idxByCh[7] >= 0 &&
+        (res.totalCandidates == 4 ? extraIdx < 0 : extraIdx >= 0)) {
+      res.displays[0] = res.candidates[idxByCh[0]];
+      res.displays[1] = res.candidates[idxByCh[5]];
+      res.displays[2] = res.candidates[idxByCh[7]];
+      res.displays[3] = res.candidates[idxByCh[1]];
+      if (res.totalCandidates == 5) {
+        res.displays[4] = res.candidates[extraIdx];
+        res.status = DiscoveryStatus::PentaOled;
+        res.displayCount = 5;
+      } else {
+        res.status = DiscoveryStatus::QuadOled;
+        res.displayCount = 4;
+      }
+      res.hasSelected = true;
+      res.selected = res.displays[0];
+    } else {
+      res.status = DiscoveryStatus::AmbiguousOled;
+      res.displayCount = 0;
+      res.hasSelected = false;
+    }
   } else {
-    // More than three OLED endpoints is ambiguous; refuse arbitrary selection.
+    // Unsupported 4/5 or >5 OLED endpoints are ambiguous; refuse arbitrary selection.
     res.status = DiscoveryStatus::AmbiguousOled;
     res.displayCount = 0;
     res.hasSelected = false;
@@ -231,9 +298,9 @@ class Sh1106MuxController {
     if (discovery.displayCount <= 1 || idx >= discovery.displayCount || idx >= kMaxDisplays) {
       return EyeSide::WholeFace;
     }
-    if (idx == 2) {
-      return EyeSide::Third;
-    }
+    if (idx == 2) return EyeSide::Third;
+    if (idx == 3) return EyeSide::Fourth;
+    if (idx == 4) return EyeSide::Fifth;
     const bool isLeft = (idx == 0) ? !swapped : swapped;
     return isLeft ? EyeSide::Left : EyeSide::Right;
   }
@@ -242,7 +309,21 @@ class Sh1106MuxController {
     const EyeSide side = sideForDisplay(idx);
     if (side == EyeSide::Right) return 1u;
     if (side == EyeSide::Third) return 2u;
+    if (side == EyeSide::Fourth) return 3u;
+    if (side == EyeSide::Fifth) return 4u;
     return 0u;
+  }
+
+  DisplayDriver driverForDisplay(uint8_t idx) const {
+    if (idx >= 3 && (discovery.status == DiscoveryStatus::QuadOled ||
+                     discovery.status == DiscoveryStatus::PentaOled)) {
+      return DisplayDriver::Ssd1306;
+    }
+    return DisplayDriver::Sh1106;
+  }
+
+  uint8_t colOffsetForDisplay(uint8_t idx) const {
+    return driverForDisplay(idx) == DisplayDriver::Ssd1306 ? kSsd1306ColOffset : kSh1106ColOffset;
   }
 
   bool isDisplayReady(uint8_t idx) const {
@@ -299,30 +380,57 @@ class Sh1106MuxController {
       return false;
     }
 
-    // SH1106G init command sequence matching Adafruit_SH1106G (page mode, col offset 2).
-    static constexpr uint8_t kInitCmds[] = {
-        0x00,        // Co=0, D/C#=0 command stream
-        0xAE,        // Display OFF
-        0xD5, 0x80,  // Display clock divide
-        0xA8, 0x3F,  // Multiplex 64
-        0xD3, 0x00,  // Display offset 0
-        0x40,        // Start line 0
-        0xAD, 0x8B,  // Internal DC/DC enable
-        0xA1,        // Segment remap
-        0xC8,        // COM scan dec
-        0xDA, 0x12,  // COM pins
-        0x81, 0xFF,  // Contrast
-        0xD9, 0x1F,  // Precharge
-        0xDB, 0x40,  // VCOM detect
-        0x33,        // VPP 9V
-        0xA6,        // Normal display
-        0x20, 0x10,  // Page addressing mode
-        0xA4,        // Resume RAM display
-    };
     const uint8_t addr = discovery.displays[idx].oledAddr;
-    if (!bus.write(addr, kInitCmds, sizeof(kInitCmds))) {
-      recordError(idx);
-      return false;
+    if (driverForDisplay(idx) == DisplayDriver::Ssd1306) {
+      // Full 128x64 SSD1306 init (GME12864-11: internal charge pump, page mode, col offset 0).
+      static constexpr uint8_t kSsd1306InitCmds[] = {
+          0x00,        // Co=0, D/C#=0 command stream
+          0xAE,        // Display OFF
+          0xD5, 0x80,  // Display clock divide
+          0xA8, 0x3F,  // Multiplex 64
+          0xD3, 0x00,  // Display offset 0
+          0x40,        // Start line 0
+          0x8D, 0x14,  // Internal charge pump enable
+          0x20, 0x02,  // Page addressing mode
+          0xA1,        // Segment remap
+          0xC8,        // COM scan dec
+          0xDA, 0x12,  // COM pins
+          0x81, 0xCF,  // Contrast
+          0xD9, 0xF1,  // Precharge
+          0xDB, 0x40,  // VCOM detect
+          0xA4,        // Resume RAM display
+          0xA6,        // Normal display
+          0x2E,        // Deactivate scroll
+      };
+      if (!bus.write(addr, kSsd1306InitCmds, sizeof(kSsd1306InitCmds))) {
+        recordError(idx);
+        return false;
+      }
+    } else {
+      // SH1106G init command sequence matching Adafruit_SH1106G (page mode, col offset 2).
+      static constexpr uint8_t kInitCmds[] = {
+          0x00,        // Co=0, D/C#=0 command stream
+          0xAE,        // Display OFF
+          0xD5, 0x80,  // Display clock divide
+          0xA8, 0x3F,  // Multiplex 64
+          0xD3, 0x00,  // Display offset 0
+          0x40,        // Start line 0
+          0xAD, 0x8B,  // Internal DC/DC enable
+          0xA1,        // Segment remap
+          0xC8,        // COM scan dec
+          0xDA, 0x12,  // COM pins
+          0x81, 0xFF,  // Contrast
+          0xD9, 0x1F,  // Precharge
+          0xDB, 0x40,  // VCOM detect
+          0x33,        // VPP 9V
+          0xA6,        // Normal display
+          0x20, 0x10,  // Page addressing mode
+          0xA4,        // Resume RAM display
+      };
+      if (!bus.write(addr, kInitCmds, sizeof(kInitCmds))) {
+        recordError(idx);
+        return false;
+      }
     }
     bus.delayMs(100);
     static constexpr uint8_t kDisplayOn[] = {0x00, 0xAF};
@@ -355,6 +463,7 @@ class Sh1106MuxController {
     }
 
     const uint8_t addr = discovery.displays[idx].oledAddr;
+    const uint8_t colOffset = colOffsetForDisplay(idx);
     uint8_t packet[1 + kSh1106ChunkBytes] = {};
     packet[0] = 0x40;  // Co=0, D/C#=1 data stream
 
@@ -362,8 +471,8 @@ class Sh1106MuxController {
       const uint8_t pageCmd[4] = {
           0x00,
           uint8_t(0xB0u + page),
-          uint8_t(0x10u + (kSh1106ColOffset >> 4)),
-          uint8_t(kSh1106ColOffset & 0x0Fu),
+          uint8_t(0x10u + (colOffset >> 4)),
+          uint8_t(colOffset & 0x0Fu),
       };
       if (!bus.write(addr, pageCmd, sizeof(pageCmd))) {
         recordError(idx);

@@ -40,10 +40,16 @@ struct XiaoQwiicApp {
   unsigned activePersona_ = 1;
   feather_face::CompanionPose lastPose_{};
 
-  // Independent autonomous third eye (Dreamy = personality 2); no gamepad control leakage.
-  feather_face::Companion thirdCompanion{2};
+  // Independent autonomous third/fourth/fifth eyes; zero gamepad control leakage.
+  feather_face::Companion thirdCompanion{2};   // Dreamy
   feather_face::CompanionPose lastThirdPose_{};
   bool thirdInited_ = false;
+  feather_face::Companion fourthCompanion{3};  // Cheeky
+  feather_face::CompanionPose lastFourthPose_{};
+  bool fourthInited_ = false;
+  feather_face::Companion fifthCompanion{0};   // Classic
+  feather_face::CompanionPose lastFifthPose_{};
+  bool fifthInited_ = false;
 
   // Animatronic Eyes 2 (Doodle).
   feather_face::Controls controls2{2};
@@ -143,6 +149,8 @@ struct XiaoQwiicApp {
       case EyeSide::Left: return "LEFT";
       case EyeSide::Right: return "RIGHT";
       case EyeSide::Third: return "THIRD";
+      case EyeSide::Fourth: return "FOURTH";
+      case EyeSide::Fifth: return "FIFTH";
       case EyeSide::WholeFace: return nullptr;
     }
     return nullptr;
@@ -176,7 +184,9 @@ struct XiaoQwiicApp {
     const char* headline = multi
         ? (side == EyeSide::Left ? "LEFT EYE"
            : side == EyeSide::Right ? "RIGHT EYE"
-                                    : "THIRD EYE")
+           : side == EyeSide::Third ? "THIRD EYE"
+           : side == EyeSide::Fourth ? "FOURTH EYE"
+                                     : "FIFTH EYE")
         : "HELLO OPENTOY";
     const int headY = 18;
     const int headX = (kWidth - opentoy_tiny_ui::textWidth3x5(headline, 2)) / 2;
@@ -185,8 +195,12 @@ struct XiaoQwiicApp {
     char busLine[36];
     if (multi) {
       const auto& ep = disc.displays[endpointIdx];
-      std::snprintf(busLine, sizeof(busLine), "D%u %02X CH%u OLED %02X",
-                    unsigned(endpointIdx), ep.muxAddr, unsigned(ep.channel), ep.oledAddr);
+      const char* tag = (endpointIdx >= 3 && (disc.status == DiscoveryStatus::QuadOled ||
+                                              disc.status == DiscoveryStatus::PentaOled))
+          ? "1306"
+          : "OLED";
+      std::snprintf(busLine, sizeof(busLine), "D%u %02X CH%u %s %02X",
+                    unsigned(endpointIdx), ep.muxAddr, unsigned(ep.channel), tag, ep.oledAddr);
     } else if (disc.displayCount >= 1) {
       const auto& ep = disc.displays[0];
       std::snprintf(busLine, sizeof(busLine), "MUX %02X CH%u OLED %02X",
@@ -353,12 +367,20 @@ struct XiaoQwiicApp {
           playX, playY, playBtn, playPadValid, gamepad.input.disconnectGen, nowMs);
       if (disc.displayCount >= 2) {
         const auto thirdPose = (disc.displayCount >= 3) ? advanceThirdEye(nowMs) : lastThirdPose_;
+        const auto fourthPose = (disc.displayCount >= 4) ? advanceFourthEye(nowMs) : lastFourthPose_;
+        const auto fifthPose = (disc.displayCount >= 5) ? advanceFifthEye(nowMs) : lastFifthPose_;
         for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
           const EyeSide side = ctrl.sideForDisplay(i);
-          if (side == EyeSide::Third) {
-            drawSingleEye(thirdPose, 0, nowMs, monoOut[i]);
+          if (side == EyeSide::Third || side == EyeSide::Fourth || side == EyeSide::Fifth) {
+            const auto& extraPose = (side == EyeSide::Third) ? thirdPose
+                : (side == EyeSide::Fourth) ? fourthPose
+                                            : fifthPose;
+            const char* extraNote = (side == EyeSide::Third) ? "DREAMY"
+                : (side == EyeSide::Fourth) ? "CHEEKY"
+                                            : "CLASSIC";
+            drawSingleEye(extraPose, 0, nowMs, monoOut[i]);
             if (menu.headerVisible) {
-              drawStatusOverlay(monoOut[i], AppId::Eyes1, "DREAMY");
+              drawStatusOverlay(monoOut[i], AppId::Eyes1, extraNote);
             }
           } else {
             const unsigned eyeIdx = (side == EyeSide::Right) ? 1u : 0u;
@@ -484,20 +506,39 @@ struct XiaoQwiicApp {
     return lastPose_;
   }
 
-  feather_face::CompanionPose advanceThirdEye(uint32_t nowMs) {
-    if (!thirdInited_) {
-      thirdInited_ = true;
-      // Deterministic rollover-safe phase lead so third Dreamy eye never locks in sync
-      // with the main pair (even when main pair also selects Dreamy).
+  static feather_face::CompanionPose advanceAutonomousCompanion(
+      feather_face::Companion& comp,
+      bool& inited,
+      uint32_t leadSteps,
+      bool passValid,
+      uint32_t nowMs) {
+    if (!inited) {
+      inited = true;
+      // Deterministic rollover-safe phase lead so autonomous eyes never lock in sync
+      // with the main pair or with each other.
       constexpr uint32_t kStepMs = 50u;
-      constexpr uint32_t kSteps = 31u;  // 1550 ms lead
-      const uint32_t startMs = uint32_t(nowMs - kSteps * kStepMs);
-      for (uint32_t s = 0; s < kSteps; ++s) {
-        thirdCompanion.update(512, 512, 0, false, uint32_t(startMs + s * kStepMs));
+      const uint32_t startMs = uint32_t(nowMs - leadSteps * kStepMs);
+      for (uint32_t s = 0; s < leadSteps; ++s) {
+        comp.update(512, 512, 0, passValid, uint32_t(startMs + s * kStepMs));
       }
     }
-    lastThirdPose_ = thirdCompanion.update(512, 512, 0, false, nowMs);
+    return comp.update(512, 512, 0, passValid, nowMs);
+  }
+
+  feather_face::CompanionPose advanceThirdEye(uint32_t nowMs) {
+    lastThirdPose_ = advanceAutonomousCompanion(thirdCompanion, thirdInited_, 31u, false, nowMs);
     return lastThirdPose_;
+  }
+
+  feather_face::CompanionPose advanceFourthEye(uint32_t nowMs) {
+    lastFourthPose_ = advanceAutonomousCompanion(fourthCompanion, fourthInited_, 47u, false, nowMs);
+    return lastFourthPose_;
+  }
+
+  feather_face::CompanionPose advanceFifthEye(uint32_t nowMs) {
+    // Classic (personality 0) resets idle when valid=false; pass neutral valid=true.
+    lastFifthPose_ = advanceAutonomousCompanion(fifthCompanion, fifthInited_, 63u, true, nowMs);
+    return lastFifthPose_;
   }
 
   void stepAndDrawEyes2(int gx,

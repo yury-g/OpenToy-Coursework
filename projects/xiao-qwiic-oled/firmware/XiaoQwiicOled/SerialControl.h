@@ -167,37 +167,42 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
                                uint32_t nowMs) {
   const auto& disc = ctrl.discovery;
   const auto& stats = ctrl.stats;
-  tel.append("XIAO_QWIIC_OLED app=%s slug=%s version=%s created=%s overlay=%s bat=%s menu=%u:%u\n",
-             appShortName(app.activeApp()), appSlug(app.activeApp()), version, created,
-             app.headerVisible ? "on" : "perf", batteryText,
+  const char* ctrlText = (disc.status == DiscoveryStatus::QuadOled ||
+                          disc.status == DiscoveryStatus::PentaOled)
+      ? "SH1106+SSD1306 cfg"
+      : controllerStatus;
+  tel.append("XIAO_QWIIC_OLED slug=%s version=%s created=%s ov=%s bat=%s menu=%u:%u\n",
+             appSlug(app.activeApp()), version, created,
+             app.headerVisible ? "on" : "perf", "--",
              unsigned(app.menu.page), app.menu.focus);
-  tel.append("BUILD id=%s persona=%u third=2 imu_axis=%d\n",
+  tel.append("BUILD id=%s p=%u,2,3,0 imu=%d\n",
              buildId, app.activePersona_, imuAxisRotationDegrees(imu.axisRotation));
 
   tel.append("I2C status=%s displays=%u swap=%d controller=\"%s\"\n",
              discoveryStatusName(disc.status), unsigned(disc.displayCount),
-             ctrl.swapped ? 1 : 0, controllerStatus);
+             ctrl.swapped ? 1 : 0, ctrlText);
 
   for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
     const auto& ep = disc.displays[i];
     const auto& ds = ctrl.displayStats[i];
-    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x init=%d att=%lu ok=%lu err=%lu cerr=%u\n",
+    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x %s %d %lu/%lu/%lu\n",
                unsigned(i), eyeSideName(ctrl.sideForDisplay(i)), ep.muxAddr,
-               unsigned(ep.channel), ep.oledAddr, ds.initialized ? 1 : 0,
-               (unsigned long)ds.frameAttempts, (unsigned long)ds.framesOk,
-               (unsigned long)ds.i2cErrors, unsigned(ds.consecutiveErrors));
+               unsigned(ep.channel), ep.oledAddr,
+               displayDriverShort(ctrl.driverForDisplay(i)),
+               ds.initialized ? 1 : 0,
+               (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
+               (unsigned long)ds.i2cErrors);
   }
 
   char gpLoc[16];
   formatLocationStr(gpLoc, gamepad.discovery.hasSelected,
                     gamepad.discovery.selected.location == GamepadLocation::Root,
                     gamepad.discovery.selected.muxAddr, gamepad.discovery.selected.channel);
-  const unsigned gpAddr = gamepad.discovery.hasSelected ? unsigned(gamepad.discovery.selected.addr) : unsigned(kGamepadAddr);
   const unsigned gpProduct = gamepad.discovery.hasSelected
       ? unsigned(gamepad.discovery.selected.product)
       : (gamepad.discovery.status == GamepadDiscoveryStatus::WrongProduct ? unsigned(gamepad.discovery.seenProduct) : 0u);
-  tel.append("GAMEPAD status=%s loc=%s addr=0x%02x prod=%u conn=%d valid=%d axes=%d,%d btn=0x%lx smp=%lu err=%lu age=%ld\n",
-             gamepadStatusName(gamepad.discovery.status), gpLoc, gpAddr, gpProduct,
+  tel.append("GAMEPAD status=%s loc=%s prod=%u conn=%d valid=%d axes=%d,%d btn=0x%lx smp=%lu err=%lu age=%ld\n",
+             gamepadStatusName(gamepad.discovery.status), gpLoc, gpProduct,
              gamepad.stats.connected ? 1 : 0, gamepad.isInputValid(nowMs) ? 1 : 0,
              gamepad.input.x, gamepad.input.y, (unsigned long)gamepad.input.buttons,
              (unsigned long)gamepad.stats.samples, (unsigned long)gamepad.stats.errors,
@@ -207,15 +212,11 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
   formatLocationStr(imuLoc, imu.discovery.hasSelected,
                     imu.discovery.selected.location == ImuLocation::Root,
                     imu.discovery.selected.muxAddr, imu.discovery.selected.channel);
-  const unsigned imuAddr = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.addr)
-      : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenAddr) : unsigned(kImuAddrPrimary));
   const unsigned imuWho = imu.discovery.hasSelected ? unsigned(imu.discovery.selected.whoAmI)
       : (imu.discovery.wrongChipCount > 0 ? unsigned(imu.discovery.seenWhoAmI) : 0u);
-  tel.append("IMU status=%s who=0x%02x loc=%s addr=0x%02x conn=%d valid=%d a=%.1f,%.1f,%.1f g=%.0f,%.0f,%.0f smp=%lu err=%lu stale=%lu age=%ld\n",
-             imuStatusName(imu.discovery.status), imuWho, imuLoc, imuAddr,
+  tel.append("IMU status=%s who=0x%02x loc=%s conn=%d valid=%d smp=%lu err=%lu stl=%lu age=%ld\n",
+             imuStatusName(imu.discovery.status), imuWho, imuLoc,
              imu.stats.connected ? 1 : 0, imu.isMotionValid(nowMs) ? 1 : 0,
-             imu.sample.ax, imu.sample.ay, imu.sample.az,
-             imu.sample.gx, imu.sample.gy, imu.sample.gz,
              (unsigned long)imu.stats.samples, (unsigned long)imu.stats.errors,
              (unsigned long)imu.stats.staleTimeouts, (long)imu.ageMs(nowMs));
 
@@ -315,9 +316,13 @@ inline void formatHwReport(feather_water::Telemetry& tel,
                            const SeesawGamepadController& gamepad,
                            const Lsm6ds3trcImuController& imu) {
   const auto& disc = ctrl.discovery;
-  tel.append("HW version=%s build=%s board=%s muxes=%u candidates=%u displays=%u swap=%d\n",
+  const char* ctrlText = (disc.status == DiscoveryStatus::QuadOled ||
+                          disc.status == DiscoveryStatus::PentaOled)
+      ? multiControllerStatus
+      : controllerStatus;
+  tel.append("HW version=%s build=%s board=%s muxes=%u candidates=%u displays=%u swap=%d ctrl=\"%s\"\n",
              version, buildId, board, unsigned(disc.muxCount), unsigned(disc.totalCandidates),
-             unsigned(disc.displayCount), ctrl.swapped ? 1 : 0);
+             unsigned(disc.displayCount), ctrl.swapped ? 1 : 0, ctrlText);
   if (disc.muxCount > 0) {
     tel.append("MUXES");
     for (uint8_t i = 0; i < disc.muxCount; ++i) {
@@ -332,6 +337,17 @@ inline void formatHwReport(feather_water::Telemetry& tel,
                  unsigned(disc.candidates[i].channel), disc.candidates[i].oledAddr);
     }
     tel.append("\n");
+  }
+  for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
+    const auto& ep = disc.displays[i];
+    const auto& ds = ctrl.displayStats[i];
+    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x drv=%s col=%u init=%d ok=%lu att=%lu err=%lu\n",
+               unsigned(i), eyeSideName(ctrl.sideForDisplay(i)), ep.muxAddr,
+               unsigned(ep.channel), ep.oledAddr,
+               displayDriverName(ctrl.driverForDisplay(i)),
+               unsigned(ctrl.colOffsetForDisplay(i)),
+               ds.initialized ? 1 : 0, (unsigned long)ds.framesOk,
+               (unsigned long)ds.frameAttempts, (unsigned long)ds.i2cErrors);
   }
   tel.append("CAPS bat_gauge=0 spk=0 mic=0 touch=0 camera=0 ble=0 wifi=0 pad=%d imu=%d\n",
              gamepad.stats.connected ? 1 : 0, imu.stats.connected ? 1 : 0);
