@@ -139,9 +139,18 @@ void camProducerTask(void*) {
   std::vector<uint8_t> decodeWork(4096);
   uint8_t* localMono = static_cast<uint8_t*>(
       heap_caps_malloc(flipcam::kFmbRawPlaneBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  flipcam::DitherScratch* ditherScratch = static_cast<flipcam::DitherScratch*>(
+      heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  if (!ditherScratch) {
+    ditherScratch = static_cast<flipcam::DitherScratch*>(
+        heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  }
+  if (ditherScratch) {
+    std::memset(ditherScratch, 0, sizeof(flipcam::DitherScratch));
+  }
 
   for (;;) {
-    if (!xiao_hw::cameraInfo().ok || !g_decScratch || !localMono) {
+    if (!xiao_hw::cameraInfo().ok || !g_decScratch || !localMono || !ditherScratch) {
       vTaskDelay(pdMS_TO_TICKS(100));
       continue;
     }
@@ -176,7 +185,7 @@ void camProducerTask(void*) {
     // Keep transmitted FMB1 mono plane in Selfie baseline (RLCD applies Rear 180 locally)
     flipcam::dither90CwCrop43ToMonoPlane(g_decScratch, decW, decH, localMono,
                                          flipcam::kFmbViewW, flipcam::kFmbViewH,
-                                         look, contrast, mirror != 0);
+                                         look, contrast, mirror != 0, ditherScratch);
     const uint32_t elapsedUs = micros() - t0Us;
 
     if (xSemaphoreTake(g_slotMutex, pdMS_TO_TICKS(10)) == pdTRUE) {
@@ -188,7 +197,8 @@ void camProducerTask(void*) {
       }
       g_monoCaptureMs = millis();
       g_monoFlags = static_cast<uint8_t>((mirror ? 1u : 0u) | ((contrast & 3u) << 1) |
-                                         ((look & 1u) << 3) | ((orientation & 1u) << 4));
+                                         ((look & 1u) << 3) | ((orientation & 1u) << 4) |
+                                         (((look >> 1) & 3u) << 5));
       g_monoSeq++;
       g_monoFramesEncoded++;
       g_camGrabUsAvg = g_camGrabUsAvg ? ((g_camGrabUsAvg * 7u + grabUs) / 8u) : grabUs;
@@ -212,6 +222,15 @@ void oledTask(void*) {
   uint32_t winFrames = 0;
   uint8_t* grayCopy = static_cast<uint8_t*>(
       heap_caps_malloc(kDecGrayCap, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  flipcam::DitherScratch* oledScratch = static_cast<flipcam::DitherScratch*>(
+      heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+  if (!oledScratch) {
+    oledScratch = static_cast<flipcam::DitherScratch*>(
+        heap_caps_malloc(sizeof(flipcam::DitherScratch), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  }
+  if (oledScratch) {
+    std::memset(oledScratch, 0, sizeof(flipcam::DitherScratch));
+  }
 
   flipcam::OledFrameBuffer localFb;
 
@@ -251,6 +270,7 @@ void oledTask(void*) {
       octx.previewGray = copied ? grayCopy : nullptr;
       octx.previewW = gw;
       octx.previewH = gh;
+      octx.ditherScratch = oledScratch;
 
       flipcam::renderOledFrame(localFb, octx);
       const uint32_t crc = localFb.crc32();
@@ -382,8 +402,10 @@ void setupPeerServer() {
     }
     const auto ci = xiao_hw::cameraInfo();
     uint8_t orient = 0;
+    uint8_t snapLook = 0;
     if (xSemaphoreTake(g_stateMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
       orient = g_settings.orientation;
+      snapLook = g_settings.look;
       xSemaphoreGive(g_stateMutex);
     }
     JsonDocument doc;
@@ -398,6 +420,7 @@ void setupPeerServer() {
     doc["oled_ok"] = xiao_hw::oledIsOk();
     doc["d1_raw"] = digitalRead(kPinD1Button);
     doc["orientation"] = flipcam::orientationName(orient);
+    doc["look"] = flipcam::lookName(snapLook);
     doc["fw"] = flipcam::kFwVersion;
     String out;
     serializeJson(doc, out);
@@ -410,35 +433,43 @@ void setupPeerServer() {
       g_peerServer.send(401, "text/plain", "unauthorized");
       return;
     }
+    bool ok = true;
     if (xSemaphoreTake(g_stateMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
       const flipcam::FlipCamSettings prev = g_settings;
+      flipcam::FlipCamSettings next = g_settings;
       if (g_peerServer.hasArg("look")) {
-        g_settings.look = (g_peerServer.arg("look") == "threshold") ? 1 : 0;
+        ok &= flipcam::parseLookMode(g_peerServer.arg("look").c_str(), next.look);
       }
       if (g_peerServer.hasArg("contrast")) {
         const String c = g_peerServer.arg("contrast");
-        if (c == "low") g_settings.contrast = 0;
-        else if (c == "normal") g_settings.contrast = 1;
-        else g_settings.contrast = 2;
+        if (c == "low") next.contrast = 0;
+        else if (c == "normal") next.contrast = 1;
+        else if (c == "high") next.contrast = 2;
+        else ok = false;
       }
       if (g_peerServer.hasArg("mirror")) {
-        g_settings.mirror = (g_peerServer.arg("mirror").toInt() != 0) ? 1 : 0;
+        next.mirror = (g_peerServer.arg("mirror").toInt() != 0) ? 1 : 0;
       }
       if (g_peerServer.hasArg("orientation")) {
         const String o = g_peerServer.arg("orientation");
         if (o == "rear" || o == "rear180" || o == "1") {
-          g_settings.orientation = static_cast<uint8_t>(flipcam::OrientationMode::REAR);
+          next.orientation = static_cast<uint8_t>(flipcam::OrientationMode::REAR);
+        } else if (o == "selfie" || o == "0") {
+          next.orientation = static_cast<uint8_t>(flipcam::OrientationMode::SELFIE);
         } else {
-          g_settings.orientation = static_cast<uint8_t>(flipcam::OrientationMode::SELFIE);
+          ok = false;
         }
       }
-      if (g_settings != prev) {
+      if (ok && next != prev) {
+        g_settings = next;
         g_settingsDirty = true;
       }
       xSemaphoreGive(g_stateMutex);
+    } else {
+      ok = false;
     }
     g_peerServer.sendHeader("Connection", "close");
-    g_peerServer.send(200, "application/json", "{\"ok\":true}");
+    g_peerServer.send(ok ? 200 : 400, "application/json", ok ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"bad param\"}");
   });
 
   g_peerServer.on("/peer/preview.jpg", HTTP_GET, []() {
@@ -567,11 +598,14 @@ void sendUsbStatus(bool extended) {
   doc["rssi"] = (WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : 0;
   doc["reconnects"] = g_wifiReconnects;
   uint8_t statusOrient = 0;
+  uint8_t statusLook = 0;
   if (xSemaphoreTake(g_stateMutex, pdMS_TO_TICKS(20)) == pdTRUE) {
     statusOrient = g_settings.orientation;
+    statusLook = g_settings.look;
     xSemaphoreGive(g_stateMutex);
   }
   doc["orientation"] = flipcam::orientationName(statusOrient);
+  doc["look"] = flipcam::lookName(statusLook);
   doc["test_mode"] = g_d1Button.isTestMode();
 
   auto btns = doc["buttons"].to<JsonObject>();
@@ -706,9 +740,7 @@ void handleUsbLine(const char* line) {
       if (xSemaphoreTake(g_stateMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
         flipcam::FlipCamSettings next = g_settings;
         if (std::strcmp(cmd.arg1, "look") == 0) {
-          if (std::strcmp(cmd.arg2, "dither") == 0) next.look = 0;
-          else if (std::strcmp(cmd.arg2, "threshold") == 0) next.look = 1;
-          else ok = false;
+          ok = flipcam::parseLookMode(cmd.arg2, next.look);
         } else if (std::strcmp(cmd.arg1, "contrast") == 0) {
           if (std::strcmp(cmd.arg2, "low") == 0) next.contrast = 0;
           else if (std::strcmp(cmd.arg2, "normal") == 0) next.contrast = 1;

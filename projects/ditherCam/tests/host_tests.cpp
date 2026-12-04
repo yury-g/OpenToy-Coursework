@@ -1145,6 +1145,425 @@ void testSoftJpgDecoder() {
                                304, 228, decW, decH));
 }
 
+void testDitherPatternsAndBrowseHold() {
+  // 1. Default parity: LookMode::DITHER (0) == LookMode::BAYER4 (0) and matches original Bayer4 byte-for-byte;
+  //    LookMode::THRESHOLD (1) matches exact legacy adjLuma >= 128u.
+  static constexpr uint8_t kOrigBayer4Thresh[16] = {
+      8, 136, 40, 168,
+      200, 72, 232, 104,
+      56, 184, 24, 152,
+      248, 120, 216, 88,
+  };
+  FlipCamSettings defSettings{};
+  assert(defSettings.look == 0);
+  assert(defSettings.look == static_cast<uint8_t>(LookMode::BAYER4));
+  assert(defSettings.look == static_cast<uint8_t>(LookMode::DITHER));
+  for (int y = 0; y < 8; ++y) {
+    for (int x = 0; x < 8; ++x) {
+      for (int v = 0; v <= 255; ++v) {
+        const uint8_t luma = static_cast<uint8_t>(v);
+        const bool expectedB4 = luma > kOrigBayer4Thresh[(y & 3) * 4 + (x & 3)];
+        assert(quantizeLuma1BitFast(luma, x, y, static_cast<uint8_t>(LookMode::BAYER4)) == expectedB4);
+        assert(quantizeLuma1BitFast(luma, x, y, static_cast<uint8_t>(LookMode::THRESHOLD)) == (luma >= 128u));
+        const bool expectedB8 = (static_cast<double>(luma) / 255.0) >
+                                (static_cast<double>(kBayer8Matrix[y & 7][x & 7]) / 63.0);
+        assert(quantizeLuma1BitFast(luma, x, y, static_cast<uint8_t>(LookMode::BAYER8)) == expectedB8);
+      }
+    }
+  }
+
+  // Verify default 304x228 FMB1 packed plane matches explicit reference Bayer4 formula byte-for-byte
+  std::vector<uint8_t> gradQvga(320u * 240u, 0);
+  for (int y = 0; y < 240; ++y) {
+    for (int x = 0; x < 320; ++x) {
+      gradQvga[y * 320 + x] = static_cast<uint8_t>((x * 255) / 319);
+    }
+  }
+  DitherScratch scratch{};
+  std::vector<uint8_t> defaultMono(kFmbRawPlaneBytes, 0);
+  dither90CwCrop43ToMonoPlane(gradQvga.data(), 320, 240, defaultMono.data(), kFmbViewW, kFmbViewH,
+                              defSettings.look, defSettings.contrast, false, &scratch);
+  const uint8_t* lutHi = getContrastLut(defSettings.contrast);
+  std::vector<uint8_t> refBayer4(kFmbRawPlaneBytes, 0);
+  // 320x240 -> 90CW is 240x320 -> center 4:3 crop is 240x180 with offX=0, offY=70
+  for (int dy = 0; dy < static_cast<int>(kFmbViewH); ++dy) {
+    const int sx = 70 + (dy * 180) / static_cast<int>(kFmbViewH);
+    for (int dx = 0; dx < static_cast<int>(kFmbViewW); ++dx) {
+      const int rx = (dx * 240) / static_cast<int>(kFmbViewW);
+      const int sy = 240 - 1 - rx;
+      const uint8_t adj = lutHi[gradQvga[sy * 320 + sx]];
+      if (adj > kOrigBayer4Thresh[(dy & 3) * 4 + (dx & 3)]) {
+        refBayer4[dy * (kFmbViewW / 8) + (dx >> 3)] |= static_cast<uint8_t>(0x80u >> (dx & 7));
+      }
+    }
+  }
+  assert(defaultMono == refBayer4);
+
+  // 2. Six distinct outputs across Bayer4, Bayer8, Threshold, Floyd-Steinberg, Atkinson, Stochastic
+  //    in 304x228 packed FMB1 plane + FMB1 encode/decode round-trip + RLCD previewGray fallback (no silent revert!)
+  const uint8_t kCycleOrder[6] = {
+      static_cast<uint8_t>(LookMode::BAYER4),
+      static_cast<uint8_t>(LookMode::BAYER8),
+      static_cast<uint8_t>(LookMode::THRESHOLD),
+      static_cast<uint8_t>(LookMode::FLOYD),
+      static_cast<uint8_t>(LookMode::ATKINSON),
+      static_cast<uint8_t>(LookMode::STOCHASTIC),
+  };
+  std::vector<uint32_t> monoCrcs;
+  std::vector<uint32_t> fallbackCrcs;
+  ButtonController bcTest;
+  bcTest.init(false, false, 0, true, true);
+  for (uint8_t look : kCycleOrder) {
+    std::vector<uint8_t> plane(kFmbRawPlaneBytes, 0);
+    dither90CwCrop43ToMonoPlane(gradQvga.data(), 320, 240, plane.data(), kFmbViewW, kFmbViewH,
+                                look, static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    const uint32_t crc = crc32Compute(plane.data(), plane.size());
+    for (uint32_t prev : monoCrcs) {
+      assert(crc != prev);
+    }
+    monoCrcs.push_back(crc);
+
+    // FMB1 PackBits / RAW_1BIT round-trip
+    FmbFrameHeader hdr{};
+    std::vector<uint8_t> payload;
+    encodeFmbFrame(plane.data(), 100u + look, 4u,
+                   static_cast<uint8_t>(((look & 1u) << 3) | (((look >> 1) & 3u) << 5)),
+                   hdr, payload);
+    assert(validateFmbHeader(hdr));
+    std::vector<uint8_t> decoded(kFmbRawPlaneBytes, 0);
+    assert(decodeFmbPayload(hdr, payload.data(), payload.size(), decoded.data(), decoded.size()));
+    assert(decoded == plane);
+
+    // RLCD previewGray fallback must render all 6 distinct patterns without silently reverting
+    FlipCamUiState uiFb;
+    uiFb.storageMounted = true;
+    uiFb.linkState = LinkState::CONNECTED;
+    uiFb.settings.look = look;
+    uiFb.settings.contrast = static_cast<uint8_t>(ContrastLevel::C_NORMAL);
+    RlcdFrameBuffer rlcdFb;
+    RlcdRenderContext rctxFb{};
+    rctxFb.ui = &uiFb;
+    rctxFb.buttons = &bcTest;
+    rctxFb.previewGray = gradQvga.data();
+    rctxFb.previewW = 320;
+    rctxFb.previewH = 240;
+    rctxFb.ditherScratch = &scratch;
+    renderRlcdFrame(rlcdFb, rctxFb);
+    const uint32_t fbCrc = rlcdFb.crc32();
+    for (uint32_t prev : fallbackCrcs) {
+      assert(fbCrc != prev);
+    }
+    fallbackCrcs.push_back(fbCrc);
+  }
+
+  // Independent double-precision Floyd & Atkinson oracle parity on small gradient grid
+  {
+    const int tw = 32, th = 24;
+    std::vector<uint8_t> gSmall(tw * th, 0);
+    for (int y = 0; y < th; ++y) {
+      for (int x = 0; x < tw; ++x) {
+        gSmall[y * tw + x] = static_cast<uint8_t>((x * 255) / (tw - 1));
+      }
+    }
+    for (bool atk : {false, true}) {
+      std::vector<uint8_t> outFast(tw * th, 0);
+      std::vector<double> buf(tw * th, 0.0);
+      for (int i = 0; i < tw * th; ++i) buf[i] = static_cast<double>(gSmall[i]);
+      std::vector<uint8_t> outRef(tw * th, 0);
+      for (int y = 0; y < th; ++y) {
+        for (int x = 0; x < tw; ++x) {
+          const double oldpx = buf[y * tw + x];
+          const double newpx = (oldpx >= 128.0) ? 255.0 : 0.0;
+          outRef[y * tw + x] = (newpx != 0.0) ? 1u : 0u;
+          const double err = oldpx - newpx;
+          if (!atk) {
+            if (x + 1 < tw) buf[y * tw + x + 1] += err * 7.0 / 16.0;
+            if (y + 1 < th) {
+              if (x > 0) buf[(y + 1) * tw + x - 1] += err * 3.0 / 16.0;
+              buf[(y + 1) * tw + x] += err * 5.0 / 16.0;
+              if (x + 1 < tw) buf[(y + 1) * tw + x + 1] += err * 1.0 / 16.0;
+            }
+          } else {
+            const double e8 = err / 8.0;
+            if (x + 1 < tw) buf[y * tw + x + 1] += e8;
+            if (x + 2 < tw) buf[y * tw + x + 2] += e8;
+            if (y + 1 < th) {
+              if (x > 0) buf[(y + 1) * tw + x - 1] += e8;
+              buf[(y + 1) * tw + x] += e8;
+              if (x + 1 < tw) buf[(y + 1) * tw + x + 1] += e8;
+            }
+            if (y + 2 < th) buf[(y + 2) * tw + x] += e8;
+          }
+        }
+      }
+      ditherMappedGrid1Bit(tw, th, static_cast<uint8_t>(atk ? LookMode::ATKINSON : LookMode::FLOYD),
+                           &scratch,
+                           [&](int x, int y) { return gSmall[y * tw + x]; },
+                           [&](int x, int y, bool light) { outFast[y * tw + x] = light ? 1u : 0u; });
+      assert(outFast == outRef);
+    }
+  }
+
+  // 3. Stable stochastic: repeated runs on static input must be bit-identical (zero shimmer),
+  //    endpoints 0/255 stay pure 0/1, and mid-gray (128) yields ~50% balanced grain.
+  {
+    std::vector<uint8_t> stoch1(kFmbRawPlaneBytes, 0), stoch2(kFmbRawPlaneBytes, 0);
+    dither90CwCrop43ToMonoPlane(gradQvga.data(), 320, 240, stoch1.data(), kFmbViewW, kFmbViewH,
+                                static_cast<uint8_t>(LookMode::STOCHASTIC),
+                                static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    dither90CwCrop43ToMonoPlane(gradQvga.data(), 320, 240, stoch2.data(), kFmbViewW, kFmbViewH,
+                                static_cast<uint8_t>(LookMode::STOCHASTIC),
+                                static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    assert(stoch1 == stoch2);
+
+    std::vector<uint8_t> blackSrc(320u * 240u, 0), whiteSrc(320u * 240u, 255), midSrc(320u * 240u, 128);
+    std::vector<uint8_t> outMono(kFmbRawPlaneBytes, 0);
+    dither90CwCrop43ToMonoPlane(blackSrc.data(), 320, 240, outMono.data(), kFmbViewW, kFmbViewH,
+                                static_cast<uint8_t>(LookMode::STOCHASTIC),
+                                static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    for (uint8_t b : outMono) assert(b == 0x00u);
+    dither90CwCrop43ToMonoPlane(whiteSrc.data(), 320, 240, outMono.data(), kFmbViewW, kFmbViewH,
+                                static_cast<uint8_t>(LookMode::STOCHASTIC),
+                                static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    for (uint8_t b : outMono) assert(b == 0xFFu);
+    dither90CwCrop43ToMonoPlane(midSrc.data(), 320, 240, outMono.data(), kFmbViewW, kFmbViewH,
+                                static_cast<uint8_t>(LookMode::STOCHASTIC),
+                                static_cast<uint8_t>(ContrastLevel::C_NORMAL), false, &scratch);
+    size_t ones = 0;
+    for (uint8_t b : outMono) {
+      for (int bit = 0; bit < 8; ++bit) {
+        if (b & (1u << bit)) ++ones;
+      }
+    }
+    const double ratio = static_cast<double>(ones) / static_cast<double>(kFmbViewW * kFmbViewH);
+    assert(ratio > 0.46 && ratio < 0.54);
+  }
+
+  // 4. Cycle wrap + button isolation + boot suppression + gallery no-op
+  {
+    ButtonController bc;
+    // Boot-held BROWSE must stay suppressed until cleanly released
+    bc.init(false, true, 0, true, true);
+    auto ev = bc.update(false, true, 1200);
+    assert(!ev.browseHold && !ev.browseTap && bc.browse().bootSuppressed);
+    ev = bc.update(false, false, 1210);
+    ev = bc.update(false, false, 1240);
+    assert(!ev.browseHold && !ev.browseTap && !bc.browse().bootSuppressed);
+
+    FlipCamUiState ui;
+    ui.storageMounted = true;
+    ui.linkState = LinkState::CONNECTED;
+    ui.setStillCount(2);
+    assert(ui.settings.look == static_cast<uint8_t>(LookMode::BAYER4));
+    assert(ui.settings.orientation == static_cast<uint8_t>(OrientationMode::SELFIE));
+
+    const char* expectedToasts[6] = {
+        "LOOK: BAYER8",
+        "LOOK: THRESHOLD",
+        "LOOK: FLOYD",
+        "LOOK: ATKINSON",
+        "LOOK: STOCHASTIC",
+        "LOOK: BAYER4",
+    };
+    uint32_t t = 2000;
+    for (int step = 0; step < 6; ++step) {
+      ev = bc.update(false, true, t);
+      ev = bc.update(false, true, t + 30);
+      assert(bc.browse().active);
+      assert(!bc.snap().active);
+      ev = bc.update(false, true, t + 530);
+      assert(!ev.browseHold && bc.browse().holdProgress > 0.45f);
+      ev = bc.update(false, true, t + 1040);
+      assert(ev.browseHold && !ev.browseTap && !ev.snapTap && !ev.snapHold);
+
+      ui.settingsDirty = false;
+      const auto cmd = ui.applyButtonEvents(ev, t + 1040);
+      assert(cmd == UiCommand::NONE);
+      assert(ui.mode == AppMode::LIVE);
+      assert(ui.settings.orientation == static_cast<uint8_t>(OrientationMode::SELFIE));
+      assert(ui.settingsDirty);
+      assert(ui.settings.look == kCycleOrder[(step + 1) % 6]);
+      assert(std::strcmp(ui.toast, expectedToasts[step]) == 0);
+
+      // Release after hold must NEVER fire browseTap (never enters gallery!)
+      ev = bc.update(false, false, t + 1100);
+      ev = bc.update(false, false, t + 1130);
+      assert(!ev.browseTap && !ev.browseHold);
+      assert(ui.mode == AppMode::LIVE);
+      t += 2000;
+    }
+    assert(ui.settings.look == static_cast<uint8_t>(LookMode::BAYER4));  // Wrapped cleanly!
+
+    // Single tap of BROWSE still enters GALLERY without altering look
+    ev = bc.update(false, true, t);
+    ev = bc.update(false, true, t + 30);
+    ev = bc.update(false, false, t + 80);
+    ev = bc.update(false, false, t + 110);
+    assert(ev.browseTap && !ev.browseHold);
+    assert(ui.applyButtonEvents(ev, t + 110) == UiCommand::NONE);
+    assert(ui.mode == AppMode::GALLERY && ui.stillIndex == 0);
+    assert(ui.settings.look == static_cast<uint8_t>(LookMode::BAYER4));
+
+    // Long hold of BROWSE in GALLERY is a no-op (does not cycle look or change stillIndex)
+    ev = bc.update(false, true, t + 200);
+    ev = bc.update(false, true, t + 230);
+    ev = bc.update(false, true, t + 1250);
+    assert(ev.browseHold);
+    ui.settingsDirty = false;
+    assert(ui.applyButtonEvents(ev, t + 1250) == UiCommand::NONE);
+    assert(ui.mode == AppMode::GALLERY && ui.stillIndex == 0);
+    assert(!ui.settingsDirty && ui.settings.look == static_cast<uint8_t>(LookMode::BAYER4));
+    ev = bc.update(false, false, t + 1300);
+    ev = bc.update(false, false, t + 1330);
+
+    // KEY/SNAP tap in GALLERY returns to LIVE, then tap captures, hold toggles Selfie/Rear without touching look
+    ev = bc.update(true, false, t + 1400);
+    ev = bc.update(true, false, t + 1430);
+    ev = bc.update(false, false, t + 1480);
+    ev = bc.update(false, false, t + 1510);
+    assert(ev.snapTap && !ev.snapHold);
+    assert(ui.applyButtonEvents(ev, t + 1510) == UiCommand::NONE);
+    assert(ui.mode == AppMode::LIVE);
+
+    ev = bc.update(true, false, t + 1600);
+    ev = bc.update(true, false, t + 1630);
+    ev = bc.update(false, false, t + 1680);
+    ev = bc.update(false, false, t + 1710);
+    assert(ev.snapTap && ui.applyButtonEvents(ev, t + 1710) == UiCommand::CAPTURE_STILL);
+
+    ev = bc.update(true, false, t + 1800);
+    ev = bc.update(true, false, t + 1830);
+    ev = bc.update(true, false, t + 2840);
+    assert(ev.snapHold && !ev.browseHold);
+    assert(ui.applyButtonEvents(ev, t + 2840) == UiCommand::NONE);
+    assert(ui.settings.orientation == static_cast<uint8_t>(OrientationMode::REAR));
+    assert(ui.settings.look == static_cast<uint8_t>(LookMode::BAYER4));
+  }
+
+  // 5. Parsing + settings persistence compatibility (0..5 round-trip, invalid rejected)
+  {
+    FlipCamUiState uiParse;
+    assert(uiParse.updateSettingsField("look", "bayer8"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::BAYER8));
+    assert(uiParse.updateSettingsField("look", "floyd-steinberg"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::FLOYD));
+    assert(uiParse.updateSettingsField("look", "ATKINSON"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::ATKINSON));
+    assert(uiParse.updateSettingsField("look", "stochastic"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::STOCHASTIC));
+    assert(uiParse.updateSettingsField("look", "dither"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::BAYER4));
+    assert(uiParse.updateSettingsField("look", "threshold"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::THRESHOLD));
+
+    uiParse.settingsDirty = false;
+    assert(!uiParse.updateSettingsField("look", "invalid_pattern"));
+    assert(!uiParse.updateSettingsField("look", ""));
+    assert(!uiParse.updateSettingsField("look", "bayer2"));
+    assert(uiParse.settings.look == static_cast<uint8_t>(LookMode::THRESHOLD));
+    assert(!uiParse.settingsDirty);
+
+    auto usbCmd = parseUsbCommand("SET look floyd");
+    assert(usbCmd.kind == UsbCmdKind::SET_SETTING &&
+           std::strcmp(usbCmd.arg1, "look") == 0 &&
+           std::strcmp(usbCmd.arg2, "floyd") == 0);
+
+    // MediaStore persistence for look 0..5 + legacy old blob + out-of-range sanitization
+    MockStorageBackend fs;
+    MediaStore store(fs);
+    assert(store.beginNoAutoFormat());
+    for (uint8_t look : kCycleOrder) {
+      FlipCamSettings s{};
+      s.look = look;
+      assert(store.saveSettingsIfChanged(s));
+      FlipCamSettings reloaded{};
+      assert(store.loadSettings(reloaded));
+      assert(reloaded.look == look);
+    }
+    // Corrupt/unsupported look=99 with valid CRC must sanitize to BAYER4 (0)
+    FlipCamSettings badLook{};
+    badLook.look = 99;
+    badLook.crc32 = crc32Compute(reinterpret_cast<const uint8_t*>(&badLook),
+                                 sizeof(FlipCamSettings) - sizeof(uint32_t));
+    assert(fs.writeAll(MediaStore::kSettingsPath, reinterpret_cast<const uint8_t*>(&badLook), sizeof(badLook)));
+    FlipCamSettings sanitized{};
+    assert(store.loadSettings(sanitized));
+    assert(sanitized.look == static_cast<uint8_t>(LookMode::BAYER4));
+  }
+
+  // 6. Crop/rotation across all 6 patterns (90CW Selfie, Mirror, and Rear 180)
+  {
+    std::vector<uint8_t> asym(320u * 240u, 0);
+    for (int y = 0; y < 120; ++y) {
+      for (int x = 0; x < 160; ++x) asym[y * 320 + x] = 255;
+    }
+    for (uint8_t look : kCycleOrder) {
+      std::vector<uint8_t> mono(kFmbRawPlaneBytes, 0);
+      dither90CwCrop43ToMonoPlane(asym.data(), 320, 240, mono.data(), kFmbViewW, kFmbViewH,
+                                  look, static_cast<uint8_t>(ContrastLevel::C_HIGH), false, &scratch);
+      auto px = [&](int x, int y) {
+        return (mono[y * (kFmbViewW / 8) + (x >> 3)] & static_cast<uint8_t>(0x80u >> (x & 7))) != 0;
+      };
+      assert(px(260, 20));   // Top-right white
+      assert(!px(30, 20));   // Top-left dark
+      assert(!px(30, 200));  // Bottom-left dark
+
+      std::vector<uint8_t> monoMir(kFmbRawPlaneBytes, 0);
+      dither90CwCrop43ToMonoPlane(asym.data(), 320, 240, monoMir.data(), kFmbViewW, kFmbViewH,
+                                  look, static_cast<uint8_t>(ContrastLevel::C_HIGH), true, &scratch);
+      auto pxMir = [&](int x, int y) {
+        return (monoMir[y * (kFmbViewW / 8) + (x >> 3)] & static_cast<uint8_t>(0x80u >> (x & 7))) != 0;
+      };
+      assert(pxMir(30, 20));    // Mirrored -> top-left white
+      assert(!pxMir(260, 20));  // Top-right dark
+
+      // Rear 180 on RLCD flips top-right white -> bottom-left white
+      RlcdFrameBuffer fbRear;
+      fbRear.clear(false);
+      blitLiveMono400x300(fbRear, mono.data(), true);
+      assert(fbRear.getPixel(50, 260));
+      assert(!fbRear.getPixel(350, 40));
+    }
+  }
+
+  // 7. Buffer bounds & edge dimensions across all 6 patterns (with and without DitherScratch)
+  {
+    std::vector<uint8_t> src(64u * 48u, 140);
+    // Null / zero / negative guards must never crash or write
+    uint8_t guard = 0xA5u;
+    dither90CwCrop43ToMonoPlane(nullptr, 64, 48, &guard, 8, 8, 3, 1, false, &scratch);
+    dither90CwCrop43ToMonoPlane(src.data(), 0, 48, &guard, 8, 8, 3, 1, false, &scratch);
+    dither90CwCrop43ToMonoPlane(src.data(), 64, 48, &guard, 0, 8, 4, 1, false, nullptr);
+    assert(guard == 0xA5u);
+
+    // Small / edge sizes (1x1, 1x8, 8x1, 2x2, 3x3)
+    const int edgeDims[5][2] = {{1, 1}, {1, 8}, {8, 1}, {2, 2}, {3, 3}};
+    for (const auto& d : edgeDims) {
+      const int w = d[0], h = d[1];
+      const size_t rowB = static_cast<size_t>((w + 7) / 8);
+      std::vector<uint8_t> out(rowB * static_cast<size_t>(h) + 16u, 0x5Au);
+      for (uint8_t look : kCycleOrder) {
+        dither90CwCrop43ToMonoPlane(src.data(), 64, 48, out.data(), w, h, look, 1, false, nullptr);
+        for (size_t k = rowB * static_cast<size_t>(h); k < out.size(); ++k) {
+          assert(out[k] == 0x5Au);
+        }
+      }
+    }
+
+    // Oversized dstW (> DitherScratch::kMaxWidth = 400) must stay within allocated dstPlane bounds
+    constexpr int kOverW = 424;
+    constexpr int kOverH = 8;
+    constexpr size_t kOverBytes = ((kOverW + 7) / 8) * kOverH;
+    std::vector<uint8_t> overOut(kOverBytes + 64u, 0x3Cu);
+    for (uint8_t look : kCycleOrder) {
+      dither90CwCrop43ToMonoPlane(src.data(), 64, 48, overOut.data(), kOverW, kOverH, look, 1, false, &scratch);
+      for (size_t k = kOverBytes; k < overOut.size(); ++k) {
+        assert(overOut[k] == 0x3Cu);
+      }
+    }
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -1157,6 +1576,7 @@ int main() {
   testUsbParser();
   testFastMonoProtocolAndOrientation();
   testSoftJpgDecoder();
+  testDitherPatternsAndBrowseHold();
   std::printf("ALL C++ HOST TESTS PASSED.\n");
   return 0;
 }

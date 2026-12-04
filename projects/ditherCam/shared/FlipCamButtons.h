@@ -13,7 +13,7 @@ struct ButtonEvents {
   bool snapTap = false;
   bool snapHold = false;
   bool browseTap = false;
-  bool browseHold = false;  // Only ever emitted internally if enabled; Browse hold is disabled per STEERING-BROWSE.md
+  bool browseHold = false;  // Emitted when Browse hold is enabled (cycles live look pattern on RLCD)
 };
 
 struct ButtonChannel {

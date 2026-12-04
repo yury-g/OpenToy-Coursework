@@ -90,6 +90,7 @@ struct RlcdRenderContext {
   bool testMode = false;
   bool peerCamOk = false;
   bool peerMicOk = false;
+  DitherScratch* ditherScratch = nullptr;
 };
 
 struct OledRenderContext {
@@ -109,6 +110,7 @@ struct OledRenderContext {
   uint8_t orientation = 0;  // 0=selfie, 1=rear (mode indication only; OLED preview/text orientation unchanged)
   uint32_t blinkUntilMs = 0;
   uint32_t nowMs = 0;
+  DitherScratch* ditherScratch = nullptr;
 };
 
 inline void blitLiveMono400x300(RlcdFrameBuffer& fb, const uint8_t* liveMonoPlane, bool rotate180) {
@@ -187,18 +189,16 @@ inline void renderRlcdFrame(RlcdFrameBuffer& fb, const RlcdRenderContext& ctx) {
       if (cropH > rotH) { cropH = rotH; cropW = (rotH * 4) / 3; }
       const int offX = (rotW - cropW) / 2;
       const int offY = (rotH - cropH) / 2;
-      for (int y = 0; y < fb.kHeight; ++y) {
+      auto sampleFn = [&](int x, int y) -> uint8_t {
         const int oy = isRear ? (fb.kHeight - 1 - y) : y;
         const int sx = offY + (oy * cropH) / fb.kHeight;
-        for (int x = 0; x < fb.kWidth; ++x) {
-          const int ox = isRear ? (fb.kWidth - 1 - x) : x;
-          const int mx = (ui.settings.mirror != 0) ? (fb.kWidth - 1 - ox) : ox;
-          const int rx = offX + (mx * cropW) / fb.kWidth;
-          const int sy = ctx.previewH - 1 - rx;
-          const bool light = quantizeLuma1BitFast(lut[ctx.previewGray[sy * ctx.previewW + sx]], x, y, ui.settings.look);
-          fb.setPixel(x, y, light);
-        }
-      }
+        const int ox = isRear ? (fb.kWidth - 1 - x) : x;
+        const int mx = (ui.settings.mirror != 0) ? (fb.kWidth - 1 - ox) : ox;
+        const int rx = offX + (mx * cropW) / fb.kWidth;
+        const int sy = ctx.previewH - 1 - rx;
+        return lut[ctx.previewGray[sy * ctx.previewW + sx]];
+      };
+      ditherMappedGrid1Bit(fb.kWidth, fb.kHeight, ui.settings.look, ctx.ditherScratch, sampleFn, setLit);
       hasImage = true;
     } else {
       fb.clear(false);
@@ -245,7 +245,7 @@ inline void renderRlcdFrame(RlcdFrameBuffer& fb, const RlcdRenderContext& ctx) {
       blitGrayFitAspect1Bit(ctx.galleryGray, ctx.galleryW, ctx.galleryH,
                             0, 0, fb.kWidth, fb.kHeight, setLit,
                             ctx.currentStill->look, ctx.currentStill->contrast,
-                            ctx.currentStill->mirror != 0, false);
+                            ctx.currentStill->mirror != 0, false, ctx.ditherScratch);
     } else {
       drawText5x7(fb.kWidth, fb.kHeight, setLit, "PHOTO PREVIEW UNAVAILABLE",
                   200, 146, 1, true, TextAlign::CENTER);
@@ -261,7 +261,7 @@ inline void renderRlcdFrame(RlcdFrameBuffer& fb, const RlcdRenderContext& ctx) {
   char browseLbl[28];
   std::snprintf(browseLbl, sizeof(browseLbl), "BROWSE:%s", hints.browseTap);
   drawBadge5x7(fb.kWidth, fb.kHeight, setLit, browseLbl, fb.kWidth - 4, 4, browse.active,
-               0.0f, TextAlign::RIGHT, 4, 4, false);
+               browse.holdProgress, TextAlign::RIGHT, 4, 4, ui.mode == AppMode::LIVE);
 
   // Top-center compact pill: orientation & compact fault/status (LIVE) or photo index (GALLERY)
   char centerLbl[36];
@@ -319,7 +319,7 @@ inline void renderOledFrame(OledFrameBuffer& fb, const OledRenderContext& ctx) {
   if (ctx.previewGray && ctx.previewW > 0 && ctx.previewH > 0) {
     blitGray90Cw43LetterboxOled(ctx.previewGray, ctx.previewW, ctx.previewH,
                                 0, 11, 128, 53, setLit,
-                                ctx.look, ctx.contrast, ctx.mirror);
+                                ctx.look, ctx.contrast, ctx.mirror, ctx.ditherScratch);
   } else {
     drawText5x7(fb.kWidth, fb.kHeight, setLit,
                 ctx.cameraOk ? "WAITING FRAME" : "CAM FAULT",
