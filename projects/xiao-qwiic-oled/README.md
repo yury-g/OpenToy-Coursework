@@ -2,7 +2,7 @@
 
 **0.5.0 · 2026-12-04 (installed and checked over USB) · OpenToy App System, Common Gamepad Menu, and Adafruit LSM6DS3TR-C (`#4503`) 6-DoF motion input on 1–3× `128×64` SH1106 plus 1–2× `128×64` GME12864-11 SSD1306 I2C OLEDs behind a SparkFun TCA9548A Qwiic mux.**
 
-Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OLED class builds remain archived in [projects/xiao-class](../xiao-class/README.md). **`0.5.0` is installed on the enrolled XIAO. All five displays acknowledge frames, with visual fit and orientation to be checked in person.**; see [verification](RESULT.md).
+Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OLED class builds remain archived in [projects/xiao-class](../xiao-class/README.md). **`0.5.0` is installed on the enrolled XIAO. All five displays acknowledge frames, with visual fit and orientation to be checked in person.** See [verification](RESULT.md).
 
 ## Hardware wiring
 
@@ -98,7 +98,7 @@ python3 projects/xiao-qwiic-oled/tools/build.py --mode curious --build-path ../x
 
 ## Verification status
 
-- **Candidate `0.5.0` (2026-12-04, host-tested and compiled; not yet flashed):** all five XIAO host suites (`mux_discovery_test`, `gamepad_seesaw_test`, `imu_lsm6ds3trc_test`, `app_menu_test`, `scene_overlay_test`), canonical Animatronic Eyes checks, and both external `hello`/`curious` `3.3.10` target builds pass. Host checks cover `QuadOled` (`0/5/7/1`), `PentaOled` (`0/5/7/1/<extraCh>`), `SSD1306` `col=0` init/transfer on slots 3–4 vs `SH1106` `col=2` on slots 0–2, independent `Cheeky` (4th) & `Classic` (5th) eyes, `Swap` stability, unsupported 4/5/6 ambiguity refusal, per-display fault recovery, and `< 1024`-byte 5-display telemetry. Target install and physical bench visual checks (including second GME12864-11 channel) remain pending.
+- **Installed `0.5.0` (2026-12-04):** all five XIAO host suites (`mux_discovery_test`, `gamepad_seesaw_test`, `imu_lsm6ds3trc_test`, `app_menu_test`, `scene_overlay_test`), canonical Animatronic Eyes checks, and both external `hello`/`curious` `3.3.10` target builds pass. Host checks cover `QuadOled` (`0/5/7/1`), `PentaOled` (`0/5/7/1/<extraCh>`), `SSD1306` `col=0` init/transfer on slots 3–4 vs `SH1106` `col=2` on slots 0–2, independent `Cheeky` (4th) & `Classic` (5th) eyes, `Swap` stability, unsupported 4/5/6 ambiguity refusal, per-display fault recovery, and `< 1024`-byte 5-display telemetry. All five channels acknowledged live frames. Physical appearance remains for hands-on confirmation.
 - **Installed `0.4.0` (2026-12-02):** all five XIAO host suites, canonical Animatronic Eyes checks, and both external `hello`/`curious` target builds pass. Host-rendered triple-OLED previews (including a 6-frame contact sheet) verify independent Dreamy third-eye motion/blinks and zero gamepad leakage.
 - **Live hardware (`0.4.0`):** LEFT OLED `ch0`, RIGHT OLED `ch5`, THIRD OLED `ch7`, gamepad `ch3`, and LSM6DS3TR-C IMU `ch4` (`0x6A`, `WHO_AM_I=0x6A`). The app-only installation verified the written image and unchanged flash outside its write range. See [RESULT.md](RESULT.md) for runtime checks, build digests, and remaining physical acceptance.
 - **Previous `0.2.0`:** dual-eye and gamepad starter release, preserved in [CHANGELOG.md](CHANGELOG.md).

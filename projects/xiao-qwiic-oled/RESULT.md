@@ -23,14 +23,13 @@ Installed the 356,800-byte Eyes 1 build in the verified active app slot. The pri
 
 ### Remaining acceptance (0.5.0)
 
-- Target flash/install onto the enrolled XIAO ESP32-S3 is pending (coordinator-owned).
-- Live bench detection of `ch1` + optional second GME12864-11 free channel, OLED visual check (column alignment `col=0` on GME12864-11 vs `col=2` on SH1106, `EYES1` Cheeky/Classic/Dreamy independence, `EYES2`/`WATER`/`ORANGE`/`NESSO`/`HELLO` mirroring, Common Menu `Select+Start` `0.8 s` hold, `Swap Eyes`), and physical gamepad/IMU checks remain open.
+- OLED visual check (column alignment `col=0` on GME12864-11 vs `col=2` on SH1106, `EYES1` Cheeky/Classic/Dreamy independence, `EYES2`/`WATER`/`ORANGE`/`NESSO`/`HELLO` mirroring, Common Menu `Select+Start` `0.8 s` hold, `Swap Eyes`), and physical gamepad/IMU checks remain open.
 
 ---
 
 ## 0.4.0 — 2026-12-02 (installed)
 
-Build ID: `xiao-qwiic-oled-0.4.0`, version `0.4.0`, created `2026-12-02`. Extends `XiaoQwiicOled` to up to 3 × `128×64` SH1106 OLEDs (`LEFT` ch0, `RIGHT` ch5, `THIRD` ch7) with an independent autonomous `Dreamy` (`personality 2`) third eye on `EYES1`, `Swap Eyes` exchanging only `LEFT`/`RIGHT` while keeping `THIRD` stable, full-scene mirroring across all 3 OLEDs for `EYES2`/`WATER`/`ORANGE`/`NESSO`/Common Menu, per-display `HELLO` endpoints, and compacted `< 1024`-byte status telemetry. **`0.4.0` is installed on the physical XIAO ESP32-S3.**
+Build ID: `xiao-qwiic-oled-0.4.0`, version `0.4.0`, created `2026-12-02`. Extends `XiaoQwiicOled` to up to 3 × `128×64` SH1106 OLEDs (`LEFT` ch0, `RIGHT` ch5, `THIRD` ch7) with an independent autonomous `Dreamy` (`personality 2`) third eye on `EYES1`, `Swap Eyes` exchanging only `LEFT`/`RIGHT` while keeping `THIRD` stable, full-scene mirroring across all 3 OLEDs for `EYES2`/`WATER`/`ORANGE`/`NESSO`/Common Menu, per-display `HELLO` endpoints, and compacted `< 1024`-byte status telemetry. **`0.4.0` was installed on the physical XIAO ESP32-S3 at this checkpoint.**
 
 ### Host tests & target builds (0.4.0)
 

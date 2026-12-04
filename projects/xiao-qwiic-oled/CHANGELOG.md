@@ -1,12 +1,12 @@
 # XIAO ESP32-S3 + Qwiic SH1106 / SSD1306 OLED revision log
 
-## 0.5.0 — 2026-12-04 (host-tested and compiled; `0.4.0` remains installed)
+## 0.5.0 — 2026-12-04 (installed and checked over USB)
 
 - Extended `I2cMuxOled.h` (`kMaxDisplays = 5`, `DiscoveryStatus::QuadOled`, `DiscoveryStatus::PentaOled`, `EyeSide::Fourth`, `EyeSide::Fifth`, `DisplayDriver::Sh1106` / `Ssd1306`) to support 1–2 additional 0.96-inch white GME12864-11 (`128×64` SSD1306, `0x3C`) OLEDs behind the verified `0x70` TCA9548A mux alongside the existing 3 `128×64` SH1106 endpoints.
 - Preserved exact 1/2/3-OLED ascending behavior and `ch0/ch5/ch7` SH1106 (`colOffset = 2`) initialization and transfer path, while reserving `QuadOled` (`0/5/7/1`) and `PentaOled` (`0/5/7/1/<extraCh>` for one free channel in `{2, 3, 4, 6}`) exclusively for the known `0x70` layout and refusing unsupported 4/5 or `>= 6` topologies as `AmbiguousOled`.
 - Added full `128×64` SSD1306 initialization (internal charge pump `0x8D 0x14`, page addressing mode `0x20 0x02`) and `colOffset = 0` page transfers for slots 3–4, retaining per-display error isolation and independent `1000 ms` recovery plus `Swap Eyes` exchanging only slots `0` and `1`.
 - Extended `Scene.h` with independent out-of-phase autonomous eyes on `EYES1` — `FOURTH` (`Cheeky`, `personality 3`, `2350 ms` lead) and optional `FIFTH` (`Classic`, `personality 0`, `3150 ms` lead) — with zero gamepad, wink, poke, blink-pulse, or swap leakage, plus `FOURTH EYE`/`FIFTH EYE` `Hello` diagnostics, `QUAD`/`PENTA` `About` menu tags, and compacted `< 1024`-byte 5-display status and `hw` reports.
-- Expanded `mux_discovery_test`, `app_menu_test`, and `scene_overlay_test` (all 5 XIAO host suites + canonical Animatronic Eyes checks pass) and compiled external `hello` and `curious` targets (`356,800` bytes each) with Arduino ESP32 core `3.3.10`. Target install and visual bench verification remain pending.
+- Expanded `mux_discovery_test`, `app_menu_test`, and `scene_overlay_test` (all 5 XIAO host suites + canonical Animatronic Eyes checks pass) and compiled external `hello` and `curious` targets (`356,800` bytes each) with Arduino ESP32 core `3.3.10`. The installed build acknowledged frames on all five OLEDs. Visual inspection remains open.
 
 ## 0.4.0 — 2026-12-02 (installed)
 
