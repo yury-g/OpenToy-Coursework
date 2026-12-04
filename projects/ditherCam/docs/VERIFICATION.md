@@ -2,6 +2,14 @@
 
 [← ditherCam overview](../README.md) · [Setup & build](SETUP.md) · [USB & stream protocol](PROTOCOL.md)
 
+## Dither cycle 1.1.0 — December 4, 2026
+
+Both enrolled boards were updated in their active app slots. App and padding hashes matched, flash outside the written spans matched, and all 11 RLCD and one Sense photo catalog entries matched their pre-update records. Host checks and both ESP32-S3 builds passed.
+
+USB-injected Browse holds cycled all six looks and wrapped to Bayer 4×4. The Sense acknowledged each selection. Browse tap opened the gallery, gallery hold kept the look, and the existing Snap tap/hold navigation passed. Test mode was turned off and the original look and orientation restored. A separate live stream check received fresh frames in every mode. In short roughly one-second windows, Bayer 4×4 and Bayer 8×8 delivered 12 frames each, Threshold 13, Floyd–Steinberg and Atkinson 8 each, and Stochastic 10. Cadence depends on the scene and settings. Physical button feel and optical appearance remain for hands-on testing.
+
+## November 25 baseline
+
 This page records what was verified on host and on the prototype boards as of **November 25, 2026**, separating synthetic/USB checks from physical observations.
 
 ---
