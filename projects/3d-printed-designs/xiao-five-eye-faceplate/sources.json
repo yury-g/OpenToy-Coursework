@@ -1,0 +1,137 @@
+{
+  "project": "xiao-five-eye-faceplate",
+  "part_revision": "R1",
+  "recorded_at_utc": "2026-12-04T15:55:00Z",
+  "design_license": "CC BY-SA 4.0",
+  "sources": [
+    {
+      "id": "orange-face-concept-ref",
+      "role": "Conceptual design reference (flat rounded exterior, open back, rear board loading, clean visible windows; zero geometry reused)",
+      "status": "verified_local_guide",
+      "local_path": "projects/3d-printed-designs/orange-face/README.md",
+      "checked_at": "2026-12-04T14:55:00Z"
+    },
+    {
+      "id": "xiao-esp32s3-base-step",
+      "role": "Seeed Studio XIAO ESP32-S3 Base reference envelope, PCB substrate, USB-C overhang, BOOT/RESET switches, RF shield & U.FL locations (third-party Printables CAD; not manufacturer-certified or measured on owner board)",
+      "status": "mirrored_third_party_community_reference_cad",
+      "local_path": "hardware/xiao/source/xiao-esp32s3-base-v3.step",
+      "manifest_path": "hardware/xiao/sources.json",
+      "original_url": "https://www.printables.com/model/1344060-3d-model-for-seeed-studio-xiao-esp32-s3/files",
+      "landing_page": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+      "retrieved_date_legacy": "Pre-existing in base fcdaca4 (exact fetch time unknown)",
+      "author_note": "Author unrecorded in STEP header and hardware/xiao/sources.json (Printables model 1344060)",
+      "sha256": "15032919fa6a05f27cc007a05b289b2c8a670d564df729ec59e47fb68d2edff8",
+      "bytes": 2989345,
+      "license": "CC BY-SA 4.0",
+      "checked_at": "2026-12-04T14:56:10Z",
+      "reference_model_facts_mm": {
+        "overall_step_extents": [22.482, 17.780, 4.460],
+        "pcb_substrate_solid36": [20.955, 17.780, 1.250],
+        "usbc_shell_solid18": [7.300, 8.940, 3.210],
+        "usbc_overhang_past_pcb_end": 1.527,
+        "rf_shield_can_solid24": [10.600, 12.600, 2.100],
+        "boot_reset_switches_solid25_30_z_above_pcb": 0.630
+      },
+      "assumed_or_variable": [
+        "xiao-esp32s3-base-v3.step is a third-party community Printables reference model (not manufacturer-certified Seeed CAD and not measured on the owner's physical XIAO board).",
+        "Actual soldered header pin vs direct castellation wire height on owner's XIAO rig is unmeasured; open-back design + 4.20 mm deep underside solder trenches leave both 2.54 mm rows unobstructed, and CXO1 bears flat on the Z=7.45 mm rear FR-4 face."
+      ]
+    },
+    {
+      "id": "sparkfun-qwiic-mux-bob16784",
+      "role": "SparkFun Qwiic Mux Breakout 8-Channel (TCA9548A, BOB-16784) PCB outline, 4x M3 standoff holes, and 10x JST-SH port positions",
+      "status": "verified_mirrored_pcb_and_dimension_sheet",
+      "local_path": "hardware/qwiic-oled/source/Qwiic_Mux.brd",
+      "manifest_path": "hardware/qwiic-oled/sources.json",
+      "original_url": "https://raw.githubusercontent.com/sparkfun/Qwiic_Mux_TCA9548A/9548c6af9c1a74b11904dc5b28cc3f25f7cf2ecd/Hardware/Qwiic%20Mux.brd",
+      "dimension_pdf_url": "https://cdn.sparkfun.com/assets/5/4/1/3/9/Qwiic_Mux_Dimensions.pdf",
+      "dimension_pdf_sha256": "9a63ca716325659fc24856876cd3ed16290f9040b8050699aa9f96b25f43e535",
+      "dimension_pdf_last_modified": "Fri, 22 May 2020 20:55:30 GMT",
+      "source_commit": "9548c6af9c1a74b11904dc5b28cc3f25f7cf2ecd",
+      "sha256": "8350fd5ebf06df616413c6243a5a113f178c8f16d6ff90236ecc33677528c931",
+      "bytes": 257370,
+      "license": "CC BY-SA 4.0",
+      "checked_at": "2026-12-04T14:56:18Z",
+      "verified_facts_mm": {
+        "pcb_outline": [35.56, 54.61, 1.60],
+        "standoff_holes_4x_drill": 3.302,
+        "standoff_hole_pitch": [30.48, 49.53],
+        "standoff_keepout_dia": 5.588,
+        "side_qwiic_ports_y_from_bottom": [10.16, 20.32, 30.48, 40.64]
+      },
+      "assumed_or_variable": [
+        "EAGLE 2D .brd defines exact XY package outlines (e.g. JST04_1MM_RA / 1X04_1MM_RA x in [-3.0, +3.0], y in [-4.60, -0.35] mm) but not 3D component Z heights or physical cable stiffness; component Z heights (3.00/1.20/0.95 mm) and 14.5 mm mouth-originating plug/bend corridors across the 9 usable ports (8 side ch0..ch7 plus upper MAIN J3; lower MAIN J2 blocked by bottom rim) are declared study assumptions. Install MW1 2.60 mm spacers with flags outward (+/-X; 270 deg is blocked by J10/J23)."
+      ]
+    },
+    {
+      "id": "gme12864-11-small-oled-datasheet",
+      "role": "Exact small 0.96-inch 128x64 white SSD1306 I2C OLED module (channels 1 FOURTH & 6 FIFTH)",
+      "status": "verified_vendor_datasheet_linked_only",
+      "original_url": "https://robu.in/wp-content/uploads/2019/12/GME12864-11.pdf",
+      "resolved_url": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2019/12/GME12864-11.pdf",
+      "supplier": "GoldenMorning Electronic",
+      "document_version": "Version 0",
+      "source_published_at": "2014-08-20",
+      "http_last_modified": "Fri, 20 Mar 2026 08:18:25 GMT",
+      "checked_at": "2026-12-04T14:56:14Z",
+      "http_status": 200,
+      "sha256": "12da2d5662a853428baaee714e7adf2cc980c41222d9e691305fa528058f2d79",
+      "bytes": 857854,
+      "license": "Manufacturer PDF datasheet (linked-only; not copied into repository)",
+      "verified_facts_mm": {
+        "pcb_width_x_128px": "27.50 +/- 0.50",
+        "pcb_height_y_64px": "27.80 +/- 0.20",
+        "pcb_thickness_z_nominal_printed": 1.20,
+        "module_max_thickness_excl_pins": 3.50,
+        "glass_panel_size": [26.70, 19.26],
+        "glass_offset_from_top_edge": 4.270,
+        "viewing_area": [23.744, 12.864],
+        "viewing_area_from_top_edge": 5.370,
+        "active_area": [21.744, 10.864],
+        "active_area_from_left_edge": 2.878,
+        "active_area_from_top_edge": 6.370,
+        "active_area_center_offset_from_pcb_center": [0.000, 2.098],
+        "corner_holes_4x_dia": 2.00,
+        "corner_hole_pitch": [23.50, 23.80]
+      },
+      "assumed_or_variable": [
+        "GME12864-11 PDF p.5 specifies +/-0.50 mm width and +/-0.20 mm height tolerances and prints 1.20 mm PCB thickness as nominal only (no +/- PCB Z tolerance printed); the -0.15 mm PCB thickness allowance (1.05 mm min PCB -> 2.45 mm conservative front protrusion from 3.50 mm max total) is an added OpenToy study assumption.",
+        "Clamping is restricted to the 4 bare-PCB corner zones with checked coupled +/-0.50 mm XY alignment across the 27.50+/-0.50 x 27.80+/-0.20 mm source XY tolerance and a 2.80 mm front pocket; header termination style on owner's modules is unverified and kept open rearward."
+      ]
+    },
+    {
+      "id": "lcdwiki-mc130gx-large-oled-candidate",
+      "role": "Representative candidate 1.30-inch 128x64 SH1106 I2C OLED dimensions (channels 0 LEFT, 5 RIGHT, 7 THIRD; exact physical SKU unknown)",
+      "status": "candidate_representative_reference_exact_sku_unknown",
+      "landing_page": "https://www.lcdwiki.com/1.3inch_IIC_OLED_Module_SKU%3AMC130GX",
+      "drawing_url": "https://www.lcdwiki.com/images/d/d5/1.3OLED_Size.png",
+      "manual_url": "https://www.lcdwiki.com/res/MC130GX_VX/1.3inch_IIC_OLED_Module_MC130GX&MC130VX_User_Manual_EN.pdf",
+      "panel_spec_url": "https://www.lcdwiki.com/res/MC130GX_VX/OLED130W&OLED130B_SPEC.pdf",
+      "source_published_at": "2019-08-12",
+      "http_last_modified_page": "Wed, 15 Apr 2026 13:59:20 GMT",
+      "checked_at": "2026-12-04T14:59:19Z",
+      "http_status": 200,
+      "drawing_sha256": "610a1756068a2982129f1caa23be320b8a2c5958e83f8150adfe3eb02ad5c9c3",
+      "manual_sha256": "ba421391ba269bd5953a3192e451e7c2dde56af5188406c21c849d24c2032dc4",
+      "panel_spec_sha256": "6786c720c751aa73b9512eff2c3ef95c24ae531b50e550ef83ade51cacec6dcd",
+      "license": "Vendor wiki & QDtech specification (linked-only; not copied into repository)",
+      "candidate_reference_mm": {
+        "pcb_width_x_128px": 35.40,
+        "pcb_height_y_64px": 33.50,
+        "glass_panel_size": [34.50, 23.00, 1.40],
+        "glass_inset_x": 0.45,
+        "glass_inset_y_top_and_bottom": 5.25,
+        "active_area": [29.42, 14.70],
+        "active_area_from_bottom_pcb_edge": 11.45,
+        "active_area_from_top_pcb_edge": 7.35,
+        "active_area_center_offset_from_pcb_center": [0.00, 2.05],
+        "bottom_fpc_cutout": [14.00, 3.00]
+      },
+      "assumed_or_variable": [
+        "Owner's physical 1.30-inch SH1106 Qwiic/I2C breakout exact vendor SKU, PCB outline, connector placement, and PCB thickness are UNKNOWN (per hardware/qwiic-oled/README.md).",
+        "Candidate 1.20 mm PCB thickness and MC130GX 35.40 x 33.50 mm outline are modeled as nominal defaults ONLY; slotted CLG1 clamps + 38.40 x 38.40 mm pocket support coupled +/-0.50 mm XY alignment at 1.20 mm, and S04/S08 discrete Z-shims support centered nominal 1.20 / 1.60 / 2.00 mm Z-stacks (plus part=\"shim_custom\" for custom-measured thicknesses). Unknown 1.30-inch breakouts MUST be measured on CPN R1 before tightening."
+      ]
+    }
+  ]
+}

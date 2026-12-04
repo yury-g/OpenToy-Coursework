@@ -2,6 +2,8 @@
 
 [Visual development history](DEVELOPMENT.md)
 
+[XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)
+
 [Retro Mini enclosure & modular covers](retro-mini/README.md) · [ditherCam captive flip enclosure](ditherCam/README.md) · [Modular accessory mounts (`v0.2` · `R2`)](modular-accessory-mounts/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
 
 [All projects](../README.md) · [Feather projects](../feather/README.md) · [Nesso projects](../nesso/README.md) · [Home](../../README.md)
@@ -15,6 +17,14 @@ assembly guide. Editable CAD and Blender files live with the design.
 | [<img src="ditherCam/images/ditherCam-hero.png" width="340" alt="ditherCam captive top-flip enclosure in standing Selfie pose">](ditherCam/README.md) | **[ditherCam — captive top-flip enclosure](ditherCam/README.md)**<br>Print-in-place teal body and pivoting 180° orange pod with stepped lens/OLED faceplate.<br>[Print files](ditherCam/README.md#print) · [Assembly GIFs](ditherCam/README.md#assembly) · [3D flip viewer](ditherCam/index.html) · [Assembly guide](ditherCam/assembly/index.html) | Waveshare ESP32-S3-RLCD-4.2 + XIAO ESP32-S3 Sense + Expansion Base.<br>**Printed prototype; owner fit attempt:** not a formal clip-life, hinge-fatigue, or Snapmaker U1 slice qualification. |
 | [<img src="retro-mini/modular-covers-v0.1/outputs/01-assembled-modular-covers.png" width="340" alt="Retro Mini unchanged 07 base with modular Screen and Lower Control faceplates v0.1">](retro-mini/README.md) | **[Retro Mini — RLCD 4.2 desk console & modular faceplates](retro-mini/README.md)**<br>Frozen `07` rounded unibody base + interchangeable `v0.1` Screen and Lower Control faceplates (`#5743` full-module bay, verified console labels) and internal I2C layout study.<br>[Modular covers (`v0.1`)](retro-mini/modular-covers-v0.1/README.md) · [Interface spec](retro-mini/modular-covers-v0.1/INTERFACE.md) · [I2C accessories proposal (`v0.1`)](retro-mini/proposals/accessories-v0.1/README.md) | Waveshare ESP32-S3-RLCD-4.2 + Adafruit #5743 + SparkFun COM-15168 (+ candidate I2C sensors).<br>**Base `07` printed (`2026-12-02`); `08` cover seating/button fault reported (`2026-12-03`); `v0.1` modular covers & I2C layout are CAD-only / unprinted.** |
 | [<img src="modular-accessory-mounts/revisions/v0.2/images/01-first-print-coupons-v02.png" width="340" alt="ModMount v0.2 R2 physically identified tolerance coupons, CLP R2 LockClip, and 16 mm DUPLO comparator">](modular-accessory-mounts/README.md) | **[Modular accessory mounts (`ModMount v0.2` · `R2`) — Retro Mini + ditherCam](modular-accessory-mounts/README.md)**<br>Physically identified `R2` carriers (`opentoy-modmount-v0.1` interface), replaceable `±X` pinch-release `V`-detent clip, `16 mm` comparator, and interactive Three.js fit workbench.<br>[3D Fit Dashboard](https://yury-g.github.io/OpenToy-Coursework/modmount/) · [v0.2 (`R2`) plates](modular-accessory-mounts/revisions/v0.2/README.md) · [Interface spec](modular-accessory-mounts/SPEC.md) · [Acceptance sheet](modular-accessory-mounts/ACCEPTANCE.md) | Candidate Adafruit #4503 IMU + SparkFun ROB-17590 DA7280 LRA + open blank (`BMP390` chip `0x60` at `0x77`; breakout SKU unknown).<br>**`R2` coupons & toolpaths verified in Snapmaker U1 + Bambu A1 mini CLI; physical PLA fit & case attachment unproven.** |
+
+## XIAO five-eye faceplate
+
+[![Five rectangular display windows in the flat XIAO faceplate, CAD render](xiao-five-eye-faceplate/images/01-front-exterior.png)](xiao-five-eye-faceplate/README.md)
+
+Three large SH1106 displays and two GME12864-11 displays load from the back, with adjustable corner clamps, a Qwiic mux and XIAO USB access. **R1 is an unprinted first-fit candidate.** Large-display PCB identity and actual cable fit remain to be measured.
+
+[First-fit coupon plate](xiao-five-eye-faceplate/print/first-fit-coupon-plate.3mf) · [Full plate and assembly guide](xiao-five-eye-faceplate/README.md) · [Editable source](xiao-five-eye-faceplate/cad/xiao_five_eye_faceplate.scad) · [Digital checks](xiao-five-eye-faceplate/verification/)
 
 ## Inside the Orange Face design
 

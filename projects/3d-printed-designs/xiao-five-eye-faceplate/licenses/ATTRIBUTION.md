@@ -1,0 +1,11 @@
+# Attribution & Provenance Notes
+
+- **OpenToy XIAO 5-Eye Faceplate CAD, clamps, shims, verification scripts, and renders (`projects/3d-printed-designs/xiao-five-eye-faceplate/`):**
+  Released under [CC BY-SA 4.0](CC-BY-SA-4.0.txt). Concept references [Orange Face (`projects/3d-printed-designs/orange-face/README.md`)](../../orange-face/README.md) for flat exterior face-down printing, open-back rim, clean windows, and rear board loading; no Orange Face CAD solids or meshes are reused.
+- **Seeed Studio XIAO ESP32-S3 third-party reference CAD:**
+  Envelope and component keepouts checked against mirrored third-party community Printables model [`hardware/xiao/source/xiao-esp32s3-base-v3.step`](../../../../hardware/xiao/source/xiao-esp32s3-base-v3.step) (<https://www.printables.com/model/1344060-3d-model-for-seeed-studio-xiao-esp32-s3/files>, `CC BY-SA 4.0`, SHA-256 `15032919fa6a05f27cc007a05b289b2c8a670d564df729ec59e47fb68d2edff8`, pre-existing in repository base `fcdaca4` with author unrecorded in the STEP header and [`hardware/xiao/sources.json`](../../../../hardware/xiao/sources.json); landing page <https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/>). Not manufacturer-certified Seeed CAD and not a measurement of the owner's physical board.
+- **SparkFun Qwiic Mux Breakout — 8 Channel (`BOB-16784`, `TCA9548A`) mechanical dimensions:**
+  Measured from mirrored [`hardware/qwiic-oled/source/Qwiic_Mux.brd`](../../../../hardware/qwiic-oled/source/Qwiic_Mux.brd) (`CC BY-SA 4.0`, SparkFun Electronics commit `9548c6af9c1a74b11904dc5b28cc3f25f7cf2ecd`, SHA-256 `8350fd5ebf06df616413c6243a5a113f178c8f16d6ff90236ecc33677528c931`) and cross-checked against [`Qwiic_Mux_Dimensions.pdf`](https://cdn.sparkfun.com/assets/5/4/1/3/9/Qwiic_Mux_Dimensions.pdf); see [`hardware/qwiic-oled/sources.json`](../../../../hardware/qwiic-oled/sources.json).
+- **External OLED reference datasheets (linked-only, not redistributed inside Git):**
+  - GoldenMorning Electronic `GME12864-11` `0.96"` `128×64` `SSD1306` Product Specification Version `0` (`2014-08-20`): <https://robu.in/wp-content/uploads/2019/12/GME12864-11.pdf>
+  - LCDWiki representative `1.30"` `128×64` `SH1106` module (`SKU: MC130GX` / `OLED130W` Ver `1.0`, `2019-08-12`): <https://www.lcdwiki.com/1.3inch_IIC_OLED_Module_SKU%3AMC130GX> and <https://www.lcdwiki.com/images/d/d5/1.3OLED_Size.png>
