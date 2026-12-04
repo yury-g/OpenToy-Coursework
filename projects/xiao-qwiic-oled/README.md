@@ -4,6 +4,8 @@
 
 Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO BLE/OLED class builds remain archived in [projects/xiao-class](../xiao-class/README.md). **`0.5.0` is installed on the enrolled XIAO. All five displays acknowledge frames, with visual fit and orientation to be checked in person.** See [verification](RESULT.md).
 
+For a printable holder, see the [five-eye adjustable faceplate and first-fit coupon](../3d-printed-designs/xiao-five-eye-faceplate/README.md). It follows the Orange Face open-back layout with three large windows above two small ones. Mechanical fit remains untested; start with the coupon and measure the actual display boards.
+
 ## Hardware wiring
 
 | From | To | Signal / color |

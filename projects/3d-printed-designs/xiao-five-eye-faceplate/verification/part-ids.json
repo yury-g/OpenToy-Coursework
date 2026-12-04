@@ -1,0 +1,153 @@
+{
+  "generated_at_utc": "2026-12-04T17:23:52Z",
+  "part_revision": "R1",
+  "stroke_geometry_note": "Orthogonal monoline bars are 0.58 mm on compact CLG1/CSM1 clamp spines (single-wall Arachne strokes preserving open G/S counters) and 0.82-0.90 mm on larger parts; diagonal segments in M/W/N/R/X scale by 0.92 (minimum geometric stroke bound 0.5336 mm on CSM1 'M', 0.7544-0.8280 mm elsewhere; not >=0.88 mm everywhere and not a two-wall print). Per-character G-code toolpaths are verified separately in verification/text-legibility-and-toolpaths.json.",
+  "parts": {
+    "faceplate": {
+      "stl_file": "print/xiao_five_eye_faceplate.stl",
+      "sha256": "f5dbcf5f63ab282c7fbc741e5f51bd66c96d8cef51a6823b0bfa788cc6ff7ecf",
+      "part_revision": "R1",
+      "printed_code": "X5F R1",
+      "auxiliary_floor_codes": [
+        "CH0",
+        "CH7",
+        "CH5",
+        "CH1",
+        "CH6",
+        "MUX",
+        "XIAO"
+      ],
+      "surface_role": "rear_interior_floor",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.9,
+      "min_geometric_stroke_mm": 0.828,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.0,
+        2.6
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "coupon_dual_eye": {
+      "stl_file": "print/fit_coupon_dual_eye.stl",
+      "sha256": "30117df5e61b1a4c96edc929499ae72b5d34fd2817147ff42ef59a3e9d4b2f87",
+      "part_revision": "R1",
+      "printed_code": "CPN R1",
+      "auxiliary_floor_codes": [
+        "LG SM"
+      ],
+      "surface_role": "rear_interior_floor",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.88,
+      "min_geometric_stroke_mm": 0.8096,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.0,
+        2.6
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "clamp_large_oled": {
+      "stl_file": "print/clamp_large_oled.stl",
+      "sha256": "38fac4983727ef3b56f653ee3a726a110ef4c9e37c941748b0cf53abf46cfe8e",
+      "part_revision": "R1",
+      "printed_code": "CLG1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.58,
+      "min_geometric_stroke_mm": 0.58,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        4.2,
+        4.8
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "clamp_small_oled": {
+      "stl_file": "print/clamp_small_oled.stl",
+      "sha256": "aea2c8f081d0b00a4bc043baeae663a4dd742c83232b4bdecec1962c2b350e5a",
+      "part_revision": "R1",
+      "printed_code": "CSM1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.58,
+      "min_geometric_stroke_mm": 0.5336,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        4.2,
+        4.8
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "clamp_xiao": {
+      "stl_file": "print/clamp_xiao.stl",
+      "sha256": "6eae557db46ea373befa18e4bad931c4884a3a015e072b19727b107a8c8f3ea9",
+      "part_revision": "R1",
+      "printed_code": "CXO1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_outboard_tail",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.82,
+      "min_geometric_stroke_mm": 0.7544,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.2,
+        2.8
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "spacer_mux_2p6": {
+      "stl_file": "print/spacer_mux_2p6mm.stl",
+      "sha256": "e7714318e5872dbf2c1908e929a0c1f31e53677ec933ba5a94ec5d6d377020d1",
+      "part_revision": "R1",
+      "printed_code": "MW1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "stepped_non_mating_side_flag",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.7912,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        1.0,
+        1.6
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "shim_0p4": {
+      "stl_file": "print/shim_corner_0p4mm.stl",
+      "sha256": "c88cd5957442679783123df419129fa00de2d89da79bacda52527db81c84eb15",
+      "part_revision": "R1",
+      "printed_code": "S04",
+      "auxiliary_floor_codes": [],
+      "surface_role": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.86,
+      "raised_height_mm": 0.55,
+      "label_z_range_print_mm": [
+        1.15,
+        1.7
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    },
+    "shim_0p8": {
+      "stl_file": "print/shim_corner_0p8mm.stl",
+      "sha256": "63eed9d027ff23384d5cfbc2d1d37eef6ae7a8cca3fa8089601cb5e3c6892bb2",
+      "part_revision": "R1",
+      "printed_code": "S08",
+      "auxiliary_floor_codes": [],
+      "surface_role": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.86,
+      "raised_height_mm": 0.55,
+      "label_z_range_print_mm": [
+        1.15,
+        1.7
+      ],
+      "revision_mapping_rule": "Uniquely identifies R1 geometry; any future geometry change must bump R1->R2 (and CLG1/CSM1/CXO1/MW1->2 or S04/S08 suffix)."
+    }
+  }
+}

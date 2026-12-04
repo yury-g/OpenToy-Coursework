@@ -1,0 +1,589 @@
+{
+  "generated_at_utc": "2026-12-04T17:24:27Z",
+  "verification_scope": "headless_cli_slicer_digital_pass_only_unprinted",
+  "physical_status": "not_tested_unprinted",
+  "exported_3mf_plates": {
+    "first-fit-coupon-plate.3mf": {
+      "file": "print/first-fit-coupon-plate.3mf",
+      "sha256": "7c32521e994229e4484e0e3def5dabdd385c3ba3cd4e0de75ae948e9c0b403e7",
+      "bytes": 142764,
+      "object_count": 12,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        20.9,
+        17.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        147.0,
+        157.65,
+        10.0
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "xiao-five-eye-faceplate-plate.3mf": {
+      "file": "print/xiao-five-eye-faceplate-plate.3mf",
+      "sha256": "2c4269eb7246165374e71f4d300ced9992ef9880139ded2450365614a4a21b42",
+      "bytes": 156009,
+      "object_count": 1,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        6.0,
+        11.5,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        174.0,
+        168.5,
+        16.0
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "faceplate-clamps-and-shims-plate.3mf": {
+      "file": "print/faceplate-clamps-and-shims-plate.3mf",
+      "sha256": "6db1777f7220a07e7a956f540d5ae36129c534299d4ccc4e0a3841c1f1841eb3",
+      "bytes": 238866,
+      "object_count": 29,
+      "fits_bambu_a1_mini_180x180": true,
+      "fits_snapmaker_u1_270x270": true,
+      "plate_bounds_min_mm": [
+        18.9,
+        21.6,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        159.0,
+        153.65,
+        5.4
+      ],
+      "contains_gcode_or_machine_credentials": false
+    }
+  },
+  "printers": {
+    "bambu_a1_mini": {
+      "cli_binary_bundle": "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio",
+      "cli_banner": "BambuStudio-02.08.02.61",
+      "printer_actions": "NONE (headless local temp G-code generation only; unprinted)",
+      "profile_inheritance_chains": {
+        "machine": [
+          {
+            "name": "fdm_machine_common",
+            "relative_profile_file": "machine/fdm_machine_common.json",
+            "sha256": "26ef8ee697849323e67d8e1a9026c175cebe3397e38c5091dddb5cd3fc52e94c"
+          },
+          {
+            "name": "fdm_bbl_3dp_001_common",
+            "relative_profile_file": "machine/fdm_bbl_3dp_001_common.json",
+            "sha256": "2ca207f457c1f9b3eb25a1801adb2eaa8ddc5620f5a8945abb51a3fcddab5e47"
+          },
+          {
+            "name": "Bambu Lab A1 mini 0.4 nozzle",
+            "relative_profile_file": "machine/Bambu Lab A1 mini 0.4 nozzle.json",
+            "sha256": "ca85210a9065eb658256385807cc715c3bb07727316a1be6818bfa6256bfbce8"
+          }
+        ],
+        "process": [
+          {
+            "name": "fdm_process_common",
+            "relative_profile_file": "process/fdm_process_common.json",
+            "sha256": "d7981c4b92854f251b8697e1bb621c63fe393f263fb8024ab63c401525d543d7"
+          },
+          {
+            "name": "fdm_process_single_common",
+            "relative_profile_file": "process/fdm_process_single_common.json",
+            "sha256": "05b38ac1318e465e817978b36da51754f928da0172738a20bb3a8d4a69eb4769"
+          },
+          {
+            "name": "fdm_process_single_0.20",
+            "relative_profile_file": "process/fdm_process_single_0.20.json",
+            "sha256": "cdda8d56d67f62a0faa892cb6efc605ebb5c745bf742f6ead4daaeb6627c182a"
+          },
+          {
+            "name": "0.20mm Standard @BBL A1M",
+            "relative_profile_file": "process/0.20mm Standard @BBL A1M.json",
+            "sha256": "1686a1079a422374a84bbd79e8d21ded75a87474ee4c745c155de165e3d19d4e"
+          }
+        ],
+        "filament": [
+          {
+            "name": "fdm_filament_common",
+            "relative_profile_file": "filament/fdm_filament_common.json",
+            "sha256": "8c7105b7d59a28f600c43a946f067b8b4d707b9711c0bf6b88e9166e48878548"
+          },
+          {
+            "name": "fdm_filament_pla",
+            "relative_profile_file": "filament/fdm_filament_pla.json",
+            "sha256": "670d21ea6bdf1cd4b0a2bfddc743612ffd896cd6e5dbe767c25d2c4165c49a30"
+          },
+          {
+            "name": "Bambu PLA Basic @base",
+            "relative_profile_file": "filament/Bambu PLA Basic @base.json",
+            "sha256": "7783968745a19570354ca0601258cd5b82a6c96f835b682741635095b49e9cc7"
+          },
+          {
+            "name": "Bambu PLA Basic @BBL A1M",
+            "relative_profile_file": "filament/Bambu PLA Basic @BBL A1M.json",
+            "sha256": "07cf2bebb0a4568bd1ad15f4e613b9edb0e07024081a9cbf1ab93317b67ebbe9"
+          }
+        ]
+      },
+      "effective_slice_settings": {
+        "layer_height_mm": 0.2,
+        "wall_loops": 4,
+        "sparse_infill_density": "20%",
+        "supports": false,
+        "brim": false,
+        "wall_generator": "classic",
+        "outer_wall_line_width_mm": 0.42
+      },
+      "plate_slice_results": {
+        "first-fit-coupon-plate.3mf": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 30.47,
+          "estimated_time": "model printing time: 56m 31s; total estimated time: 56m 51s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 507.073,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 2150.64,
+          "inner_wall_extrusion_e_mm": 3523.14,
+          "slice_returncode": 0,
+          "verified_part_instances": 12
+        },
+        "xiao-five-eye-faceplate-plate.3mf": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 91.01,
+          "estimated_time": "model printing time: 2h 13m 46s; total estimated time: 2h 14m 5s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 2146.126,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 4710.74,
+          "inner_wall_extrusion_e_mm": 7816.25,
+          "slice_returncode": 0,
+          "verified_part_instances": 1
+        },
+        "faceplate-clamps-and-shims-plate.3mf": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 12.81,
+          "estimated_time": "model printing time: 41m 58s; total estimated time: 42m 18s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 15.618,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 1879.37,
+          "inner_wall_extrusion_e_mm": 2382.63,
+          "slice_returncode": 0,
+          "verified_part_instances": 29
+        }
+      },
+      "individual_part_slice_results": {
+        "xiao_five_eye_faceplate.stl": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 91.01,
+          "estimated_time": "model printing time: 2h 13m 46s; total estimated time: 2h 14m 5s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 2146.126,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 4710.74,
+          "inner_wall_extrusion_e_mm": 7816.25,
+          "slice_returncode": 0,
+          "molded_code": "X5F R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 227,
+          "id_total_extruded_e_mm": 7.7575
+        },
+        "fit_coupon_dual_eye.stl": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 25.97,
+          "estimated_time": "model printing time: 41m 23s; total estimated time: 41m 42s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 507.073,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 1469.71,
+          "inner_wall_extrusion_e_mm": 2674.14,
+          "slice_returncode": 0,
+          "molded_code": "CPN R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 283,
+          "id_total_extruded_e_mm": 6.7339
+        },
+        "clamp_large_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 1.09,
+          "estimated_time": "model printing time: 4m 5s; total estimated time: 4m 25s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 127.86,
+          "inner_wall_extrusion_e_mm": 194.03,
+          "slice_returncode": 0,
+          "molded_code": "CLG1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 108,
+          "id_total_extruded_e_mm": 3.1677
+        },
+        "clamp_small_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 1.03,
+          "estimated_time": "model printing time: 4m 3s; total estimated time: 4m 22s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 123.14,
+          "inner_wall_extrusion_e_mm": 181.82,
+          "slice_returncode": 0,
+          "molded_code": "CSM1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 138,
+          "id_total_extruded_e_mm": 3.6915
+        },
+        "clamp_xiao.stl": {
+          "layers": 19,
+          "max_z_mm": 3.8,
+          "filament_g": 0.81,
+          "estimated_time": "model printing time: 2m 57s; total estimated time: 3m 16s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 7.809,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 89.76,
+          "inner_wall_extrusion_e_mm": 137.35,
+          "slice_returncode": 0,
+          "molded_code": "CXO1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 105,
+          "id_total_extruded_e_mm": 4.3809
+        },
+        "spacer_mux_2p6mm.stl": {
+          "layers": 13,
+          "max_z_mm": 2.6,
+          "filament_g": 0.19,
+          "estimated_time": "model printing time: 1m 18s; total estimated time: 1m 37s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 35.43,
+          "inner_wall_extrusion_e_mm": 7.29,
+          "slice_returncode": 0,
+          "molded_code": "MW1",
+          "id_character_count_verified": 3,
+          "id_total_segments": 116,
+          "id_total_extruded_e_mm": 2.3083
+        },
+        "shim_corner_0p4mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.17,
+          "estimated_time": "model printing time: 1m 3s; total estimated time: 1m 22s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 21.98,
+          "inner_wall_extrusion_e_mm": 11.83,
+          "slice_returncode": 0,
+          "molded_code": "S04",
+          "id_character_count_verified": 3,
+          "id_total_segments": 92,
+          "id_total_extruded_e_mm": 3.2558
+        },
+        "shim_corner_0p8mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.19,
+          "estimated_time": "model printing time: 1m 9s; total estimated time: 1m 28s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 27.78,
+          "inner_wall_extrusion_e_mm": 21.35,
+          "slice_returncode": 0,
+          "molded_code": "S08",
+          "id_character_count_verified": 3,
+          "id_total_segments": 98,
+          "id_total_extruded_e_mm": 3.4918
+        }
+      }
+    },
+    "snapmaker_u1": {
+      "cli_binary_bundle": "/Applications/Snapmaker Orca.app/Contents/MacOS/Snapmaker_Orca",
+      "cli_banner": "Snapmaker_Orca-01.10.01.50",
+      "printer_actions": "NONE (headless local temp G-code generation only; unprinted)",
+      "profile_inheritance_chains": {
+        "machine": [
+          {
+            "name": "fdm_klipper",
+            "relative_profile_file": "machine/fdm_klipper.json",
+            "sha256": "16aca9ed7d36c23955156c57ca8ff464c672208e981889bfa6237c58f782c801"
+          },
+          {
+            "name": "fdm_toolchanger",
+            "relative_profile_file": "machine/fdm_toolchanger.json",
+            "sha256": "c2adacdbccbc716f58c217dbb5579023836a44c87195c8c0218e29b4699ce4f5"
+          },
+          {
+            "name": "fdm_U1",
+            "relative_profile_file": "machine/fdm_U1.json",
+            "sha256": "cb9a6a6b4ff649af28b9e62a7adef476aec8ea1324b0721b4891e90e86c65bda"
+          },
+          {
+            "name": "Snapmaker U1 (0.4 nozzle)",
+            "relative_profile_file": "machine/Snapmaker U1 (0.4 nozzle).json",
+            "sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a"
+          }
+        ],
+        "process": [
+          {
+            "name": "fdm_process_U1",
+            "relative_profile_file": "process/fdm_process_U1.json",
+            "sha256": "5ffa2b9bf9e56a51340688524020c75794a121fdc8d64f7b11c123dba8db09ee"
+          },
+          {
+            "name": "fdm_process_U1_common",
+            "relative_profile_file": "process/fdm_process_U1_common.json",
+            "sha256": "7436e174799ed11fb28148e8fe0c68b1d2c4b1adb97545e4e93ed1182aa7a0d2"
+          },
+          {
+            "name": "fdm_process_U1_0.20",
+            "relative_profile_file": "process/fdm_process_U1_0.20.json",
+            "sha256": "72d16c3d73e9e083298ded50d7fee294e910f45f3ca78854beeacfff1d15db66"
+          },
+          {
+            "name": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "relative_profile_file": "process/0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+            "sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908"
+          }
+        ],
+        "filament": [
+          {
+            "name": "fdm_filament_common",
+            "relative_profile_file": "filament/fdm_filament_common.json",
+            "sha256": "64b1add41307ffdb91867ceb49e1fb01aabef76fe29ff3df31b2cec0436c6d4e"
+          },
+          {
+            "name": "fdm_filament_pla_hs_category",
+            "relative_profile_file": "filament/fdm_filament_pla_hs_category.json",
+            "sha256": "350af0598c53675f3473db36e2b0aafcc010e9f189608530f18b8e3d91aa9fac"
+          },
+          {
+            "name": "Snapmaker PLA SnapSpeed @U1 base",
+            "relative_profile_file": "filament/Snapmaker PLA SnapSpeed @U1 base.json",
+            "sha256": "f1a75402c27ae3828636f1df453b0df4f159281732c26cc7d657466a4c83e780"
+          },
+          {
+            "name": "Snapmaker PLA SnapSpeed @U1 0.4 nozzle",
+            "relative_profile_file": "filament/Snapmaker PLA SnapSpeed @U1 0.4 nozzle.json",
+            "sha256": "a7547c75a0a4ad76fa087c50bfae408da775dfe3e57f21ace959175105ed2ed4"
+          }
+        ]
+      },
+      "effective_slice_settings": {
+        "layer_height_mm": 0.2,
+        "wall_loops": 4,
+        "sparse_infill_density": "20%",
+        "supports": false,
+        "brim": false,
+        "wall_generator": "classic",
+        "outer_wall_line_width_mm": 0.42
+      },
+      "plate_slice_results": {
+        "first-fit-coupon-plate.3mf": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 29.55,
+          "estimated_time": "57m 5s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 1.407,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 2602.6,
+          "inner_wall_extrusion_e_mm": 3977.59,
+          "slice_returncode": 0,
+          "verified_part_instances": 12
+        },
+        "xiao-five-eye-faceplate-plate.3mf": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 88.38,
+          "estimated_time": "2h 14m 10s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 5.048,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 5678.71,
+          "inner_wall_extrusion_e_mm": 8706.97,
+          "slice_returncode": 0,
+          "verified_part_instances": 1
+        },
+        "faceplate-clamps-and-shims-plate.3mf": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 12.35,
+          "estimated_time": "44m 14s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 2476.84,
+          "inner_wall_extrusion_e_mm": 3005.23,
+          "slice_returncode": 0,
+          "verified_part_instances": 29
+        }
+      },
+      "individual_part_slice_results": {
+        "xiao_five_eye_faceplate.stl": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 88.38,
+          "estimated_time": "2h 14m 10s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 5.048,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 5678.71,
+          "inner_wall_extrusion_e_mm": 8706.97,
+          "slice_returncode": 0,
+          "molded_code": "X5F R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 314,
+          "id_total_extruded_e_mm": 7.9388
+        },
+        "fit_coupon_dual_eye.stl": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 25.2,
+          "estimated_time": "41m 12s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 1.407,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 1708.43,
+          "inner_wall_extrusion_e_mm": 2882.38,
+          "slice_returncode": 0,
+          "molded_code": "CPN R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 294,
+          "id_total_extruded_e_mm": 6.7107
+        },
+        "clamp_large_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 1.01,
+          "estimated_time": "3m 39s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 164.85,
+          "inner_wall_extrusion_e_mm": 246.28,
+          "slice_returncode": 0,
+          "molded_code": "CLG1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 108,
+          "id_total_extruded_e_mm": 3.1225
+        },
+        "clamp_small_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 0.96,
+          "estimated_time": "3m 37s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 160.67,
+          "inner_wall_extrusion_e_mm": 238.01,
+          "slice_returncode": 0,
+          "molded_code": "CSM1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 144,
+          "id_total_extruded_e_mm": 3.6513
+        },
+        "clamp_xiao.stl": {
+          "layers": 19,
+          "max_z_mm": 3.8,
+          "filament_g": 0.75,
+          "estimated_time": "2m 36s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 113.0,
+          "inner_wall_extrusion_e_mm": 150.41,
+          "slice_returncode": 0,
+          "molded_code": "CXO1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 165,
+          "id_total_extruded_e_mm": 4.4811
+        },
+        "spacer_mux_2p6mm.stl": {
+          "layers": 13,
+          "max_z_mm": 2.6,
+          "filament_g": 0.14,
+          "estimated_time": "1m 9s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 44.27,
+          "inner_wall_extrusion_e_mm": 7.15,
+          "slice_returncode": 0,
+          "molded_code": "MW1",
+          "id_character_count_verified": 3,
+          "id_total_segments": 123,
+          "id_total_extruded_e_mm": 2.2876
+        },
+        "shim_corner_0p4mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.12,
+          "estimated_time": "58s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 29.67,
+          "inner_wall_extrusion_e_mm": 16.42,
+          "slice_returncode": 0,
+          "molded_code": "S04",
+          "id_character_count_verified": 3,
+          "id_total_segments": 90,
+          "id_total_extruded_e_mm": 3.2095
+        },
+        "shim_corner_0p8mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.14,
+          "estimated_time": "1m 1s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 36.5,
+          "inner_wall_extrusion_e_mm": 26.91,
+          "slice_returncode": 0,
+          "molded_code": "S08",
+          "id_character_count_verified": 3,
+          "id_total_segments": 96,
+          "id_total_extruded_e_mm": 3.4421
+        }
+      }
+    }
+  }
+}

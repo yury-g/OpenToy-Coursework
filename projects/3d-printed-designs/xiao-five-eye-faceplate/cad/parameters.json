@@ -1,0 +1,193 @@
+{
+  "project": "XIAO 5-Eye Open-Back Adjustable Faceplate",
+  "part_revision": "R1",
+  "physical_status": "not_tested_unprinted",
+  "digital_verification_note": "Digital checks are recorded separately in verification/*.json after execution; physical print, grip, thread feel, cable bend, and live display alignment are Not tested.",
+  "units": "mm",
+  "concept_reference": {
+    "guide": "projects/3d-printed-designs/orange-face/README.md",
+    "reused_principles": [
+      "flat_rounded_exterior_on_print_bed_z0",
+      "zero_front_lettering",
+      "open_back_protective_rim",
+      "rear_board_loading",
+      "clean_visible_display_windows"
+    ],
+    "reused_geometry": false
+  },
+  "printer_targets": [
+    {
+      "machine": "Bambu Lab A1 mini",
+      "bed_mm": [180.0, 180.0, 180.0],
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "wall_loops": 4,
+      "infill_percent": 20,
+      "supports": false,
+      "brim": false
+    },
+    {
+      "machine": "Snapmaker U1",
+      "bed_mm": [270.0, 270.0, 270.05],
+      "nozzle_mm": 0.4,
+      "layer_height_mm": 0.2,
+      "wall_loops": 4,
+      "infill_percent": 20,
+      "supports": false,
+      "brim": false
+    }
+  ],
+  "scad_authoritative_scalars_mm": {
+    "plate_w": 168.0,
+    "plate_h": 157.0,
+    "plate_r": 14.0,
+    "rim_h": 16.0,
+    "rim_w": 2.8,
+    "floor_z": 2.0,
+    "bezel_skin_z": 1.4,
+    "pcb_seat_z": 4.2,
+    "oled_boss_z": 6.6,
+    "mux_boss_z": 6.0,
+    "boss_blind_z": 1.6,
+    "clamp_tab_t": 4.2,
+    "clamp_jaw_drop": 1.2,
+    "clamp_slot_trv": 3.0,
+    "lg_pitch_x": 52.0,
+    "lg_row_y": 47.0,
+    "lg_bay_w": 38.4,
+    "lg_bay_y_top": 17.2,
+    "lg_bay_y_bot": -21.2,
+    "lg_pad_x_in": 10.5,
+    "lg_pad_y_top0": 10.8,
+    "lg_pad_y_bot1": -14.8,
+    "lg_boss_dx": 22.4,
+    "lg_boss_stag_y": 6.2,
+    "sm_offset_x": 28.2,
+    "sm_row_y": 6.8,
+    "sm_bay_w": 30.8,
+    "sm_bay_y_top": 13.8,
+    "sm_bay_y_bot": -17.8,
+    "sm_pad_x_in": 7.8,
+    "sm_pad_y_top0": 8.75,
+    "sm_pad_y_bot1": -12.95,
+    "sm_boss_dx": 19.2,
+    "sm_boss_stag_y": 4.4,
+    "mux_cx": 0.0,
+    "mux_cy": -43.8,
+    "mux_hole_dx": 15.24,
+    "mux_hole_dy": 24.765,
+    "mux_spacer_t": 2.6,
+    "xiao_cy": -48.0,
+    "xiao_usb_edge_x": -80.85,
+    "xiao_pcb_len": 20.96,
+    "xiao_pcb_wid": 17.78,
+    "xiao_pcb_t": 1.25,
+    "xiao_seat_z": 6.2,
+    "xiao_boss_x": -53.15,
+    "xiao_boss_y": -46.5,
+    "cpn_w": 114.0,
+    "cpn_h": 66.0,
+    "cpn_rim_h": 10.0,
+    "cpn_lg_x": -24.0,
+    "cpn_sm_x": 27.0,
+    "cpn_bay_y": 4.5
+  },
+  "channel_layout_viewer_front_left_to_right": {
+    "coordinate_note": "Faceplate prints exterior-down at Z=0 (+Y top). Viewing exterior front upright flips X: viewer_left = +X_print, viewer_right = -X_print.",
+    "upper_large_row_sh1106_1p30in": [
+      {"channel": 0, "role": "LEFT",  "i2c_addr": "0x3C", "window_center_print_mm": [ 52.0, 47.0], "rear_code": "CH0"},
+      {"channel": 7, "role": "THIRD", "i2c_addr": "0x3C", "window_center_print_mm": [  0.0, 47.0], "rear_code": "CH7"},
+      {"channel": 5, "role": "RIGHT", "i2c_addr": "0x3C", "window_center_print_mm": [-52.0, 47.0], "rear_code": "CH5"}
+    ],
+    "lower_small_row_gme12864_11_0p96in": [
+      {"channel": 1, "role": "FOURTH", "i2c_addr": "0x3C", "window_center_print_mm": [ 28.2, 6.8], "rear_code": "CH1"},
+      {"channel": 6, "role": "FIFTH",  "i2c_addr": "0x3C", "window_center_print_mm": [-28.2, 6.8], "rear_code": "CH6"}
+    ]
+  },
+  "oled_bays_and_coupled_adjustability": {
+    "constraint_coupling_note": "PCB width, height, display offset, glass keepout, and corner contact area are coupled constraints (not independent rectangular ranges).",
+    "large_1p30_sh1106": {
+      "provenance": "exact_sku_unknown_candidate_lcdwiki_mc130gx_measure_before_use",
+      "candidate_pcb_mm": [35.40, 33.50, 1.20],
+      "candidate_active_area_mm": [29.42, 14.70],
+      "candidate_active_offset_mm": [0.00, 2.05],
+      "candidate_glass_panel_mm": [34.50, 23.00, 1.40],
+      "candidate_front_stack_max_mm": 1.85,
+      "front_pocket_depth_mm": 2.80,
+      "candidate_front_clearance_margin_mm": 0.95,
+      "window_throat_mm": [30.80, 16.10],
+      "checked_coupled_xy_alignment_on_candidate_mm": [-0.50, 0.50],
+      "unshifted_centered_pocket_capacity_note": "At dx=0, dy=0 and assuming 34.5x23.0 glass at +2.05 Y-offset, pocket + CLG1 slot span centered PCB widths 33.4..37.4 mm (>=0.50 mm side wall clearance) and heights 31.6..35.4 mm; unknown 1.30-inch breakouts MUST be measured on CPN R1 before use.",
+      "clamp_molded_id": "CLG1",
+      "clamps_per_bay": 2
+    },
+    "small_0p96_gme12864_11": {
+      "provenance": "verified_datasheet_goldenmorning_gme12864_11_v0_2014_08_20",
+      "verified_pcb_xy_mm": [27.50, 27.80],
+      "source_pcb_xy_tolerance_mm": [0.50, 0.20],
+      "source_nominal_pcb_thickness_mm": 1.20,
+      "added_study_pcb_z_allowance_mm": 0.15,
+      "pcb_thickness_provenance_note": "GME12864-11 PDF p.5 prints 1.20 mm nominal PCB thickness without a +/- Z tolerance; -0.15 mm (1.05 mm min PCB -> 2.45 mm front protrusion from 3.50 mm max total) is a conservative OpenToy study allowance, separate from source XY tolerances.",
+      "verified_active_area_mm": [21.744, 10.864],
+      "verified_active_offset_from_pcb_center_mm": [0.00, 2.098],
+      "verified_glass_panel_mm": [26.70, 19.26],
+      "datasheet_total_max_thickness_mm": 3.50,
+      "conservative_front_protrusion_at_nom_1p20_pcb_mm": 2.30,
+      "conservative_front_protrusion_at_min_1p05_pcb_mm": 2.45,
+      "front_pocket_depth_mm": 2.80,
+      "front_pocket_margin_mm": {"at_nom_2p30_front": 0.50, "at_worst_2p45_front": 0.35},
+      "window_throat_mm": [23.10, 12.20],
+      "checked_coupled_xy_alignment_across_pcb_tolerance_mm": [-0.50, 0.50],
+      "clamp_molded_id": "CSM1",
+      "clamps_per_bay": 2
+    },
+    "discrete_z_shim_stacks": {
+      "verification_pose_scope": "Checked at centered nominal poses (dx=0, dy=0, nominal PCB width/height) with positive bearing-area verification across seat, shim, boss, clamp, and PCB interfaces; combined XY-shifted + shimmed poses are not jointly verified.",
+      "flat_contact_formula": "boss_shim_mm - seat_shim_mm = pcb_thickness_mm - 1.20",
+      "supported_discrete_stacks": [
+        {"stack_id": "Z1_nom_1p2mm",   "pcb_t_mm": 1.20, "seat_shim": "none (0.00)", "boss_shim": "none (0.00)", "pocket_depth_mm": 2.80, "m3x8_thread_bite_mm": 3.80, "screw_tip_z_mm": 2.80, "blind_floor_clearance_mm": 1.20},
+        {"stack_id": "Z1p_deep_1p2mm", "pcb_t_mm": 1.20, "seat_shim": "4x S04 (0.40)", "boss_shim": "2x S04 (0.40)", "pocket_depth_mm": 3.20, "m3x8_thread_bite_mm": 3.40, "screw_tip_z_mm": 3.20, "blind_floor_clearance_mm": 1.60},
+        {"stack_id": "Z2_std_1p6mm",   "pcb_t_mm": 1.60, "seat_shim": "none (0.00)", "boss_shim": "2x S04 (0.40)", "pocket_depth_mm": 2.80, "m3x8_thread_bite_mm": 3.40, "screw_tip_z_mm": 3.20, "blind_floor_clearance_mm": 1.60},
+        {"stack_id": "Z2p_deep_1p6mm", "pcb_t_mm": 1.60, "seat_shim": "4x S04 (0.40)", "boss_shim": "2x S08 (0.80)", "pocket_depth_mm": 3.20, "m3x8_thread_bite_mm": 3.00, "screw_tip_z_mm": 3.60, "blind_floor_clearance_mm": 2.00},
+        {"stack_id": "Z3_thick_2p0mm", "pcb_t_mm": 2.00, "seat_shim": "none (0.00)", "boss_shim": "2x S08 (0.80)", "pocket_depth_mm": 2.80, "m3x8_thread_bite_mm": 3.00, "screw_tip_z_mm": 3.60, "blind_floor_clearance_mm": 2.00}
+      ],
+      "intermediate_pcb_route": "For intermediate thicknesses (e.g. 1.00, 1.40, 1.80, 2.20 mm), export part=\"shim_custom\" with -D custom_shim_t=<mm> rather than bending the PCB or tilting clamps (watertight export verified at 0.60 mm; custom thicknesses must be fit-checked per board)."
+    }
+  },
+  "rear_electronics": {
+    "mux_bob_16784": {
+      "provenance": "verified_mirrored_eagle_brd_9548c6af",
+      "pcb_mm": [35.56, 54.61, 1.60],
+      "center_print_mm": [0.00, -43.80],
+      "rotation_deg": 180.0,
+      "standoff_hole_pitch_mm": [30.48, 49.53],
+      "standoff_seat_z_mm": 6.00,
+      "required_spacer_part_id": "MW1",
+      "required_spacer_thickness_mm": 2.60,
+      "recommended_mw1_flag_orientations": "Outward +/-X (180 deg on -X holes, 0 deg on +X holes); 270 deg is blocked by adjacent upper side JST-SH socket bodies J10/J23.",
+      "m3x8_with_mw1_tip_z_mm": 2.20,
+      "m3x8_without_mw1_warning": "PROHIBITED — omitting MW1 drives M3x8 tip to Z=-0.40 mm through the Z=0 front skin!",
+      "usable_qwiic_ports_in_place": 9,
+      "active_main_port": "J3 (upper MAIN facing +Y central aisle; mouth at Y=-16.975 mm)",
+      "blocked_port_in_place": "J2 (lower MAIN facing -Y bottom rim; mouth at Y=-70.625 mm, ~5.1 mm from -75.70 mm rim -> unavailable in-place)"
+    },
+    "xiao_esp32s3": {
+      "provenance": "third_party_printables_reference_step_15032919_not_manufacturer_certified_or_owner_measured",
+      "reference_url": "https://www.printables.com/model/1344060-3d-model-for-seeed-studio-xiao-esp32-s3/files",
+      "pcb_mm": [20.955, 17.780, 1.250],
+      "usb_overhang_mm": 1.527,
+      "usb_shoulder_stop_x_print_mm": -80.85,
+      "center_y_print_mm": -48.00,
+      "seat_z_mm": 6.20,
+      "solder_pin_trench_depth_mm": 4.20,
+      "usb_rim_aperture_mm": [15.60, 11.60],
+      "clamp_molded_id": "CXO1"
+    }
+  },
+  "fasteners_and_bom": {
+    "common_screw_sku": "M3 x 8 mm pan or button head machine screw (shank <= 8.0 mm)",
+    "required_screws_first_fit_coupon": 4,
+    "required_screws_full_faceplate": 15,
+    "required_mw1_mux_spacers": 4
+  }
+}

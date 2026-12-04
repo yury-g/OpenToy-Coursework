@@ -48,6 +48,18 @@ The [23-image visual history](../ditherCam/docs/visual-history.md) and [developm
 
 Test carrier interchangeability, release access, cables and each SD socket while preserving the camera pod's full motion. Camera firmware and stored photos are a separate hardware track.
 
+## December 4 — Orange Face layout becomes a five-eye XIAO study
+
+| Five-window front | Rear-loaded electronics |
+| --- | --- |
+| [![XIAO five-eye faceplate front, CAD render](xiao-five-eye-faceplate/images/01-front-exterior.png)](xiao-five-eye-faceplate/README.md) | [![XIAO five-eye rear mounting study, CAD render](xiao-five-eye-faceplate/images/02-rear-assembled-electronics.png)](xiao-five-eye-faceplate/README.md) |
+
+The owner chose adjustable mounts because the three large OLED modules do not yet have measured PCB geometry. The new design follows the Orange Face flat front and open back, with a three-large/two-small window arrangement and replaceable screw clamps. A separate coupon reproduces one large and one small display bay before committing to the full plate.
+
+**R1 is unprinted.** Its guide separates source dimensions, representative hardware, modeled clearances and slicer evidence from the physical tests still needed. Initial review found that broad adjustment claims exceeded the glass clearance and that the lower mux washer arrangement needed correction; final supported limits and assembly details belong in the linked guide.
+
+[First-fit coupon](xiao-five-eye-faceplate/print/first-fit-coupon-plate.3mf) · [Full plate, BOM and physical checklist](xiao-five-eye-faceplate/README.md) · [Editable OpenSCAD](xiao-five-eye-faceplate/cad/xiao_five_eye_faceplate.scad) · [Geometry and slicer evidence](xiao-five-eye-faceplate/verification/) · [XIAO firmware and wiring](../xiao-qwiic-oled/README.md)
+
 ## Other designs to explore
 
 | Preview | Evolution and files |
