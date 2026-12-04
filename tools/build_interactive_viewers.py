@@ -99,12 +99,24 @@ def main():
     modmount_viewer = modmount_root / 'viewer'
     if (modmount_viewer / 'index.html').is_file():
         mm_exts = runtime_extensions | {'.md'}
+        # Publish one immutable module/CSS bundle. A fresh HTML document must
+        # not mix updated guide code with modules cached from a prior deploy.
+        mm_runtime_files = sorted(p for p in modmount_viewer.rglob('*')
+                                  if p.is_file() and p.suffix in {'.js', '.css'})
+        mm_digest = hashlib.sha256()
+        for p in mm_runtime_files:
+            mm_digest.update(str(p.relative_to(modmount_viewer)).encode())
+            mm_digest.update(p.read_bytes())
+        mm_bundle = mm_digest.hexdigest()[:20]
+        mm_runtime = Path('modmount/runtime') / mm_bundle
         for p in sorted(modmount_viewer.rglob('*')):
             if not p.is_file() or p.name.startswith('.') or p.suffix not in mm_exts:
                 continue
             rel_in_mm = p.relative_to(modmount_viewer)
             if p.name == 'index.html':
                 mhtml = p.read_text()
+                mhtml = mhtml.replace('src="./app.js"', f'src="./runtime/{mm_bundle}/app.js"')
+                mhtml = mhtml.replace('href="./styles.css"', f'href="./runtime/{mm_bundle}/styles.css"')
                 mhtml = mhtml.replace('data-asset-base="../revisions/v0.2"', 'data-asset-base="revisions/v0.2"')
                 mhtml = mhtml.replace(
                     'href="../revisions/v0.2/README.md"',
@@ -117,8 +129,13 @@ def main():
                 )
                 mhtml = mhtml.replace('href="../revisions/v0.2/', 'href="revisions/v0.2/')
                 write(Path('modmount') / rel_in_mm, mhtml)
+            elif p.suffix in {'.js', '.css'}:
+                copy(p.relative_to(ROOT), mm_runtime / rel_in_mm)
             else:
                 copy(p.relative_to(ROOT), Path('modmount') / rel_in_mm)
+        copy((modmount_viewer / 'vendor/THREE-LICENSE.txt').relative_to(ROOT), mm_runtime / 'vendor/THREE-LICENSE.txt')
+        write('modmount/runtime-bundle.json', json.dumps({'bundle':mm_bundle,
+              'module':'runtime/'+mm_bundle+'/app.js'},indent=2)+'\n')
         mm_rev = modmount_root / 'revisions/v0.2'
         if (mm_rev / 'part-ids.json').is_file():
             copy((mm_rev / 'part-ids.json').relative_to(ROOT), 'modmount/revisions/v0.2/part-ids.json')

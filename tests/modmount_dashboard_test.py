@@ -131,7 +131,16 @@ class ModMountDashboardTest(unittest.TestCase):
             self.assertIn("local links passed", proc.stdout)
             mm_out = out / "modmount"
             self.assertTrue((mm_out / "index.html").is_file())
-            self.assertTrue((mm_out / "vendor/three.core.min.js").is_file())
+            bundle = json.loads((mm_out / 'runtime-bundle.json').read_text())
+            entry = mm_out / bundle['module']
+            self.assertTrue(entry.is_file())
+            self.assertTrue((entry.parent / 'vendor/three.core.min.js').is_file())
+            exported_html = (mm_out / 'index.html').read_text()
+            self.assertIn('./'+bundle['module'], exported_html)
+            self.assertIn('runtime/'+bundle['bundle']+'/styles.css', exported_html)
+            for module in entry.parent.rglob('*.js'):
+                for imported in re.findall(r'''["'](\./[^"']+\.js)["']''', module.read_text()):
+                    self.assertTrue((module.parent / imported).is_file(), f'Missing bundled module: {imported}')
             self.assertTrue((mm_out / "revisions/v0.2/part-ids.json").is_file())
             self.assertEqual(
                 sha256_file(mm_out / "revisions/v0.2/part-ids.json"),
