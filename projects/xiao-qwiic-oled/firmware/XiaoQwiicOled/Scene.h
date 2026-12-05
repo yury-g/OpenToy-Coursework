@@ -8,6 +8,7 @@
 #include "Lsm6ds3trcImu.h"
 #include "Metadata.h"
 #include "MonoCanvas.h"
+#include "Mouth.h"
 #include "SeesawGamepad.h"
 #include <algorithm>
 #include <cmath>
@@ -50,6 +51,12 @@ struct XiaoQwiicApp {
   feather_face::Companion fifthCompanion{0};   // Classic
   feather_face::CompanionPose lastFifthPose_{};
   bool fifthInited_ = false;
+
+  // Independent autonomous 128x32 mouths (same 9s Smile->Frown->Confused loop, +3100ms phase offset).
+  MouthAnimator mouth1{0};
+  MouthAnimator mouth2{kMouth2PhaseOffsetMs};
+  MouthPose lastMouth1Pose_{};
+  MouthPose lastMouth2Pose_{};
 
   // Animatronic Eyes 2 (Doodle).
   feather_face::Controls controls2{2};
@@ -151,9 +158,43 @@ struct XiaoQwiicApp {
       case EyeSide::Third: return "THIRD";
       case EyeSide::Fourth: return "FOURTH";
       case EyeSide::Fifth: return "FIFTH";
+      case EyeSide::Mouth1: return "MOUTH1";
+      case EyeSide::Mouth2: return "MOUTH2";
       case EyeSide::WholeFace: return nullptr;
     }
     return nullptr;
+  }
+
+  static void renderMouthSlot(uint8_t* mono512,
+                              size_t bufBytes,
+                              const DiscoveryResult& disc,
+                              uint8_t endpointIdx,
+                              EyeSide side,
+                              AppId activeApp,
+                              bool menuOpen,
+                              bool headerVisible,
+                              const MouthPose& pose,
+                              uint32_t nowMs) {
+    if (!mono512 || bufBytes < kMouthMonoBytes) return;
+    if (activeApp == AppId::Hello && !menuOpen) {
+      renderMouthHello(mono512, bufBytes, disc, endpointIdx, side, nowMs);
+      if (headerVisible) {
+        drawMouthStatusOverlay(mono512, bufBytes, AppId::Hello,
+                               side == EyeSide::Mouth2 ? "MOUTH2" : "MOUTH1");
+      }
+      return;
+    }
+    renderMouthScene(mono512, bufBytes, pose);
+    if (headerVisible) {
+      char note[16] = {};
+      if (menuOpen) {
+        std::snprintf(note, sizeof(note), "%s MENU", side == EyeSide::Mouth2 ? "M2" : "M1");
+      } else {
+        std::snprintf(note, sizeof(note), "%s %s", side == EyeSide::Mouth2 ? "M2" : "M1",
+                      mouthExprOverlayTag(pose.primary));
+      }
+      drawMouthStatusOverlay(mono512, bufBytes, activeApp, note);
+    }
   }
 
   static void drawStatusOverlay(uint8_t* mono,
@@ -196,7 +237,9 @@ struct XiaoQwiicApp {
     if (multi) {
       const auto& ep = disc.displays[endpointIdx];
       const char* tag = (endpointIdx >= 3 && (disc.status == DiscoveryStatus::QuadOled ||
-                                              disc.status == DiscoveryStatus::PentaOled))
+                                              disc.status == DiscoveryStatus::PentaOled ||
+                                              disc.status == DiscoveryStatus::HexaOled ||
+                                              disc.status == DiscoveryStatus::HeptaOled))
           ? "1306"
           : "OLED";
       std::snprintf(busLine, sizeof(busLine), "D%u %02X CH%u %s %02X",
@@ -332,13 +375,26 @@ struct XiaoQwiicApp {
     const int playY = playPadValid ? gy : 512;
     const uint32_t playBtn = menu.playing() ? filteredBtn : 0;
 
+    // Step mouth timeline once per frame regardless of active app, menu, or gamepad.
+    lastMouth1Pose_ = mouth1.update(nowMs);
+    lastMouth2Pose_ = mouth2.update(nowMs);
+    auto poseForMouth = [&](EyeSide side) -> const MouthPose& {
+      return side == EyeSide::Mouth2 ? lastMouth2Pose_ : lastMouth1Pose_;
+    };
+
     if (!menu.playing()) {
       MenuRenderContext ctx{&ctrl, &gamepad, imu, nowMs};
       std::fill(monoOut[0], monoOut[0] + kMonoBytes, uint8_t(0));
       drawStatusOverlay(monoOut[0], menu.activeApp, "MENU");
       renderMonoMenuOverlay(monoOut[0], menu, ctx);
       for (uint8_t i = 1; i < disc.displayCount && i < kMaxDisplays; ++i) {
-        std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
+        const EyeSide side = ctrl.sideForDisplay(i);
+        if (isMouthRole(side)) {
+          renderMouthSlot(monoOut[i], kMouthMonoBytes, disc, i, side, menu.activeApp, true,
+                          menu.headerVisible, poseForMouth(side), nowMs);
+        } else {
+          std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
+        }
       }
       return;
     }
@@ -348,9 +404,14 @@ struct XiaoQwiicApp {
       if (disc.displayCount >= 2) {
         for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
           const EyeSide side = ctrl.sideForDisplay(i);
-          renderHelloWorld(monoOut[i], disc, i, side, nowMs, &gamepad, imu);
-          if (menu.headerVisible) {
-            drawStatusOverlay(monoOut[i], AppId::Hello, eyeSideOverlayLabel(side));
+          if (isMouthRole(side)) {
+            renderMouthSlot(monoOut[i], kMouthMonoBytes, disc, i, side, AppId::Hello, false,
+                            menu.headerVisible, poseForMouth(side), nowMs);
+          } else {
+            renderHelloWorld(monoOut[i], disc, i, side, nowMs, &gamepad, imu);
+            if (menu.headerVisible) {
+              drawStatusOverlay(monoOut[i], AppId::Hello, eyeSideOverlayLabel(side));
+            }
           }
         }
       } else {
@@ -371,7 +432,10 @@ struct XiaoQwiicApp {
         const auto fifthPose = (disc.displayCount >= 5) ? advanceFifthEye(nowMs) : lastFifthPose_;
         for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
           const EyeSide side = ctrl.sideForDisplay(i);
-          if (side == EyeSide::Third || side == EyeSide::Fourth || side == EyeSide::Fifth) {
+          if (isMouthRole(side)) {
+            renderMouthSlot(monoOut[i], kMouthMonoBytes, disc, i, side, AppId::Eyes1, false,
+                            menu.headerVisible, poseForMouth(side), nowMs);
+          } else if (side == EyeSide::Third || side == EyeSide::Fourth || side == EyeSide::Fifth) {
             const auto& extraPose = (side == EyeSide::Third) ? thirdPose
                 : (side == EyeSide::Fourth) ? fourthPose
                                             : fifthPose;
@@ -401,7 +465,8 @@ struct XiaoQwiicApp {
       return;
     }
 
-    // Complete 128x64 scenes (Eyes2, Water, Orange, Nesso): step & render once, mirror across all OLEDs.
+    // Complete 128x64 scenes (Eyes2, Water, Orange, Nesso): step & render once, mirror across eye OLEDs.
+    // Native 128x32 mouth displays continue their autonomous loop independently without cropping.
     const char* note = "";
     if (menu.activeApp == AppId::Eyes2) {
       stepAndDrawEyes2(playX, playY, playBtn, playPadValid, nowMs, monoOut[0]);
@@ -419,10 +484,16 @@ struct XiaoQwiicApp {
 
     const uint8_t drawCount = std::max<uint8_t>(1u, std::min<uint8_t>(disc.displayCount, kMaxDisplays));
     for (uint8_t i = 1; i < drawCount; ++i) {
-      std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
+      const EyeSide side = ctrl.sideForDisplay(i);
+      if (isMouthRole(side)) {
+        renderMouthSlot(monoOut[i], kMouthMonoBytes, disc, i, side, menu.activeApp, false,
+                        menu.headerVisible, poseForMouth(side), nowMs);
+      } else {
+        std::memcpy(monoOut[i], monoOut[0], kMonoBytes);
+      }
     }
     for (uint8_t i = 0; i < drawCount; ++i) {
-      if (menu.headerVisible) {
+      if (menu.headerVisible && !isMouthRole(ctrl.sideForDisplay(i))) {
         drawStatusOverlay(monoOut[i], menu.activeApp, note);
       }
     }

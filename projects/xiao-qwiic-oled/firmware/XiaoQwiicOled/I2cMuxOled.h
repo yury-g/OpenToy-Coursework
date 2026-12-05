@@ -15,7 +15,9 @@ constexpr uint8_t kOledAddrSecondary = 0x3D;
 constexpr uint8_t kSh1106ColOffset = 2;
 constexpr uint8_t kSsd1306ColOffset = 0;
 constexpr size_t kMaxCandidates = 16;
-constexpr uint8_t kMaxDisplays = 5;
+constexpr uint8_t kMaxDisplays = 7;
+constexpr uint8_t kMouth1Channel = 4;
+constexpr uint8_t kMouth2Channel = 2;
 constexpr size_t kSh1106ChunkBytes = 64;
 
 constexpr uint32_t kDiscoveryRetryMs = 1000;
@@ -46,7 +48,13 @@ enum class EyeSide : uint8_t {
   Third = 3,
   Fourth = 4,
   Fifth = 5,
+  Mouth1 = 6,
+  Mouth2 = 7,
 };
+
+inline constexpr bool isMouthRole(EyeSide side) {
+  return side == EyeSide::Mouth1 || side == EyeSide::Mouth2;
+}
 
 inline const char* eyeSideName(EyeSide side) {
   switch (side) {
@@ -56,6 +64,8 @@ inline const char* eyeSideName(EyeSide side) {
     case EyeSide::Third: return "third";
     case EyeSide::Fourth: return "fourth";
     case EyeSide::Fifth: return "fifth";
+    case EyeSide::Mouth1: return "mouth1";
+    case EyeSide::Mouth2: return "mouth2";
   }
   return "unknown";
 }
@@ -73,6 +83,16 @@ inline const char* displayDriverShort(DisplayDriver d) {
   return d == DisplayDriver::Ssd1306 ? "ssd" : "sh";
 }
 
+struct DisplaySpec {
+  EyeSide role = EyeSide::WholeFace;
+  DisplayDriver driver = DisplayDriver::Sh1106;
+  uint16_t width = kWidth;
+  uint16_t height = kHeight;
+  uint8_t pages = 8;
+  size_t bytes = kMonoBytes;
+  uint8_t colOffset = kSh1106ColOffset;
+};
+
 enum class DiscoveryStatus : uint8_t {
   NotScanned = 0,
   NoMux = 1,
@@ -84,6 +104,8 @@ enum class DiscoveryStatus : uint8_t {
   TripleOled = 7,
   QuadOled = 8,
   PentaOled = 9,
+  HexaOled = 10,
+  HeptaOled = 11,
 };
 
 inline const char* discoveryStatusName(DiscoveryStatus s) {
@@ -98,6 +120,8 @@ inline const char* discoveryStatusName(DiscoveryStatus s) {
     case DiscoveryStatus::TripleOled: return "triple_oled";
     case DiscoveryStatus::QuadOled: return "quad_oled";
     case DiscoveryStatus::PentaOled: return "penta_oled";
+    case DiscoveryStatus::HexaOled: return "hexa_oled";
+    case DiscoveryStatus::HeptaOled: return "hepta_oled";
   }
   return "unknown";
 }
@@ -227,11 +251,14 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
     res.displays[2] = res.candidates[2];
     res.hasSelected = true;
     res.selected = res.candidates[0];
-  } else if ((res.totalCandidates == 4 || res.totalCandidates == 5) &&
+  } else if ((res.totalCandidates >= 4 && res.totalCandidates <= 7) &&
              res.muxCount == 1 && res.muxAddrs[0] == kMuxAddrMin &&
              res.candidateCount == res.totalCandidates) {
-    // Only recognize known mux 0x70 layout: required ch0, ch5, ch7 + ch1 (all 0x3C),
-    // and optionally one free channel in {2, 3, 4, 6} (0x3C).
+    // Only recognize known mux 0x70 layouts (all 0x3C):
+    // - 4 OLEDs (QuadOled): ch0, ch5, ch7, ch1
+    // - 5 OLEDs (PentaOled): ch0, ch5, ch7, ch1 + one extra in {2, 3, 4, 6}
+    // - 6 OLEDs (HexaOled): fixed five eyes {0, 5, 7, 1, 6} + either ch4 (Mouth1) or ch2 (Mouth2)
+    // - 7 OLEDs (HeptaOled): fixed five eyes {0, 5, 7, 1, 6} + ch4 (Mouth1) + ch2 (Mouth2)
     int idxByCh[kMaxChannels] = {-1, -1, -1, -1, -1, -1, -1, -1};
     bool validSet = true;
     int extraIdx = -1;
@@ -244,27 +271,57 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
       }
       idxByCh[c.channel] = int(i);
       if (c.channel != 0 && c.channel != 1 && c.channel != 5 && c.channel != 7) {
-        if (extraIdx >= 0) {
-          validSet = false;
-          break;
-        }
-        extraIdx = int(i);
+        if (extraIdx < 0) extraIdx = int(i);
       }
     }
-    if (validSet && idxByCh[0] >= 0 && idxByCh[1] >= 0 && idxByCh[5] >= 0 && idxByCh[7] >= 0 &&
-        (res.totalCandidates == 4 ? extraIdx < 0 : extraIdx >= 0)) {
+
+    const bool hasBase4 = validSet && idxByCh[0] >= 0 && idxByCh[1] >= 0 &&
+                          idxByCh[5] >= 0 && idxByCh[7] >= 0;
+    if (hasBase4 && res.totalCandidates == 4 && extraIdx < 0) {
       res.displays[0] = res.candidates[idxByCh[0]];
       res.displays[1] = res.candidates[idxByCh[5]];
       res.displays[2] = res.candidates[idxByCh[7]];
       res.displays[3] = res.candidates[idxByCh[1]];
-      if (res.totalCandidates == 5) {
-        res.displays[4] = res.candidates[extraIdx];
-        res.status = DiscoveryStatus::PentaOled;
-        res.displayCount = 5;
-      } else {
-        res.status = DiscoveryStatus::QuadOled;
-        res.displayCount = 4;
-      }
+      res.status = DiscoveryStatus::QuadOled;
+      res.displayCount = 4;
+      res.hasSelected = true;
+      res.selected = res.displays[0];
+    } else if (hasBase4 && res.totalCandidates == 5 && extraIdx >= 0) {
+      res.displays[0] = res.candidates[idxByCh[0]];
+      res.displays[1] = res.candidates[idxByCh[5]];
+      res.displays[2] = res.candidates[idxByCh[7]];
+      res.displays[3] = res.candidates[idxByCh[1]];
+      res.displays[4] = res.candidates[extraIdx];
+      res.status = DiscoveryStatus::PentaOled;
+      res.displayCount = 5;
+      res.hasSelected = true;
+      res.selected = res.displays[0];
+    } else if (hasBase4 && idxByCh[6] >= 0 && idxByCh[3] < 0 &&
+               res.totalCandidates == 6 &&
+               ((idxByCh[kMouth1Channel] >= 0) != (idxByCh[kMouth2Channel] >= 0))) {
+      res.displays[0] = res.candidates[idxByCh[0]];
+      res.displays[1] = res.candidates[idxByCh[5]];
+      res.displays[2] = res.candidates[idxByCh[7]];
+      res.displays[3] = res.candidates[idxByCh[1]];
+      res.displays[4] = res.candidates[idxByCh[6]];
+      res.displays[5] = res.candidates[idxByCh[kMouth1Channel] >= 0 ? idxByCh[kMouth1Channel]
+                                                                    : idxByCh[kMouth2Channel]];
+      res.status = DiscoveryStatus::HexaOled;
+      res.displayCount = 6;
+      res.hasSelected = true;
+      res.selected = res.displays[0];
+    } else if (hasBase4 && idxByCh[6] >= 0 && idxByCh[3] < 0 &&
+               res.totalCandidates == 7 &&
+               idxByCh[kMouth1Channel] >= 0 && idxByCh[kMouth2Channel] >= 0) {
+      res.displays[0] = res.candidates[idxByCh[0]];
+      res.displays[1] = res.candidates[idxByCh[5]];
+      res.displays[2] = res.candidates[idxByCh[7]];
+      res.displays[3] = res.candidates[idxByCh[1]];
+      res.displays[4] = res.candidates[idxByCh[6]];
+      res.displays[5] = res.candidates[idxByCh[kMouth1Channel]];
+      res.displays[6] = res.candidates[idxByCh[kMouth2Channel]];
+      res.status = DiscoveryStatus::HeptaOled;
+      res.displayCount = 7;
       res.hasSelected = true;
       res.selected = res.displays[0];
     } else {
@@ -273,7 +330,7 @@ inline DiscoveryResult discoverMuxAndOled(I2cBus& bus) {
       res.hasSelected = false;
     }
   } else {
-    // Unsupported 4/5 or >5 OLED endpoints are ambiguous; refuse arbitrary selection.
+    // Unsupported 4..7 or >= 8 OLED endpoints are ambiguous; refuse arbitrary selection.
     res.status = DiscoveryStatus::AmbiguousOled;
     res.displayCount = 0;
     res.hasSelected = false;
@@ -301,6 +358,9 @@ class Sh1106MuxController {
     if (idx == 2) return EyeSide::Third;
     if (idx == 3) return EyeSide::Fourth;
     if (idx == 4) return EyeSide::Fifth;
+    if (idx >= 5) {
+      return (discovery.displays[idx].channel == kMouth2Channel) ? EyeSide::Mouth2 : EyeSide::Mouth1;
+    }
     const bool isLeft = (idx == 0) ? !swapped : swapped;
     return isLeft ? EyeSide::Left : EyeSide::Right;
   }
@@ -316,15 +376,30 @@ class Sh1106MuxController {
 
   DisplayDriver driverForDisplay(uint8_t idx) const {
     if (idx >= 3 && (discovery.status == DiscoveryStatus::QuadOled ||
-                     discovery.status == DiscoveryStatus::PentaOled)) {
+                     discovery.status == DiscoveryStatus::PentaOled ||
+                     discovery.status == DiscoveryStatus::HexaOled ||
+                     discovery.status == DiscoveryStatus::HeptaOled)) {
       return DisplayDriver::Ssd1306;
     }
     return DisplayDriver::Sh1106;
   }
 
-  uint8_t colOffsetForDisplay(uint8_t idx) const {
-    return driverForDisplay(idx) == DisplayDriver::Ssd1306 ? kSsd1306ColOffset : kSh1106ColOffset;
+  DisplaySpec specForDisplay(uint8_t idx) const {
+    const EyeSide role = sideForDisplay(idx);
+    const DisplayDriver drv = driverForDisplay(idx);
+    if (isMouthRole(role)) {
+      return DisplaySpec{role, DisplayDriver::Ssd1306, kMouthWidth, kMouthHeight, kMouthPages,
+                         kMouthMonoBytes, kSsd1306ColOffset};
+    }
+    return DisplaySpec{role, drv, kWidth, kHeight, 8, kMonoBytes,
+                       drv == DisplayDriver::Ssd1306 ? kSsd1306ColOffset : kSh1106ColOffset};
   }
+
+  uint16_t widthForDisplay(uint8_t idx) const { return specForDisplay(idx).width; }
+  uint16_t heightForDisplay(uint8_t idx) const { return specForDisplay(idx).height; }
+  uint8_t pagesForDisplay(uint8_t idx) const { return specForDisplay(idx).pages; }
+  size_t bytesForDisplay(uint8_t idx) const { return specForDisplay(idx).bytes; }
+  uint8_t colOffsetForDisplay(uint8_t idx) const { return specForDisplay(idx).colOffset; }
 
   bool isDisplayReady(uint8_t idx) const {
     return idx < discovery.displayCount && displayStats[idx].initialized;
@@ -381,30 +456,59 @@ class Sh1106MuxController {
     }
 
     const uint8_t addr = discovery.displays[idx].oledAddr;
-    if (driverForDisplay(idx) == DisplayDriver::Ssd1306) {
-      // Full 128x64 SSD1306 init (GME12864-11: internal charge pump, page mode, col offset 0).
-      static constexpr uint8_t kSsd1306InitCmds[] = {
-          0x00,        // Co=0, D/C#=0 command stream
-          0xAE,        // Display OFF
-          0xD5, 0x80,  // Display clock divide
-          0xA8, 0x3F,  // Multiplex 64
-          0xD3, 0x00,  // Display offset 0
-          0x40,        // Start line 0
-          0x8D, 0x14,  // Internal charge pump enable
-          0x20, 0x02,  // Page addressing mode
-          0xA1,        // Segment remap
-          0xC8,        // COM scan dec
-          0xDA, 0x12,  // COM pins
-          0x81, 0xCF,  // Contrast
-          0xD9, 0xF1,  // Precharge
-          0xDB, 0x40,  // VCOM detect
-          0xA4,        // Resume RAM display
-          0xA6,        // Normal display
-          0x2E,        // Deactivate scroll
-      };
-      if (!bus.write(addr, kSsd1306InitCmds, sizeof(kSsd1306InitCmds))) {
-        recordError(idx);
-        return false;
+    const DisplaySpec spec = specForDisplay(idx);
+    if (spec.driver == DisplayDriver::Ssd1306) {
+      if (spec.height == kMouthHeight) {
+        // Native 128x32 SSD1306 init (Hosyond / LCDWiki SKU:MC091GW: A8=0x1F, DA=0x02,
+        // internal charge pump 0x8D 0x14, page mode 0x20 0x02, col offset 0).
+        static constexpr uint8_t kSsd1306_128x32InitCmds[] = {
+            0x00,        // Co=0, D/C#=0 command stream
+            0xAE,        // Display OFF
+            0xD5, 0x80,  // Display clock divide
+            0xA8, 0x1F,  // Multiplex 32
+            0xD3, 0x00,  // Display offset 0
+            0x40,        // Start line 0
+            0x8D, 0x14,  // Internal charge pump enable
+            0x20, 0x02,  // Page addressing mode
+            0xA1,        // Segment remap
+            0xC8,        // COM scan dec
+            0xDA, 0x02,  // COM pins (sequential 128x32)
+            0x81, 0xCF,  // Contrast
+            0xD9, 0xF1,  // Precharge
+            0xDB, 0x40,  // VCOM detect
+            0xA4,        // Resume RAM display
+            0xA6,        // Normal display
+            0x2E,        // Deactivate scroll
+        };
+        if (!bus.write(addr, kSsd1306_128x32InitCmds, sizeof(kSsd1306_128x32InitCmds))) {
+          recordError(idx);
+          return false;
+        }
+      } else {
+        // Full 128x64 SSD1306 init (GME12864-11: internal charge pump, page mode, col offset 0).
+        static constexpr uint8_t kSsd1306InitCmds[] = {
+            0x00,        // Co=0, D/C#=0 command stream
+            0xAE,        // Display OFF
+            0xD5, 0x80,  // Display clock divide
+            0xA8, 0x3F,  // Multiplex 64
+            0xD3, 0x00,  // Display offset 0
+            0x40,        // Start line 0
+            0x8D, 0x14,  // Internal charge pump enable
+            0x20, 0x02,  // Page addressing mode
+            0xA1,        // Segment remap
+            0xC8,        // COM scan dec
+            0xDA, 0x12,  // COM pins
+            0x81, 0xCF,  // Contrast
+            0xD9, 0xF1,  // Precharge
+            0xDB, 0x40,  // VCOM detect
+            0xA4,        // Resume RAM display
+            0xA6,        // Normal display
+            0x2E,        // Deactivate scroll
+        };
+        if (!bus.write(addr, kSsd1306InitCmds, sizeof(kSsd1306InitCmds))) {
+          recordError(idx);
+          return false;
+        }
       }
     } else {
       // SH1106G init command sequence matching Adafruit_SH1106G (page mode, col offset 2).
@@ -447,8 +551,12 @@ class Sh1106MuxController {
 
   bool initSelectedDisplay(I2cBus& bus) { return initDisplay(bus, 0); }
 
-  bool pushFrame(I2cBus& bus, uint8_t idx, const uint8_t* mono1024) {
-    if (idx >= discovery.displayCount || idx >= kMaxDisplays || !displayStats[idx].initialized || !mono1024) {
+  bool pushFrame(I2cBus& bus, uint8_t idx, const uint8_t* monoBuf, size_t bufBytes) {
+    if (idx >= discovery.displayCount || idx >= kMaxDisplays || !displayStats[idx].initialized || !monoBuf) {
+      return false;
+    }
+    const DisplaySpec spec = specForDisplay(idx);
+    if (bufBytes < spec.bytes) {
       return false;
     }
     ++displayStats[idx].frameAttempts;
@@ -463,11 +571,11 @@ class Sh1106MuxController {
     }
 
     const uint8_t addr = discovery.displays[idx].oledAddr;
-    const uint8_t colOffset = colOffsetForDisplay(idx);
+    const uint8_t colOffset = spec.colOffset;
     uint8_t packet[1 + kSh1106ChunkBytes] = {};
     packet[0] = 0x40;  // Co=0, D/C#=1 data stream
 
-    for (uint8_t page = 0; page < 8; ++page) {
+    for (uint8_t page = 0; page < spec.pages; ++page) {
       const uint8_t pageCmd[4] = {
           0x00,
           uint8_t(0xB0u + page),
@@ -478,9 +586,9 @@ class Sh1106MuxController {
         recordError(idx);
         return false;
       }
-      const uint8_t* src = mono1024 + size_t(page) * kWidth;
-      for (size_t offset = 0; offset < kWidth; offset += kSh1106ChunkBytes) {
-        const size_t chunk = (kWidth - offset) < kSh1106ChunkBytes ? (kWidth - offset) : kSh1106ChunkBytes;
+      const uint8_t* src = monoBuf + size_t(page) * spec.width;
+      for (size_t offset = 0; offset < spec.width; offset += kSh1106ChunkBytes) {
+        const size_t chunk = (spec.width - offset) < kSh1106ChunkBytes ? (spec.width - offset) : kSh1106ChunkBytes;
         for (size_t i = 0; i < chunk; ++i) {
           packet[1 + i] = src[offset + i];
         }
@@ -495,6 +603,10 @@ class Sh1106MuxController {
     displayStats[idx].consecutiveErrors = 0;
     syncAggregateStats();
     return true;
+  }
+
+  bool pushFrame(I2cBus& bus, uint8_t idx, const uint8_t* monoBuf) {
+    return pushFrame(bus, idx, monoBuf, bytesForDisplay(idx));
   }
 
   bool pushFrame(I2cBus& bus, const uint8_t* mono1024) { return pushFrame(bus, 0, mono1024); }

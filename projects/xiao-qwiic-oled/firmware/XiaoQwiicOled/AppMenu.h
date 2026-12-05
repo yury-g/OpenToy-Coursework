@@ -555,6 +555,8 @@ inline void renderMonoMenuOverlay(uint8_t* mono,
         case 3:
           if (ctx.displays) {
             const char* modeTag =
+                ctx.displays->discovery.displayCount == 7 ? "HEPTA" :
+                ctx.displays->discovery.displayCount == 6 ? "HEXA" :
                 ctx.displays->discovery.displayCount == 5 ? "PENTA" :
                 ctx.displays->discovery.displayCount == 4 ? "QUAD" :
                 ctx.displays->discovery.displayCount == 3 ? "TRIPLE" :

@@ -26,10 +26,10 @@ Find manufacturer models, board designs, schematics, I2C bus maps, connector pin
 | [<img src="waveshare-rlcd/previews/product.webp" alt="Waveshare reflective LCD manufacturer photograph" width="250">](waveshare-rlcd/README.md) | [<img src="https://github.com/user-attachments/assets/5ad7ebe3-a61a-4cc0-80e8-25f7fbd75b5b" alt="Elecrow 9-inch CrowPanel manufacturer photograph" width="250">](crowpanel/README.md) | [<img src="../docs/images/projects/cyd-ports.svg" alt="Dual-port CYD connector diagram" width="250">](cyd/README.md) |
 | **[RLCD 4.2 — V1/V2 archives](waveshare-rlcd/README.md)** | **[CrowPanel — exact V1.0 links](crowpanel/README.md)** | **[ESP32-2432S028 CYD](cyd/README.md)** |
 
-| Qwiic OLED, Mux & QT add-ons | StickS3 (Battery Faces) | |
+| Qwiic OLED, Mux & QT add-ons | StickS3 (Battery Faces) | Hosyond 0.91-inch OLED |
 | --- | --- | --- |
-| [<img src="qwiic-oled/previews/5743-gamepad-model.png" alt="Adafruit Mini I2C Gamepad #5743 CAD render" width="250">](qwiic-oled/README.md) | [<img src="sticks3/previews/sticks3-model.png" alt="M5Stack StickS3 enclosure STL render" width="250">](sticks3/README.md) | |
-| **[Qwiic SH1106, TCA9548A & QT](qwiic-oled/README.md)** | **[M5Stack StickS3 (K150)](sticks3/README.md)** | |
+| [<img src="qwiic-oled/previews/5743-gamepad-model.png" alt="Adafruit Mini I2C Gamepad #5743 CAD render" width="250">](qwiic-oled/README.md) | [<img src="sticks3/previews/sticks3-model.png" alt="M5Stack StickS3 enclosure STL render" width="250">](sticks3/README.md) | [<img src="https://hosyond.com/wp-content/uploads/2022/10/200px-0.91-oled-1-1.jpg?w=200" width="250" alt="Hosyond 0.91-inch OLED product photograph">](hosyond-oled-0.91/README.md) |
+| **[Qwiic SH1106, TCA9548A & QT](qwiic-oled/README.md)** | **[M5Stack StickS3 (K150)](sticks3/README.md)** | **[Hosyond SSD1306 mouths](hosyond-oled-0.91/README.md)** |
 
 Model colors are for presentation. CAD images show source geometry; vendor photographs show manufacturer products, not OpenToy’s installed devices. Each device page includes its schematic sheets, datasheets, and license details.
 
@@ -49,6 +49,7 @@ Model colors are for presentation. CAD images show source geometry; vendor photo
 | [Seeed XIAO ESP32-S3 / Sense](xiao/README.md) | Base `v3` and Sense STEP models, KiCad `v1.3` / `v1.51` schematics (`CC BY-SA 4.0`), plus linked Expansion Base resources (`ditherCam` / `xiao-qwiic-oled`). |
 | [ESP32-2432S028 CYD (dual-USB)](cyd/README.md) | MIT community pin/CYD2USB display definitions (`witnessmenow`), linked vendor PDFs, and `cyd-trifold` A6 CAD envelope (`50 × 86 × 1.5 mm`); generic SKU unverified. |
 | [Qwiic SH1106 OLED, TCA9548A & QT](qwiic-oled/README.md) | SparkFun `BOB-16784` Mux & `Qwiic Button` EAGLE (`CC BY-SA 4.0`), linked `DA7280` Haptic (`ROB-17590`), Adafruit `#5743` STEP/STL/EAGLE, `#4503` IMU & `#4830` touch EAGLE; 1.30-inch SH1106 OLED SKU/CAD unverified. |
+| [Hosyond 0.91-inch white OLED](hosyond-oled-0.91/README.md) | One SSD1306 `128×32` model; two mouth displays on XIAO mux ch4/ch2. Vendor dimensions, pinout and schematic links; mounting unqualified. |
 | [M5Stack StickS3](sticks3/README.md) | Related Battery Faces companion: `StickS3.stl` (`MIT`), Blender preview, and linked M5Stack schematic/M5PM1 datasheet. |
 
 [Global file index (`inventory.json`)](inventory.json), per-device `sources.json` manifests (UTC `retrieved_at` / `checked_at` snapshots, HTTP headers, SHA-256), and [Cables & I2C connector reference](CABLES.md) are checked by `python3 tools/check_hardware_inventory.py` (`--refresh` updates local checksums without restamping upstream check dates).

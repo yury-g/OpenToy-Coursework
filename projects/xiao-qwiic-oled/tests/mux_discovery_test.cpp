@@ -734,6 +734,203 @@ void testKnownQuadAndPentaMux0x70LayoutsAndSsd1306Transport() {
   }
 }
 
+void testKnownHexaAndHeptaMouthLayoutsSsd1306_32Init512BTransferAndFaultIsolation() {
+  // 1. Known 7-endpoint mux 0x70 layout: ch0,1,2,4,5,6,7 all 0x3C -> HeptaOled (0/5/7/1/6 + 4/2).
+  {
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 2, 4, 5, 6, 7}) {
+      bus.oledPresent[0][ch][0] = true;
+    }
+
+    Sh1106MuxController ctrl;
+    assert(ctrl.ensureReady(bus, 100));
+    assert(ctrl.discovery.status == DiscoveryStatus::HeptaOled);
+    assert(ctrl.discovery.displayCount == 7);
+    assert(ctrl.discovery.displays[0].channel == 0);
+    assert(ctrl.discovery.displays[1].channel == 5);
+    assert(ctrl.discovery.displays[2].channel == 7);
+    assert(ctrl.discovery.displays[3].channel == 1);
+    assert(ctrl.discovery.displays[4].channel == 6);
+    assert(ctrl.discovery.displays[5].channel == 4);
+    assert(ctrl.discovery.displays[6].channel == 2);
+
+    assert(ctrl.sideForDisplay(5) == EyeSide::Mouth1);
+    assert(ctrl.sideForDisplay(6) == EyeSide::Mouth2);
+    assert(ctrl.driverForDisplay(5) == DisplayDriver::Ssd1306);
+    assert(ctrl.driverForDisplay(6) == DisplayDriver::Ssd1306);
+    assert(ctrl.widthForDisplay(5) == 128 && ctrl.heightForDisplay(5) == 32);
+    assert(ctrl.pagesForDisplay(5) == 4 && ctrl.bytesForDisplay(5) == 512);
+    assert(ctrl.colOffsetForDisplay(5) == 0);
+    assert(ctrl.widthForDisplay(6) == 128 && ctrl.heightForDisplay(6) == 32);
+    assert(ctrl.pagesForDisplay(6) == 4 && ctrl.bytesForDisplay(6) == 512);
+    assert(ctrl.colOffsetForDisplay(6) == 0);
+    assert(ctrl.widthForDisplay(4) == 128 && ctrl.heightForDisplay(4) == 64);
+    assert(ctrl.pagesForDisplay(4) == 8 && ctrl.bytesForDisplay(4) == 1024);
+    assert(ctrl.readyCount() == 7);
+    assert(ctrl.readyMask() == 0x7F);
+
+    // Verify exact init sequences: SH1106 (ch0), SSD1306-64 (ch1: A8 3F, DA 12),
+    // and SSD1306-32 (ch4/ch2: A8 1F, DA 02).
+    bool sawCh0Sh1106 = false;
+    bool sawCh1Ssd64 = false;
+    bool sawCh4Ssd32 = false;
+    bool sawCh2Ssd32 = false;
+    uint8_t curMask = 0;
+    auto hasPair = [](const std::vector<uint8_t>& v, uint8_t a, uint8_t b) {
+      for (size_t i = 1; i + 1 < v.size(); ++i) {
+        if (v[i] == a && v[i + 1] == b) return true;
+      }
+      return false;
+    };
+    for (const auto& op : bus.ops) {
+      if (op.kind == BusOp::Write && op.addr == 0x70 && op.data.size() == 1) {
+        curMask = op.data[0];
+      } else if (op.kind == BusOp::Write && op.addr == 0x3C && op.data.size() > 15 && op.data[0] == 0x00) {
+        if (curMask == (1u << 0)) {
+          sawCh0Sh1106 = hasPair(op.data, 0xAD, 0x8B) && hasPair(op.data, 0xA8, 0x3F);
+        } else if (curMask == (1u << 1)) {
+          sawCh1Ssd64 = hasPair(op.data, 0x8D, 0x14) && hasPair(op.data, 0xA8, 0x3F) &&
+                        hasPair(op.data, 0xDA, 0x12);
+        } else if (curMask == (1u << 4)) {
+          sawCh4Ssd32 = hasPair(op.data, 0x8D, 0x14) && hasPair(op.data, 0xA8, 0x1F) &&
+                        hasPair(op.data, 0xDA, 0x02);
+        } else if (curMask == (1u << 2)) {
+          sawCh2Ssd32 = hasPair(op.data, 0x8D, 0x14) && hasPair(op.data, 0xA8, 0x1F) &&
+                        hasPair(op.data, 0xDA, 0x02);
+        }
+      }
+    }
+    assert(sawCh0Sh1106 && sawCh1Ssd64 && sawCh4Ssd32 && sawCh2Ssd32);
+
+    // Guarded 512-byte mouth transfer sends ONLY 4 pages (512 bytes) at col=0; <512B buffer rejected.
+    std::vector<uint8_t> tooSmall(511, 0xAA);
+    assert(!ctrl.pushFrame(bus, 5, tooSmall.data(), tooSmall.size()));
+
+    std::vector<uint8_t> mouth512(512, 0x3C);
+    const size_t opsBeforeMouth = bus.ops.size();
+    assert(ctrl.pushFrame(bus, 5, mouth512.data(), mouth512.size()));
+    int pages = 0;
+    size_t sentBytes = 0;
+    for (size_t i = opsBeforeMouth; i < bus.ops.size(); ++i) {
+      const auto& op = bus.ops[i];
+      if (op.kind == BusOp::Write && op.addr == 0x3C && !op.data.empty()) {
+        if (op.data[0] == 0x00 && op.data.size() == 4) {
+          assert(op.data[1] == uint8_t(0xB0 + pages));
+          assert(op.data[2] == 0x10 && op.data[3] == 0x00);
+          ++pages;
+        } else if (op.data[0] == 0x40) {
+          sentBytes += op.data.size() - 1;
+        }
+      }
+    }
+    assert(pages == 4 && sentBytes == 512);
+    assert(bus.lastFrame[0][4][0].size() == 512);
+
+    // Also verify 3-arg pushFrame on Mouth2 uses native 512-byte bounds safely.
+    assert(ctrl.pushFrame(bus, 6, mouth512.data()));
+    assert(bus.lastFrame[0][2][0].size() == 512);
+
+    // Swap exchanges 0/1 only; slots 2..6 remain unchanged.
+    ctrl.toggleSwap();
+    assert(ctrl.sideForDisplay(0) == EyeSide::Right);
+    assert(ctrl.sideForDisplay(1) == EyeSide::Left);
+    assert(ctrl.sideForDisplay(5) == EyeSide::Mouth1);
+    assert(ctrl.sideForDisplay(6) == EyeSide::Mouth2);
+    ctrl.setSwapped(false);
+
+    // Per-slot fault isolation: unplugging Mouth1 (ch4) leaves Mouth2 (ch2) & eyes 0..4 healthy.
+    uint8_t eye1024[1024] = {};
+    bus.oledPresent[0][4][0] = false;
+    for (int i = 0; i < kMaxConsecutiveFrameErrors; ++i) {
+      assert(!ctrl.pushFrame(bus, 5, mouth512.data(), mouth512.size()));
+      assert(ctrl.pushFrame(bus, 6, mouth512.data(), mouth512.size()));
+      assert(ctrl.pushFrame(bus, 0, eye1024, sizeof(eye1024)));
+    }
+    assert(!ctrl.isDisplayReady(5));
+    assert(ctrl.isDisplayReady(6));
+    assert(ctrl.isDisplayReady(0));
+    assert(ctrl.readyMask() == 0x5F);
+    assert(ctrl.displayStats[6].i2cErrors == 0);
+    assert(ctrl.displayStats[0].i2cErrors == 0);
+
+    // Reconnect Mouth1 -> recovers after retry cooldown.
+    bus.oledPresent[0][4][0] = true;
+    assert(ctrl.ensureReady(bus, 100 + kDisplayRetryMs));
+    assert(ctrl.isDisplayReady(5));
+    assert(ctrl.readyMask() == 0x7F);
+  }
+
+  // 2. Five + ch4 only (HexaOled): slot 5 is Mouth1 (ch4, 128x32).
+  {
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 4, 5, 6, 7}) bus.oledPresent[0][ch][0] = true;
+    Sh1106MuxController ctrl;
+    assert(ctrl.ensureReady(bus, 50));
+    assert(ctrl.discovery.status == DiscoveryStatus::HexaOled);
+    assert(ctrl.discovery.displayCount == 6);
+    assert(ctrl.discovery.displays[5].channel == 4);
+    assert(ctrl.sideForDisplay(5) == EyeSide::Mouth1);
+    assert(ctrl.bytesForDisplay(5) == 512);
+    assert(ctrl.readyMask() == 0x3F);
+  }
+
+  // 3. Five + ch2 only (HexaOled): slot 5 preserves Mouth2 role (ch2, 128x32) when Mouth1 absent!
+  {
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 2, 5, 6, 7}) bus.oledPresent[0][ch][0] = true;
+    Sh1106MuxController ctrl;
+    assert(ctrl.ensureReady(bus, 50));
+    assert(ctrl.discovery.status == DiscoveryStatus::HexaOled);
+    assert(ctrl.discovery.displayCount == 6);
+    assert(ctrl.discovery.displays[5].channel == 2);
+    assert(ctrl.sideForDisplay(5) == EyeSide::Mouth2);
+    assert(ctrl.bytesForDisplay(5) == 512);
+  }
+
+  // 4. Invalid 6/7/8+ layouts MUST be refused as AmbiguousOled.
+  {
+    // Unknown 6-OLED layout with ch3 instead of ch4/ch2.
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 3, 5, 6, 7}) bus.oledPresent[0][ch][0] = true;
+    Sh1106MuxController ctrl;
+    assert(!ctrl.ensureReady(bus, 10));
+    assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
+  }
+  {
+    // Unknown 7-OLED layout with ch3 instead of ch4.
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 2, 3, 5, 6, 7}) bus.oledPresent[0][ch][0] = true;
+    Sh1106MuxController ctrl;
+    assert(!ctrl.ensureReady(bus, 10));
+    assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
+  }
+  {
+    // 7-OLED layout with 0x3D on Mouth2.
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch : {0, 1, 4, 5, 6, 7}) bus.oledPresent[0][ch][0] = true;
+    bus.oledPresent[0][2][1] = true;
+    Sh1106MuxController ctrl;
+    assert(!ctrl.ensureReady(bus, 10));
+    assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
+  }
+  {
+    // 8-OLED layout refused.
+    FakeI2cBus bus;
+    bus.muxPresent[0] = true;
+    for (uint8_t ch = 0; ch < 8; ++ch) bus.oledPresent[0][ch][0] = true;
+    Sh1106MuxController ctrl;
+    assert(!ctrl.ensureReady(bus, 10));
+    assert(ctrl.discovery.status == DiscoveryStatus::AmbiguousOled);
+    assert(ctrl.discovery.totalCandidates == 8);
+  }
+}
+
 void testFailedMuxIsolationRejectsThreeValidOleds() {
   FakeI2cBus bus;
   bus.muxPresent[0] = true;
@@ -766,6 +963,7 @@ int main() {
   testDualOledSingleEndpointFailureDoesNotChangeSurvivingEyeAndRecovers();
   testTripleOledSingleEndpointFailurePreservesAllRolesAndRecovers();
   testKnownQuadAndPentaMux0x70LayoutsAndSsd1306Transport();
-  std::puts("PASS penta/quad/triple/dual/single mux discovery, channel isolation, ambiguity, SSD1306/SH1106 transport, error recovery, and UB shift guard");
+  testKnownHexaAndHeptaMouthLayoutsSsd1306_32Init512BTransferAndFaultIsolation();
+  std::puts("PASS hepta/hexa/penta/quad/triple/dual/single mux discovery, channel isolation, ambiguity, SSD1306-32/64 & SH1106 transport, 512B bounds, error recovery, and UB shift guard");
   return 0;
 }

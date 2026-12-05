@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 using namespace xiao_qwiic;
 
@@ -210,6 +211,9 @@ void testSerialCommandsAndStatusReporting() {
   assert(feedCmd("imu90\n") == SerialCommand::ImuAxis90);
   assert(feedCmd("imu270\n") == SerialCommand::ImuAxis270);
   assert(feedCmd("imurot\n") == SerialCommand::ImuAxisCycle);
+  assert(feedCmd("displays\n") == SerialCommand::DisplaysReport);
+  assert(feedCmd("disp\n") == SerialCommand::DisplaysReport);
+  assert(feedCmd("mouth\n") == SerialCommand::MouthReport);
 
   // Format report for >3 ambiguous discovery + gamepad telemetry and verify all required fields + 1024-byte fit.
   auto makeTripleControllerSafe = []() {
@@ -268,10 +272,10 @@ void testSerialCommandsAndStatusReporting() {
   FakePort port;
   tel.pump(port);
   assert(port.out.find("slug=hello") != std::string::npos);
-  assert(port.out.find("version=0.5.0") != std::string::npos);
-  assert(port.out.find("created=2026-12-04") != std::string::npos);
+  assert(port.out.find("version=0.6.0") != std::string::npos);
+  assert(port.out.find("created=2026-12-05") != std::string::npos);
   assert(port.out.find("buildId") == std::string::npos);
-  assert(port.out.find("id=xiao-qwiic-oled-0.5.0") != std::string::npos);
+  assert(port.out.find("id=xiao-qwiic-oled-0.6.0") != std::string::npos);
   assert(port.out.find("SH1106 configured, not detected") != std::string::npos);
   assert(port.out.find("GAMEPAD status=unique_gamepad") != std::string::npos);
   assert(port.out.find("loc=0x70:ch2") != std::string::npos);
@@ -1356,6 +1360,304 @@ void testQuadAndPentaIndependentFourthFifthEyesAndTelemetryBudget() {
   assert(hwPort.out.find("CAPS ") != std::string::npos);
 }
 
+bool mouthPixel(const uint8_t* mono512, int x, int y) {
+  if (x < 0 || x >= kMouthWidth || y < 0 || y >= kMouthHeight) return false;
+  return (mono512[(y / 8) * kMouthWidth + x] & (1u << (y & 7))) != 0;
+}
+
+Sh1106MuxController makePentaFixedEyesController() {
+  Sh1106MuxController ctrl = makeQuadController();
+  ctrl.discovery.status = DiscoveryStatus::PentaOled;
+  ctrl.discovery.displayCount = 5;
+  ctrl.discovery.totalCandidates = 5;
+  ctrl.discovery.candidateCount = 5;
+  ctrl.discovery.candidates[2] = {0x70, 5, 0x3C};
+  ctrl.discovery.candidates[3] = {0x70, 6, 0x3C};
+  ctrl.discovery.candidates[4] = {0x70, 7, 0x3C};
+  ctrl.discovery.displays[4] = {0x70, 6, 0x3C};
+  ctrl.displayStats[4].initialized = true;
+  return ctrl;
+}
+
+Sh1106MuxController makeHexaController(uint8_t mouthCh) {
+  Sh1106MuxController ctrl = makePentaFixedEyesController();
+  ctrl.discovery.status = DiscoveryStatus::HexaOled;
+  ctrl.discovery.displayCount = 6;
+  ctrl.discovery.totalCandidates = 6;
+  ctrl.discovery.candidateCount = 6;
+  ctrl.discovery.displays[5] = {0x70, mouthCh, 0x3C};
+  ctrl.displayStats[5].initialized = true;
+  return ctrl;
+}
+
+Sh1106MuxController makeHeptaController() {
+  Sh1106MuxController ctrl = makePentaFixedEyesController();
+  ctrl.discovery.status = DiscoveryStatus::HeptaOled;
+  ctrl.discovery.displayCount = 7;
+  ctrl.discovery.totalCandidates = 7;
+  ctrl.discovery.candidateCount = 7;
+  ctrl.discovery.displays[5] = {0x70, 4, 0x3C};
+  ctrl.discovery.displays[6] = {0x70, 2, 0x3C};
+  ctrl.displayStats[5].initialized = true;
+  ctrl.displayStats[6].initialized = true;
+  return ctrl;
+}
+
+double meanLitYInSpan(const uint8_t* mono512, int x0, int x1, int yMin = 13, int yMax = 31) {
+  long sum = 0;
+  int cnt = 0;
+  for (int y = yMin; y <= yMax; ++y) {
+    for (int x = x0; x <= x1; ++x) {
+      if (mouthPixel(mono512, x, y)) {
+        sum += y;
+        ++cnt;
+      }
+    }
+  }
+  return cnt > 0 ? double(sum) / double(cnt) : -1.0;
+}
+
+void testHeptaTwoMouthsLoopOffsetBoundsIndependenceAndTelemetry() {
+  // 1. Tightly-allocated 512-byte guarded buffers under ASan + distinct Smile/Frown/Confused shapes.
+  std::vector<uint8_t> smileBuf(512, 0);
+  std::vector<uint8_t> frownBuf(512, 0);
+  std::vector<uint8_t> confusedBuf(512, 0);
+  std::vector<uint8_t> blendBuf(512, 0);
+
+  renderMouthScene(smileBuf.data(), smileBuf.size(), mouthPoseAtPhase(0));
+  renderMouthScene(frownBuf.data(), frownBuf.size(), mouthPoseAtPhase(3000));
+  renderMouthScene(confusedBuf.data(), confusedBuf.size(), mouthPoseAtPhase(6000));
+  renderMouthScene(blendBuf.data(), blendBuf.size(), mouthPoseAtPhase(2400));  // Mid Smile->Frown
+
+  assert(std::memcmp(smileBuf.data(), frownBuf.data(), 512) != 0);
+  assert(std::memcmp(frownBuf.data(), confusedBuf.data(), 512) != 0);
+  assert(std::memcmp(smileBuf.data(), confusedBuf.data(), 512) != 0);
+  assert(std::memcmp(smileBuf.data(), blendBuf.data(), 512) != 0);
+  assert(std::memcmp(frownBuf.data(), blendBuf.data(), 512) != 0);
+
+  // Smile: center (x=56..71) sits lower (larger y) than corners (x=28..38).
+  const double smileCenterY = meanLitYInSpan(smileBuf.data(), 56, 71);
+  const double smileCornerY = meanLitYInSpan(smileBuf.data(), 28, 38);
+  assert(smileCenterY > smileCornerY + 4.0);
+
+  // Frown: center sits higher (smaller y) than corners.
+  const double frownCenterY = meanLitYInSpan(frownBuf.data(), 56, 71);
+  const double frownCornerY = meanLitYInSpan(frownBuf.data(), 28, 38);
+  assert(frownCenterY + 4.0 < frownCornerY);
+
+  // Confused: visibly asymmetric left vs right half!
+  const double confLeftY = meanLitYInSpan(confusedBuf.data(), 36, 52);
+  const double confRightY = meanLitYInSpan(confusedBuf.data(), 74, 90);
+  assert(std::abs(confLeftY - confRightY) > 2.5);
+
+  // Overlay draws strictly in y=0..12 without altering any mouth pixels (y>=13).
+  std::vector<uint8_t> overlayBuf = confusedBuf;
+  drawMouthStatusOverlay(overlayBuf.data(), overlayBuf.size(), AppId::Eyes1, "M1 CONF");
+  for (int y = 13; y < 32; ++y) {
+    for (int x = 0; x < 128; ++x) {
+      assert(mouthPixel(overlayBuf.data(), x, y) == mouthPixel(confusedBuf.data(), x, y));
+    }
+  }
+  int ovTopLit = 0;
+  for (int y = 0; y < 12; ++y) {
+    for (int x = 0; x < 128; ++x) {
+      if (mouthPixel(overlayBuf.data(), x, y)) ++ovTopLit;
+    }
+  }
+  assert(ovTopLit > 15);
+
+  // Native 128x32 Hello guarded check.
+  Sh1106MuxController heptaCtrl = makeHeptaController();
+  std::vector<uint8_t> helloMouth(512, 0);
+  renderMouthHello(helloMouth.data(), helloMouth.size(), heptaCtrl.discovery, 5, EyeSide::Mouth1, 500);
+  assert(mouthPixel(helloMouth.data(), 0, 0) && mouthPixel(helloMouth.data(), 127, 31));
+
+  // 2. Two mouths in HeptaOled: +3100ms phase offset, uint32_t wraparound, and Mouth2 preservation.
+  XiaoQwiicApp heptaApp(AppId::Eyes1, 1);
+  XiaoQwiicApp pentaApp(AppId::Eyes1, 1);
+  Sh1106MuxController pentaCtrl = makePentaFixedEyesController();
+
+  SeesawGamepadController activePad;
+  activePad.stats.connected = true;
+  activePad.input.sampleOk = true;
+  activePad.input.x = 100;
+  activePad.input.y = 950;
+  activePad.input.buttons = feather_face::X;
+
+  SeesawGamepadController offPad;
+  XiaoQwiicApp neutralHepta(AppId::Eyes1, 1);
+
+  uint8_t heptaBuf[kMaxDisplays][kMonoBytes] = {};
+  uint8_t neutralHeptaBuf[kMaxDisplays][kMonoBytes] = {};
+  uint8_t pentaBuf[kMaxDisplays][kMonoBytes] = {};
+
+  for (uint32_t t = 1000; t <= 10500; t += 100) {
+    activePad.input.lastSampleMs = t;
+    if (t == 3000) heptaApp.menu.setPersona(2);
+    if (t == 4000) heptaCtrl.toggleSwap();
+    heptaApp.renderDisplays(heptaBuf, heptaCtrl, activePad, t);
+    neutralHepta.renderDisplays(neutralHeptaBuf, heptaCtrl, offPad, t);
+
+    // Mouth1 (slot 5) and Mouth2 (slot 6) remain bitwise identical despite active gamepad,
+    // personality changes, and Swap Eyes, and differ from each other due to +3100ms phase offset!
+    assert(std::memcmp(heptaBuf[5], neutralHeptaBuf[5], kMouthMonoBytes) == 0);
+    assert(std::memcmp(heptaBuf[6], neutralHeptaBuf[6], kMouthMonoBytes) == 0);
+    assert(std::memcmp(heptaBuf[5], heptaBuf[6], kMouthMonoBytes) != 0);
+    assert(((heptaApp.mouth1.phaseMs() + kMouth2PhaseOffsetMs) % kMouthCycleMs) ==
+           heptaApp.mouth2.phaseMs());
+  }
+  heptaCtrl.setSwapped(false);
+
+  // Existing eyes 0..4 in HeptaOled are BITWISE IDENTICAL to PentaOled across all 6 apps and Menu!
+  XiaoQwiicApp cmpHepta(AppId::Eyes1, 1);
+  XiaoQwiicApp cmpPenta(AppId::Eyes1, 1);
+  for (AppId appId : {AppId::Eyes1, AppId::Eyes2, AppId::Water, AppId::Orange, AppId::Nesso, AppId::Hello}) {
+    cmpHepta.setApp(appId);
+    cmpPenta.setApp(appId);
+    for (uint32_t t = 2000; t <= 2200; t += 50) {
+      cmpHepta.renderDisplays(heptaBuf, heptaCtrl, offPad, t);
+      cmpPenta.renderDisplays(pentaBuf, pentaCtrl, offPad, t);
+      for (int slot = 0; slot < 5; ++slot) {
+        assert(std::memcmp(heptaBuf[slot], pentaBuf[slot], kMonoBytes) == 0);
+      }
+      if (appId != AppId::Hello) {
+        // Mouths continue looping autonomously across all ordinary apps without cropped 128x64 scenes.
+        assert(std::memcmp(heptaBuf[5], heptaBuf[6], kMouthMonoBytes) != 0);
+      }
+    }
+  }
+
+  // In Menu: eyes 0..4 render full 128x64 Menu identically to Penta; mouths continue autonomous loop
+  // with compact MENU indicator (NOT cropped 128x64 menu!).
+  cmpHepta.menu.openMenu();
+  cmpPenta.menu.openMenu();
+  cmpHepta.renderDisplays(heptaBuf, heptaCtrl, offPad, 2300);
+  cmpPenta.renderDisplays(pentaBuf, pentaCtrl, offPad, 2300);
+  for (int slot = 0; slot < 5; ++slot) {
+    assert(std::memcmp(heptaBuf[slot], pentaBuf[slot], kMonoBytes) == 0);
+  }
+  assert(std::memcmp(heptaBuf[5], heptaBuf[0], kMouthMonoBytes) != 0);
+  assert(std::memcmp(heptaBuf[5], heptaBuf[6], kMouthMonoBytes) != 0);
+
+  // Performance toggle hides mouth overlay without resetting mouth phase or altering y>=13 geometry.
+  cmpHepta.setApp(AppId::Eyes1);
+  uint8_t mouthHeaderOn[kMaxDisplays][kMonoBytes] = {};
+  uint8_t mouthHeaderOff[kMaxDisplays][kMonoBytes] = {};
+  cmpHepta.renderDisplays(mouthHeaderOn, heptaCtrl, offPad, 2400);
+  const uint32_t phaseBeforePerf = cmpHepta.mouth1.phaseMs();
+  cmpHepta.togglePerformance();
+  cmpHepta.renderDisplays(mouthHeaderOff, heptaCtrl, offPad, 2400);
+  assert(cmpHepta.mouth1.phaseMs() == phaseBeforePerf);
+  for (int y = 13; y < 32; ++y) {
+    for (int x = 0; x < 128; ++x) {
+      assert(mouthPixel(mouthHeaderOn[5], x, y) == mouthPixel(mouthHeaderOff[5], x, y));
+      assert(mouthPixel(mouthHeaderOn[6], x, y) == mouthPixel(mouthHeaderOff[6], x, y));
+    }
+  }
+
+  // Five + ch2 only (HexaOled): Mouth1 absent, slot 5 preserves Mouth2 role (+3100ms offset!).
+  Sh1106MuxController ch2OnlyCtrl = makeHexaController(2);
+  XiaoQwiicApp ch2OnlyApp(AppId::Eyes1, 1);
+  uint8_t ch2OnlyBuf[kMaxDisplays][kMonoBytes] = {};
+  ch2OnlyApp.renderDisplays(ch2OnlyBuf, ch2OnlyCtrl, offPad, 1000);
+  assert(ch2OnlyApp.mouth2.phaseMs() == kMouth2PhaseOffsetMs);
+  assert(std::memcmp(ch2OnlyBuf[5], heptaBuf[5], kMouthMonoBytes) != 0);
+
+  // uint32_t millis wraparound safety across 0xFFFFFFFF -> 0x00000000 for both mouths.
+  XiaoQwiicApp wrapMouthApp(AppId::Eyes1, 1);
+  uint32_t wrapT = 0xFFFFF800u;
+  uint32_t prevPhase1 = 0;
+  bool wrappedMouth1 = false;
+  for (int step = 0; step < 220; ++step) {
+    wrapMouthApp.renderDisplays(heptaBuf, heptaCtrl, offPad, wrapT);
+    if (step > 0 && wrapMouthApp.mouth1.phaseMs() < prevPhase1) {
+      wrappedMouth1 = true;
+    }
+    prevPhase1 = wrapMouthApp.mouth1.phaseMs();
+    assert(((wrapMouthApp.mouth1.phaseMs() + kMouth2PhaseOffsetMs) % kMouthCycleMs) ==
+           wrapMouthApp.mouth2.phaseMs());
+    wrapT += 50u;
+  }
+  assert(wrappedMouth1);
+
+  // 3. Complete worst-case 7-slot telemetry (UINT32_MAX counters on all 7 slots + gamepad + IMU):
+  //    status, displays, mouth, and hw pages MUST all fit strictly < 1024 bytes without truncation!
+  for (uint8_t i = 0; i < 7; ++i) {
+    heptaCtrl.displayStats[i].initialized = (i != 3);
+    heptaCtrl.displayStats[i].frameAttempts = 4000000000u + i;
+    heptaCtrl.displayStats[i].framesOk = 3999999000u + i;
+    heptaCtrl.displayStats[i].i2cErrors = 99999999u;
+    heptaCtrl.displayStats[i].consecutiveErrors = (i == 3) ? 255 : 0;
+  }
+  heptaCtrl.swapped = true;
+  heptaCtrl.stats.initialized = true;
+  heptaCtrl.stats.frameAttempts = 4294967295u;
+  heptaCtrl.stats.framesOk = 4294967290u;
+  heptaCtrl.stats.i2cErrors = 699999993u;
+
+  SeesawGamepadController maxPad;
+  maxPad.discovery.status = GamepadDiscoveryStatus::UniqueGamepad;
+  maxPad.discovery.hasSelected = true;
+  maxPad.discovery.selected = {GamepadLocation::MuxChannel, 0x70, 3, 0x50, 5743, 0x88};
+  maxPad.stats.connected = true;
+  maxPad.input.x = 1023;
+  maxPad.input.y = 1023;
+  maxPad.input.buttons = 0xffffffffu;
+  maxPad.stats.samples = 4294967295u;
+  maxPad.stats.errors = 4294967295u;
+  maxPad.input.lastSampleMs = 0;
+
+  Lsm6ds3trcImuController maxImu;
+  maxImu.discovery.status = ImuDiscoveryStatus::UniqueImu;
+  maxImu.discovery.hasSelected = true;
+  maxImu.discovery.selected = {ImuLocation::MuxChannel, 0x70, 4, 0x6A, 0x6A};
+  maxImu.stats.connected = true;
+  maxImu.stats.samples = 4294967295u;
+  maxImu.stats.errors = 4294967295u;
+  maxImu.stats.staleTimeouts = 4294967295u;
+
+  feather_water::Telemetry tel;
+  auto pumpCheck = [&](const char* label) {
+    FakePort p;
+    tel.pump(p);
+    if (p.out.size() >= 1024) {
+      std::fprintf(stderr, "Telemetry page %s exceeded 1024: %zu\n", label, p.out.size());
+    }
+    assert(p.out.size() > 50 && p.out.size() < 1024);
+    return p.out;
+  };
+
+  formatStatusReport(tel, cmpHepta, heptaCtrl, maxPad, maxImu, 2000000000u);
+  const std::string stOut = pumpCheck("status-7");
+  assert(stOut.find("I2C status=hepta_oled displays=7 swap=1") != std::string::npos);
+  assert(stOut.find("EYES slots=0..4") != std::string::npos);
+  assert(stOut.find("DISP idx=5 side=mouth1 loc=0x70:ch4:0x3c ssd 128x32") != std::string::npos);
+  assert(stOut.find("DISP idx=6 side=mouth2 loc=0x70:ch2:0x3c ssd 128x32") != std::string::npos);
+  assert(stOut.find("MOUTH1 phase=") != std::string::npos);
+  assert(stOut.find("XFER ") != std::string::npos);
+
+  formatDisplaysReport(tel, heptaCtrl);
+  const std::string dispOut = pumpCheck("displays-7");
+  assert(dispOut.find("DISPS status=hepta_oled displays=7 ready=0x77 swap=1") != std::string::npos);
+  assert(dispOut.find("DISP idx=0 side=right loc=0x70:ch0:0x3c sh1106 128x64/8p/1024B") != std::string::npos);
+  assert(dispOut.find("DISP idx=3 side=fourth loc=0x70:ch1:0x3c ssd1306 128x64/8p/1024B") != std::string::npos);
+  assert(dispOut.find("DISP idx=4 side=fifth loc=0x70:ch6:0x3c ssd1306 128x64/8p/1024B") != std::string::npos);
+  assert(dispOut.find("DISP idx=5 side=mouth1 loc=0x70:ch4:0x3c ssd1306 128x32/4p/512B") != std::string::npos);
+  assert(dispOut.find("DISP idx=6 side=mouth2 loc=0x70:ch2:0x3c ssd1306 128x32/4p/512B") != std::string::npos);
+
+  formatMouthReport(tel, cmpHepta, heptaCtrl);
+  const std::string mouthOut = pumpCheck("mouth-7");
+  assert(mouthOut.find("MOUTH cycle_ms=9000 offset2_ms=3100") != std::string::npos);
+  assert(mouthOut.find("MOUTH1 present=1 idx=5 loc=0x70:ch4:0x3c") != std::string::npos);
+  assert(mouthOut.find("MOUTH2 present=1 idx=6 loc=0x70:ch2:0x3c") != std::string::npos);
+
+  formatHwReport(tel, heptaCtrl, maxPad, maxImu);
+  const std::string hwOut = pumpCheck("hw-7");
+  assert(hwOut.find("DISP idx=5 side=mouth1 loc=0x70:ch4:0x3c drv=ssd1306 128x32 col=0") != std::string::npos);
+  assert(hwOut.find("DISP idx=6 side=mouth2 loc=0x70:ch2:0x3c drv=ssd1306 128x32 col=0") != std::string::npos);
+  assert(hwOut.find("CAPS bat_gauge=0") != std::string::npos);
+}
+
 }  // namespace
 
 int main() {
@@ -1370,6 +1672,7 @@ int main() {
   testTripleOledIndependentThirdDreamyEyeAndStability();
   testTripleOledMirroredAppsMenuAndHello();
   testQuadAndPentaIndependentFourthFifthEyesAndTelemetryBudget();
-  std::puts("PASS SH1106/SSD1306 page bit layout, 2-row haloed overlay, Performance toggle, all runnable apps, IMU Water/Faces, penta/quad/triple/dual/single scenes, swap, gamepad controls, and paged serial diagnostics");
+  testHeptaTwoMouthsLoopOffsetBoundsIndependenceAndTelemetry();
+  std::puts("PASS SH1106/SSD1306-32/64 page bit layout, 2-row haloed overlay, Performance toggle, all runnable apps, IMU Water/Faces, hepta/hexa/penta/quad/triple/dual/single scenes, two autonomous mouths, swap, gamepad controls, and paged serial diagnostics");
   return 0;
 }

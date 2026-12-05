@@ -1,5 +1,5 @@
 {
-  "inventory_generated_at": "2026-12-03T12:09:00Z",
+  "inventory_generated_at": "2026-12-05T21:13:49Z",
   "scope": "Manufacturer hardware gallery local file index. Each device README and sources.json supplies upstream source URLs, retrieval/check timestamps, revisions, and license details. Checksums identify this repository copy, not independent certification.",
   "files": [
     {
@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8326,
-      "sha256": "ff703cd0a6d829ee5e907633ac975aa41c5c8b688f2892447ccb4c208acf6f34",
+      "bytes": 8791,
+      "sha256": "ea1b0e76054d5f72f45cbbcf5381f7d6ce1f82c96dd703236a2ac90a8121d2df",
       "role": "docs",
       "provenance": "README.md"
     },
@@ -183,6 +183,20 @@
       "sha256": "19a74931bd8425dc960c223c79ae279a6b65e7b899b1ec83d2e15e6fa5403d90",
       "role": "manifest",
       "provenance": "feather/README.md"
+    },
+    {
+      "path": "hosyond-oled-0.91/README.md",
+      "bytes": 3643,
+      "sha256": "e7876c12f1636602a3ef116350a6d5750c2c7e5268a65ddab9cce3d6836e5251",
+      "role": "docs",
+      "provenance": "hosyond-oled-0.91/README.md"
+    },
+    {
+      "path": "hosyond-oled-0.91/sources.json",
+      "bytes": 3461,
+      "sha256": "9413ae0ddf8f1aa9f8e10a8a4de82d37d072825159566cf6a5958ecf67c36901",
+      "role": "manifest",
+      "provenance": "hosyond-oled-0.91/README.md"
     },
     {
       "path": "nesso-n1/README.md",

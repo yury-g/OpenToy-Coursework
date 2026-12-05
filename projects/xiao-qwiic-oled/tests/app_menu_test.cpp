@@ -294,6 +294,28 @@ void testMonoMenuRenderBoundsAndContrast() {
   uint8_t pentaMono[kMonoBytes] = {};
   renderMonoMenuOverlay(pentaMono, ui, ctx);
   assert(std::memcmp(quadMono, pentaMono, kMonoBytes) != 0);
+
+  // Hexa (6) & Hepta (7) About OLED row must differ from Penta and from each other.
+  Sh1106MuxController hexaCtrl = pentaCtrl;
+  hexaCtrl.discovery.status = DiscoveryStatus::HexaOled;
+  hexaCtrl.discovery.displayCount = 6;
+  hexaCtrl.discovery.displays[4] = {0x70, 6, 0x3C};
+  hexaCtrl.discovery.displays[5] = {0x70, 4, 0x3C};
+  hexaCtrl.displayStats[5].initialized = true;
+  ctx.displays = &hexaCtrl;
+  uint8_t hexaMono[kMonoBytes] = {};
+  renderMonoMenuOverlay(hexaMono, ui, ctx);
+  assert(std::memcmp(pentaMono, hexaMono, kMonoBytes) != 0);
+
+  Sh1106MuxController heptaCtrl = hexaCtrl;
+  heptaCtrl.discovery.status = DiscoveryStatus::HeptaOled;
+  heptaCtrl.discovery.displayCount = 7;
+  heptaCtrl.discovery.displays[6] = {0x70, 2, 0x3C};
+  heptaCtrl.displayStats[6].initialized = true;
+  ctx.displays = &heptaCtrl;
+  uint8_t heptaMono[kMonoBytes] = {};
+  renderMonoMenuOverlay(heptaMono, ui, ctx);
+  assert(std::memcmp(hexaMono, heptaMono, kMonoBytes) != 0);
 }
 
 }  // namespace

@@ -96,6 +96,12 @@ void handleSerialInput() {
       case SerialCommand::HwReport:
         requestPage(TelemetryPage::Hardware);
         break;
+      case SerialCommand::DisplaysReport:
+        requestPage(TelemetryPage::Displays);
+        break;
+      case SerialCommand::MouthReport:
+        requestPage(TelemetryPage::Mouth);
+        break;
       case SerialCommand::TogglePerformance:
         app.togglePerformance();
         requestPage(TelemetryPage::Status);
@@ -229,7 +235,7 @@ void handleSerialInput() {
 void pushReadyDisplays() {
   for (uint8_t i = 0; i < controller.discovery.displayCount && i < kMaxDisplays; ++i) {
     if (controller.isDisplayReady(i)) {
-      const bool ok = controller.pushFrame(bus, i, mono[i]);
+      const bool ok = controller.pushFrame(bus, i, mono[i], controller.bytesForDisplay(i));
       if (!ok && !controller.isDisplayReady(i)) {
         requestPage(TelemetryPage::Status);
       }
@@ -250,6 +256,12 @@ void emitTelemetryPage(TelemetryPage page, uint32_t nowMs) {
       break;
     case TelemetryPage::Hardware:
       formatHwReport(telemetry, controller, gamepad, imu);
+      break;
+    case TelemetryPage::Displays:
+      formatDisplaysReport(telemetry, controller);
+      break;
+    case TelemetryPage::Mouth:
+      formatMouthReport(telemetry, app, controller);
       break;
     case TelemetryPage::Status:
     case TelemetryPage::None:

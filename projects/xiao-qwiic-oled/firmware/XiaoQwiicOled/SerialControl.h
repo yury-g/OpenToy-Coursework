@@ -42,6 +42,8 @@ enum class SerialCommand : uint8_t {
   ImuAxis180 = 26,
   ImuAxis270 = 27,
   ImuAxisCycle = 28,
+  DisplaysReport = 29,
+  MouthReport = 30,
 };
 
 enum class TelemetryPage : uint8_t {
@@ -51,6 +53,8 @@ enum class TelemetryPage : uint8_t {
   Gamepad = 3,
   Apps = 4,
   Hardware = 5,
+  Displays = 6,
+  Mouth = 7,
 };
 
 class SerialCommandParser {
@@ -118,6 +122,10 @@ class SerialCommandParser {
           out = SerialCommand::ImuAxis270;
         } else if (std::strcmp(buf_, "imurot") == 0) {
           out = SerialCommand::ImuAxisCycle;
+        } else if (std::strcmp(buf_, "displays") == 0 || std::strcmp(buf_, "disp") == 0) {
+          out = SerialCommand::DisplaysReport;
+        } else if (std::strcmp(buf_, "mouth") == 0) {
+          out = SerialCommand::MouthReport;
         }
       }
       reset();
@@ -167,10 +175,11 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
                                uint32_t nowMs) {
   const auto& disc = ctrl.discovery;
   const auto& stats = ctrl.stats;
-  const char* ctrlText = (disc.status == DiscoveryStatus::QuadOled ||
-                          disc.status == DiscoveryStatus::PentaOled)
-      ? "SH1106+SSD1306 cfg"
-      : controllerStatus;
+  const bool hasMultiController = (disc.status == DiscoveryStatus::QuadOled ||
+                                   disc.status == DiscoveryStatus::PentaOled ||
+                                   disc.status == DiscoveryStatus::HexaOled ||
+                                   disc.status == DiscoveryStatus::HeptaOled);
+  const char* ctrlText = hasMultiController ? "SH1106+SSD1306 cfg" : controllerStatus;
   tel.append("XIAO_QWIIC_OLED slug=%s version=%s created=%s ov=%s bat=%s menu=%u:%u\n",
              appSlug(app.activeApp()), version, created,
              app.headerVisible ? "on" : "perf", "--",
@@ -182,16 +191,45 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
              discoveryStatusName(disc.status), unsigned(disc.displayCount),
              ctrl.swapped ? 1 : 0, ctrlText);
 
-  for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
-    const auto& ep = disc.displays[i];
-    const auto& ds = ctrl.displayStats[i];
-    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x %s %d %lu/%lu/%lu\n",
-               unsigned(i), eyeSideName(ctrl.sideForDisplay(i)), ep.muxAddr,
-               unsigned(ep.channel), ep.oledAddr,
-               displayDriverShort(ctrl.driverForDisplay(i)),
-               ds.initialized ? 1 : 0,
-               (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
-               (unsigned long)ds.i2cErrors);
+  if (disc.displayCount <= 5) {
+    for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
+      const auto& ep = disc.displays[i];
+      const auto& ds = ctrl.displayStats[i];
+      tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x %s %d %lu/%lu/%lu\n",
+                 unsigned(i), eyeSideName(ctrl.sideForDisplay(i)), ep.muxAddr,
+                 unsigned(ep.channel), ep.oledAddr,
+                 displayDriverShort(ctrl.driverForDisplay(i)),
+                 ds.initialized ? 1 : 0,
+                 (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
+                 (unsigned long)ds.i2cErrors);
+    }
+  } else {
+    uint8_t eyeMask = 0;
+    uint32_t eyeOk = 0, eyeAtt = 0, eyeErr = 0;
+    for (uint8_t i = 0; i < 5 && i < disc.displayCount; ++i) {
+      if (ctrl.displayStats[i].initialized) eyeMask |= uint8_t(1u << i);
+      eyeOk += ctrl.displayStats[i].framesOk;
+      eyeAtt += ctrl.displayStats[i].frameAttempts;
+      eyeErr += ctrl.displayStats[i].i2cErrors;
+    }
+    tel.append("EYES slots=0..4 ready=0x%02x ok=%lu att=%lu err=%lu\n",
+               unsigned(eyeMask), (unsigned long)eyeOk, (unsigned long)eyeAtt,
+               (unsigned long)eyeErr);
+    for (uint8_t i = 5; i < disc.displayCount && i < kMaxDisplays; ++i) {
+      const auto& ep = disc.displays[i];
+      const auto& ds = ctrl.displayStats[i];
+      const auto spec = ctrl.specForDisplay(i);
+      tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x %s %ux%u %d %lu/%lu/%lu\n",
+                 unsigned(i), eyeSideName(spec.role), ep.muxAddr,
+                 unsigned(ep.channel), ep.oledAddr,
+                 displayDriverShort(spec.driver), unsigned(spec.width), unsigned(spec.height),
+                 ds.initialized ? 1 : 0,
+                 (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
+                 (unsigned long)ds.i2cErrors);
+    }
+    tel.append("MOUTH1 phase=%lums(%s) MOUTH2 phase=%lums(%s)\n",
+               (unsigned long)app.mouth1.phaseMs(), mouthExprName(app.lastMouth1Pose_.primary),
+               (unsigned long)app.mouth2.phaseMs(), mouthExprName(app.lastMouth2Pose_.primary));
   }
 
   char gpLoc[16];
@@ -230,7 +268,7 @@ inline void formatStatusReport(feather_water::Telemetry& tel,
     tel.append("ERROR >3 OLEDs (%u); refused\n", unsigned(disc.totalCandidates));
   }
 
-  tel.append("XFER hz=%lu init=%d att=%lu ok=%lu err=%lu cmds=?:status,imu,gamepad,apps,hw,p,menu,swap,rescan\n",
+  tel.append("XFER hz=%lu init=%d att=%lu ok=%lu err=%lu cmds=?:status,imu,gamepad,apps,hw,p,menu,swap,rescan,displays,mouth\n",
              (unsigned long)kTransferClockHz, stats.initialized ? 1 : 0,
              (unsigned long)stats.frameAttempts, (unsigned long)stats.framesOk,
              (unsigned long)stats.i2cErrors);
@@ -311,14 +349,74 @@ inline void formatAppsReport(feather_water::Telemetry& tel, const XiaoQwiicApp& 
   }
 }
 
+inline void formatDisplaysReport(feather_water::Telemetry& tel,
+                                 const Sh1106MuxController& ctrl) {
+  const auto& disc = ctrl.discovery;
+  tel.append("DISPS status=%s displays=%u ready=0x%02x swap=%d\n",
+             discoveryStatusName(disc.status), unsigned(disc.displayCount),
+             unsigned(ctrl.readyMask()), ctrl.swapped ? 1 : 0);
+  for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
+    const auto& ep = disc.displays[i];
+    const auto& ds = ctrl.displayStats[i];
+    const auto spec = ctrl.specForDisplay(i);
+    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x %s %ux%u/%up/%uB c=%u i=%d %lu/%lu/%lu\n",
+               unsigned(i), eyeSideName(spec.role), ep.muxAddr, unsigned(ep.channel), ep.oledAddr,
+               displayDriverName(spec.driver), unsigned(spec.width), unsigned(spec.height),
+               unsigned(spec.pages), unsigned(spec.bytes), unsigned(spec.colOffset),
+               ds.initialized ? 1 : 0, (unsigned long)ds.framesOk,
+               (unsigned long)ds.frameAttempts, (unsigned long)ds.i2cErrors);
+  }
+}
+
+inline void formatMouthReport(feather_water::Telemetry& tel,
+                              const XiaoQwiicApp& app,
+                              const Sh1106MuxController& ctrl) {
+  const auto& disc = ctrl.discovery;
+  tel.append("MOUTH cycle_ms=%lu offset2_ms=%lu app=%s menu=%d ov=%s\n",
+             (unsigned long)kMouthCycleMs, (unsigned long)kMouth2PhaseOffsetMs,
+             appShortName(app.activeApp()), app.menu.playing() ? 0 : 1,
+             app.headerVisible ? "on" : "perf");
+  for (int m = 0; m < 2; ++m) {
+    const EyeSide targetRole = (m == 0) ? EyeSide::Mouth1 : EyeSide::Mouth2;
+    const uint8_t targetCh = (m == 0) ? kMouth1Channel : kMouth2Channel;
+    int foundIdx = -1;
+    for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
+      if (ctrl.sideForDisplay(i) == targetRole) {
+        foundIdx = int(i);
+        break;
+      }
+    }
+    const auto& pose = (m == 0) ? app.lastMouth1Pose_ : app.lastMouth2Pose_;
+    const uint32_t phaseMs = (m == 0) ? app.mouth1.phaseMs() : app.mouth2.phaseMs();
+    if (foundIdx >= 0) {
+      const auto& ep = disc.displays[foundIdx];
+      const auto& ds = ctrl.displayStats[foundIdx];
+      const auto spec = ctrl.specForDisplay(uint8_t(foundIdx));
+      tel.append("MOUTH%d present=1 idx=%d loc=0x%02x:ch%u:0x%02x drv=%s geom=%ux%u/%up/%uB col=%u init=%d phase_ms=%lu expr=%s f=%lu/%lu/%lu\n",
+                 m + 1, foundIdx, ep.muxAddr, unsigned(ep.channel), ep.oledAddr,
+                 displayDriverName(spec.driver), unsigned(spec.width), unsigned(spec.height),
+                 unsigned(spec.pages), unsigned(spec.bytes), unsigned(spec.colOffset),
+                 ds.initialized ? 1 : 0, (unsigned long)phaseMs, mouthExprName(pose.primary),
+                 (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
+                 (unsigned long)ds.i2cErrors);
+    } else {
+      tel.append("MOUTH%d present=0 expected_ch=%u drv=ssd1306 geom=128x32/4p/512B phase_ms=%lu expr=%s\n",
+                 m + 1, unsigned(targetCh), (unsigned long)phaseMs, mouthExprName(pose.primary));
+    }
+  }
+}
+
 inline void formatHwReport(feather_water::Telemetry& tel,
                            const Sh1106MuxController& ctrl,
                            const SeesawGamepadController& gamepad,
                            const Lsm6ds3trcImuController& imu) {
   const auto& disc = ctrl.discovery;
-  const char* ctrlText = (disc.status == DiscoveryStatus::QuadOled ||
-                          disc.status == DiscoveryStatus::PentaOled)
-      ? multiControllerStatus
+  const bool hasMultiController = (disc.status == DiscoveryStatus::QuadOled ||
+                                   disc.status == DiscoveryStatus::PentaOled ||
+                                   disc.status == DiscoveryStatus::HexaOled ||
+                                   disc.status == DiscoveryStatus::HeptaOled);
+  const char* ctrlText = hasMultiController
+      ? (disc.displayCount > 5 ? "SH1106+SSD1306 cfg" : multiControllerStatus)
       : controllerStatus;
   tel.append("HW version=%s build=%s board=%s muxes=%u candidates=%u displays=%u swap=%d ctrl=\"%s\"\n",
              version, buildId, board, unsigned(disc.muxCount), unsigned(disc.totalCandidates),
@@ -332,22 +430,40 @@ inline void formatHwReport(feather_water::Telemetry& tel,
   }
   if (disc.candidateCount > 0) {
     tel.append("CANDIDATES");
-    for (uint8_t i = 0; i < disc.candidateCount; ++i) {
-      tel.append(" 0x%02x:ch%u:0x%02x", disc.candidates[i].muxAddr,
-                 unsigned(disc.candidates[i].channel), disc.candidates[i].oledAddr);
+    if (disc.candidateCount > 5) {
+      for (uint8_t i = 0; i < disc.candidateCount; ++i) {
+        tel.append(" %02x:%u:%02x", disc.candidates[i].muxAddr,
+                   unsigned(disc.candidates[i].channel), disc.candidates[i].oledAddr);
+      }
+    } else {
+      for (uint8_t i = 0; i < disc.candidateCount; ++i) {
+        tel.append(" 0x%02x:ch%u:0x%02x", disc.candidates[i].muxAddr,
+                   unsigned(disc.candidates[i].channel), disc.candidates[i].oledAddr);
+      }
     }
     tel.append("\n");
   }
   for (uint8_t i = 0; i < disc.displayCount && i < kMaxDisplays; ++i) {
     const auto& ep = disc.displays[i];
     const auto& ds = ctrl.displayStats[i];
-    tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x drv=%s col=%u init=%d ok=%lu att=%lu err=%lu\n",
-               unsigned(i), eyeSideName(ctrl.sideForDisplay(i)), ep.muxAddr,
-               unsigned(ep.channel), ep.oledAddr,
-               displayDriverName(ctrl.driverForDisplay(i)),
-               unsigned(ctrl.colOffsetForDisplay(i)),
-               ds.initialized ? 1 : 0, (unsigned long)ds.framesOk,
-               (unsigned long)ds.frameAttempts, (unsigned long)ds.i2cErrors);
+    const auto spec = ctrl.specForDisplay(i);
+    if (disc.displayCount > 5) {
+      tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x drv=%s %ux%u col=%u i=%d f=%lu/%lu/%lu\n",
+                 unsigned(i), eyeSideName(spec.role), ep.muxAddr,
+                 unsigned(ep.channel), ep.oledAddr,
+                 displayDriverName(spec.driver), unsigned(spec.width), unsigned(spec.height),
+                 unsigned(spec.colOffset), ds.initialized ? 1 : 0,
+                 (unsigned long)ds.framesOk, (unsigned long)ds.frameAttempts,
+                 (unsigned long)ds.i2cErrors);
+    } else {
+      tel.append("DISP idx=%u side=%s loc=0x%02x:ch%u:0x%02x drv=%s col=%u init=%d ok=%lu att=%lu err=%lu\n",
+                 unsigned(i), eyeSideName(spec.role), ep.muxAddr,
+                 unsigned(ep.channel), ep.oledAddr,
+                 displayDriverName(spec.driver),
+                 unsigned(spec.colOffset),
+                 ds.initialized ? 1 : 0, (unsigned long)ds.framesOk,
+                 (unsigned long)ds.frameAttempts, (unsigned long)ds.i2cErrors);
+    }
   }
   tel.append("CAPS bat_gauge=0 spk=0 mic=0 touch=0 camera=0 ble=0 wifi=0 pad=%d imu=%d\n",
              gamepad.stats.connected ? 1 : 0, imu.stats.connected ? 1 : 0);

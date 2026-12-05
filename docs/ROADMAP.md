@@ -72,9 +72,9 @@ Next: audit one ESP32-S3 pilot's actual partitions and rollback bootloader, prep
 
 [Waveshare 1.47B app suite](../projects/waveshare-1.47b/README.md) `0.1.0` implements the native `320×172` full-color 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU, 2-row haloed status overlay (`BAT --`), and single-button Common Menu using `BOOT` (`GPIO 0`, owner exception for this board only). Host tests, target build, native renderer previews, app-only installation, and live USB/IMU checks pass. Synthetic button navigation passes separately from physical controls. Next: owner panel/offset/button/tilt confirmation and battery ADC qualification.
 
-## December 1–2 — XIAO Qwiic OLED family
+## December 1–5 — XIAO Qwiic OLED family
 
-[XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.4.0` is installed with three OLEDs on mux channels 0/5/7, gamepad on 3, and IMU on 4. Eyes 1 adds an independent Dreamy third eye; other scenes and Menu mirror all screens. Swap Eyes affects only the main pair. Host tests, target builds and app-only installation checks pass. Next: owner visual/gamepad/tilt-direction acceptance and physical reconnect checks. Other parked devices remain untouched.
+[XIAO Qwiic OLED app system](../projects/xiao-qwiic-oled/README.md) `0.6.0` is installed: five eyes and two Hosyond SSD1306 `128×32` mouths on ch4/ch2, sharing a nine-second Smile/Frown/Confused loop with a 3.1-second offset. Host/build, app-only flash, and live checks pass for all seven displays. [Verification](../projects/xiao-qwiic-oled/MOUTH-RESULT.md). Next: owner appearance/orientation confirmation; gamepad and IMU are absent on the current wiring. Mouth mounting remains unqualified; other parked devices are untouched.
 
 ## November 27 — full-screen apps
 
