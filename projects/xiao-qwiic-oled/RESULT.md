@@ -1,5 +1,7 @@
 # XIAO Qwiic OLED — verification
 
+**Current installed release: 0.6.0 (2026-12-05), five eyes + two mouths.** [Installation, live seven-display checks, and physical acceptance gaps](MOUTH-RESULT.md). Earlier release evidence below is preserved as history.
+
 ## 0.5.0 — 2026-12-04 (installed and checked over USB)
 
 Build ID: `xiao-qwiic-oled-0.5.0`, version `0.5.0`, created `2026-12-04`. Extends `XiaoQwiicOled` to recognize the known mux `0x70` topology with the three existing `128×64` SH1106 displays (`ch0` `LEFT`, `ch5` `RIGHT`, `ch7` `THIRD` Dreamy, `colOffset=2`) plus `ch1` (`FOURTH` Cheeky) and optionally one other free mux channel (`ch2`/`3`/`4`/`6`, `FIFTH` Classic) driving `0.96"` white GME12864-11 `128×64` SSD1306 displays (full `128×64` SSD1306 init, page mode, `colOffset=0`).

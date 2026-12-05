@@ -1,5 +1,13 @@
 # XIAO ESP32-S3 + Qwiic SH1106 / SSD1306 OLED revision log
 
+## 0.6.0 — 2026-12-05 (installed; live seven-display checks pass; physical appearance pending)
+
+- Extended `I2cMuxOled.h` (`kMaxDisplays = 7`, `DiscoveryStatus::HexaOled`, `DiscoveryStatus::HeptaOled`, `EyeSide::Mouth1`, `EyeSide::Mouth2`, `DisplaySpec`) to support 1–2 vendor-qualified Hosyond 0.91-inch white OLEDs (`https://www.amazon.com/dp/B09MZ8DW4R`, LCDWiki `SKU:MC091GW`, SSD1306 `128×32`, `colOffset = 0`, 4 pages / 512 bytes) on mux `0x70` `ch4` (`Mouth1`) and `ch2` (`Mouth2`) alongside the fixed 5 eyes (`0/5/7/1/6`).
+- Preserved `1..5` display mappings (`UniqueOled` through `PentaOled`), added `five+ch4`, `five+ch2` (preserving `Mouth2` role/phase), and `five+both` (`HeptaOled`), and rejected `8+` or unknown `6/7` layouts as `AmbiguousOled`.
+- Added native `128×32` SSD1306 init (`0xA8 0x1F`, `0xDA 0x02`, preserving existing `SH1106` and `128×64` `SSD1306` bytes) and `512`-byte 4-page transfers with per-slot fault isolation and `Swap Eyes` restricted to slots `0`/`1`.
+- Added `Mouth.h` (`9000 ms` deterministic `uint32_t`-wrap-safe `Smile -> Frown -> Confused -> Smile` loop, `+3100 ms` `Mouth2` offset, native `128×32` curve + `y=0..12` compact 2-row haloed overlay + native `Hello` + `MENU` indicator) and wired it into `Scene.h` and `MonoCanvas.h` with zero gamepad/Swap/personality leakage and bitwise-unchanged eye slots `0..4`.
+- Added `< 1024`-byte `displays`/`disp` and `mouth` serial telemetry pages in `SerialControl.h`, expanded host tests (`mux_discovery_test`, `app_menu_test`, `scene_overlay_test`), verified all 5 XIAO host suites + canonical Animatronic Eyes checks, rendered host previews, and compiled `hello`/`curious` targets (`362,368` bytes each). See [MOUTH-RESULT.md](MOUTH-RESULT.md).
+
 ## 0.5.0 — 2026-12-04 (installed and checked over USB)
 
 - Extended `I2cMuxOled.h` (`kMaxDisplays = 5`, `DiscoveryStatus::QuadOled`, `DiscoveryStatus::PentaOled`, `EyeSide::Fourth`, `EyeSide::Fifth`, `DisplayDriver::Sh1106` / `Ssd1306`) to support 1–2 additional 0.96-inch white GME12864-11 (`128×64` SSD1306, `0x3C`) OLEDs behind the verified `0x70` TCA9548A mux alongside the existing 3 `128×64` SH1106 endpoints.

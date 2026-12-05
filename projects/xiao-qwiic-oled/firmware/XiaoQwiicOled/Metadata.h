@@ -5,9 +5,9 @@
 
 namespace xiao_qwiic {
 
-constexpr const char* version = "0.5.0";
-constexpr const char* buildId = "xiao-qwiic-oled-0.5.0";
-constexpr const char* created = "2026-12-04";
+constexpr const char* version = "0.6.0";
+constexpr const char* buildId = "xiao-qwiic-oled-0.6.0";
+constexpr const char* created = "2026-12-05";
 constexpr const char* board = "xiao-esp32s3-qwiic-oled";
 constexpr const char* batteryText = "BAT --";
 constexpr const char* controllerStatus = "SH1106 configured, not detected";
@@ -24,6 +24,12 @@ constexpr uint16_t kI2cTimeoutMs = 20;
 constexpr int kWidth = 128;
 constexpr int kHeight = 64;
 constexpr size_t kMonoBytes = 1024;
+
+// Vendor-qualified Hosyond 0.91" white OLED (LCDWiki SKU:MC091GW, SSD1306 128x32).
+constexpr int kMouthWidth = 128;
+constexpr int kMouthHeight = 32;
+constexpr uint8_t kMouthPages = 4;
+constexpr size_t kMouthMonoBytes = 512;
 
 enum class AppId : uint8_t {
   Eyes1 = 0,
