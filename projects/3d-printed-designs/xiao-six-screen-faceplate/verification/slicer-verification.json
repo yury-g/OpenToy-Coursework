@@ -1,0 +1,930 @@
+{
+  "generated_at_utc": "2026-12-09T00:40:45Z",
+  "verification_scope": "headless_snapmaker_u1_cli_generic_pla_slicing_and_saved_gcode_3mf_readback_unprinted",
+  "physical_status": "not_tested_unprinted",
+  "portable_geometry_only_3mf_plates": {
+    "xiao-six-screen-faceplate-plate.3mf": {
+      "file": "print/xiao-six-screen-faceplate-plate.3mf",
+      "sha256": "317e558c9280d9290c1e37cfb8e1d108367521c13795446cbd072ee808e0d5f0",
+      "bytes": 178446,
+      "object_count": 1,
+      "part_counts": {
+        "faceplate": 1
+      },
+      "min_pairwise_bbox_separation_mm": null,
+      "fits_snapmaker_u1_270x270": true,
+      "span_fits_180x180_if_recentered": false,
+      "plate_bounds_min_mm": [
+        49.0,
+        33.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        221.0,
+        237.0,
+        16.0
+      ],
+      "plate_span_xy_mm": [
+        172.0,
+        204.0
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "six-screen-clamps-and-shims-plate.3mf": {
+      "file": "print/six-screen-clamps-and-shims-plate.3mf",
+      "sha256": "b5f208c6559c5cc97480462db5e39da127b464a48f485580e7605dffc61cd6b2",
+      "bytes": 314224,
+      "object_count": 40,
+      "part_counts": {
+        "clamp_large_oled": 5,
+        "clamp_xiao": 2,
+        "clamp_small_oled": 5,
+        "clamp_mouth_oled": 5,
+        "spacer_mux_2p6": 5,
+        "shim_0p4": 12,
+        "shim_0p8": 6
+      },
+      "min_pairwise_bbox_separation_mm": 6.7,
+      "fits_snapmaker_u1_270x270": true,
+      "span_fits_180x180_if_recentered": true,
+      "plate_bounds_min_mm": [
+        64.9,
+        59.6,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        207.0,
+        215.65,
+        5.4
+      ],
+      "plate_span_xy_mm": [
+        142.1,
+        156.05
+      ],
+      "contains_gcode_or_machine_credentials": false
+    },
+    "mouth-and-eye-fit-coupon-plate.3mf": {
+      "file": "print/mouth-and-eye-fit-coupon-plate.3mf",
+      "sha256": "feb2545e6b0125812711cbb0da72c17fbcd48492a83b1b2497d237fde32cd059",
+      "bytes": 182211,
+      "object_count": 15,
+      "part_counts": {
+        "coupon_six_screen": 1,
+        "clamp_large_oled": 2,
+        "clamp_small_oled": 2,
+        "clamp_mouth_oled": 2,
+        "spacer_mux_2p6": 1,
+        "shim_0p4": 4,
+        "shim_0p8": 3
+      },
+      "min_pairwise_bbox_separation_mm": 6.85,
+      "fits_snapmaker_u1_270x270": true,
+      "span_fits_180x180_if_recentered": true,
+      "plate_bounds_min_mm": [
+        49.0,
+        62.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        221.0,
+        205.65,
+        10.0
+      ],
+      "plate_span_xy_mm": [
+        172.0,
+        143.65
+      ],
+      "contains_gcode_or_machine_credentials": false
+    }
+  },
+  "saved_machine_specific_u1_manifest": "print/u1-sliced/u1-sliced-manifest.json",
+  "slicers": {
+    "snapmaker_u1": {
+      "cli_binary_bundle": "/Applications/Snapmaker Orca.app/Contents/MacOS/Snapmaker_Orca",
+      "cli_banner": "Snapmaker_Orca-01.10.01.50",
+      "printer_actions": "NONE (headless local slicing and saved .gcode.3mf export only; zero network/upload/printer connection; unprinted)",
+      "profile_inheritance_chains": {
+        "machine": [
+          {
+            "name": "fdm_klipper",
+            "relative_profile_file": "machine/fdm_klipper.json",
+            "sha256": "16aca9ed7d36c23955156c57ca8ff464c672208e981889bfa6237c58f782c801"
+          },
+          {
+            "name": "fdm_toolchanger",
+            "relative_profile_file": "machine/fdm_toolchanger.json",
+            "sha256": "c2adacdbccbc716f58c217dbb5579023836a44c87195c8c0218e29b4699ce4f5"
+          },
+          {
+            "name": "fdm_U1",
+            "relative_profile_file": "machine/fdm_U1.json",
+            "sha256": "cb9a6a6b4ff649af28b9e62a7adef476aec8ea1324b0721b4891e90e86c65bda"
+          },
+          {
+            "name": "Snapmaker U1 (0.4 nozzle)",
+            "relative_profile_file": "machine/Snapmaker U1 (0.4 nozzle).json",
+            "sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a"
+          }
+        ],
+        "process": [
+          {
+            "name": "fdm_process_U1",
+            "relative_profile_file": "process/fdm_process_U1.json",
+            "sha256": "5ffa2b9bf9e56a51340688524020c75794a121fdc8d64f7b11c123dba8db09ee"
+          },
+          {
+            "name": "fdm_process_U1_common",
+            "relative_profile_file": "process/fdm_process_U1_common.json",
+            "sha256": "7436e174799ed11fb28148e8fe0c68b1d2c4b1adb97545e4e93ed1182aa7a0d2"
+          },
+          {
+            "name": "fdm_process_U1_0.20",
+            "relative_profile_file": "process/fdm_process_U1_0.20.json",
+            "sha256": "72d16c3d73e9e083298ded50d7fee294e910f45f3ca78854beeacfff1d15db66"
+          },
+          {
+            "name": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "relative_profile_file": "process/0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+            "sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908"
+          }
+        ],
+        "filament": [
+          {
+            "name": "fdm_filament_common",
+            "relative_profile_file": "filament/fdm_filament_common.json",
+            "sha256": "64b1add41307ffdb91867ceb49e1fb01aabef76fe29ff3df31b2cec0436c6d4e"
+          },
+          {
+            "name": "fdm_filament_pla_category",
+            "relative_profile_file": "filament/fdm_filament_pla_category.json",
+            "sha256": "fd0f5682de6bd7e6c745c6e5899656e539bfc744b1768f993772155e73aac0ee"
+          },
+          {
+            "name": "Generic PLA @U1 base",
+            "relative_profile_file": "filament/Generic PLA @U1 base.json",
+            "sha256": "b2885cd12d5e638c4faeca430c6f6e09e32d259f54577b86ed5239c122f19162"
+          },
+          {
+            "name": "Generic PLA @U1 0.4 nozzle",
+            "relative_profile_file": "filament/Generic PLA @U1 0.4 nozzle.json",
+            "sha256": "fbb0a4db03135d964fdb31ecf4fafad139e6a68f7dbbc1e1d62a0a3cf64ac64e"
+          }
+        ]
+      },
+      "effective_slice_settings": {
+        "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+        "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+        "filament_profile": "Generic PLA @U1 0.4 nozzle",
+        "filament_setting_id": "GFSL991",
+        "filament_spool_qualification_note": "Uses installed stock 'Generic PLA @U1 0.4 nozzle' profile (conservative 12 mm3/s max volumetric speed, 220 C nozzle, 65 C Textured PEI Plate); owner's physical PLA spool brand has NOT been observed or calibrated.",
+        "resolved_build_plate_type": "Textured PEI Plate",
+        "build_plate_inheritance_note": "Stock Snapmaker U1 (0.4 nozzle).json sets default_bed_type='Textured PEI Plate'; curr_bed_type is explicitly set to 'Textured PEI Plate' during headless CLI export so bed temperature resolves to stock 65 C (M140/M190 S65) instead of Orca CLI's unconfigured enum-0 Cool Plate (35 C). Stock Orca records informational warning 1000C001 (65 C > 45 C PLA vitrification threshold).",
+        "nozzle_diameter_mm": 0.4,
+        "layer_height_mm": 0.2,
+        "initial_layer_height_mm": 0.2,
+        "wall_loops": 4,
+        "wall_generator": "classic",
+        "outer_wall_line_width_mm": 0.42,
+        "inner_wall_line_width_mm": 0.45,
+        "sparse_infill_density": "20%",
+        "nozzle_temperature_initial_c": 220,
+        "nozzle_temperature_other_layers_c": 220,
+        "nozzle_temperature_range_c": [
+          190,
+          240
+        ],
+        "textured_pei_plate_temp_initial_c": 65,
+        "textured_pei_plate_temp_other_layers_c": 65,
+        "hot_plate_temp_c": 65,
+        "cool_plate_temp_if_selected_c": 35,
+        "filament_max_volumetric_speed_mm3_s": 12.0,
+        "filament_density_g_cm3": 1.24,
+        "filament_flow_ratio": 0.98,
+        "orientation": "all_parts_flat_on_z0_exterior_down",
+        "supports": false,
+        "brim": false
+      },
+      "plate_slice_results": {
+        "xiao-six-screen-faceplate-plate.3mf": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 114.51,
+          "filament_m": 38.393,
+          "estimated_time": "3h 10m 16s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 6.389,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 7041.98,
+          "inner_wall_extrusion_e_mm": 10223.62,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "orca_info_readback_returncode": 0,
+          "verified_part_instances": 1,
+          "saved_u1_sliced_file": "print/u1-sliced/xiao-six-screen-faceplate-u1-generic-pla.gcode.3mf",
+          "saved_u1_sliced_sha256": "c18c712e76249737e2bb883dbc5080267d0d1ad2ccdaff140342e81eda65d5f2",
+          "saved_u1_sliced_bytes": 1922321,
+          "readback_bbox_all_xy_mm": [
+            49.0,
+            33.0,
+            221.0,
+            237.0
+          ],
+          "readback_object_count": 1,
+          "privacy_and_md5_audit": {
+            "sanitization_modified_archive": false,
+            "sanitization_actions": [
+              "none_required_clean_isolated_datadir_export"
+            ],
+            "privacy_tokens_checked_zero_matches": [
+              "home_user_path",
+              "temp_var_folders_path",
+              "local_username",
+              "printhost_apikey",
+              "access_code",
+              "non_empty_DesignerUserId"
+            ],
+            "gcode_md5_verified": "5EF68177F08629EDDCE40042CFC9BA9A",
+            "embedded_gcode_sha256": "b9eaa19a93f3765efe16a48554382fcb1f4fa35009f58e51a0085229a4c18817",
+            "embedded_gcode_bytes": 9031450,
+            "archive_member_count": 12
+          }
+        },
+        "six-screen-clamps-and-shims-plate.3mf": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 15.6,
+          "filament_m": 5.229,
+          "estimated_time": "57m 18s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 3707.69,
+          "inner_wall_extrusion_e_mm": 4030.46,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "orca_info_readback_returncode": 0,
+          "verified_part_instances": 40,
+          "saved_u1_sliced_file": "print/u1-sliced/six-screen-clamps-and-shims-u1-generic-pla.gcode.3mf",
+          "saved_u1_sliced_sha256": "40fd702c5305b1ddde2fcd33cd255975714d8bb073c6fd1fd74c7fac375eb230",
+          "saved_u1_sliced_bytes": 1322341,
+          "readback_bbox_all_xy_mm": [
+            64.9,
+            59.6,
+            207.0,
+            215.65
+          ],
+          "readback_object_count": 40,
+          "privacy_and_md5_audit": {
+            "sanitization_modified_archive": false,
+            "sanitization_actions": [
+              "none_required_clean_isolated_datadir_export"
+            ],
+            "privacy_tokens_checked_zero_matches": [
+              "home_user_path",
+              "temp_var_folders_path",
+              "local_username",
+              "printhost_apikey",
+              "access_code",
+              "non_empty_DesignerUserId"
+            ],
+            "gcode_md5_verified": "D131DAFB9018514D380C7D8E45C6A04C",
+            "embedded_gcode_sha256": "8b6688d5a53b5a9723fa20e77995eb188256c4f1557ae3d4a15174507b5deb12",
+            "embedded_gcode_bytes": 6314179,
+            "archive_member_count": 51
+          }
+        },
+        "mouth-and-eye-fit-coupon-plate.3mf": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 43.61,
+          "filament_m": 14.623,
+          "estimated_time": "1h 27m 46s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.21,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 3754.25,
+          "inner_wall_extrusion_e_mm": 5540.63,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "orca_info_readback_returncode": 0,
+          "verified_part_instances": 15,
+          "saved_u1_sliced_file": "print/u1-sliced/mouth-and-eye-fit-coupon-u1-generic-pla.gcode.3mf",
+          "saved_u1_sliced_sha256": "a7ec7389bff2cc79cf05ffb2bbdb66a9744e2400486db182a155f4ce89d84ad0",
+          "saved_u1_sliced_bytes": 1330044,
+          "readback_bbox_all_xy_mm": [
+            49.0,
+            62.0,
+            221.0,
+            205.65
+          ],
+          "readback_object_count": 15,
+          "privacy_and_md5_audit": {
+            "sanitization_modified_archive": false,
+            "sanitization_actions": [
+              "none_required_clean_isolated_datadir_export"
+            ],
+            "privacy_tokens_checked_zero_matches": [
+              "home_user_path",
+              "temp_var_folders_path",
+              "local_username",
+              "printhost_apikey",
+              "access_code",
+              "non_empty_DesignerUserId"
+            ],
+            "gcode_md5_verified": "5F656D3E761663C7A3D4CAF85023A8B5",
+            "embedded_gcode_sha256": "66cd5c08219b692068264de1d4ff351841b5f19f1b8cb71d5fa818a29f3475c6",
+            "embedded_gcode_bytes": 5810212,
+            "archive_member_count": 26
+          }
+        }
+      },
+      "individual_part_slice_results": {
+        "xiao_six_screen_faceplate.stl": {
+          "layers": 80,
+          "max_z_mm": 16.0,
+          "filament_g": 114.51,
+          "filament_m": 38.393,
+          "estimated_time": "3h 10m 17s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 6.389,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 7041.98,
+          "inner_wall_extrusion_e_mm": 10223.62,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "X6F R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 318,
+          "id_total_extruded_e_mm": 8.2105
+        },
+        "fit_coupon_six_screen.stl": {
+          "layers": 50,
+          "max_z_mm": 10.0,
+          "filament_g": 38.06,
+          "filament_m": 12.762,
+          "estimated_time": "1h 7m 21s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.21,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 2429.0,
+          "inner_wall_extrusion_e_mm": 4061.21,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "C6N R1",
+          "id_character_count_verified": 5,
+          "id_total_segments": 291,
+          "id_total_extruded_e_mm": 7.5356
+        },
+        "clamp_large_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 1.02,
+          "filament_m": 0.343,
+          "estimated_time": "4m 30s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 185.61,
+          "inner_wall_extrusion_e_mm": 267.66,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "CLG1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 108,
+          "id_total_extruded_e_mm": 3.1679
+        },
+        "clamp_small_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 0.97,
+          "filament_m": 0.326,
+          "estimated_time": "4m 29s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 181.65,
+          "inner_wall_extrusion_e_mm": 259.54,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "CSM1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 144,
+          "id_total_extruded_e_mm": 3.7045
+        },
+        "clamp_mouth_oled.stl": {
+          "layers": 27,
+          "max_z_mm": 5.4,
+          "filament_g": 0.57,
+          "filament_m": 0.19,
+          "estimated_time": "3m 44s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 130.01,
+          "inner_wall_extrusion_e_mm": 127.14,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "CMN1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 153,
+          "id_total_extruded_e_mm": 3.6607
+        },
+        "clamp_xiao.stl": {
+          "layers": 19,
+          "max_z_mm": 3.8,
+          "filament_g": 0.76,
+          "filament_m": 0.254,
+          "estimated_time": "3m 28s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 129.61,
+          "inner_wall_extrusion_e_mm": 161.64,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "CXO1",
+          "id_character_count_verified": 4,
+          "id_total_segments": 165,
+          "id_total_extruded_e_mm": 4.5462
+        },
+        "spacer_mux_2p6mm.stl": {
+          "layers": 13,
+          "max_z_mm": 2.6,
+          "filament_g": 0.14,
+          "filament_m": 0.048,
+          "estimated_time": "1m 22s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 51.69,
+          "inner_wall_extrusion_e_mm": 7.25,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "MW1",
+          "id_character_count_verified": 3,
+          "id_total_segments": 123,
+          "id_total_extruded_e_mm": 2.3205
+        },
+        "shim_corner_0p4mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.12,
+          "filament_m": 0.041,
+          "estimated_time": "1m 6s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 34.9,
+          "inner_wall_extrusion_e_mm": 18.07,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "S04",
+          "id_character_count_verified": 3,
+          "id_total_segments": 90,
+          "id_total_extruded_e_mm": 3.2559
+        },
+        "shim_corner_0p8mm.stl": {
+          "layers": 9,
+          "max_z_mm": 1.8,
+          "filament_g": 0.14,
+          "filament_m": 0.047,
+          "estimated_time": "1m 15s",
+          "support_extrusion_e_mm": 0,
+          "brim_raft_extrusion_e_mm": 0,
+          "bridge_extrusion_e_mm": 0.0,
+          "overhang_wall_extrusion_e_mm": 0.0,
+          "outer_wall_extrusion_e_mm": 42.96,
+          "inner_wall_extrusion_e_mm": 30.41,
+          "verified_bed_temp_commands": [
+            "M140 S65",
+            "M190 S65"
+          ],
+          "verified_220c_nozzle_commands": [
+            "M104 T0 S220",
+            "M109 S220",
+            "M109 T0 S220"
+          ],
+          "gcode_footer_profile_summary": {
+            "curr_bed_type": "Textured PEI Plate",
+            "filament_max_volumetric_speed": "12",
+            "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+            "hot_plate_temp": "65",
+            "nozzle_temperature": "220",
+            "nozzle_temperature_initial_layer": "220",
+            "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+            "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+            "textured_plate_temp": "65",
+            "textured_plate_temp_initial_layer": "65"
+          },
+          "slice_returncode": 0,
+          "molded_code": "S08",
+          "id_character_count_verified": 3,
+          "id_total_segments": 96,
+          "id_total_extruded_e_mm": 3.4919
+        }
+      },
+      "saved_gcode_cutout_thin_feature_and_wall_checks": {
+        "faceplate": {
+          "all_6_display_window_throats_open": {
+            "ch0_large": {
+              "obstructing_segments_all_layers": 0
+            },
+            "ch5_large": {
+              "obstructing_segments_all_layers": 0
+            },
+            "ch1_small": {
+              "obstructing_segments_all_layers": 0
+            },
+            "ch6_small": {
+              "obstructing_segments_all_layers": 0
+            },
+            "ch4_mouth": {
+              "obstructing_segments_all_layers": 0
+            },
+            "ch2_mouth": {
+              "obstructing_segments_all_layers": 0
+            }
+          },
+          "mouth_pockets_and_bare_fr4_ledges": {
+            "ch4_mouth_plus_x": {
+              "header_trench_obstructing_segments_z_ge_1p6": 0,
+              "glass_fpc_pocket_obstructing_segments_z_ge_1p6": 0,
+              "ledge1_1p10mm_z4p20_segments": 27,
+              "ledge1_1p10mm_z4p20_extruded_e_mm": 1.4428,
+              "ledge2_2p19mm_z4p20_segments": 38,
+              "ledge2_2p19mm_z4p20_extruded_e_mm": 4.3623
+            },
+            "ch2_mouth_minus_x": {
+              "header_trench_obstructing_segments_z_ge_1p6": 0,
+              "glass_fpc_pocket_obstructing_segments_z_ge_1p6": 0,
+              "ledge1_1p10mm_z4p20_segments": 24,
+              "ledge1_1p10mm_z4p20_extruded_e_mm": 1.4379,
+              "ledge2_2p19mm_z4p20_segments": 38,
+              "ledge2_2p19mm_z4p20_extruded_e_mm": 4.3625
+            }
+          },
+          "usbc_u_port_obstructing_segments_z_ge_5p80": 0,
+          "functional_m3_bosses_blind_floor_and_open_bore_verified": 17,
+          "actual_boss_wall_extrusion_analysis": {
+            "slicer_wall_loops_setting": 4,
+            "geometry_limit_note": "4 wall loops is an upper process setting, not a geometry-independent thickness guarantee; narrow annular walls fit fewer concentric loops than 4 inner + 4 outer walls.",
+            "oled_clamp_boss_z5p80_below_chamfer": {
+              "nominal_outer_diameter_at_z5p80_mm": 7.18,
+              "pilot_bore_diameter_mm": 2.82,
+              "geometric_radial_wall_mm": 2.18,
+              "geometric_radial_wall_at_z6p60_chamfer_top_mm": 1.9,
+              "measured_ray_crossings": {
+                "+X": {
+                  "concentric_paths": 5,
+                  "path_radii_mm": [
+                    1.62,
+                    2.02,
+                    2.47,
+                    2.93,
+                    3.33
+                  ]
+                },
+                "-X": {
+                  "concentric_paths": 5,
+                  "path_radii_mm": [
+                    1.62,
+                    2.01,
+                    2.47,
+                    2.93,
+                    3.33
+                  ]
+                },
+                "+Y": {
+                  "concentric_paths": 5,
+                  "path_radii_mm": [
+                    1.62,
+                    2.02,
+                    2.47,
+                    2.93,
+                    3.33
+                  ]
+                },
+                "-Y": {
+                  "concentric_paths": 5,
+                  "path_radii_mm": [
+                    1.62,
+                    2.01,
+                    2.47,
+                    2.93,
+                    3.33
+                  ]
+                }
+              }
+            },
+            "mux_standoff_post_z5p40_below_chamfer": {
+              "nominal_outer_diameter_at_z5p40_mm": 5.61,
+              "pilot_bore_diameter_mm": 2.82,
+              "geometric_radial_wall_mm": 1.4,
+              "geometric_radial_wall_at_z6p00_chamfer_top_mm": 1.1,
+              "measured_ray_crossings": {
+                "+X": {
+                  "concentric_paths": 3,
+                  "path_radii_mm": [
+                    1.62,
+                    2.11,
+                    2.61
+                  ]
+                },
+                "-X": {
+                  "concentric_paths": 3,
+                  "path_radii_mm": [
+                    1.62,
+                    2.11,
+                    2.61
+                  ]
+                },
+                "+Y": {
+                  "concentric_paths": 3,
+                  "path_radii_mm": [
+                    1.62,
+                    2.11,
+                    2.61
+                  ]
+                },
+                "-Y": {
+                  "concentric_paths": 3,
+                  "path_radii_mm": [
+                    1.62,
+                    2.11,
+                    2.6
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "hardware_plate": {
+          "cmn1_0p92x7p70_foot_z5p40_instances_checked": 5,
+          "cmn1_foot_min_segments_at_z5p40": 11,
+          "s04_0p40mm_blade_z0p40_instances_checked": 12,
+          "s04_blade_min_segments_at_z0p40": 18,
+          "s08_0p80mm_blade_z0p80_instances_checked": 6,
+          "s08_blade_min_segments_at_z0p80": 18,
+          "all_forked_shim_m3_slots_open": true
+        }
+      },
+      "multilayer_gcode_preview_sheets": {
+        "u1-layer-preview-faceplate.png": {
+          "file": "verification/u1-layer-preview-faceplate.png",
+          "sha256": "8e047128e73772e4035889ecf4ad17efcc8d768ea7b48b8eedd8969da16781eb",
+          "dimensions_px": [
+            1680,
+            1560
+          ]
+        },
+        "u1-layer-preview-closeup-mouth-and-labels.png": {
+          "file": "verification/u1-layer-preview-closeup-mouth-and-labels.png",
+          "sha256": "54f1108c93737e98f5837e78fc7f84000f30e2015d95766a65f5aa1eaedfe4b8",
+          "dimensions_px": [
+            1680,
+            1220
+          ]
+        },
+        "u1-layer-preview-hardware.png": {
+          "file": "verification/u1-layer-preview-hardware.png",
+          "sha256": "a1dd67e7c0ca6c92e9b9ce1ecfca64a5fcfa0e0f9ace54e9e2d088b0eebc65c7",
+          "dimensions_px": [
+            1680,
+            1220
+          ]
+        }
+      }
+    }
+  }
+}

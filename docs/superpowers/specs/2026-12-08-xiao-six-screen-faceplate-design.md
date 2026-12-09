@@ -1,0 +1,49 @@
+# XIAO Six-Screen Open-Back Adjustable Faceplate (`R1`) — Mechanical Design Specification
+
+- **Date:** `2026-12-08`
+- **Branch:** `cad/xiao-six-screen-faceplate` (based on public `main` `6becf1a`, PR #41)
+- **Target project folder:** `projects/3d-printed-designs/xiao-six-screen-faceplate/` (preserving `projects/3d-printed-designs/xiao-five-eye-faceplate/` untouched)
+- **Concept reference:** `projects/3d-printed-designs/orange-face/README.md` (flat exterior face printed on `Z = 0` with zero front lettering, clean display windows, protective open-back rim, rear board loading)
+- **Scope:** Parametric six-screen CAD study (`2 × 1.30"` `SH1106` + `2 × 0.96"` `GME12864-11` + `2 × 0.91"` Hosyond `0.91 OLED V1.6` / `MC091GW` mouths + SparkFun `BOB-16784` Qwiic Mux + Seeed Studio `XIAO ESP32-S3`), 3D manifold boolean and label-separation verification, headless Snapmaker U1 CLI slicing (`Generic PLA @U1 0.4 nozzle` on `Textured PEI Plate`), saved machine-specific `.gcode.3mf` outputs, multi-layer G-code toolpath preview sheets, CAD renders, and reproducible build scripts. Zero firmware modifications (`ch7` third eye in the live 7-display rig is omitted from CAD only) and zero physical fit or force-retention claims.
+
+## 1. Six-Display Layout & Printer Envelope Decision
+
+Viewing the flat `Z = 0` exterior upright (`+Y` up -> `viewer_left = +X_print`, `viewer_right = -X_print`):
+
+1. **Row 1 — Upper Large Eyes (`2 × 1.30"` `128×64` `SH1106`, `0x3C`, `Y_print = +71.50 mm`):**
+   - `ch0` (`LEFT`, `X_print = +34.00 mm`) and `ch5` (`RIGHT`, `X_print = -34.00 mm`).
+   - Reuses reviewed five-eye `R1` `2.80 mm` front pocket (`pcb_seat_z = 4.20 mm`, `bezel_skin_z = 1.40 mm`), `30.80 × 16.10 mm` windows, and `CLG1` twin-corner slotted clamps (`2` per bay, `4` total).
+2. **Row 2 — Middle Small Eyes (`2 × 0.96"` `128×64` `GME12864-11` `SSD1306`, `0x3C`, `Y_print = +26.00 mm`):**
+   - `ch1` (`FOURTH`, `X_print = +28.50 mm`) and `ch6` (`FIFTH`, `X_print = -28.50 mm`).
+   - Reuses reviewed five-eye `R1` `2.80 mm` front pocket, `23.10 × 12.20 mm` windows, and `CSM1` twin-corner slotted clamps (`2` per bay, `4` total).
+   - Non-mating rear floor label `CH6 CH1` sits centered at `(0.00, +40.00 mm)` in open floor space clear of both small-bay inner bosses (`(±9.30, +28.40 / +19.60 mm)`) and the `(0.00, +48.00 mm)` tie arch (`>= 1.00 mm` perimeter moat and overhead solid-free clearance enforced).
+3. **Row 3 — Lower Mouths (`2 × 0.91"` `128×32` Hosyond `0.91 OLED V1.6` / `MC091GW` `SSD1306`, `0x3C`, `Y_print = -15.00 mm`):**
+   - `ch4` (`MOUTH1`, `X_print = +28.50 mm`) and `ch2` (`MOUTH2`, `X_print = -28.50 mm`).
+   - `23.80 × 7.00 mm` visible windows around `22.384 × 5.584 mm` active pixels (`+0.708 mm/side` throat margin), leaving a `13.96 mm` central `+Y` routing corridor for the Mux upper `MAIN` `J3` lead.
+4. **Rear Lower Electronics Deck:**
+   - **SparkFun `BOB-16784` `TCA9548A` Qwiic Mux (`0x70`):** centered at `(0.00, -67.20 mm)` rotated `180°` in `XY` on `Z = 6.00 mm` posts with `4× MW1` `2.60 mm` stepped spacers (`9` usable Qwiic ports in-place: `ch0, ch1, ch2` on `+X_print`; `ch4, ch5, ch6` on `-X_print`; upper `MAIN` `J3` facing `+Y`; spare `ch3`/`ch7` side ports accessible; lower `MAIN` `J2` documented as blocked in-place by the `-99.20 mm` inner bottom rim).
+   - **Seeed Studio `XIAO ESP32-S3`:** seated at `Y_print = -70.00 mm`, `xiao_usb_edge_x = -82.85 mm`, `xiao_seat_z = 6.20 mm` (`4.20 mm` pin-clearance trenches), open-top perimeter `USB-C` U-port in the `-X` rim, and flat-bearing `CXO1` clamp (`xiao_boss_x = -55.15 mm`, `xiao_boss_y = -68.50 mm`).
+5. **Target Printer Envelope (`172.00 × 204.00 × 16.00 mm` faceplate & `172.00 × 68.00 × 10.00 mm` tri-bay coupon for Snapmaker U1 `270 × 270 mm`):**
+   - Stacking three paired OLED rows plus the `54.61 mm`-tall SparkFun Mux with collision-free `S04`/`S08` boss-shim handles and unobstructed `14.5 mm` Qwiic socket-mouth corridors requires `204.00 mm` height (`> 180 mm` Bambu A1 mini limit). **Snapmaker U1 (`270 × 270 mm`)** is the target printer (`49.0 mm` X and `33.0 mm` Y bed margin per side); A1 mini is not claimed for the full `172 × 204 mm` faceplate (`C6N R1` coupon `172 × 68 mm` and hardware plate fit within `174 × 174 mm`).
+
+## 2. Source-Backed `0.91"` Mouth Provenance vs. Photo-Estimated Study Allowances
+
+Inspected upstream vendor sources linked via `hardware/hosyond-oled-0.91/` (`2026-12-08`; linked only, not redistributed):
+- **Explicitly dimensioned vendor facts (`0.91_size.png`, SHA-256 `2720bcac…`, & `SPEC_LED091W_V1.0.pdf`, `2019-07-24`, SHA-256 `5b188379…`):**
+  - `38.00 × 12.00 mm` breakout PCB (`0` mounting holes); `30.00 ± 0.20 × 11.50 ± 0.20 × 1.20 ± 0.10 mm` glass panel (`+0.20 mm` polarizer, `+0.15 mm` protective film) positioned `5.00 mm` from the `4-pin` header end and `3.00 mm` from the FPC end; `24.384 × 7.584 mm` viewing area; `22.384 × 5.584 mm` active pixels (`7.10 mm` from header PCB end, `8.52 mm` from FPC PCB end, `2.43 mm` from `SDA` top PCB edge -> active center offset `(-0.712, +0.778) mm` from PCB center); `4-pin` `2.54 mm` header (`GND, VCC, SCL, SDA`) centered `1.50 mm` from the header end with `2.19 mm` outer Y margins; bare-panel FPC ribbon width `9.00 ± 0.20 mm`.
+- **Photo-estimated study envelopes & unmeasured owner `0.91 OLED V1.6` status (`experimental / measure-before-use`):**
+  - Front hot-bar FPC fold reach on the `3.00 mm` right tab (`~1.40 mm` past glass, modeled out to `x_pcb = +17.45 mm`) and central rear SMD cluster span (`x_pcb ∈ [-6.50, +5.00] mm`, `1.50 mm` max height assumed) are **visually estimated from vendor reference imagery (`0.91_size.png` / `0.91-OLED-2pin.jpg`), not printed engineering dimensions**.
+  - Owner units are Hosyond ASIN `B09MZ8DW4R` marked `0.91 OLED V1.6`. Exact `V1.6` board equivalence to `2019-07-24` `MC091GX`, actual PCB thickness (`1.20 mm` nominal assumed), PCB XY tolerances (`±0.20 mm` study allowance tested), header shroud/solder geometry, and front adhesive stack (`2.15 mm` conservative study max inside `2.80 mm` pocket) are **unmeasured**.
+- **Adjustable Mouth Bay, `CMN1` Clamp & Thickness Restrictions:**
+  - Two bare-FR-4 front seating ledges at `pcb_seat_z = 4.20 mm` (`2.80 mm` front pocket depth):
+    1. **Ledge 1 — Header-side bare-FR-4 bridge (`x_bay ∈ [-15.04, -13.94] mm` / `x_pcb_nom ∈ [-15.75, -14.65] mm`, `1.10 mm` wide):** sits in the bare silkscreen strip between header solder joints (`x_pcb <= -16.23 mm`) and max `30.40 mm` glass (`x_pcb >= -14.20 mm`), leaving a `2.80 mm` front pin trench and `12.0 mm` unobstructed `-X` rear header/plug corridor.
+    2. **Ledge 2 — FPC-side outer bare-FR-4 shelf (`x_bay ∈ [+18.71, +20.90] mm` / `x_pcb_nom >= +18.00 mm`, `2.19 mm` shelf width):** supports the outer `~1.00 mm` bare FR-4 tip clear of the `+16.20 mm` glass edge and `+17.45 mm` modeled front FPC fold.
+  - Two `180°`-rotationally symmetric M3 clamp bosses (`oled_boss_z = 6.60 mm`) placed **above (`+Y`) and below (`-Y`)** the strip at `x_bay = 2.37 ± 16.86 = -14.49 / +19.23 mm`, `y_bay = -0.78 ± 11.20 = +10.42 / -11.98 mm`.
+  - **Single chiral clamp `CMN1` (`clamp_mouth_oled.stl`):** flipped upside-down (`rot_x(180°)`) from print pose (`0°` in-plane on Boss A, `180°` in-plane on Boss B), its `0.92 × 7.70 mm` contact foot (`0.96 × 7.90 mm` root) sits geometrically above Ledge 1 and Ledge 2 across the `y_pcb = 0` centerline without contacting modeled glass, FPC, header, or rear SMD keepouts, while its `5.60 × 4.20 mm` spine offsets inboard (`8.82 mm` overall clamp X extent).
+  - **Tight digital extrema & `< 1.20 mm` exclusion:** At sampled `81`-pose extrema (`±0.40 mm` XY shift across `37.8..38.2 × 11.8..12.2 mm`), modeled glass-to-Ledge-1 clearance reaches `~0.05 mm` and FPC/rear-header clearances reach `~0.15 mm` (`~0.05 mm` analytic header residual if tracking a `37.8 mm` left edge). These are digital limit checks, not validated FDM print tolerances or force/torque qualifications — assemble centered (`dx = dy = 0`) and dry-fit with dummy cards and calipers first. Because `7.3 mm` corner-seat shims are forbidden on the `1.10 / 2.19 mm` mouth ledges, **mouth boards thinner than `1.20 mm` are NOT supported** (`t_pcb < 1.20 mm` would require a negative boss shim; do not tighten `CMN1` across a gap). Centered `1.20 mm` (`Z1`), `1.60 mm` (`Z2`, `2× S04` boss shims), and `2.00 mm` (`Z3`, `2× S08` boss shims) stacks are digitally checked; other `>= 1.20 mm` mouth thicknesses require a custom-fit boss shim (`part="shim_custom"`).
+
+## 3. Part IDs, Portable vs. Machine-Specific U1 Sliced Outputs & Preview Pipeline
+
+- **Distinct `R1` Molded IDs:** `X6F R1` (full six-screen faceplate + `CH0, CH5, CH6 CH1, CH4, CH2, MUX, XIAO`), `C6N R1` (optional tri-bay Large + Small + Mouth fit coupon `LG SM, MN`), `CMN1` (new `0.91"` mouth clamp). Unchanged `CLG1`, `CSM1`, `CXO1`, `MW1`, `S04`, `S08` retain geometrically identical shapes (`0.00000000 mm³` boolean diff) mapped in `verification/part-ids.json`.
+- **Portable Geometry-Only `.3mf` vs. Saved Machine-Specific U1 `.gcode.3mf`:** Keep credential-free geometry-only `.3mf` plates in `print/*.3mf` AND save privacy-audited, read-back-verified Snapmaker U1 `Generic PLA @U1 0.4 nozzle` (`Textured PEI Plate` `65 °C`, `220 °C` nozzle, `12 mm³/s` max volumetric flow, `0.20 mm` layers, `4` walls, `20%` infill, `0` supports, `0` brim) `.gcode.3mf` packages + `u1-sliced-manifest.json` under `print/u1-sliced/`, accompanied by multi-layer G-code toolpath preview sheets (`verification/u1-layer-preview-*.png` and `verification/glyph-toolpaths-snapmaker_u1.png`).
+- **Owner Preview Handoff:** Publish assembled front/back CAD previews (`images/01-front-exterior.png`, `images/02-rear-assembled-electronics.png`) and write an untracked local coordinator preview-ready marker JSON outside the repository before final review.
