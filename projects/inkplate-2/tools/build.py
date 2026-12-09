@@ -39,8 +39,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Compile an Inkplate 2 sketch externally (no upload).")
     parser.add_argument(
         "--sketch",
-        default="Inkplate2DelsarteEyes",
-        choices=["Inkplate2DelsarteEyes", "Inkplate2DitherDemo"],
+        default="Inkplate2PrintGallery",
+        choices=["Inkplate2PrintGallery", "Inkplate2DelsarteEyes", "Inkplate2DitherDemo"],
         help="Firmware sketch folder under projects/inkplate-2/firmware/.",
     )
     parser.add_argument(

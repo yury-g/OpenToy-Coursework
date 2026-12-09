@@ -36,6 +36,9 @@ PREVIEW_PNG = PROJ / "previews" / "demo-preview-212x104.png"
 EYES_HEADER_H = PROJ / "firmware" / "Inkplate2DelsarteEyes" / "delsarte_eyes.h"
 EYES_SKETCH_INO = PROJ / "firmware" / "Inkplate2DelsarteEyes" / "Inkplate2DelsarteEyes.ino"
 EYES_SAMPLE_PNG = PROJ / "previews" / "delsarte-normo-normal-212x104.png"
+JANSSON_HEADER_H = PROJ / "firmware" / "Inkplate2PrintGallery" / "jansson_prints.h"
+GALLERY_SKETCH_INO = PROJ / "firmware" / "Inkplate2PrintGallery" / "Inkplate2PrintGallery.ino"
+JANSSON_SAMPLE_PNG = PROJ / "previews" / "jansson-bronze-lion-212x104.png"
 
 
 def parse_header_bytes(path: Path) -> tuple[bytes, str]:
@@ -144,6 +147,39 @@ def main() -> int:
         print(
             f"PASS [DelsarteEyes]: 9x212x104 2-BPP pack ({len(all_bytes)}B, sha256={m_sha.group(1)[:16]}...), "
             "Normo-normal preview bit-exact, 9/9 red gaze dots OK, offline RTC deep-sleep checks OK"
+        )
+
+    # 6. Validate 7-frame Jansson prints pack & 16-slide PrintGallery sketch
+    if JANSSON_HEADER_H.is_file():
+        jtext = JANSSON_HEADER_H.read_text(encoding="utf-8")
+        jm_sha = re.search(r'JANSSON_PRINTS_SHA256\[\]\s*=\s*"([0-9a-f]{64})"', jtext)
+        assert jm_sha, "Missing JANSSON_PRINTS_SHA256"
+        jhex = re.findall(r"0x([0-9A-Fa-f]{2})", jtext.split("JANSSON_PRINTS[", 1)[1])
+        jbytes = bytes(int(h, 16) for h in jhex)
+        assert len(jbytes) == 7 * 5512, f"Expected 38584 bytes for 7 Jansson prints, got {len(jbytes)}"
+        assert hashlib.sha256(jbytes).hexdigest() == jm_sha.group(1), "Jansson combined SHA-256 mismatch"
+        for i in range(7):
+            jgrid = unpack_2bpp(jbytes[i * 5512 : (i + 1) * 5512], TARGET_W, TARGET_H)
+            jred = sum(1 for row in jgrid for c in row if c == INKPLATE2_RED)
+            assert jred > 500, f"Expected substantial red accent pixels on Jansson print {i}, got {jred}"
+        lion = unpack_2bpp(jbytes[4 * 5512 : 5 * 5512], TARGET_W, TARGET_H)
+        jprev = Image.open(JANSSON_SAMPLE_PNG).convert("RGB")
+        assert jprev.size == (TARGET_W, TARGET_H)
+        jpx = jprev.load()
+        for y in range(TARGET_H):
+            for x in range(TARGET_W):
+                assert jpx[x, y] == PALETTE_RGB[lion[y][x]], f"Jansson lion sample mismatch at ({x},{y})"
+        gino = GALLERY_SKETCH_INO.read_text(encoding="utf-8")
+        gino_nc = re.sub(r"//.*", "", re.sub(r"/\*.*?\*/", "", gino, flags=re.S))
+        assert "ARDUINO_INKPLATE2" in gino_nc
+        assert "RTC_DATA_ATTR" in gino_nc
+        assert gino_nc.count("display.display()") == 1
+        assert "esp_deep_sleep_start()" in gino_nc
+        for tok in ("WiFi.h", "WiFiClient", "HTTPClient", "http://", "https://", "SSID", "PASSWORD"):
+            assert tok not in gino_nc, f"Forbidden network token in PrintGallery sketch: {tok}"
+        print(
+            f"PASS [PrintGallery]: 7x212x104 Jansson pack ({len(jbytes)}B, sha256={jm_sha.group(1)[:16]}...) "
+            "+ 9 Delsarte eyes = 16 slides, Bronze Lion preview bit-exact, offline RTC deep-sleep checks OK"
         )
     return 0
 
