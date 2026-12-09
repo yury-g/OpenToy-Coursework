@@ -44,6 +44,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 **[The Vibes Are People](vibes/README.md)** — `0.1.0` (`2026-12-03`, host-tested WASM + compiled RLCD `400 × 300` candidate, install pending) standalone technique library app (`12` scenes, `9` dithers, `Browse → Live → Parameter → Paginated Info → Return`, offline credits). See [Visual Techniques Library](../library/visual-techniques/README.md) and [Class Outline](../library/visual-techniques/CLASS.md).
 
+**[Print Gallery](print-gallery/README.md)** — `1.2.0` (`2026-12-09`) offline 17-slide public-domain print slideshow (Flammarion 1888, 7 Jansson Queen City Ink prints, 9 Delsarte eye plates). Hosted with Animatronic Eyes 1 in the Waveshare 1.85C Common Menu (`Menu → Apps`, USB checks passed; physical review pending), with additional targets for reTerminal E1002, Nesso N1 + Modulino Knob, and Inkplate 2.
+
 [Tab5](tab5/README.md) runs Camera Eye with remote snapshots. [UNO Q TFT Eyes](uno-q/README.md) runs on the bench shield. Readback and a post-flash Tab5 photo confirmed the Eyes build.
 
 [Copy-Face source](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/copy-face) — CrowPanel prototype; real camera/mouth work unfinished. [Vibe Coding Camera Eye](vibe-coding-camera-eye/README.md) — Tab5 camera helper with verified live captures of the round Waveshare and UNO Q TFT.
@@ -76,6 +78,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Dither Gallery (`dither-gallery`) | Waveshare ESP32-S3-RLCD-4.2 + optional I2C Pad (`0x50`) & Stick (`0x20`) | [Project guide, portable C++ engine & firmware in this repository](dither-gallery/README.md) · [Original source reference](dither-gallery/reference/README.md) |
 | The Vibes Are People (`vibes-app`) | Waveshare ESP32-S3-RLCD-4.2 + static WASM browser | [App guide & firmware](vibes/README.md) · [Visual Techniques catalog & class outline](../library/visual-techniques/README.md) |
 | RoadChase — 1-bit top-down road action | Waveshare ESP32-S3-RLCD-4.2 + SparkFun Qwiic Joystick (`0x20`) + Adafruit Gamepad QT (`#5743`, `0x50`) | [Project guide, firmware & localhost preview in this repository](waveshare-rlcd-4.2/firmware/RoadChase/README.md) · [Upstream survey](waveshare-rlcd-4.2/docs/ROADCHASE-RESEARCH-AND-PLAN.md) |
+| Print Gallery (`print-gallery`) | Waveshare 1.85C BOX (with Eyes 1 in Common Menu), reTerminal E1002, Nesso N1 + Modulino Knob, Inkplate 2 | [Unified app guide, canonical artwork & target builders in this repository](print-gallery/README.md) · [Artwork sources](print-gallery/artwork/SOURCES.md) |
 | XIAO hardware / earlier mechanical projects | Historical targets | [Archive](../archive/README.md) |
 
 The browse folders organize links; implementation folders retain their existing

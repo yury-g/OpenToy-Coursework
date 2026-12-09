@@ -41,16 +41,32 @@ inline void arcText(uint8_t* canvas,const char* text,float radius,uint8_t ink){
   }
  }
 }
-inline void renderStatusRow(int y,uint16_t* row,bool visible,int mv,unsigned,bool){
+inline void addHalo(uint8_t* canvas){
+ for(int y=1;y<99;y++)for(int x=1;x<359;x++){
+  if(canvas[y*360+x]!=0)continue;
+  if((x-180)*(x-180)+(y-180)*(y-180)>=175*175)continue;
+  for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+   uint8_t n=canvas[(y+dy)*360+(x+dx)];
+   if(n==1||n==2){canvas[y*360+x]=3;dy=2;break;}
+  }
+ }
+}
+inline void renderStatusRow(int y,uint16_t* row,bool visible,int mv,unsigned,bool,unsigned app=0){
  if(!visible||y<0||y>=100)return;
- static uint8_t canvas[360*100]={};static int lastBattery=-99999;
- if(lastBattery!=mv){
-  std::fill(canvas,canvas+sizeof canvas,0);lastBattery=mv;
+ static uint8_t canvas[360*100]={};static int lastBattery=-99999;static unsigned lastApp=99;
+ if(lastBattery!=mv||lastApp!=app){
+  std::fill(canvas,canvas+sizeof canvas,0);lastBattery=mv;lastApp=app;
   char identity[40],volts[8],detail[40];
-  std::snprintf(identity,sizeof identity,"%s V%s",appName,version);batteryText(mv,volts);
+  std::snprintf(identity,sizeof identity,"%s V%s",activeAppName(app),version);batteryText(mv,volts);
   std::snprintf(detail,sizeof detail,"%s %s @",created,volts);
   arcText(canvas,identity,160,1);arcText(canvas,detail,138,2);
+  addHalo(canvas);
  }
- for(int x=0;x<360;x++)if(canvas[y*360+x])row[x]=canvas[y*360+x]==1?0x07ff:0xbdf7;
+ for(int x=0;x<360;x++){
+  uint8_t v=canvas[y*360+x];
+  if(v==1)row[x]=0x07ff;
+  else if(v==2)row[x]=app==1?0xffff:0xbdf7;
+  else if(v==3&&row[x]!=0)row[x]=0x1082; // 1-px contrast halo over bright app pixels
+ }
 }
 }

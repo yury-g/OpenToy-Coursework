@@ -1,0 +1,67 @@
+{
+  "schema": "opentoy.app-manifest/v1",
+  "app_id": "print-gallery",
+  "display_name": "Print Gallery",
+  "display_name_short": "GALLERY",
+  "firmware_version": "1.2.0",
+  "version_created": "2026-12-09",
+  "artwork_count": 17,
+  "collections": [
+    {
+      "id": "flammarion-1888",
+      "title": "Flammarion Engraving (1888)",
+      "slides": 1,
+      "source_url": "https://publicdomainreview.org/collection/flammarion-engraving/",
+      "rights": "Public domain"
+    },
+    {
+      "id": "jansson-queen-city-ink",
+      "title": "Augustus L. Jansson Queen City Ink Adverts (1903-1907)",
+      "slides": 7,
+      "source_url": "https://publicdomainreview.org/collection/augustus-janssons-queen-city-ink-adverts-1903-1907/",
+      "rights": "Public domain"
+    },
+    {
+      "id": "delsarte-1886-eyeball",
+      "title": "Delsarte Attitudes of the Eyeball (1886)",
+      "slides": 9,
+      "source_note": "Genevieve Stebbins, Delsarte System of Expression (1886)",
+      "rights": "Public domain"
+    }
+  ],
+  "targets": {
+    "waveshare-1.85c-box-v2": {
+      "display": "360x360 round IPS ST77916 (QSPI)",
+      "slides": 17,
+      "integration": "Hosted with Animatronic Eyes 1 in Waveshare 1.85C Common Menu (1.2.0)",
+      "status_bar": "OpenToy v1.1 curved circular haloed overlay + Performance mode",
+      "controls": "Touch left/right or horizontal swipe to browse; tap center to pause/resume; Menu button for Common Menu & Apps switcher; hold top-center 0.8s in Performance to restore",
+      "offline": true,
+      "audio": "Disabled in Print Gallery (PA GPIO15 LOW; microphone off)"
+    },
+    "reterminal-e1002": {
+      "display": "800x480 6-color Spectra 6 e-paper (ED2208)",
+      "slides": 17,
+      "branch": "feature/reterminal-e1002-gallery",
+      "controls": "60 s deep-sleep auto-advance + top buttons (GPIO 3/4/5)",
+      "offline": true
+    },
+    "nesso-n1": {
+      "display": "240x135 RGB565 TFT + Modulino Knob (I2C 0x3A)",
+      "slides": 16,
+      "branch": "feature/nesso-knob-gallery",
+      "controls": "Rotary knob scroll + click to advance",
+      "offline": true
+    },
+    "inkplate-2": {
+      "display": "212x104 black/white/red e-paper",
+      "slides": 16,
+      "branch": "feature/inkplate2-dither-demo",
+      "controls": "60 s deep-sleep slideshow",
+      "offline": true
+    }
+  },
+  "guide": "projects/print-gallery/README.md",
+  "artwork_sources": "projects/print-gallery/artwork/SOURCES.md",
+  "port_license": "MIT (vendor Waveshare ST77916 driver Apache-2.0)"
+}

@@ -2,6 +2,7 @@
 #pragma once
 #include "Menu.h"
 #include "Status.h"
+#include <cstring>
 namespace waveshare_eyes {
 inline void buttonRow(uint16_t* row,int y,Rect r,const char* label,bool pressed,bool selected=false){
  if(y<r.y||y>=r.y+r.h)return;
@@ -22,22 +23,22 @@ inline void renderMenuRow(const Menu& m,int y,uint16_t* row,int battery){
   case Page::Personality:std::snprintf(title,sizeof title,"Personality %u of 2",(m.subPage%2)+1);break;
   case Page::Sound:if(m.audioReady)std::snprintf(title,sizeof title,"Sound %u of 2",(m.subPage%2)+1);else std::snprintf(title,sizeof title,"Sound");break;
   case Page::Display:if(m.lightReady)std::snprintf(title,sizeof title,"Display %u of 2",(m.subPage%2)+1);else std::snprintf(title,sizeof title,"Display");break;
-  case Page::Controls:std::snprintf(title,sizeof title,"Controls %u of 2",(m.helpPage%2)+1);break;
+  case Page::Controls:std::snprintf(title,sizeof title,"Controls %u of 3",(m.helpPage%3)+1);break;
   case Page::About:std::snprintf(title,sizeof title,"About");break;
   case Page::Performance:std::snprintf(title,sizeof title,"Performance");break;
   default:title[0]=0;
  }
  menuLine(row,y,100,title);
  for(int i=0;i<m.itemCount();i++)if(auto label=m.itemLabel(i))buttonRow(row,y,itemRect(i),label,m.pressed(i),m.selected(i));
- if(m.page==Page::Apps){menuLine(row,y,136,"EYES1 - current app");menuLine(row,y,180,"More apps require");menuLine(row,y,204,"installation");}
  if(m.page==Page::Sound&&!m.audioReady){menuLine(row,y,148,"Speaker unavailable");menuLine(row,y,184,"Play still works");}
  if(m.page==Page::Display&&!m.lightReady)menuLine(row,y,206,"Backlight unavailable");
  if(m.page==Page::Controls){
-  if(m.helpPage==0){menuLine(row,y,128,"Poke either eye");menuLine(row,y,154,"Tap Menu for settings");menuLine(row,y,186,"Fixed upright screen");menuLine(row,y,218,"BOOT RESET reserved");}
+  if(m.helpPage==0){menuLine(row,y,128,"Eyes 1 - poke either");menuLine(row,y,154,"Tap Menu for Apps");menuLine(row,y,186,"Fixed upright screen");menuLine(row,y,218,"BOOT RESET reserved");}
+  else if(m.helpPage==1){menuLine(row,y,128,"Gallery - 17 slides");menuLine(row,y,154,"Tap L-R or swipe");menuLine(row,y,186,"Tap center to pause");menuLine(row,y,218,"Auto every 12s");}
   else {menuLine(row,y,128,"Performance restore");menuLine(row,y,156,"Hold top-center edge");menuLine(row,y,182,"for 0.8s");menuLine(row,y,214,"Release before play");}
  }
  if(m.page==Page::About){
-  char id[40],volts[8],bat[24];std::snprintf(id,sizeof id,"%s v%s",appName,version);batteryText(battery,volts);std::snprintf(bat,sizeof bat,"Battery %s",volts);
+  char id[40],volts[8],bat[24];std::snprintf(id,sizeof id,"%s v%s",activeAppName(m.appIndex()),version);batteryText(battery,volts);std::snprintf(bat,sizeof bat,"Battery %s",volts);
   menuLine(row,y,126,id);menuLine(row,y,148,created);menuLine(row,y,174,"Waveshare 1.85C");menuLine(row,y,196,"BOX V2");menuLine(row,y,222,bat);
  }
  if(m.page==Page::Performance){menuLine(row,y,126,"Hold top-center edge");menuLine(row,y,148,"for 0.8s to restore");menuLine(row,y,170,"Menu and information");}
@@ -49,10 +50,45 @@ struct FrameSnapshot {
  int battery=-1;
  unsigned persona=1;
  uint16_t color=0xffff;
+ const uint16_t* galleryFrame=nullptr;
+ bool galleryPaused=false;
+ bool galleryBadge=false;
 };
+inline void renderGalleryBadgeRow(int y,uint16_t* row,bool paused,bool showBadge){
+ if(!paused&&!showBadge)return;
+ if(showBadge&&y>=325&&y<347){
+  const int cy=336;
+  for(int x=155;x<=205;x++){
+   bool inPill=(x>=166&&x<=194)||((x-166)*(x-166)+(y-cy)*(y-cy)<=121)||((x-194)*(x-194)+(y-cy)*(y-cy)<=121);
+   if(!inPill)continue;
+   row[x]=0x18e4; // dark charcoal pill
+   if(paused){
+    if(y>=330&&y<342&&((x>=173&&x<177)||(x>=183&&x<187)))row[x]=0xf79c; // cream pause bars
+   } else if(x>=176&&x<186){
+    int halfH=(10-(x-176))*6/10;
+    if(y>=cy-halfH&&y<=cy+halfH)row[x]=0xf79c; // cream play triangle
+   }
+  }
+ } else if(paused&&y>=342&&y<=350){
+  // Subtle crimson dot near 6 o'clock inner edge while paused (stays clear of top status arc)
+  for(int x=176;x<=184;x++){
+   int dx=x-180,dy=y-346;
+   if(dx*dx+dy*dy<=16)row[x]=0xb944;
+  }
+ }
+}
 inline void renderFrameRow(const FrameSnapshot& frame,const uint8_t* mono,int y,uint16_t* row){
- if(frame.menu.playing())renderRow(mono,y,row,frame.color);else std::fill(row,row+360,0);
- renderStatusRow(y,row,frame.menu.header,frame.battery,frame.persona,frame.menu.muted);
+ if(frame.menu.playing()){
+  if(frame.menu.isGallery()&&frame.galleryFrame){
+   std::memcpy(row,frame.galleryFrame+y*360,360*sizeof(uint16_t));
+   renderGalleryBadgeRow(y,row,frame.galleryPaused,frame.galleryBadge);
+  } else {
+   renderRow(mono,y,row,frame.color);
+  }
+ } else {
+  std::fill(row,row+360,0);
+ }
+ renderStatusRow(y,row,frame.menu.header,frame.battery,frame.persona,frame.menu.muted,frame.menu.appIndex());
  renderMenuRow(frame.menu,y,row,frame.battery);
 }
 template<class EmitStrip,class ServiceStrip>

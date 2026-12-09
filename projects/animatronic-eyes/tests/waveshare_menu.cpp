@@ -58,7 +58,26 @@ int main(){
  tap(m,mx,my);
  assert(std::string(m.itemLabel(0))=="Return to play");
  assert(std::string(m.itemLabel(1))=="Apps");
- row(m,1);assert(m.page==Page::Apps);assert(m.itemCount()==0);back(m);assert(m.page==Page::Root);
+ row(m,1);assert(m.page==Page::Apps);assert(m.itemCount()==2);
+ assert(std::string(m.itemLabel(0))=="Eyes 1"&&m.selected(0));
+ assert(std::string(m.itemLabel(1))=="Print Gallery"&&!m.selected(1));
+ // Switching to Print Gallery returns to Play with Gallery active and Eyes pokes disabled.
+ row(m,1);assert(m.page==Page::Play&&m.activeApp==App::Gallery);
+ m.update({true,82,180},now+=20);assert(!m.poke);m.update({false,82,180},now+=20);
+ assert(m.takeGalleryAction()==GalleryAction::Prev);
+ m.update({true,280,180},now+=20);m.update({false,280,180},now+=20);
+ assert(m.takeGalleryAction()==GalleryAction::Next);
+ m.update({true,180,220},now+=20);m.update({false,180,220},now+=20);
+ assert(m.takeGalleryAction()==GalleryAction::TogglePause);
+ // Swipe left advances; swipe right rewinds; Menu button tap opens Menu without triggering gallery action.
+ m.update({true,240,200},now+=20);m.update({true,170,200},now+=20);m.update({false,170,200},now+=20);
+ assert(m.takeGalleryAction()==GalleryAction::Next);
+ m.update({true,120,200},now+=20);m.update({true,190,200},now+=20);m.update({false,190,200},now+=20);
+ assert(m.takeGalleryAction()==GalleryAction::Prev);
+ tap(m,mx,my);assert(m.page==Page::Root&&m.takeGalleryAction()==GalleryAction::None);
+ row(m,1);assert(m.page==Page::Apps&&m.selected(1));
+ row(m,0);assert(m.page==Page::Play&&m.activeApp==App::Eyes);
+ tap(m,mx,my);row(m,1);back(m);assert(m.page==Page::Root);
 
  next(m);
  assert(std::string(m.itemLabel(0))=="Personality");
@@ -155,10 +174,10 @@ int main(){
   assert(actual==expected);      // zero mid-frame tearing despite transition at strip 4
  }
 
- // Curved header and centered Menu/menu pages never overlap, with real/missing voltage.
- for(int mv:{-1,2500,4200,4500})for(int y=0;y<128;y++){
-  uint16_t status[360]={},control[360]={};Menu play;
-  renderStatusRow(y,status,true,mv,1,false);renderMenuRow(play,y,control,mv);
+ // Curved header and centered Menu/menu pages never overlap, with real/missing voltage for both apps.
+ for(unsigned app:{0u,1u})for(int mv:{-1,2500,4200,4500})for(int y=0;y<128;y++){
+  uint16_t status[360]={},control[360]={};Menu play;play.activeApp=app==1?App::Gallery:App::Eyes;
+  renderStatusRow(y,status,true,mv,1,false,app);renderMenuRow(play,y,control,mv);
   for(int x=0;x<360;x++)assert(!(status[x]&&control[x]));
  }
  // All actual controls and pixels fit round safe bounds and never overlap status header, including missing/valid battery.

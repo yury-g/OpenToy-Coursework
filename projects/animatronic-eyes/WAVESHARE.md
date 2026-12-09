@@ -1,6 +1,6 @@
 # Animatronic Eyes 1 · Waveshare 1.85C BOX
 
-**Version 1.1.1 · created 2026-11-17 · V2 audio hardware.** Target metadata is canonical in [Metadata.h](firmware/WaveshareEyes/Metadata.h). This is the Waveshare adapter version; Feather and Nesso version numbers remain separate.
+**Version 1.2.0 · created 2026-12-09 · V2 audio hardware (hosts Animatronic Eyes 1 + Print Gallery in `Menu → Apps`).** Target metadata is canonical in [Metadata.h](firmware/WaveshareEyes/Metadata.h). This is the Waveshare adapter version; Feather and Nesso version numbers remain separate.
 
 [Device family / compatibility matrix](../waveshare-1.85c/README.md) · [Verification record](docs/WAVESHARE-VERIFICATION.md) · [Revision history](CHANGELOG.md) · [All Eyes variants](README.md)
 
@@ -24,9 +24,9 @@ Curious starts by default. Curious double-blinks; Dreamy holds slow closures; Ch
 
 The Menu target is x110–249/y75–126 (140×52) on the 360×360 display. Menu rows are 248×56 pixels across two-row pages, and Back/Next are 108×56 pixels. Restore is x130–229/y12–67 (100×56), centered at 12 o'clock. A tap starts and releases inside its control; dragging outside cancels even after reentry. Input loss cancels rather than activating a control. Transitions require fresh contact before held play input resumes. BOOT/RESET/EN are never ordinary app controls.
 
-Root order: **Return to play → Apps → Personality → Sound → Display → Controls → About**, across four pages. Apps honestly lists only the current app; more apps require installation. Listening and rotation are not implemented controls. Controls explains the restore gesture; About identifies the app, board and battery.
+Root order: **Return to play → Apps → Personality → Sound → Display → Controls → About**, across four pages. **Apps** switches directly between **Eyes 1** and **[Print Gallery](../print-gallery/README.md)** (17 round-fitted public-domain prints; tap left/right or swipe horizontally to browse, tap center to pause/resume 12 s auto-advance). Listening and rotation are not implemented controls. Controls explains Eyes 1, Print Gallery, and the restore gesture across 3 pages; About identifies the active app, board and battery.
 
-The header curves **EYES1, V1.1.1, 2026-11-17, measured battery voltage and an outline battery icon** around two concentric circular baselines. Every 14-pixel-high glyph rotates to the local tangent; the raster is cached, so the animation does not recalculate trigonometry per frame. Unavailable/implausible battery reads show `--`; no percentage or charging state is invented. Performance hides all metadata and Menu without moving the eyes or hit targets. Settings are session-only.
+The header curves **`EYES1` or `GALLERY`, `V1.2.0`, `2026-12-09`, measured battery voltage and an outline battery icon** around two concentric circular baselines with a 1-pixel dark contrast halo over bright artwork. Every 14-pixel-high glyph rotates to the local tangent; the raster is cached, so animation does not recalculate trigonometry per frame. Unavailable/implausible battery reads show `--`; no percentage or charging state is invented. Performance hides all metadata and Menu without moving the eyes or hit targets. Settings are session-only.
 
 ![Curved header and common menu](docs/images/waveshare-menu.png)
 

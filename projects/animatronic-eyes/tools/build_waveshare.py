@@ -12,5 +12,6 @@ with tempfile.TemporaryDirectory(prefix='waveshare-eyes-',dir=build.parent) as t
  sketch=Path(tmp)/'WaveshareEyes';shutil.copytree(root/'firmware/WaveshareEyes',sketch)
  for folder,names in [('shared/opentoy',['Protocol.h','FaceProtocol.h','EyePixels.h']),('shared',['Telemetry.h']),('firmware/AnimatronicEyes',['Controls.h','Personality.h','Companion.h']),('firmware/NessoEyes',['Idle.h','Presentation.h','TouchReaction.h'])]:
   for name in names:shutil.copy2(root/folder/name,sketch/name)
+ shutil.copy2(checkout/'projects/print-gallery/targets/waveshare-1.85c/round_gallery_data.h',sketch/'round_gallery_data.h')
  (sketch/'BuildRevision.h').write_text('#define OPENTOY_BUILD_REV "'+a.revision+'"\n')
  subprocess.run(['arduino-cli','compile','--fqbn','esp32:esp32:esp32s3:FlashSize=16M,FlashMode=dio,PSRAM=opi,CDCOnBoot=cdc,USBMode=hwcdc,PartitionScheme=app3M_fat9M_16MB','--build-path',str(build),str(sketch)],check=True)
