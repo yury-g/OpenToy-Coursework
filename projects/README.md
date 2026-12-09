@@ -34,6 +34,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [Waveshare 1.47B app suite](waveshare-1.47b/README.md) — `0.1.0` (`2026-12-02`) full-color native `320×172` landscape 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU and `BOOT` (`GPIO 0`) single-button Common Menu (owner exception for this board only). Installed; live USB/IMU and synthetic button checks pass. Physical screen/button/tilt confirmation pending.
 
+[Soldered Inkplate 2 offline dither demo](inkplate-2/README.md) — `0.1.0` (`2026-12-08`) native `212×104` tri-color (black/white/red) offline dithered coastal landscape demo on `ESP32-D0WD-V3` (`Inkplate_Boards:esp32:Inkplate2`, `InkplateLibrary 11.2.3`). Single full refresh then ESP32 deep sleep. Installed via bounded `app0`-only flash; startup serial log and `23.4 s` EPD refresh verified; physical screen inspection pending.
+
 [XIAO + Qwiic OLEDs](xiao-qwiic-oled/README.md) — `0.6.0` installed: five eyes (`ch0/5/7/1/6`) plus two [Hosyond mouths](../hardware/hosyond-oled-0.91/README.md) (`ch4/ch2`), same expression loop with offset timing. Live checks pass for all seven displays; physical appearance pending. [Verification](xiao-qwiic-oled/MOUTH-RESULT.md).
 
 [Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — installed experimental Suite 0.2.9 with four apps, sensor readings, optional tilt and bounded haptics. [Electronic acceptance and performance limits](waveshare-rlcd-4.2/docs/ACCESSORIES.md); physical and optical checks remain open.
@@ -66,6 +68,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Gravity Water — Nesso | Arduino Nesso N1 | [Saved v0.3.0 release](https://github.com/yury-g/OpenToy-Coursework/tree/gravity-water-v0.3.0); [current guide](https://github.com/yury-g/OpenToy-Coursework/blob/main/projects/gravity-water/README.md) |
 | Waveshare 1.69 touch (`Curious169`) | Waveshare ESP32-S3-Touch-LCD-1.69 | [Project guide & firmware in this repository](waveshare-1.69/README.md) |
 | Waveshare 1.47B app suite (`Waveshare147b`) | Waveshare ESP32-S3-LCD-1.47B (B variant only) | [Project guide & firmware in this repository](waveshare-1.47b/README.md) |
+| Soldered Inkplate 2 dither demo (`Inkplate2DitherDemo`) | Soldered Inkplate 2 (`ESP32-D0WD-V3`, `212×104` B/W/R e-paper) | [Project guide, artwork, converter & firmware in this repository](inkplate-2/README.md) · [Device guide](inkplate-2/DEVICE-GUIDE.md) |
 | XIAO + Qwiic OLEDs | XIAO ESP32-S3 + TCA9548A + 1–7 OLEDs; optional gamepad/IMU | [Project guide](xiao-qwiic-oled/README.md) · [Installed 0.6.0 verification](xiao-qwiic-oled/MOUTH-RESULT.md) |
 | Nesso Face | Arduino Nesso N1 | [OpenToy `feature/nesso-n1`](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/nesso-n1) |
 | Animatronic Eyes 1 — eye puppetry | Reverse TFT + QT gamepad; Nesso N1 touchscreen + motion + autonomous idle | [Feather controls](animatronic-eyes/README.md) · [Nesso touch](animatronic-eyes/NESSO.md) · [History](../docs/V1-EYES.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v1.0.0-eyes) |
