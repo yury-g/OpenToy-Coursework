@@ -34,7 +34,7 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [Waveshare 1.47B app suite](waveshare-1.47b/README.md) — `0.1.0` (`2026-12-02`) full-color native `320×172` landscape 6-app suite (`Eyes 1`, `Eyes 2`, `Gravity Water`, `Orange Face`, `Nesso Face`, `Hello / Diag`) with QMI8658 IMU and `BOOT` (`GPIO 0`) single-button Common Menu (owner exception for this board only). Installed; live USB/IMU and synthetic button checks pass. Physical screen/button/tilt confirmation pending.
 
-[Soldered Inkplate 2 offline dither demos](inkplate-2/README.md) — native `212×104` tri-color (black/white/red) e-paper demos on `ESP32-D0WD-V3` (`Inkplate_Boards:esp32:Inkplate2`, `InkplateLibrary 11.2.3`): `0.1.0` single-refresh coastal lighthouse (physically confirmed) and `0.2.0` Delsarte 9-eye random deep-sleep slideshow (`60 s` timer wakeup, RTC shuffle bag; bounded `app0` install and 2-slide wakeup log verified, physical inspection pending).
+[Soldered Inkplate 2 offline dither demos](inkplate-2/README.md) — native `212×104` tri-color (black/white/red) e-paper demos on `ESP32-D0WD-V3` (`Inkplate_Boards:esp32:Inkplate2`, `InkplateLibrary 11.2.3`): `0.1.0` single-refresh coastal lighthouse and `0.2.0` Delsarte 9-eye random deep-sleep slideshow (`60 s` timer wakeup, RTC shuffle bag). Both bounded `app0` installs, live startup/wakeup logs, and physical displays confirmed (`2026-12-08`).
 
 [XIAO + Qwiic OLEDs](xiao-qwiic-oled/README.md) — `0.6.0` installed: five eyes (`ch0/5/7/1/6`) plus two [Hosyond mouths](../hardware/hosyond-oled-0.91/README.md) (`ch4/ch2`), same expression loop with offset timing. Live checks pass for all seven displays; physical appearance pending. [Verification](xiao-qwiic-oled/MOUTH-RESULT.md).
 
