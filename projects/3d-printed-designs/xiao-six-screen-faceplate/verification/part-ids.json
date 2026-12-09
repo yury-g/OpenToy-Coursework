@@ -1,0 +1,231 @@
+{
+  "generated_at_utc": "2026-12-09T00:39:59Z",
+  "part_revision": "R1",
+  "stroke_geometry_note": "Orthogonal monoline bars are 0.58-0.60 mm on compact CLG1/CSM1/CMN1 clamp spines (preserving open G/S counters) and 0.82-0.90 mm on larger parts; diagonal segments in M/W/N/R/X scale by 0.92. Per-character G-code toolpaths are verified separately in verification/text-legibility-and-toolpaths.json.",
+  "parts": {
+    "faceplate": {
+      "stl_file": "print/xiao_six_screen_faceplate.stl",
+      "sha256": "92dde8f20de5d040fa9daa9c8dc31a32fd724e05bd4a7838f28e10bb9c374c49",
+      "part_revision": "R1",
+      "printed_code": "X6F R1",
+      "auxiliary_floor_codes": [
+        "CH0",
+        "CH5",
+        "CH6 CH1",
+        "CH4",
+        "CH2",
+        "MUX",
+        "XIAO"
+      ],
+      "surface_role": "rear_interior_floor",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.9,
+      "min_geometric_stroke_mm": 0.828,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.0,
+        2.6
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "coupon_six_screen": {
+      "stl_file": "print/fit_coupon_six_screen.stl",
+      "sha256": "64a5be4c6a75455d586212671d28f145331c22673211f0fb0ae0a2398f858c51",
+      "part_revision": "R1",
+      "printed_code": "C6N R1",
+      "auxiliary_floor_codes": [
+        "LG SM",
+        "MN"
+      ],
+      "surface_role": "rear_interior_floor",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.88,
+      "min_geometric_stroke_mm": 0.8096,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.0,
+        2.6
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "clamp_large_oled": {
+      "stl_file": "print/clamp_large_oled.stl",
+      "sha256": "7b504ae7a4423a01fb77dd3e9bda742aa5300b6f9244b9ef8d30735e69a9ced9",
+      "part_revision": "R1",
+      "printed_code": "CLG1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_large_oled.stl",
+        "five_eye_sha256": "38fac4983727ef3b56f653ee3a726a110ef4c9e37c941748b0cf53abf46cfe8e",
+        "bitwise_sha256_identical": false,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.58,
+      "min_geometric_stroke_mm": 0.58,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        4.2,
+        4.8
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "clamp_small_oled": {
+      "stl_file": "print/clamp_small_oled.stl",
+      "sha256": "eff216f6e80d47a3b8630a26d3ea77ece34e869f5d4fa9207cb972138a3b1d80",
+      "part_revision": "R1",
+      "printed_code": "CSM1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_small_oled.stl",
+        "five_eye_sha256": "aea2c8f081d0b00a4bc043baeae663a4dd742c83232b4bdecec1962c2b350e5a",
+        "bitwise_sha256_identical": false,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.58,
+      "min_geometric_stroke_mm": 0.5336,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        4.2,
+        4.8
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "clamp_mouth_oled": {
+      "stl_file": "print/clamp_mouth_oled.stl",
+      "sha256": "ad557b8435f32d6f4984dbefc1e731a206d2c36082f57ba3d9fc6dd254c672fb",
+      "part_revision": "R1",
+      "printed_code": "CMN1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_inboard_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.6,
+      "min_geometric_stroke_mm": 0.552,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        4.2,
+        4.8
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "clamp_xiao": {
+      "stl_file": "print/clamp_xiao.stl",
+      "sha256": "6eae557db46ea373befa18e4bad931c4884a3a015e072b19727b107a8c8f3ea9",
+      "part_revision": "R1",
+      "printed_code": "CXO1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "non_mating_outboard_tail",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_xiao.stl",
+        "five_eye_sha256": "6eae557db46ea373befa18e4bad931c4884a3a015e072b19727b107a8c8f3ea9",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.82,
+      "min_geometric_stroke_mm": 0.7544,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        2.2,
+        2.8
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "spacer_mux_2p6": {
+      "stl_file": "print/spacer_mux_2p6mm.stl",
+      "sha256": "e7714318e5872dbf2c1908e929a0c1f31e53677ec933ba5a94ec5d6d377020d1",
+      "part_revision": "R1",
+      "printed_code": "MW1",
+      "auxiliary_floor_codes": [],
+      "surface_role": "stepped_non_mating_side_flag",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/spacer_mux_2p6mm.stl",
+        "five_eye_sha256": "e7714318e5872dbf2c1908e929a0c1f31e53677ec933ba5a94ec5d6d377020d1",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.7912,
+      "raised_height_mm": 0.6,
+      "label_z_range_print_mm": [
+        1.0,
+        1.6
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "shim_0p4": {
+      "stl_file": "print/shim_corner_0p4mm.stl",
+      "sha256": "c88cd5957442679783123df419129fa00de2d89da79bacda52527db81c84eb15",
+      "part_revision": "R1",
+      "printed_code": "S04",
+      "auxiliary_floor_codes": [],
+      "surface_role": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/shim_corner_0p4mm.stl",
+        "five_eye_sha256": "c88cd5957442679783123df419129fa00de2d89da79bacda52527db81c84eb15",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.86,
+      "raised_height_mm": 0.55,
+      "label_z_range_print_mm": [
+        1.15,
+        1.7
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    },
+    "shim_0p8": {
+      "stl_file": "print/shim_corner_0p8mm.stl",
+      "sha256": "63eed9d027ff23384d5cfbc2d1d37eef6ae7a8cca3fa8089601cb5e3c6892bb2",
+      "part_revision": "R1",
+      "printed_code": "S08",
+      "auxiliary_floor_codes": [],
+      "surface_role": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/shim_corner_0p8mm.stl",
+        "five_eye_sha256": "63eed9d027ff23384d5cfbc2d1d37eef6ae7a8cca3fa8089601cb5e3c6892bb2",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "nominal_orthogonal_bar_sw_mm": 0.86,
+      "min_geometric_stroke_mm": 0.86,
+      "raised_height_mm": 0.55,
+      "label_z_range_print_mm": [
+        1.15,
+        1.7
+      ],
+      "revision_mapping_rule": "X6F R1, C6N R1, and CMN1 uniquely identify new six-screen R1 parts; CLG1, CSM1, CXO1, MW1, S04, and S08 are geometrically identical to xiao-five-eye-faceplate R1."
+    }
+  }
+}

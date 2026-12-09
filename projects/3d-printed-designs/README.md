@@ -2,7 +2,7 @@
 
 [Visual development history](DEVELOPMENT.md)
 
-[XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)
+[XIAO six-screen adjustable faceplate (eyes + mouths)](xiao-six-screen-faceplate/README.md) · [XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)
 
 [Retro Mini enclosure & modular covers](retro-mini/README.md) · [ditherCam captive flip enclosure](ditherCam/README.md) · [Modular accessory mounts (`v0.2` · `R2`)](modular-accessory-mounts/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
 
@@ -25,6 +25,14 @@ assembly guide. Editable CAD and Blender files live with the design.
 Three large SH1106 displays and two GME12864-11 displays load from the back, with adjustable corner clamps, a Qwiic mux and XIAO USB access. **R1 is an unprinted first-fit candidate.** Large-display PCB identity and actual cable fit remain to be measured.
 
 [First-fit coupon plate](xiao-five-eye-faceplate/print/first-fit-coupon-plate.3mf) · [Full plate and assembly guide](xiao-five-eye-faceplate/README.md) · [Editable source](xiao-five-eye-faceplate/cad/xiao_five_eye_faceplate.scad) · [Digital checks](xiao-five-eye-faceplate/verification/)
+
+## XIAO six-screen faceplate (two eye rows + two 0.91-inch mouths)
+
+[![Six rectangular display windows in the flat XIAO six-screen faceplate, CAD render](xiao-six-screen-faceplate/images/01-front-exterior.png)](xiao-six-screen-faceplate/README.md)
+
+Two `1.30"` SH1106 eyes (`ch0`/`ch5`), two `0.96"` GME12864-11 eyes (`ch1`/`ch6`), and two `0.91"` Hosyond `V1.6` `128×32` mouths (`ch4`/`ch2`) load from the open back with bare-FR-4 clamps (`CLG1`, `CSM1`, `CMN1`), `MW1` Qwiic mux spacers, and side XIAO USB-C access (`ch7` omitted in CAD only; `172 × 204 mm` for Snapmaker U1). **`R1` is CAD- and U1-slicer-checked; physical print and live module fit are Not tested.**
+
+[Portable faceplate `.3mf`](xiao-six-screen-faceplate/print/xiao-six-screen-faceplate-plate.3mf) · [Portable clamps & shims `.3mf`](xiao-six-screen-faceplate/print/six-screen-clamps-and-shims-plate.3mf) · [Saved U1 `Generic PLA` `.gcode.3mf`](xiao-six-screen-faceplate/print/u1-sliced/) · [Optional tri-bay coupon](xiao-six-screen-faceplate/print/mouth-and-eye-fit-coupon-plate.3mf) · [Guide and BOM](xiao-six-screen-faceplate/README.md) · [Editable source](xiao-six-screen-faceplate/cad/xiao_six_screen_faceplate.scad) · [Digital checks](xiao-six-screen-faceplate/verification/)
 
 ## Inside the Orange Face design
 

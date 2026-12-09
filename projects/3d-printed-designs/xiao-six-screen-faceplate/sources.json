@@ -1,0 +1,170 @@
+{
+  "project": "xiao-six-screen-faceplate",
+  "part_revision": "R1",
+  "recorded_at_utc": "2026-12-08T23:59:00Z",
+  "design_license": "CC BY-SA 4.0",
+  "sources": [
+    {
+      "id": "orange-face-concept-ref",
+      "role": "Conceptual design reference (flat rounded exterior printed face-down at Z=0, open back, rear board loading, clean visible windows; zero Orange Face geometry reused)",
+      "status": "verified_local_guide",
+      "local_path": "projects/3d-printed-designs/orange-face/README.md",
+      "checked_at": "2026-12-08T23:28:00Z"
+    },
+    {
+      "id": "xiao-five-eye-faceplate-r1-lineage",
+      "role": "Reviewed R1 CAD/verification lineage and geometrically identical reused hardware parts (CLG1, CSM1, CXO1, MW1, S04, S08)",
+      "status": "verified_local_sibling_project",
+      "local_path": "projects/3d-printed-designs/xiao-five-eye-faceplate/README.md",
+      "license": "CC BY-SA 4.0",
+      "checked_at": "2026-12-08T23:28:50Z"
+    },
+    {
+      "id": "hosyond-091-oled-v1p6-and-lcdwiki-mc091gx",
+      "role": "Lower mouth row 0.91-inch 128x32 white SSD1306 I2C OLED modules (channels 4 MOUTH1 & 2 MOUTH2; owner Hosyond ASIN B09MZ8DW4R marked 0.91 OLED V1.6, linked by Hosyond to LCDWiki SKU:MC091GX / MC091GW & QDtech LED091W)",
+      "status": "vendor_drawing_and_panel_spec_inspected_owner_v1p6_units_unmeasured_experimental",
+      "manifest_path": "hardware/hosyond-oled-0.91/sources.json",
+      "owner_product_url": "https://www.amazon.com/dp/B09MZ8DW4R",
+      "vendor_landing_page": "https://www.lcdwiki.com/0.91inch_IIC_OLED_Module_SSD1306_SKU:MC091GX",
+      "dimension_drawing_url": "https://www.lcdwiki.com/images/4/4f/0.91_size.png",
+      "dimension_drawing_zh_broken_url_note": "https://www.lcdwiki.com/zh/images/4/4f/0.91_size.png returns HTTP 404 MediaWiki placeholder; canonical English upload path /images/4/4f/0.91_size.png returns HTTP 200 PNG (1287x806 px).",
+      "panel_spec_url": "https://www.lcdwiki.com/res/MC091GX/SPEC_LED091W_V1.0.pdf",
+      "schematic_url": "https://www.lcdwiki.com/res/MC091GX/0.91inch_OLED_Schematic.pdf",
+      "user_manual_url": "https://www.lcdwiki.com/res/MC091GX/0.91inch_IIC_OLED_Module_MC091GX_User_Manual_EN.pdf",
+      "orthographic_top_bottom_photo_url": "https://www.lcdwiki.com/images/a/ae/0.91-OLED-2pin.jpg",
+      "supplier": "Hosyond (owner module) / ShenZhen QDtech Co., Ltd. (vendor MC091GW / LED091W documentation)",
+      "source_published_at": "2019-07-24",
+      "checked_at": "2026-12-08T23:30:11Z",
+      "http_status": 200,
+      "dimension_drawing_sha256": "2720bcac765fd369df180d1a246c473fb56ac1766bce83dd20a610be29abb733",
+      "panel_spec_sha256": "5b1883792139baaf31b105b459eee990257f5e09ae75ce148d8514a292aabb92",
+      "schematic_sha256": "bcbfe4383cd85947a78731ef6b7f8f662b73ea7847a7956f03f8fcba0e6b91e7",
+      "user_manual_sha256": "d079882d32d20e727e130567a55a9d50bc35a26ca896fff9af991282f7a68ee2",
+      "license": "Vendor wiki & QDtech specification (linked-only; zero third-party images/PDFs copied into repository)",
+      "vendor_source_documented_facts_mm": {
+        "pcb_outline_xy": [38.00, 12.00],
+        "pcb_mounting_holes": 0,
+        "glass_panel_size": "30.0 +/- 0.2 x 11.5 +/- 0.2 x 1.2 +/- 0.1",
+        "polarizer_thickness": 0.20,
+        "protective_remove_tape_max_thickness": 0.15,
+        "glass_from_header_pcb_edge": 5.00,
+        "glass_from_fpc_pcb_edge": 3.00,
+        "viewing_area": [24.384, 7.584],
+        "active_area": [22.384, 5.584],
+        "active_area_from_header_pcb_edge": 7.10,
+        "active_area_from_fpc_pcb_edge": 8.52,
+        "active_area_from_sda_top_pcb_edge": 2.43,
+        "active_area_center_offset_from_pcb_center": [-0.712, 0.778],
+        "header_4pin_center_from_left_edge": 1.50,
+        "header_4pin_pitch": 2.54,
+        "header_4pin_outer_y_margins": 2.19,
+        "fpc_ribbon_width": "9.0 +/- 0.2"
+      },
+      "photo_estimated_study_envelopes_not_dimensioned_on_drawings_mm": {
+        "front_hotbar_fpc_protrusion_past_glass_approx": 1.40,
+        "modeled_front_fpc_right_keepout_x_pcb": 17.45,
+        "rear_smd_cluster_band_x_pcb_approx": [-6.50, 5.00],
+        "assumed_rear_smd_height_max": 1.50
+      },
+      "assumed_or_variable": [
+        "Owner's physical Hosyond ASIN B09MZ8DW4R units carry board silkscreen '0.91 OLED V1.6'; exact PCB-revision equivalence to 2019-07-24 MC091GX, actual PCB thickness (1.20 mm nominal assumed; <1.20 mm unsupported on current mouth boss-shim mount), PCB XY tolerances (+/-0.20 mm study allowance checked), front hot-bar FPC reach (~1.40 mm photo-estimated), rear SMD cluster bounds/heights (photo-estimated from 0.91-OLED-2pin.jpg, not dimensioned), and front adhesive thickness (2.15 mm conservative total front protrusion assumed inside 2.80 mm pocket) are UNMEASURED.",
+        "Mouth bays support the PCB solely on bare FR-4 (1.10 mm Ledge 1 in the silkscreen strip between header solder joints and glass; 2.19 mm Ledge 2 on the outer bare FR-4 tip clear of the modeled front hot-bar FPC fold) using two 180-deg symmetric CMN1 clamps (0.92 x 7.70 mm contact foot) and discrete centered Z1/Z2/Z3 boss-shim stacks. Sampled digital extrema leave tight ~0.05 mm glass-to-ledge and ~0.15 mm FPC/header residuals (not validated FDM print tolerances); start centered and dry-fit with an insulated dummy card and caliper-measured module first."
+      ]
+    },
+    {
+      "id": "gme12864-11-small-oled-datasheet",
+      "role": "Middle row 0.96-inch 128x64 white SSD1306 I2C OLED modules (channels 1 FOURTH & 6 FIFTH)",
+      "status": "verified_vendor_datasheet_linked_only",
+      "original_url": "https://robu.in/wp-content/uploads/2019/12/GME12864-11.pdf",
+      "supplier": "GoldenMorning Electronic",
+      "document_version": "Version 0",
+      "source_published_at": "2014-08-20",
+      "checked_at": "2026-12-04T14:56:14Z",
+      "http_status": 200,
+      "sha256": "12da2d5662a853428baaee714e7adf2cc980c41222d9e691305fa528058f2d79",
+      "bytes": 857854,
+      "license": "Manufacturer PDF datasheet (linked-only; not copied into repository)",
+      "verified_facts_mm": {
+        "pcb_width_x_128px": "27.50 +/- 0.50",
+        "pcb_height_y_64px": "27.80 +/- 0.20",
+        "pcb_thickness_z_nominal_printed": 1.20,
+        "module_max_thickness_excl_pins": 3.50,
+        "glass_panel_size": [26.70, 19.26],
+        "active_area": [21.744, 10.864],
+        "active_area_center_offset_from_pcb_center": [0.000, 2.098]
+      },
+      "assumed_or_variable": [
+        "GME12864-11 PDF p.5 prints 1.20 mm PCB thickness as nominal only (no +/- Z tolerance printed); the -0.15 mm PCB thickness allowance (1.05 mm min PCB -> 2.45 mm conservative front protrusion from 3.50 mm max total) is an added OpenToy study assumption."
+      ]
+    },
+    {
+      "id": "lcdwiki-mc130gx-large-oled-candidate",
+      "role": "Upper row representative candidate 1.30-inch 128x64 SH1106 I2C OLED dimensions (channels 0 LEFT & 5 RIGHT; exact physical SKU unknown; ch7 omitted from 6-screen CAD study)",
+      "status": "candidate_representative_reference_exact_sku_unknown_experimental",
+      "landing_page": "https://www.lcdwiki.com/1.3inch_IIC_OLED_Module_SKU%3AMC130GX",
+      "drawing_url": "https://www.lcdwiki.com/images/d/d5/1.3OLED_Size.png",
+      "panel_spec_url": "https://www.lcdwiki.com/res/MC130GX_VX/OLED130W&OLED130B_SPEC.pdf",
+      "source_published_at": "2019-08-12",
+      "checked_at": "2026-12-04T14:59:19Z",
+      "http_status": 200,
+      "drawing_sha256": "610a1756068a2982129f1caa23be320b8a2c5958e83f8150adfe3eb02ad5c9c3",
+      "panel_spec_sha256": "6786c720c751aa73b9512eff2c3ef95c24ae531b50e550ef83ade51cacec6dcd",
+      "license": "Vendor wiki & QDtech specification (linked-only; not copied into repository)",
+      "candidate_reference_mm": {
+        "pcb_width_x_128px": 35.40,
+        "pcb_height_y_64px": 33.50,
+        "glass_panel_size": [34.50, 23.00, 1.40],
+        "active_area": [29.42, 14.70],
+        "active_area_center_offset_from_pcb_center": [0.00, 2.05]
+      },
+      "assumed_or_variable": [
+        "Owner's physical 1.30-inch SH1106 breakout exact vendor SKU, PCB outline, connector placement, and PCB thickness are UNKNOWN; measure physical boards before clamping."
+      ]
+    },
+    {
+      "id": "sparkfun-qwiic-mux-bob16784",
+      "role": "SparkFun Qwiic Mux Breakout 8-Channel (TCA9548A, BOB-16784) PCB outline, 4x M3 standoff holes, and 10x JST-SH port positions",
+      "status": "verified_mirrored_pcb_and_dimension_sheet",
+      "local_path": "hardware/qwiic-oled/source/Qwiic_Mux.brd",
+      "manifest_path": "hardware/qwiic-oled/sources.json",
+      "original_url": "https://raw.githubusercontent.com/sparkfun/Qwiic_Mux_TCA9548A/9548c6af9c1a74b11904dc5b28cc3f25f7cf2ecd/Hardware/Qwiic%20Mux.brd",
+      "dimension_pdf_url": "https://cdn.sparkfun.com/assets/5/4/1/3/9/Qwiic_Mux_Dimensions.pdf",
+      "dimension_pdf_sha256": "9a63ca716325659fc24856876cd3ed16290f9040b8050699aa9f96b25f43e535",
+      "source_commit": "9548c6af9c1a74b11904dc5b28cc3f25f7cf2ecd",
+      "sha256": "8350fd5ebf06df616413c6243a5a113f178c8f16d6ff90236ecc33677528c931",
+      "bytes": 257370,
+      "license": "CC BY-SA 4.0",
+      "checked_at": "2026-12-08T23:59:00Z",
+      "verified_facts_mm": {
+        "pcb_outline": [35.56, 54.61, 1.60],
+        "standoff_holes_4x_drill": 3.302,
+        "standoff_hole_pitch": [30.48, 49.53],
+        "jst_sh_ra_local_pkg_bounds_xy": [-3.00, -4.60, 3.00, -0.35]
+      },
+      "assumed_or_variable": [
+        "Component Z heights (3.00/1.20/0.95 mm) and 14.5 mm mouth-originating plug/bend corridors across the 9 usable ports (ch0..ch7 plus upper MAIN J3; lower MAIN J2 blocked in-place by bottom rim) are declared study assumptions. Orient MW1 2.60 mm spacers outward (+/-X; 270 deg blocked by J10/J23)."
+      ]
+    },
+    {
+      "id": "xiao-esp32s3-base-step",
+      "role": "Seeed Studio XIAO ESP32-S3 Base reference envelope, PCB substrate, USB-C overhang, BOOT/RESET switches, RF shield & U.FL locations",
+      "status": "mirrored_third_party_community_reference_cad",
+      "local_path": "hardware/xiao/source/xiao-esp32s3-base-v3.step",
+      "manifest_path": "hardware/xiao/sources.json",
+      "original_url": "https://www.printables.com/model/1344060-3d-model-for-seeed-studio-xiao-esp32-s3/files",
+      "landing_page": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+      "sha256": "15032919fa6a05f27cc007a05b289b2c8a670d564df729ec59e47fb68d2edff8",
+      "bytes": 2989345,
+      "license": "CC BY-SA 4.0",
+      "checked_at": "2026-12-08T23:59:00Z",
+      "reference_model_facts_mm": {
+        "overall_step_extents": [22.482, 17.780, 4.460],
+        "pcb_substrate_solid36": [20.955, 17.780, 1.250],
+        "usbc_overhang_past_pcb_end": 1.527
+      },
+      "assumed_or_variable": [
+        "Third-party community Printables reference model (not manufacturer-certified Seeed CAD and not measured on owner's physical XIAO board). Inspect user-soldered pins/wires before tightening CXO1."
+      ]
+    }
+  ]
+}

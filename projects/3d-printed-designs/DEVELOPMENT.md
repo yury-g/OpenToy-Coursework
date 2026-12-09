@@ -60,6 +60,16 @@ The owner chose adjustable mounts because the three large OLED modules do not ye
 
 [First-fit coupon](xiao-five-eye-faceplate/print/first-fit-coupon-plate.3mf) · [Full plate, BOM and physical checklist](xiao-five-eye-faceplate/README.md) · [Editable OpenSCAD](xiao-five-eye-faceplate/cad/xiao_five_eye_faceplate.scad) · [Geometry and slicer evidence](xiao-five-eye-faceplate/verification/) · [XIAO firmware and wiring](../xiao-qwiic-oled/README.md)
 
+## December 8 — Six-screen XIAO faceplate adds paired 0.91-inch mouths
+
+| Six-window front (`ch7` omitted in CAD) | Rear clamps, `CMN1` mouth mounts & mux |
+| --- | --- |
+| [![XIAO six-screen faceplate front, CAD render](xiao-six-screen-faceplate/images/01-front-exterior.png)](xiao-six-screen-faceplate/README.md) | [![XIAO six-screen rear mounting study, CAD render](xiao-six-screen-faceplate/images/02-rear-assembled-electronics.png)](xiao-six-screen-faceplate/README.md) |
+
+Derived from the reviewed five-eye `R1` pipeline as a separate sibling folder, `X6F R1` (`172 × 204 × 16 mm`, Snapmaker U1 `270 × 270 mm` target) arranges two `1.30"` SH1106 eyes (`ch0`/`ch5`), two `0.96"` GME12864-11 eyes (`ch1`/`ch6`), and two `0.91"` Hosyond `0.91 OLED V1.6` / `MC091GW` `128×32` mouths (`ch4`/`ch2`) above the SparkFun `BOB-16784` mux (`9` usable ports via upper `MAIN` `J3`) and side-serviceable XIAO ESP32-S3. Dedicated `CMN1` clamps grip only bare FR-4 outside the `30.0 × 11.5 mm` glass, `4-pin` header shroud, and front hot-bar FPC fold, while `CLG1`, `CSM1`, `CXO1`, `MW1`, `S04`, and `S08` remain geometrically identical to five-eye `R1`. **`R1` is unprinted; physical `0.91"` `V1.6` and `1.30"` boards remain experimental (`measure-before-use`).**
+
+[Portable faceplate `.3mf`](xiao-six-screen-faceplate/print/xiao-six-screen-faceplate-plate.3mf) · [Portable hardware `.3mf` (`40` pcs)](xiao-six-screen-faceplate/print/six-screen-clamps-and-shims-plate.3mf) · [Saved U1 `Generic PLA` `.gcode.3mf`](xiao-six-screen-faceplate/print/u1-sliced/) · [Optional tri-bay coupon (`C6N R1`)](xiao-six-screen-faceplate/print/mouth-and-eye-fit-coupon-plate.3mf) · [Guide, BOM and dummy-card checklist](xiao-six-screen-faceplate/README.md) · [Editable OpenSCAD](xiao-six-screen-faceplate/cad/xiao_six_screen_faceplate.scad) · [Geometry and U1 slicer evidence](xiao-six-screen-faceplate/verification/)
+
 ## Other designs to explore
 
 | Preview | Evolution and files |

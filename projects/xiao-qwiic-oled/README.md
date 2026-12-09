@@ -6,7 +6,7 @@
 
 Maintained Qwiic OLED port on Seeed Studio XIAO ESP32-S3. Historical XIAO class builds remain in [the archive](../xiao-class/README.md). **0.6.0 is installed; all seven displays passed live frame-ACK checks. Physical appearance/orientation await owner confirmation.** See [current verification](MOUTH-RESULT.md), [release history](RESULT.md), and the [Hosyond OLED hardware-family guide](../../hardware/hosyond-oled-0.91/README.md). Gamepad and IMU were not detected on the December 5 wiring; their existing support and controls are preserved.
 
-For a printable holder, see the [five-eye adjustable faceplate and first-fit coupon](../3d-printed-designs/xiao-five-eye-faceplate/README.md). It follows the Orange Face open-back layout with three large windows above two small ones. Mechanical fit remains untested; start with the coupon and measure the actual display boards.
+For printable open-back holders, see the [five-eye adjustable faceplate (`X5F R1`)](../3d-printed-designs/xiao-five-eye-faceplate/README.md) (`3× 1.30"` + `2× 0.96"`) and the [six-screen adjustable faceplate (`X6F R1`)](../3d-printed-designs/xiao-six-screen-faceplate/README.md) (`2× 1.30"` `ch0/ch5` + `2× 0.96"` `ch1/ch6` + `2× 0.91"` `ch4/ch2` mouths for Snapmaker U1; `ch7` omitted in faceplate CAD only, firmware unchanged). Both follow the Orange Face flat-front rear-loading layout; physical print and board fit remain untested — qualify unmeasured display boards with insulated dummy cards, calipers, or the fit coupons first.
 
 ## Hardware wiring
 

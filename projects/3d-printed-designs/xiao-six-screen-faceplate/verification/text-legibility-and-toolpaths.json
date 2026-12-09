@@ -1,0 +1,1106 @@
+{
+  "generated_at_utc": "2026-12-09T00:40:45Z",
+  "verification_scope": "per_character_and_moat_isolated_gcode_extrusion_at_raised_label_z_layers_only_unprinted",
+  "physical_status": "not_tested_unprinted",
+  "stroke_design_summary": {
+    "compact_clamp_spines_CLG1_CSM1_CMN1_mm": "0.58-0.60 mm orthogonal bars (0.53-0.55 mm on M/N diagonals), preserving open counters on 'G', 'S', and 'C' and clearing M3 slots across full slide travel.",
+    "larger_parts_X6F_R1_C6N_R1_CXO1_MW1_S04_S08_mm": "0.82-0.90 mm orthogonal bars (~2 nozzle widths); 'X' verified across all 4 diagonal quadrants and open counters verified on '6', '8', '0', '2', '4'.",
+    "relocated_ch6_ch1_floor_label_note": "CH6 CH1 relocated from (0, +26.0 mm) to open floor clearing (0, +40.0 mm), verified with >=1.00 mm 3D CAD moat and >=1.15 mm G-code moat free of boss/arch toolpaths.",
+    "raised_height_mm": 0.6,
+    "sliced_raised_layers_at_0p20mm": 3
+  },
+  "rendered_toolpath_preview_sheets": {
+    "snapmaker_u1": {
+      "file": "verification/glyph-toolpaths-snapmaker_u1.png",
+      "sha256": "035e4e5ae8ba88a1fbc6016091f0eb0c7c6792c86ad1297e27f7bb9a3cc30563",
+      "dimensions_px": [
+        1600,
+        1368
+      ],
+      "panels_rendered": 11
+    },
+    "u1-layer-preview-faceplate.png": {
+      "file": "verification/u1-layer-preview-faceplate.png",
+      "sha256": "8e047128e73772e4035889ecf4ad17efcc8d768ea7b48b8eedd8969da16781eb",
+      "dimensions_px": [
+        1680,
+        1560
+      ]
+    },
+    "u1-layer-preview-closeup-mouth-and-labels.png": {
+      "file": "verification/u1-layer-preview-closeup-mouth-and-labels.png",
+      "sha256": "54f1108c93737e98f5837e78fc7f84000f30e2015d95766a65f5aa1eaedfe4b8",
+      "dimensions_px": [
+        1680,
+        1220
+      ]
+    },
+    "u1-layer-preview-hardware.png": {
+      "file": "verification/u1-layer-preview-hardware.png",
+      "sha256": "a1dd67e7c0ca6c92e9b9ce1ecfca64a5fcfa0e0f9ace54e9e2d088b0eebc65c7",
+      "dimensions_px": [
+        1680,
+        1220
+      ]
+    }
+  },
+  "per_slicer_character_verification": {
+    "snapmaker_u1": {
+      "faceplate": {
+        "molded_code": "X6F R1",
+        "all_id_characters_verified": true,
+        "id_character_count": 5,
+        "id_total_segments": 318,
+        "id_total_extruded_e_mm": 8.2105,
+        "id_characters": [
+          {
+            "char": "X",
+            "label_text": "X6F R1",
+            "segment_count": 91,
+            "outer_wall_segments": 91,
+            "extruded_e_mm": 1.4239,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "6",
+            "label_text": "X6F R1",
+            "segment_count": 60,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.0889,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "F",
+            "label_text": "X6F R1",
+            "segment_count": 48,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.5279,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "R",
+            "label_text": "X6F R1",
+            "segment_count": 75,
+            "outer_wall_segments": 57,
+            "extruded_e_mm": 2.0483,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "X6F R1",
+            "segment_count": 44,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.1215,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 25,
+        "auxiliary_floor_characters": [
+          {
+            "char": "C",
+            "label_text": "CH0",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.2623,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH0",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.505,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "0",
+            "label_text": "CH0",
+            "segment_count": 36,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.6113,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "C",
+            "label_text": "CH5",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.2623,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH5",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.505,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "5",
+            "label_text": "CH5",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5474,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "C",
+            "label_text": "CH6 CH1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.0085,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH6 CH1",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.2297,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "6",
+            "label_text": "CH6 CH1",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.2666,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "C",
+            "label_text": "CH6 CH1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.0085,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH6 CH1",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.2297,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "CH6 CH1",
+            "segment_count": 33,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.7484,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "C",
+            "label_text": "CH4",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.2623,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH4",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.505,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "4",
+            "label_text": "CH4",
+            "segment_count": 39,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 1.2409,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "C",
+            "label_text": "CH2",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.2623,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "H",
+            "label_text": "CH2",
+            "segment_count": 48,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.505,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "2",
+            "label_text": "CH2",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5474,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "M",
+            "label_text": "MUX",
+            "segment_count": 80,
+            "outer_wall_segments": 60,
+            "extruded_e_mm": 2.048,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "U",
+            "label_text": "MUX",
+            "segment_count": 39,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.892,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "X",
+            "label_text": "MUX",
+            "segment_count": 89,
+            "outer_wall_segments": 89,
+            "extruded_e_mm": 1.4238,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "X",
+            "label_text": "XIAO",
+            "segment_count": 89,
+            "outer_wall_segments": 89,
+            "extruded_e_mm": 1.4238,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "I",
+            "label_text": "XIAO",
+            "segment_count": 51,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.2264,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "A",
+            "label_text": "XIAO",
+            "segment_count": 54,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 2.0698,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "O",
+            "label_text": "XIAO",
+            "segment_count": 36,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 2.0661,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          }
+        ],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "X6F R1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "CH0",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "CH5",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "CH6 CH1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "CH4",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "CH2",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "MUX",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "XIAO",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "coupon_six_screen": {
+        "molded_code": "C6N R1",
+        "all_id_characters_verified": true,
+        "id_character_count": 5,
+        "id_total_segments": 291,
+        "id_total_extruded_e_mm": 7.5356,
+        "id_characters": [
+          {
+            "char": "C",
+            "label_text": "C6N R1",
+            "segment_count": 36,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.3725,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "6",
+            "label_text": "C6N R1",
+            "segment_count": 59,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.8051,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "N",
+            "label_text": "C6N R1",
+            "segment_count": 56,
+            "outer_wall_segments": 42,
+            "extruded_e_mm": 1.6156,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "R",
+            "label_text": "C6N R1",
+            "segment_count": 99,
+            "outer_wall_segments": 57,
+            "extruded_e_mm": 1.7881,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "C6N R1",
+            "segment_count": 41,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.9543,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 6,
+        "auxiliary_floor_characters": [
+          {
+            "char": "L",
+            "label_text": "LG SM",
+            "segment_count": 24,
+            "outer_wall_segments": 18,
+            "extruded_e_mm": 0.9368,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "G",
+            "label_text": "LG SM",
+            "segment_count": 60,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.5445,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "S",
+            "label_text": "LG SM",
+            "segment_count": 57,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.467,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "M",
+            "label_text": "LG SM",
+            "segment_count": 76,
+            "outer_wall_segments": 60,
+            "extruded_e_mm": 1.5141,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "M",
+            "label_text": "MN",
+            "segment_count": 74,
+            "outer_wall_segments": 60,
+            "extruded_e_mm": 1.6263,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          },
+          {
+            "char": "N",
+            "label_text": "MN",
+            "segment_count": 58,
+            "outer_wall_segments": 42,
+            "extruded_e_mm": 1.4534,
+            "sliced_z_layers_mm": [
+              2.2,
+              2.4,
+              2.6
+            ]
+          }
+        ],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "C6N R1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "LG SM",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          },
+          {
+            "label_text": "MN",
+            "gcode_moat_ring_mm": [
+              0.18,
+              1.15
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "clamp_large_oled": {
+        "molded_code": "CLG1",
+        "all_id_characters_verified": true,
+        "id_character_count": 4,
+        "id_total_segments": 108,
+        "id_total_extruded_e_mm": 3.1679,
+        "id_characters": [
+          {
+            "char": "C",
+            "label_text": "CLG1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 0.8423,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "L",
+            "label_text": "CLG1",
+            "segment_count": 18,
+            "outer_wall_segments": 18,
+            "extruded_e_mm": 0.6174,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "G",
+            "label_text": "CLG1",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.092,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "CLG1",
+            "segment_count": 30,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.6162,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "CLG1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.85
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "clamp_small_oled": {
+        "molded_code": "CSM1",
+        "all_id_characters_verified": true,
+        "id_character_count": 4,
+        "id_total_segments": 144,
+        "id_total_extruded_e_mm": 3.7045,
+        "id_characters": [
+          {
+            "char": "C",
+            "label_text": "CSM1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 0.8423,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "S",
+            "label_text": "CSM1",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.0671,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "M",
+            "label_text": "CSM1",
+            "segment_count": 54,
+            "outer_wall_segments": 54,
+            "extruded_e_mm": 1.1789,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "CSM1",
+            "segment_count": 30,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.6162,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "CSM1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.85
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "clamp_mouth_oled": {
+        "molded_code": "CMN1",
+        "all_id_characters_verified": true,
+        "id_character_count": 4,
+        "id_total_segments": 153,
+        "id_total_extruded_e_mm": 3.6607,
+        "id_characters": [
+          {
+            "char": "C",
+            "label_text": "CMN1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 0.839,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "M",
+            "label_text": "CMN1",
+            "segment_count": 54,
+            "outer_wall_segments": 54,
+            "extruded_e_mm": 1.1687,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "N",
+            "label_text": "CMN1",
+            "segment_count": 42,
+            "outer_wall_segments": 42,
+            "extruded_e_mm": 1.0367,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "CMN1",
+            "segment_count": 33,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.6163,
+            "sliced_z_layers_mm": [
+              4.4,
+              4.6,
+              4.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "CMN1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.85
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "clamp_xiao": {
+        "molded_code": "CXO1",
+        "all_id_characters_verified": true,
+        "id_character_count": 4,
+        "id_total_segments": 165,
+        "id_total_extruded_e_mm": 4.5462,
+        "id_characters": [
+          {
+            "char": "C",
+            "label_text": "CXO1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.1265,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "X",
+            "label_text": "CXO1",
+            "segment_count": 84,
+            "outer_wall_segments": 84,
+            "extruded_e_mm": 1.1341,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "O",
+            "label_text": "CXO1",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.4675,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "CXO1",
+            "segment_count": 33,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.8181,
+            "sliced_z_layers_mm": [
+              2.4,
+              2.6,
+              2.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "CXO1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.72
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "spacer_mux_2p6": {
+        "molded_code": "MW1",
+        "all_id_characters_verified": true,
+        "id_character_count": 3,
+        "id_total_segments": 123,
+        "id_total_extruded_e_mm": 2.3205,
+        "id_characters": [
+          {
+            "char": "M",
+            "label_text": "MW1",
+            "segment_count": 48,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 0.8732,
+            "sliced_z_layers_mm": [
+              1.2,
+              1.4,
+              1.6
+            ]
+          },
+          {
+            "char": "W",
+            "label_text": "MW1",
+            "segment_count": 48,
+            "outer_wall_segments": 48,
+            "extruded_e_mm": 0.8732,
+            "sliced_z_layers_mm": [
+              1.2,
+              1.4,
+              1.6
+            ]
+          },
+          {
+            "char": "1",
+            "label_text": "MW1",
+            "segment_count": 27,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 0.5741,
+            "sliced_z_layers_mm": [
+              1.2,
+              1.4,
+              1.6
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "MW1",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.42
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "shim_0p4": {
+        "molded_code": "S04",
+        "all_id_characters_verified": true,
+        "id_character_count": 3,
+        "id_total_segments": 90,
+        "id_total_extruded_e_mm": 3.2559,
+        "id_characters": [
+          {
+            "char": "S",
+            "label_text": "S04",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.1172,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          },
+          {
+            "char": "0",
+            "label_text": "S04",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.18,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          },
+          {
+            "char": "4",
+            "label_text": "S04",
+            "segment_count": 30,
+            "outer_wall_segments": 30,
+            "extruded_e_mm": 0.9587,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "S04",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.85
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      },
+      "shim_0p8": {
+        "molded_code": "S08",
+        "all_id_characters_verified": true,
+        "id_character_count": 3,
+        "id_total_segments": 96,
+        "id_total_extruded_e_mm": 3.4919,
+        "id_characters": [
+          {
+            "char": "S",
+            "label_text": "S08",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.1172,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          },
+          {
+            "char": "0",
+            "label_text": "S08",
+            "segment_count": 24,
+            "outer_wall_segments": 24,
+            "extruded_e_mm": 1.18,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          },
+          {
+            "char": "8",
+            "label_text": "S08",
+            "segment_count": 36,
+            "outer_wall_segments": 36,
+            "extruded_e_mm": 1.1947,
+            "sliced_z_layers_mm": [
+              1.4,
+              1.6,
+              1.8
+            ]
+          }
+        ],
+        "auxiliary_floor_character_count": 0,
+        "auxiliary_floor_characters": [],
+        "gcode_moat_isolation_checks": [
+          {
+            "label_text": "S08",
+            "gcode_moat_ring_mm": [
+              0.18,
+              0.85
+            ],
+            "intruding_extrusion_segments": 0
+          }
+        ]
+      }
+    }
+  }
+}

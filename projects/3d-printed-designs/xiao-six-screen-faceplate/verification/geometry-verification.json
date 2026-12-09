@@ -1,0 +1,2506 @@
+{
+  "generated_at_utc": "2026-12-09T00:39:59Z",
+  "verification_scope": "digital_cad_step_eagle_and_manifold_boolean_only_unprinted",
+  "physical_status": "not_tested_unprinted",
+  "openscad_version": "OpenSCAD version 2026.03.16",
+  "scad_source": {
+    "path": "cad/xiao_six_screen_faceplate.scad",
+    "sha256": "ba3b735d453c93df22ec25b39a6097e99ee8f61171960e659c0a4d84514f388f"
+  },
+  "parameters_json": {
+    "path": "cad/parameters.json",
+    "sha256": "5e7b992c33df30af649c90b2993fdd3a8e8cd4ba505931d64e5471f0c52bde8e",
+    "scalar_count_verified_1to1": 76
+  },
+  "six_screen_bom_and_hardware_audit": {
+    "display_bays_by_type": {
+      "large_1p30_sh1106": 2,
+      "small_0p96_gme12864_11": 2,
+      "mouth_0p91_hosyond_v1p6": 2,
+      "total_displays": 6
+    },
+    "omitted_live_rig_channel": "ch7 (intentionally absent from 6-screen faceplate CAD only; firmware unmodified)",
+    "required_printed_hardware_full_plate": {
+      "CLG1": 4,
+      "CSM1": 4,
+      "CMN1": 4,
+      "CXO1": 1,
+      "MW1": 4
+    },
+    "supplied_on_six_screen_clamps_and_shims_3mf": {
+      "CLG1": 5,
+      "CSM1": 5,
+      "CMN1": 5,
+      "CXO1": 2,
+      "MW1": 5,
+      "S04": 12,
+      "S08": 6
+    },
+    "required_m3x8_screws_full_plate": 17
+  },
+  "bed_compatibility": {
+    "snapmaker_u1_270x270_mm": {
+      "target": true,
+      "fits_all_parts_and_plates": true,
+      "faceplate_min_xy_margin_per_side_mm": [
+        49.0,
+        33.0
+      ]
+    },
+    "bambu_a1_mini_180x180_mm": {
+      "target": false,
+      "fits_full_faceplate": false,
+      "fits_coupon_and_hardware_plates": true,
+      "note": "Full 172x204 mm 3-row faceplate intentionally exceeds 180 mm Y to preserve collision-free S04/S08 handles and 14.5 mm Mux corridors on Snapmaker U1."
+    }
+  },
+  "exported_meshes": {
+    "faceplate": {
+      "stl_file": "print/xiao_six_screen_faceplate.stl",
+      "molded_code": "X6F R1",
+      "short_code": "X6F R1",
+      "molded_location": "rear_interior_floor",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "sha256": "92dde8f20de5d040fa9daa9c8dc31a32fd724e05bd4a7838f28e10bb9c374c49",
+      "bytes": 920384,
+      "triangles": 18406,
+      "vertices": 9175,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 100441.862,
+      "bounds_min_mm": [
+        -86.0,
+        -102.0,
+        0.0
+      ],
+      "bounds_max_mm": [
+        86.0,
+        102.0,
+        16.0
+      ],
+      "extents_mm": [
+        172.0,
+        204.0,
+        16.0
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "X",
+          "label_text": "X6F R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.828,
+          "bbox_min_mm": [
+            45.7395,
+            -70.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            48.3895,
+            -65.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.5045
+        },
+        {
+          "char": "6",
+          "label_text": "X6F R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            48.9695,
+            -70.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            51.6195,
+            -65.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 5.049
+        },
+        {
+          "char": "F",
+          "label_text": "X6F R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            52.1995,
+            -70.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            54.8495,
+            -65.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.7001
+        },
+        {
+          "char": "R",
+          "label_text": "X6F R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.828,
+          "bbox_min_mm": [
+            57.2285,
+            -70.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            59.8785,
+            -65.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.9726
+        },
+        {
+          "char": "1",
+          "label_text": "X6F R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            60.4585,
+            -70.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            62.2605,
+            -65.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.7836
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "CH0",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            30.05,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            32.35,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.0686
+        },
+        {
+          "char": "H",
+          "label_text": "CH0",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            32.85,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            35.15,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.6494
+        },
+        {
+          "char": "0",
+          "label_text": "CH0",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            35.65,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            37.95,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.9107
+        },
+        {
+          "char": "C",
+          "label_text": "CH5",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -37.95,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -35.65,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.0686
+        },
+        {
+          "char": "H",
+          "label_text": "CH5",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -35.15,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -32.85,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.6494
+        },
+        {
+          "char": "5",
+          "label_text": "CH5",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -32.35,
+            92.65,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -30.05,
+            96.15,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.7558
+        },
+        {
+          "char": "C",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            -7.4295,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -5.4295,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.592
+        },
+        {
+          "char": "H",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            -5.0095,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -3.0095,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.1596
+        },
+        {
+          "char": "6",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            -2.5895,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -0.5895,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.2779
+        },
+        {
+          "char": "C",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            1.1705,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            3.1705,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.592
+        },
+        {
+          "char": "H",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            3.5905,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            5.5905,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.1596
+        },
+        {
+          "char": "1",
+          "label_text": "CH6 CH1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            6.0105,
+            38.4,
+            2.0
+          ],
+          "bbox_max_mm": [
+            7.4295,
+            41.6,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 1.8955
+        },
+        {
+          "char": "C",
+          "label_text": "CH4",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            57.55,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            59.85,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.0686
+        },
+        {
+          "char": "H",
+          "label_text": "CH4",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            60.35,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            62.65,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.6494
+        },
+        {
+          "char": "4",
+          "label_text": "CH4",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            63.15,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            65.45,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.0153
+        },
+        {
+          "char": "C",
+          "label_text": "CH2",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -65.45,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -63.15,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.0686
+        },
+        {
+          "char": "H",
+          "label_text": "CH2",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -62.65,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -60.35,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.6494
+        },
+        {
+          "char": "2",
+          "label_text": "CH2",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -59.85,
+            -17.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -57.55,
+            -14.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.7558
+        },
+        {
+          "char": "M",
+          "label_text": "MUX",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.828,
+          "bbox_min_mm": [
+            -4.873,
+            -69.3,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -1.587,
+            -65.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 5.3727
+        },
+        {
+          "char": "U",
+          "label_text": "MUX",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            -1.007,
+            -69.3,
+            2.0
+          ],
+          "bbox_max_mm": [
+            1.643,
+            -65.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.5787
+        },
+        {
+          "char": "X",
+          "label_text": "MUX",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.828,
+          "bbox_min_mm": [
+            2.223,
+            -69.3,
+            2.0
+          ],
+          "bbox_max_mm": [
+            4.873,
+            -65.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.5045
+        },
+        {
+          "char": "X",
+          "label_text": "XIAO",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.828,
+          "bbox_min_mm": [
+            -75.746,
+            -57.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -73.096,
+            -52.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.5045
+        },
+        {
+          "char": "I",
+          "label_text": "XIAO",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            -72.516,
+            -57.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -70.714,
+            -52.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.972
+        },
+        {
+          "char": "A",
+          "label_text": "XIAO",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            -70.134,
+            -57.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -67.484,
+            -52.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.9995
+        },
+        {
+          "char": "O",
+          "label_text": "XIAO",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.9,
+          "min_stroke_mm": 0.9,
+          "bbox_min_mm": [
+            -66.904,
+            -57.1,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -64.254,
+            -52.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.9995
+        }
+      ]
+    },
+    "coupon_six_screen": {
+      "stl_file": "print/fit_coupon_six_screen.stl",
+      "molded_code": "C6N R1",
+      "short_code": "C6N R1",
+      "molded_location": "rear_interior_floor",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "sha256": "64a5be4c6a75455d586212671d28f145331c22673211f0fb0ae0a2398f858c51",
+      "bytes": 344484,
+      "triangles": 6888,
+      "vertices": 3438,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 33084.637,
+      "bounds_min_mm": [
+        -86.0,
+        -34.0,
+        0.0
+      ],
+      "bounds_max_mm": [
+        86.0,
+        34.0,
+        10.0
+      ],
+      "extents_mm": [
+        172.0,
+        68.0,
+        10.0
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "C6N R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -60.0965,
+            -28.7,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -57.6465,
+            -24.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.359
+        },
+        {
+          "char": "6",
+          "label_text": "C6N R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -57.1265,
+            -28.7,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -54.6765,
+            -24.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.3996
+        },
+        {
+          "char": "N",
+          "label_text": "C6N R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.8096,
+          "bbox_min_mm": [
+            -54.1565,
+            -28.7,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -51.7065,
+            -24.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.3491
+        },
+        {
+          "char": "R",
+          "label_text": "C6N R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.8096,
+          "bbox_min_mm": [
+            -49.5395,
+            -28.7,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -47.0895,
+            -24.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.3191
+        },
+        {
+          "char": "1",
+          "label_text": "C6N R1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -46.5695,
+            -28.7,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -44.9035,
+            -24.9,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.4281
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": [
+        {
+          "char": "L",
+          "label_text": "LG SM",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -5.13,
+            -28.5,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -2.93,
+            -25.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 2.2845
+        },
+        {
+          "char": "G",
+          "label_text": "LG SM",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            -2.45,
+            -28.5,
+            2.0
+          ],
+          "bbox_max_mm": [
+            -0.25,
+            -25.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.7036
+        },
+        {
+          "char": "S",
+          "label_text": "LG SM",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.88,
+          "bbox_min_mm": [
+            1.722,
+            -28.5,
+            2.0
+          ],
+          "bbox_max_mm": [
+            3.922,
+            -25.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.5622
+        },
+        {
+          "char": "M",
+          "label_text": "LG SM",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.8096,
+          "bbox_min_mm": [
+            4.402,
+            -28.5,
+            2.0
+          ],
+          "bbox_max_mm": [
+            7.13,
+            -25.1,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.058
+        },
+        {
+          "char": "M",
+          "label_text": "MN",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.8096,
+          "bbox_min_mm": [
+            48.174,
+            -28.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            51.026,
+            -25.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 4.242
+        },
+        {
+          "char": "N",
+          "label_text": "MN",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.88,
+          "min_stroke_mm": 0.8096,
+          "bbox_min_mm": [
+            51.526,
+            -28.55,
+            2.0
+          ],
+          "bbox_max_mm": [
+            53.826,
+            -25.05,
+            2.6
+          ],
+          "cad_raised_volume_mm3": 3.9121
+        }
+      ]
+    },
+    "clamp_large_oled": {
+      "stl_file": "print/clamp_large_oled.stl",
+      "molded_code": "CLG1",
+      "short_code": "CLG1",
+      "molded_location": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_large_oled.stl",
+        "five_eye_sha256": "38fac4983727ef3b56f653ee3a726a110ef4c9e37c941748b0cf53abf46cfe8e",
+        "bitwise_sha256_identical": false,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "7b504ae7a4423a01fb77dd3e9bda742aa5300b6f9244b9ef8d30735e69a9ced9",
+      "bytes": 60584,
+      "triangles": 1210,
+      "vertices": 605,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 819.897,
+      "bounds_min_mm": [
+        -5.1,
+        -12.4,
+        0.0
+      ],
+      "bounds_max_mm": [
+        7.8,
+        24.8,
+        5.4
+      ],
+      "extents_mm": [
+        12.9,
+        37.2,
+        5.4
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "CLG1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            1.3,
+            7.862,
+            4.2
+          ],
+          "bbox_max_mm": [
+            3.9,
+            9.812,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.7035
+        },
+        {
+          "char": "L",
+          "label_text": "CLG1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            1.3,
+            10.212,
+            4.2
+          ],
+          "bbox_max_mm": [
+            3.9,
+            12.162,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.2664
+        },
+        {
+          "char": "G",
+          "label_text": "CLG1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            1.3,
+            12.562,
+            4.2
+          ],
+          "bbox_max_mm": [
+            3.9,
+            14.512,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 2.189
+        },
+        {
+          "char": "1",
+          "label_text": "CLG1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            1.3,
+            14.912,
+            4.2
+          ],
+          "bbox_max_mm": [
+            3.9,
+            16.238,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.2179
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "clamp_small_oled": {
+      "stl_file": "print/clamp_small_oled.stl",
+      "molded_code": "CSM1",
+      "short_code": "CSM1",
+      "molded_location": "non_mating_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_small_oled.stl",
+        "five_eye_sha256": "aea2c8f081d0b00a4bc043baeae663a4dd742c83232b4bdecec1962c2b350e5a",
+        "bitwise_sha256_identical": false,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "eff216f6e80d47a3b8630a26d3ea77ece34e869f5d4fa9207cb972138a3b1d80",
+      "bytes": 63284,
+      "triangles": 1264,
+      "vertices": 632,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 778.422,
+      "bounds_min_mm": [
+        -5.1,
+        -11.525,
+        0.0
+      ],
+      "bounds_max_mm": [
+        8.55,
+        20.325,
+        5.4
+      ],
+      "extents_mm": [
+        13.65,
+        31.85,
+        5.4
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "CSM1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            2.05,
+            5.3905,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.65,
+            7.3405,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.7035
+        },
+        {
+          "char": "S",
+          "label_text": "CSM1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            2.05,
+            7.7405,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.65,
+            9.6905,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 2.1405
+        },
+        {
+          "char": "M",
+          "label_text": "CSM1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.5336,
+          "bbox_min_mm": [
+            2.05,
+            10.0905,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.65,
+            12.5085,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 2.239
+        },
+        {
+          "char": "1",
+          "label_text": "CSM1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.58,
+          "min_stroke_mm": 0.58,
+          "bbox_min_mm": [
+            2.05,
+            12.9085,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.65,
+            14.2345,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.2179
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "clamp_mouth_oled": {
+      "stl_file": "print/clamp_mouth_oled.stl",
+      "molded_code": "CMN1",
+      "short_code": "CMN1",
+      "molded_location": "non_mating_inboard_clamp_spine",
+      "on_mating_surface": false,
+      "reused_r1_part": false,
+      "reused_provenance": {
+        "lineage": "newly_authored_for_six_screen_R1"
+      },
+      "sha256": "ad557b8435f32d6f4984dbefc1e731a206d2c36082f57ba3d9fc6dd254c672fb",
+      "bytes": 38284,
+      "triangles": 764,
+      "vertices": 382,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 478.963,
+      "bounds_min_mm": [
+        -3.7,
+        -4.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        5.12,
+        14.0,
+        5.4
+      ],
+      "extents_mm": [
+        8.82,
+        18.9,
+        5.4
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "CMN1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.6,
+          "min_stroke_mm": 0.6,
+          "bbox_min_mm": [
+            1.75,
+            4.528,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.35,
+            6.478,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.749
+        },
+        {
+          "char": "M",
+          "label_text": "CMN1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.6,
+          "min_stroke_mm": 0.552,
+          "bbox_min_mm": [
+            1.75,
+            6.878,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.35,
+            9.296,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 2.2985
+        },
+        {
+          "char": "N",
+          "label_text": "CMN1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.6,
+          "min_stroke_mm": 0.552,
+          "bbox_min_mm": [
+            1.75,
+            9.696,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.35,
+            11.646,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 2.1354
+        },
+        {
+          "char": "1",
+          "label_text": "CMN1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.6,
+          "min_stroke_mm": 0.6,
+          "bbox_min_mm": [
+            1.75,
+            12.046,
+            4.2
+          ],
+          "bbox_max_mm": [
+            4.35,
+            13.372,
+            4.8
+          ],
+          "cad_raised_volume_mm3": 1.2462
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "clamp_xiao": {
+      "stl_file": "print/clamp_xiao.stl",
+      "molded_code": "CXO1",
+      "short_code": "CXO1",
+      "molded_location": "non_mating_outboard_tail",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/clamp_xiao.stl",
+        "five_eye_sha256": "6eae557db46ea373befa18e4bad931c4884a3a015e072b19727b107a8c8f3ea9",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "6eae557db46ea373befa18e4bad931c4884a3a015e072b19727b107a8c8f3ea9",
+      "bytes": 37684,
+      "triangles": 752,
+      "vertices": 376,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 615.183,
+      "bounds_min_mm": [
+        -9.19,
+        -4.4,
+        0.0
+      ],
+      "bounds_max_mm": [
+        18.6,
+        4.4,
+        3.8
+      ],
+      "extents_mm": [
+        27.79,
+        8.8,
+        3.8
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "C",
+          "label_text": "CXO1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.82,
+          "min_stroke_mm": 0.82,
+          "bbox_min_mm": [
+            7.414,
+            -1.75,
+            2.2
+          ],
+          "bbox_max_mm": [
+            9.564,
+            1.75,
+            2.8
+          ],
+          "cad_raised_volume_mm3": 2.7782
+        },
+        {
+          "char": "X",
+          "label_text": "CXO1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.82,
+          "min_stroke_mm": 0.7544,
+          "bbox_min_mm": [
+            9.984,
+            -1.75,
+            2.2
+          ],
+          "bbox_max_mm": [
+            12.134,
+            1.75,
+            2.8
+          ],
+          "cad_raised_volume_mm3": 2.5552
+        },
+        {
+          "char": "O",
+          "label_text": "CXO1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.82,
+          "min_stroke_mm": 0.82,
+          "bbox_min_mm": [
+            12.554,
+            -1.75,
+            2.2
+          ],
+          "bbox_max_mm": [
+            14.704,
+            1.75,
+            2.8
+          ],
+          "cad_raised_volume_mm3": 3.617
+        },
+        {
+          "char": "1",
+          "label_text": "CXO1",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.82,
+          "min_stroke_mm": 0.82,
+          "bbox_min_mm": [
+            15.124,
+            -1.75,
+            2.2
+          ],
+          "bbox_max_mm": [
+            16.586,
+            1.75,
+            2.8
+          ],
+          "cad_raised_volume_mm3": 2.0154
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "spacer_mux_2p6": {
+      "stl_file": "print/spacer_mux_2p6mm.stl",
+      "molded_code": "MW1",
+      "short_code": "MW1",
+      "molded_location": "stepped_non_mating_side_flag",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/spacer_mux_2p6mm.stl",
+        "five_eye_sha256": "e7714318e5872dbf2c1908e929a0c1f31e53677ec933ba5a94ec5d6d377020d1",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "e7714318e5872dbf2c1908e929a0c1f31e53677ec933ba5a94ec5d6d377020d1",
+      "bytes": 30684,
+      "triangles": 612,
+      "vertices": 306,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 85.051,
+      "bounds_min_mm": [
+        -3.1,
+        -3.4,
+        0.0
+      ],
+      "bounds_max_mm": [
+        6.85,
+        3.4,
+        2.6
+      ],
+      "extents_mm": [
+        9.95,
+        6.8,
+        2.6
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "M",
+          "label_text": "MW1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.7912,
+          "bbox_min_mm": [
+            3.35,
+            -3.2395,
+            1.0
+          ],
+          "bbox_max_mm": [
+            5.55,
+            -1.0695,
+            1.6
+          ],
+          "cad_raised_volume_mm3": 2.3775
+        },
+        {
+          "char": "W",
+          "label_text": "MW1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.7912,
+          "bbox_min_mm": [
+            3.35,
+            -0.7095,
+            1.0
+          ],
+          "bbox_max_mm": [
+            5.55,
+            1.4605,
+            1.6
+          ],
+          "cad_raised_volume_mm3": 2.3775
+        },
+        {
+          "char": "1",
+          "label_text": "MW1",
+          "rot_z_deg": 90,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            3.35,
+            1.8205,
+            1.0
+          ],
+          "bbox_max_mm": [
+            5.55,
+            3.2395,
+            1.6
+          ],
+          "cad_raised_volume_mm3": 1.4159
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "shim_0p4": {
+      "stl_file": "print/shim_corner_0p4mm.stl",
+      "molded_code": "S04",
+      "short_code": "S04",
+      "molded_location": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/shim_corner_0p4mm.stl",
+        "five_eye_sha256": "c88cd5957442679783123df419129fa00de2d89da79bacda52527db81c84eb15",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "c88cd5957442679783123df419129fa00de2d89da79bacda52527db81c84eb15",
+      "bytes": 35984,
+      "triangles": 718,
+      "vertices": 361,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 64.815,
+      "bounds_min_mm": [
+        -3.3,
+        -3.5,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.0,
+        5.65,
+        1.7
+      ],
+      "extents_mm": [
+        14.3,
+        9.15,
+        1.7
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "S",
+          "label_text": "S04",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            4.315,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            6.165,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.6101
+        },
+        {
+          "char": "0",
+          "label_text": "S04",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            6.525,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            8.375,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.7778
+        },
+        {
+          "char": "4",
+          "label_text": "S04",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            8.735,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            10.585,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.2403
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    },
+    "shim_0p8": {
+      "stl_file": "print/shim_corner_0p8mm.stl",
+      "molded_code": "S08",
+      "short_code": "S08",
+      "molded_location": "outboard_grip_handle",
+      "on_mating_surface": false,
+      "reused_r1_part": true,
+      "reused_provenance": {
+        "lineage": "unchanged_reused_from_xiao_five_eye_faceplate_R1",
+        "five_eye_reference_stl": "projects/3d-printed-designs/xiao-five-eye-faceplate/print/shim_corner_0p8mm.stl",
+        "five_eye_sha256": "63eed9d027ff23384d5cfbc2d1d37eef6ae7a8cca3fa8089601cb5e3c6892bb2",
+        "bitwise_sha256_identical": true,
+        "symmetric_boolean_volume_diff_mm3": 0.0
+      },
+      "sha256": "63eed9d027ff23384d5cfbc2d1d37eef6ae7a8cca3fa8089601cb5e3c6892bb2",
+      "bytes": 36384,
+      "triangles": 726,
+      "vertices": 365,
+      "shells": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "volume_mm3": 79.643,
+      "bounds_min_mm": [
+        -3.3,
+        -3.5,
+        0.0
+      ],
+      "bounds_max_mm": [
+        11.0,
+        5.65,
+        1.7
+      ],
+      "extents_mm": [
+        14.3,
+        9.15,
+        1.7
+      ],
+      "character_bboxes_mm": [
+        {
+          "char": "S",
+          "label_text": "S08",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            4.315,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            6.165,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.6101
+        },
+        {
+          "char": "0",
+          "label_text": "S08",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            6.525,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            8.375,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.7778
+        },
+        {
+          "char": "8",
+          "label_text": "S08",
+          "rot_z_deg": 0,
+          "nominal_bar_sw_mm": 0.86,
+          "min_stroke_mm": 0.86,
+          "bbox_min_mm": [
+            8.735,
+            1.5,
+            1.15
+          ],
+          "bbox_max_mm": [
+            10.585,
+            4.6,
+            1.7
+          ],
+          "cad_raised_volume_mm3": 2.8337
+        }
+      ],
+      "auxiliary_label_character_bboxes_mm": []
+    }
+  },
+  "label_moat_and_overhead_separation_checks": {
+    "per_part_labels": {
+      "faceplate": [
+        {
+          "label_text": "X6F R1",
+          "word_bbox_xy_mm": [
+            45.739,
+            -70.1,
+            62.261,
+            -65.9
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "CH0",
+          "word_bbox_xy_mm": [
+            30.05,
+            92.65,
+            37.95,
+            96.15
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "CH5",
+          "word_bbox_xy_mm": [
+            -37.95,
+            92.65,
+            -30.05,
+            96.15
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "CH6 CH1",
+          "word_bbox_xy_mm": [
+            -7.429,
+            38.4,
+            7.429,
+            41.6
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "CH4",
+          "word_bbox_xy_mm": [
+            57.55,
+            -17.55,
+            65.45,
+            -14.05
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "CH2",
+          "word_bbox_xy_mm": [
+            -65.45,
+            -17.55,
+            -57.55,
+            -14.05
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "MUX",
+          "word_bbox_xy_mm": [
+            -4.873,
+            -69.3,
+            4.873,
+            -65.1
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "XIAO",
+          "word_bbox_xy_mm": [
+            -75.746,
+            -57.1,
+            -64.254,
+            -52.9
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "coupon_six_screen": [
+        {
+          "label_text": "C6N R1",
+          "word_bbox_xy_mm": [
+            -60.096,
+            -28.7,
+            -44.904,
+            -24.9
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "LG SM",
+          "word_bbox_xy_mm": [
+            -5.13,
+            -28.5,
+            7.13,
+            -25.1
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        },
+        {
+          "label_text": "MN",
+          "word_bbox_xy_mm": [
+            48.174,
+            -28.55,
+            53.826,
+            -25.05
+          ],
+          "checked_moat_width_mm": 1.0,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "clamp_large_oled": [
+        {
+          "label_text": "CLG1",
+          "word_bbox_xy_mm": [
+            1.3,
+            7.862,
+            3.9,
+            16.238
+          ],
+          "checked_moat_width_mm": 0.85,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "clamp_small_oled": [
+        {
+          "label_text": "CSM1",
+          "word_bbox_xy_mm": [
+            2.05,
+            5.391,
+            4.65,
+            14.235
+          ],
+          "checked_moat_width_mm": 0.85,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "clamp_mouth_oled": [
+        {
+          "label_text": "CMN1",
+          "word_bbox_xy_mm": [
+            1.75,
+            4.528,
+            4.35,
+            13.372
+          ],
+          "checked_moat_width_mm": 0.85,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "clamp_xiao": [
+        {
+          "label_text": "CXO1",
+          "word_bbox_xy_mm": [
+            7.414,
+            -1.75,
+            16.586,
+            1.75
+          ],
+          "checked_moat_width_mm": 0.75,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "spacer_mux_2p6": [
+        {
+          "label_text": "MW1",
+          "word_bbox_xy_mm": [
+            3.35,
+            -3.24,
+            5.55,
+            3.24
+          ],
+          "checked_moat_width_mm": 0.34,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "shim_0p4": [
+        {
+          "label_text": "S04",
+          "word_bbox_xy_mm": [
+            4.315,
+            1.5,
+            10.585,
+            4.6
+          ],
+          "checked_moat_width_mm": 0.85,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ],
+      "shim_0p8": [
+        {
+          "label_text": "S08",
+          "word_bbox_xy_mm": [
+            4.315,
+            1.5,
+            10.585,
+            4.6
+          ],
+          "checked_moat_width_mm": 0.85,
+          "moat_ring_solid_overlap_mm3": 0.0,
+          "overhead_solid_overlap_mm3": 0.0
+        }
+      ]
+    },
+    "old_merged_ch6_ch1_at_0_26_negative_regression": {
+      "label_text": "CH6 CH1 (regression @ 0,26)",
+      "word_bbox_xy_mm": [
+        -7.429,
+        24.4,
+        7.429,
+        27.6
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 2.58564,
+      "overhead_solid_overlap_mm3": 27.80198
+    }
+  },
+  "custom_shim_target_verification": {
+    "part_target": "shim_custom",
+    "tested_custom_shim_t_mm": 0.6,
+    "molded_code": "CUS",
+    "is_watertight": true,
+    "shells": 1,
+    "extents_mm": [
+      14.3,
+      9.15,
+      1.7
+    ],
+    "scope_note": "Verifies watertight STL generation at 0.60 mm; custom intermediate thicknesses are not universally pre-qualified and must be dry-fit per measured board."
+  },
+  "coupled_xy_and_tolerance_bay_checks": {
+    "ch0_LEFT": {
+      "checked_pose_count": 9,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 22.78,
+      "min_single_corner_rear_clamp_area_mm2": 6.53,
+      "nominal_total_front_seat_area_mm2": 113.76,
+      "nominal_total_rear_clamp_area_mm2": 32.4
+    },
+    "ch5_RIGHT": {
+      "checked_pose_count": 9,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 22.78,
+      "min_single_corner_rear_clamp_area_mm2": 6.53,
+      "nominal_total_front_seat_area_mm2": 113.76,
+      "nominal_total_rear_clamp_area_mm2": 32.4
+    },
+    "ch1_FOURTH": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 12.74,
+      "min_single_corner_rear_clamp_area_mm2": 5.75,
+      "nominal_total_front_seat_area_mm2": 72.59,
+      "nominal_total_rear_clamp_area_mm2": 30.4
+    },
+    "ch6_FIFTH": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 12.74,
+      "min_single_corner_rear_clamp_area_mm2": 5.75,
+      "nominal_total_front_seat_area_mm2": 72.59,
+      "nominal_total_rear_clamp_area_mm2": 30.4
+    },
+    "ch4_MOUTH1": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.4,
+        0.4
+      ],
+      "checked_pcb_xy_study_allowance_mm": [
+        [
+          37.8,
+          38.2
+        ],
+        [
+          11.8,
+          12.2
+        ]
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_front_header_solder_interference_mm3": 0.0,
+      "max_rear_header_and_plug_corridor_interference_mm3": 0.0,
+      "max_front_fpc_fold_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_ledge1_front_seat_area_mm2": 12.98,
+      "min_ledge2_front_seat_area_mm2": 5.9,
+      "min_clamp_a_rear_bearing_area_mm2": 6.56,
+      "min_clamp_b_rear_bearing_area_mm2": 3.14,
+      "nominal_total_front_seat_area_mm2": 25.2,
+      "nominal_total_rear_clamp_area_mm2": 14.01
+    },
+    "ch2_MOUTH2": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.4,
+        0.4
+      ],
+      "checked_pcb_xy_study_allowance_mm": [
+        [
+          37.8,
+          38.2
+        ],
+        [
+          11.8,
+          12.2
+        ]
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_front_header_solder_interference_mm3": 0.0,
+      "max_rear_header_and_plug_corridor_interference_mm3": 0.0,
+      "max_front_fpc_fold_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_ledge1_front_seat_area_mm2": 12.98,
+      "min_ledge2_front_seat_area_mm2": 5.9,
+      "min_clamp_a_rear_bearing_area_mm2": 6.56,
+      "min_clamp_b_rear_bearing_area_mm2": 3.14,
+      "nominal_total_front_seat_area_mm2": 25.2,
+      "nominal_total_rear_clamp_area_mm2": 14.01
+    },
+    "coupon_large_bay": {
+      "checked_pose_count": 9,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 22.78,
+      "min_single_corner_rear_clamp_area_mm2": 6.53,
+      "nominal_total_front_seat_area_mm2": 113.76,
+      "nominal_total_rear_clamp_area_mm2": 32.4
+    },
+    "coupon_small_bay": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.5,
+        0.5
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_display_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 12.74,
+      "min_single_corner_rear_clamp_area_mm2": 5.75,
+      "nominal_total_front_seat_area_mm2": 72.59,
+      "nominal_total_rear_clamp_area_mm2": 30.4
+    },
+    "coupon_mouth_bay": {
+      "checked_pose_count": 81,
+      "checked_xy_shift_range_mm": [
+        -0.4,
+        0.4
+      ],
+      "checked_pcb_xy_study_allowance_mm": [
+        [
+          37.8,
+          38.2
+        ],
+        [
+          11.8,
+          12.2
+        ]
+      ],
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_front_header_solder_interference_mm3": 0.0,
+      "max_rear_header_and_plug_corridor_interference_mm3": 0.0,
+      "max_front_fpc_fold_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "max_clamp_to_host_interference_mm3": 0.0,
+      "min_ledge1_front_seat_area_mm2": 12.98,
+      "min_ledge2_front_seat_area_mm2": 5.9,
+      "min_clamp_a_rear_bearing_area_mm2": 6.56,
+      "min_clamp_b_rear_bearing_area_mm2": 3.14,
+      "nominal_total_front_seat_area_mm2": 25.2,
+      "nominal_total_rear_clamp_area_mm2": 14.01
+    }
+  },
+  "clamp_slide_range_collision_checks": {
+    "min_inward": {
+      "eye_slide_mm": -1.5,
+      "mouth_slide_mm": -1.2,
+      "clamps_checked": 12,
+      "max_clamp_to_clamp_overlap_mm3": 0.0,
+      "max_clamp_to_faceplate_overlap_mm3": 0.0
+    },
+    "nominal": {
+      "eye_slide_mm": 0.0,
+      "mouth_slide_mm": 0.0,
+      "clamps_checked": 12,
+      "max_clamp_to_clamp_overlap_mm3": 0.0,
+      "max_clamp_to_faceplate_overlap_mm3": 0.0
+    },
+    "max_outward": {
+      "eye_slide_mm": 1.5,
+      "mouth_slide_mm": 1.2,
+      "clamps_checked": 12,
+      "max_clamp_to_clamp_overlap_mm3": 0.0,
+      "max_clamp_to_faceplate_overlap_mm3": 0.0
+    }
+  },
+  "coupon_clamp_clearance_overlap_mm3": 0.0,
+  "discrete_z_shim_stack_checks": {
+    "Z1_nom_1p2mm": {
+      "checked_pose_scope": "nominal_centered_pose_dx0_dy0_nominal_pcb_outline",
+      "applies_to_mouth_bays": true,
+      "pcb_thickness_mm": 1.2,
+      "corner_seat_shim_mm": 0.0,
+      "clamp_boss_shim_mm": 0.0,
+      "effective_front_pocket_depth_mm": 2.8,
+      "m3x8_thread_bite_mm": 3.8,
+      "m3x8_screw_tip_z_mm": 2.8,
+      "blind_floor_clearance_mm": 1.2,
+      "assembled_shim_and_handle_interference_mm3": 0.0,
+      "min_single_corner_blade_to_seat_area_mm2": null,
+      "min_single_corner_blade_to_pcb_area_mm2": null,
+      "min_single_support_direct_seat_to_pcb_area_mm2": 12.0,
+      "min_single_boss_to_shim_area_mm2": null,
+      "min_single_boss_shim_to_clamp_area_mm2": null,
+      "min_single_boss_direct_to_clamp_area_mm2": 18.56,
+      "min_single_support_pcb_to_clamp_foot_area_mm2": 7.0
+    },
+    "Z1p_deep_1p2mm": {
+      "checked_pose_scope": "nominal_centered_pose_dx0_dy0_nominal_pcb_outline",
+      "applies_to_mouth_bays": false,
+      "pcb_thickness_mm": 1.2,
+      "corner_seat_shim_mm": 0.4,
+      "clamp_boss_shim_mm": 0.4,
+      "effective_front_pocket_depth_mm": 3.2,
+      "m3x8_thread_bite_mm": 3.4,
+      "m3x8_screw_tip_z_mm": 3.2,
+      "blind_floor_clearance_mm": 1.6,
+      "assembled_shim_and_handle_interference_mm3": 0.0,
+      "min_single_corner_blade_to_seat_area_mm2": 25.67,
+      "min_single_corner_blade_to_pcb_area_mm2": 7.38,
+      "min_single_support_direct_seat_to_pcb_area_mm2": null,
+      "min_single_boss_to_shim_area_mm2": 21.16,
+      "min_single_boss_shim_to_clamp_area_mm2": 23.18,
+      "min_single_boss_direct_to_clamp_area_mm2": null,
+      "min_single_support_pcb_to_clamp_foot_area_mm2": 7.46
+    },
+    "Z2_std_1p6mm": {
+      "checked_pose_scope": "nominal_centered_pose_dx0_dy0_nominal_pcb_outline",
+      "applies_to_mouth_bays": true,
+      "pcb_thickness_mm": 1.6,
+      "corner_seat_shim_mm": 0.0,
+      "clamp_boss_shim_mm": 0.4,
+      "effective_front_pocket_depth_mm": 2.8,
+      "m3x8_thread_bite_mm": 3.4,
+      "m3x8_screw_tip_z_mm": 3.2,
+      "blind_floor_clearance_mm": 1.6,
+      "assembled_shim_and_handle_interference_mm3": 0.0,
+      "min_single_corner_blade_to_seat_area_mm2": null,
+      "min_single_corner_blade_to_pcb_area_mm2": null,
+      "min_single_support_direct_seat_to_pcb_area_mm2": 12.0,
+      "min_single_boss_to_shim_area_mm2": 21.16,
+      "min_single_boss_shim_to_clamp_area_mm2": 23.18,
+      "min_single_boss_direct_to_clamp_area_mm2": null,
+      "min_single_support_pcb_to_clamp_foot_area_mm2": 7.0
+    },
+    "Z2p_deep_1p6mm": {
+      "checked_pose_scope": "nominal_centered_pose_dx0_dy0_nominal_pcb_outline",
+      "applies_to_mouth_bays": false,
+      "pcb_thickness_mm": 1.6,
+      "corner_seat_shim_mm": 0.4,
+      "clamp_boss_shim_mm": 0.8,
+      "effective_front_pocket_depth_mm": 3.2,
+      "m3x8_thread_bite_mm": 3.0,
+      "m3x8_screw_tip_z_mm": 3.6,
+      "blind_floor_clearance_mm": 2.0,
+      "assembled_shim_and_handle_interference_mm3": 0.0,
+      "min_single_corner_blade_to_seat_area_mm2": 25.67,
+      "min_single_corner_blade_to_pcb_area_mm2": 7.38,
+      "min_single_support_direct_seat_to_pcb_area_mm2": null,
+      "min_single_boss_to_shim_area_mm2": 21.16,
+      "min_single_boss_shim_to_clamp_area_mm2": 23.18,
+      "min_single_boss_direct_to_clamp_area_mm2": null,
+      "min_single_support_pcb_to_clamp_foot_area_mm2": 7.46
+    },
+    "Z3_thick_2p0mm": {
+      "checked_pose_scope": "nominal_centered_pose_dx0_dy0_nominal_pcb_outline",
+      "applies_to_mouth_bays": true,
+      "pcb_thickness_mm": 2.0,
+      "corner_seat_shim_mm": 0.0,
+      "clamp_boss_shim_mm": 0.8,
+      "effective_front_pocket_depth_mm": 2.8,
+      "m3x8_thread_bite_mm": 3.0,
+      "m3x8_screw_tip_z_mm": 3.6,
+      "blind_floor_clearance_mm": 2.0,
+      "assembled_shim_and_handle_interference_mm3": 0.0,
+      "min_single_corner_blade_to_seat_area_mm2": null,
+      "min_single_corner_blade_to_pcb_area_mm2": null,
+      "min_single_support_direct_seat_to_pcb_area_mm2": 12.0,
+      "min_single_boss_to_shim_area_mm2": 21.16,
+      "min_single_boss_shim_to_clamp_area_mm2": 23.18,
+      "min_single_boss_direct_to_clamp_area_mm2": null,
+      "min_single_support_pcb_to_clamp_foot_area_mm2": 7.0
+    }
+  },
+  "mux_mw1_spacer_and_qwiic_port_checks": {
+    "mux_center_print_mm": [
+      0.0,
+      -67.2
+    ],
+    "mux_spacer_thickness_mm": 2.6,
+    "m3x8_with_mw1_screw_tip_z_mm": 2.2,
+    "m3x8_without_mw1_would_reach_z_mm": -0.4,
+    "parsed_brd_component_count": 45,
+    "source_pkg_and_corridor_note": "2D socket/SMD XY bounds and local center offsets (e.g. JST04_1MM_RA / 1X04_1MM_RA y in [-4.60, -0.35] mm) are derived directly from Qwiic_Mux.brd library packages and transformed before board R180; component Z heights (3.00/1.20/0.95 mm) and 14.5 mm mouth-originating plug/bend corridors are declared study assumptions.",
+    "washer_cardinal_rotation_checks": {
+      "recommended_outward_plus_minus_x": {
+        "left_posts_rot_deg": 180,
+        "right_posts_rot_deg": 0,
+        "status": "recommended_and_verified",
+        "max_faceplate_rim_interference_mm3": 0.0,
+        "max_mux_pcb_interference_mm3": 0.0,
+        "max_source_pkg_smd_and_socket_interference_mm3": 0.0
+      },
+      "uniform_rot_0_deg": {
+        "max_faceplate_rim_interference_mm3": 0.0,
+        "max_mux_pcb_interference_mm3": 0.0,
+        "max_source_pkg_smd_and_socket_interference_mm3": 0.0,
+        "max_washer_to_washer_interference_mm3": 0.0,
+        "status": "allowed_outward_on_one_side_inward_over_low_smds_on_other"
+      },
+      "uniform_rot_90_deg": {
+        "max_faceplate_rim_interference_mm3": 0.0,
+        "max_mux_pcb_interference_mm3": 0.0,
+        "max_source_pkg_smd_and_socket_interference_mm3": 0.0,
+        "max_washer_to_washer_interference_mm3": 0.0,
+        "status": "not_recommended_near_lower_j1_j26"
+      },
+      "uniform_rot_180_deg": {
+        "max_faceplate_rim_interference_mm3": 0.0,
+        "max_mux_pcb_interference_mm3": 0.0,
+        "max_source_pkg_smd_and_socket_interference_mm3": 0.0,
+        "max_washer_to_washer_interference_mm3": 0.0,
+        "status": "allowed_outward_on_one_side_inward_over_low_smds_on_other"
+      },
+      "uniform_rot_270_deg": {
+        "max_faceplate_rim_interference_mm3": 0.0,
+        "max_mux_pcb_interference_mm3": 0.0,
+        "max_source_pkg_smd_and_socket_interference_mm3": 11.28202,
+        "max_washer_to_washer_interference_mm3": 0.0,
+        "status": "disallowed_blocked_by_upper_j10_j23_sockets"
+      }
+    },
+    "usable_qwiic_ports_in_place_count": 9,
+    "per_port_corridor_checks": {
+      "ch0_plus_x": {
+        "eagle_element": "J1",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          13.05,
+          -83.534,
+          17.3,
+          -77.534
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          17.3,
+          -83.734,
+          31.8,
+          -77.334,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch1_plus_x": {
+        "eagle_element": "J8",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          13.05,
+          -73.374,
+          17.3,
+          -67.374
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          17.3,
+          -73.574,
+          31.8,
+          -67.174,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch2_plus_x": {
+        "eagle_element": "J9",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          13.05,
+          -63.214,
+          17.3,
+          -57.214
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          17.3,
+          -63.414,
+          31.8,
+          -57.014,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch3_plus_x": {
+        "eagle_element": "J10",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "spare_accessible_port",
+        "socket_body_bbox_xy_mm": [
+          13.05,
+          -53.054,
+          17.3,
+          -47.054
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          17.3,
+          -53.254,
+          31.8,
+          -46.854,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch4_minus_x": {
+        "eagle_element": "J23",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          -17.299,
+          -53.055,
+          -13.049,
+          -47.055
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -31.799,
+          -53.255,
+          -17.299,
+          -46.855,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch5_minus_x": {
+        "eagle_element": "J24",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          -17.299,
+          -63.215,
+          -13.049,
+          -57.215
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -31.799,
+          -63.415,
+          -17.299,
+          -57.015,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch6_minus_x": {
+        "eagle_element": "J25",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          -17.299,
+          -73.375,
+          -13.049,
+          -67.375
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -31.799,
+          -73.575,
+          -17.299,
+          -67.175,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "ch7_minus_x": {
+        "eagle_element": "J26",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "spare_accessible_port",
+        "socket_body_bbox_xy_mm": [
+          -17.299,
+          -83.535,
+          -13.049,
+          -77.535
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -31.799,
+          -83.735,
+          -17.299,
+          -77.335,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "J3_upper_MAIN_plus_y": {
+        "eagle_element": "J3",
+        "usable_in_place": true,
+        "role_in_six_screen_study": "active_six_screen_or_main_lead",
+        "socket_body_bbox_xy_mm": [
+          -3.0,
+          -44.625,
+          3.0,
+          -40.375
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -3.2,
+          -40.375,
+          3.2,
+          -25.875,
+          7.65,
+          13.5
+        ],
+        "corridor_interference_mm3": 0.0
+      },
+      "J2_lower_MAIN_minus_y": {
+        "eagle_element": "J2",
+        "usable_in_place": false,
+        "status": "blocked_by_bottom_perimeter_rim_use_upper_MAIN_J3",
+        "socket_body_bbox_xy_mm": [
+          -3.0,
+          -94.025,
+          3.0,
+          -89.775
+        ],
+        "mouth_to_corridor_bbox_xy_z_mm": [
+          -3.2,
+          -108.525,
+          3.2,
+          -94.025,
+          7.65,
+          13.5
+        ],
+        "rim_intersection_with_mouth_corridor_mm3": 104.832
+      }
+    }
+  },
+  "xiao_step_and_usb_access_checks": {
+    "step_file": "hardware/xiao/source/xiao-esp32s3-base-v3.step",
+    "step_provenance": "third_party_printables_model_1344060_not_manufacturer_certified_or_owner_measured",
+    "step_solids_checked": 38,
+    "max_step_component_interference_mm3": 0.0,
+    "pcb_step_mesh_vs_faceplate_overlap_mm3": 0.0,
+    "pcb_step_mesh_vs_cxo1_overlap_mm3": 0.0,
+    "pcb_step_box_vs_faceplate_overlap_mm3": 5e-06,
+    "pcb_step_box_vs_cxo1_overlap_mm3": 0.0,
+    "old_lowered_foot_regression_caught_mm3": 15.225,
+    "cradle_rail_support_area_mm2": 69.5,
+    "cxo1_rear_face_bearing_area_mm2": 16.6,
+    "usbc_overmold_corridor_interference_mm3": 0.0,
+    "pin_trench_plus_y_interference_mm3": 0.0,
+    "pin_trench_minus_y_interference_mm3": 0.0,
+    "boot_reset_stylus_access_interference_mm3": 0.0
+  },
+  "oled_removal_swept_path_checks": {
+    "slide_only_blocks_straight_lift": true,
+    "large_sweep_overlap_if_clamps_only_slid_outward_mm3": 54.39,
+    "small_sweep_overlap_if_clamps_only_slid_outward_mm3": 65.07,
+    "mouth_sweep_overlap_if_clamps_only_slid_outward_mm3": 192.42,
+    "large_sweep_obstruction_with_clamps_removed_mm3": 0.0,
+    "small_sweep_obstruction_with_clamps_removed_mm3": 0.0,
+    "mouth_sweep_obstruction_with_clamps_removed_mm3": 0.0,
+    "required_procedure": "Unthread and remove both M3x8 screws and lift off both clamps (CLG1 / CSM1 / CMN1) before lifting an OLED PCB straight up (+Z) out of its bay."
+  },
+  "negative_assert_checks": {
+    "plate_exceeds_u1_bed": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "bezel_skin_too_thin": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "blind_floor_too_thin": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "gme_pocket_too_shallow": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "mouth_ledge1_hits_glass": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "mouth_ledge2_hits_fpc": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "boss_jaw_z_mismatch": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "unknown_part_target": {
+      "rejected": true,
+      "returncode": 1
+    }
+  }
+}
