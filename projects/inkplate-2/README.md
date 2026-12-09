@@ -12,9 +12,9 @@ This project contains three 100% offline sketches built for `Inkplate_Boards:esp
 
 ## 1. Combined Historical Print Gallery (`0.3.0` — 16 Slides)
 
-### A. L. Jansson / Queen City Printing Ink Co. Specimen Cards (1904–1906, 7 Slides)
+### Augustus L. Jansson / Queen City Printing Ink Co. Specimen Cards (1903–1907, 7 Slides)
 
-**Source artwork:** Seven commercial ink specimen prints designed by **A. L. Jansson** for **The Queen City Printing Ink Co.** (Cincinnati, OH, copyrighted 1904–1906; **public domain**). Mirrored source prints: [`artwork/jansson/`](artwork/jansson/).
+**Source artwork:** Seven commercial ink specimen prints designed by **Augustus L. Jansson** for **The Queen City Printing Ink Co.** (Cincinnati, OH, 1903–1907; **public domain**), curated in [*The Public Domain Review* — Augustus Jansson's Queen City Ink Adverts (1903–1907)](https://publicdomainreview.org/collection/augustus-janssons-queen-city-ink-adverts-1903-1907/). Mirrored source prints: [`artwork/jansson/`](artwork/jansson/).
 
 <img src="previews/jansson-7prints-sheet.png" width="560" alt="7 A. L. Jansson Queen City Printing Ink Co. 212x104 tri-color Inkplate 2 letterpress specimen cards">
 

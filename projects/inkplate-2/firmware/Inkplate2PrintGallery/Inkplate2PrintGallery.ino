@@ -8,8 +8,10 @@
  * Slides (16 total, 100% offline in PROGMEM):
  * - 0..8:  9 cropped eye attitudes from Chart VIII ("Attitudes of the Eyeball"),
  *          Genevieve Stebbins, Delsarte System of Dramatic Expression (1886, public domain).
- * - 9..15: 7 specimen prints by A. L. Jansson for The Queen City Printing Ink Co.
- *          (1904-1906, public domain), rendered as tri-color 212x104 letterpress cards.
+ * - 9..15: 7 specimen prints by Augustus L. Jansson for The Queen City Printing Ink Co.
+ *          (1903-1907, public domain; The Public Domain Review collection:
+ *          https://publicdomainreview.org/collection/augustus-janssons-queen-city-ink-adverts-1903-1907/),
+ *          rendered as tri-color 212x104 letterpress cards.
  *
  * Behavior:
  * - 100% offline: no Wi-Fi, Bluetooth, downloads, or credentials.

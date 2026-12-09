@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Convert 7 public-domain A. L. Jansson / Queen City Printing Ink Co. (1904-1906)
+"""Convert 7 public-domain Augustus L. Jansson / Queen City Printing Ink Co. (1903-1907)
 specimen prints into 212x104 tri-color Inkplate 2 letterpress cards, pack into
 InkplateLibrary 2-BPP MSB-first C header, and verify round-trip decoded previews.
+
+Source collection:
+https://publicdomainreview.org/collection/augustus-janssons-queen-city-ink-adverts-1903-1907/
 """
 from __future__ import annotations
 
