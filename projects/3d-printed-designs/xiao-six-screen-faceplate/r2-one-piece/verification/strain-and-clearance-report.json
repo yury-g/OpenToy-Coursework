@@ -1,0 +1,907 @@
+{
+  "generated_at_utc": "2026-12-09T03:07:24Z",
+  "scad_sha256": "025c0a2d116ebcd3e5b0a6f262ff924cf91cd9b9c9643608454150e7fc3a1ad4",
+  "stl_sha256": "825a39af18580e9bcf73e2315f22c2bb13dfc8e4b85d6d7164e3f05287a83c86",
+  "physical_status": "not_tested_unprinted",
+  "scope_and_limitations_note": "C1 & C2 closure report: (1) Analytical fixed-guided half-span bending (12*t*delta/L_eff^2) plus finite-deflection axial membrane stretching (2.4*(delta/L_eff)^2) screening estimates with L_eff excluding BOTH root fillets AND central jaw/paddle stem, evaluated up to max(actual trajectory peak deflection, full zero-wall-buffer drift-to-wall release demand lip_ext + 0.08 mm) against the <=1.00% project screening assumption (not a certified universal PLA limit or nonlinear FEA). (2) Sampled rigid-body tolerance/drift/yaw pose grids and densely interpolated multi-stage insertion/removal pose sequences evaluated against explicit 3D deformed-retainer manifolds (stationary roots + 20-segment cubic S-curve ribbon + translated exact OpenSCAD catch/paddle; zero deleted catches); discrete pose sampling is not a continuous swept-volume proof or physical test. Bridge sag, holding force, creep, and cyclic fatigue remain Not tested.",
+  "spring_families": [
+    {
+      "latch_family": "large_1p30_oled",
+      "latch_count": 4,
+      "slot_span_mm": 34.6,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 2.2,
+      "free_post_fillet_span_mm": 32.2,
+      "effective_flex_span_excl_stem_mm": 30.0,
+      "fixed_guided_half_span_mm": 15.0,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.62,
+      "nominal_centered_edge_gap_mm": 0.115,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.7,
+      "worst_required_operation_delta_mm": 0.7,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.585,
+        "bending_12t_d_Leff2_pct": 0.6708,
+        "axial_2p4_d_Leff2_pct": 0.0913,
+        "combined_total_pct": 0.7621,
+        "post_fillet_span_bending_ref_pct": 0.5823
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.66,
+        "bending_12t_d_Leff2_pct": 0.7568,
+        "axial_2p4_d_Leff2_pct": 0.1162,
+        "combined_total_pct": 0.873
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.7855,
+        "axial_2p4_d_Leff2_pct": 0.1251,
+        "combined_total_pct": 0.9106
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.7,
+        "bending_12t_d_Leff2_pct": 0.8027,
+        "axial_2p4_d_Leff2_pct": 0.1307,
+        "combined_total_pct": 0.9333
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.7,
+        "bending_12t_d_Leff2_pct": 0.8027,
+        "axial_2p4_d_Leff2_pct": 0.1307,
+        "combined_total_pct": 0.9333
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 0.9632,
+        "axial_2p4_d_Leff2_pct": 0.1882,
+        "combined_total_pct": 1.1514
+      }
+    },
+    {
+      "latch_family": "small_0p96_oled",
+      "latch_count": 4,
+      "slot_span_mm": 35.6,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 2.2,
+      "free_post_fillet_span_mm": 33.2,
+      "effective_flex_span_excl_stem_mm": 31.0,
+      "fixed_guided_half_span_mm": 15.5,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.66,
+      "nominal_centered_edge_gap_mm": 0.13,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.74,
+      "worst_required_operation_delta_mm": 0.74,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.61,
+        "bending_12t_d_Leff2_pct": 0.6551,
+        "axial_2p4_d_Leff2_pct": 0.0929,
+        "combined_total_pct": 0.748,
+        "post_fillet_span_bending_ref_pct": 0.5711
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.71,
+        "bending_12t_d_Leff2_pct": 0.7625,
+        "axial_2p4_d_Leff2_pct": 0.1259,
+        "combined_total_pct": 0.8883
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.725,
+        "bending_12t_d_Leff2_pct": 0.7786,
+        "axial_2p4_d_Leff2_pct": 0.1313,
+        "combined_total_pct": 0.9098
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.74,
+        "bending_12t_d_Leff2_pct": 0.7947,
+        "axial_2p4_d_Leff2_pct": 0.1368,
+        "combined_total_pct": 0.9314
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.74,
+        "bending_12t_d_Leff2_pct": 0.7947,
+        "axial_2p4_d_Leff2_pct": 0.1368,
+        "combined_total_pct": 0.9314
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 0.9021,
+        "axial_2p4_d_Leff2_pct": 0.1762,
+        "combined_total_pct": 1.0783
+      }
+    },
+    {
+      "latch_family": "mouth_0p91_oled",
+      "latch_count": 4,
+      "slot_span_mm": 34.2,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 1.8,
+      "free_post_fillet_span_mm": 31.8,
+      "effective_flex_span_excl_stem_mm": 30.0,
+      "fixed_guided_half_span_mm": 15.0,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.6,
+      "nominal_centered_edge_gap_mm": 0.12,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.68,
+      "worst_required_operation_delta_mm": 0.68,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.56,
+        "bending_12t_d_Leff2_pct": 0.6421,
+        "axial_2p4_d_Leff2_pct": 0.0836,
+        "combined_total_pct": 0.7258,
+        "post_fillet_span_bending_ref_pct": 0.5715
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.635,
+        "bending_12t_d_Leff2_pct": 0.7281,
+        "axial_2p4_d_Leff2_pct": 0.1075,
+        "combined_total_pct": 0.8357
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.665,
+        "bending_12t_d_Leff2_pct": 0.7625,
+        "axial_2p4_d_Leff2_pct": 0.1179,
+        "combined_total_pct": 0.8805
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.68,
+        "bending_12t_d_Leff2_pct": 0.7797,
+        "axial_2p4_d_Leff2_pct": 0.1233,
+        "combined_total_pct": 0.903
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.68,
+        "bending_12t_d_Leff2_pct": 0.7797,
+        "axial_2p4_d_Leff2_pct": 0.1233,
+        "combined_total_pct": 0.903
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 0.9632,
+        "axial_2p4_d_Leff2_pct": 0.1882,
+        "combined_total_pct": 1.1514
+      }
+    },
+    {
+      "latch_family": "mux_bob_16784",
+      "latch_count": 2,
+      "slot_span_mm": 34.4,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 2.2,
+      "free_post_fillet_span_mm": 32.0,
+      "effective_flex_span_excl_stem_mm": 29.8,
+      "fixed_guided_half_span_mm": 14.9,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.58,
+      "nominal_centered_edge_gap_mm": 0.115,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.66,
+      "worst_required_operation_delta_mm": 0.66,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.545,
+        "bending_12t_d_Leff2_pct": 0.6333,
+        "axial_2p4_d_Leff2_pct": 0.0803,
+        "combined_total_pct": 0.7136,
+        "post_fillet_span_bending_ref_pct": 0.5493
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.62,
+        "bending_12t_d_Leff2_pct": 0.7205,
+        "axial_2p4_d_Leff2_pct": 0.1039,
+        "combined_total_pct": 0.8244
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.645,
+        "bending_12t_d_Leff2_pct": 0.7496,
+        "axial_2p4_d_Leff2_pct": 0.1124,
+        "combined_total_pct": 0.862
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.66,
+        "bending_12t_d_Leff2_pct": 0.767,
+        "axial_2p4_d_Leff2_pct": 0.1177,
+        "combined_total_pct": 0.8847
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.66,
+        "bending_12t_d_Leff2_pct": 0.767,
+        "axial_2p4_d_Leff2_pct": 0.1177,
+        "combined_total_pct": 0.8847
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 0.9762,
+        "axial_2p4_d_Leff2_pct": 0.1907,
+        "combined_total_pct": 1.1669
+      }
+    },
+    {
+      "latch_family": "xiao_esp32s3",
+      "latch_count": 1,
+      "slot_span_mm": 34.4,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 2.2,
+      "free_post_fillet_span_mm": 32.0,
+      "effective_flex_span_excl_stem_mm": 29.8,
+      "fixed_guided_half_span_mm": 14.9,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.6,
+      "nominal_centered_edge_gap_mm": 0.215,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.66,
+      "worst_required_operation_delta_mm": 0.68,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.465,
+        "bending_12t_d_Leff2_pct": 0.5404,
+        "axial_2p4_d_Leff2_pct": 0.0584,
+        "combined_total_pct": 0.5988,
+        "post_fillet_span_bending_ref_pct": 0.4686
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.56,
+        "bending_12t_d_Leff2_pct": 0.6508,
+        "axial_2p4_d_Leff2_pct": 0.0848,
+        "combined_total_pct": 0.7355
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.665,
+        "bending_12t_d_Leff2_pct": 0.7728,
+        "axial_2p4_d_Leff2_pct": 0.1195,
+        "combined_total_pct": 0.8923
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.66,
+        "bending_12t_d_Leff2_pct": 0.767,
+        "axial_2p4_d_Leff2_pct": 0.1177,
+        "combined_total_pct": 0.8847
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.68,
+        "bending_12t_d_Leff2_pct": 0.7902,
+        "axial_2p4_d_Leff2_pct": 0.125,
+        "combined_total_pct": 0.9152
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 0.9762,
+        "axial_2p4_d_Leff2_pct": 0.1907,
+        "combined_total_pct": 1.1669
+      }
+    }
+  ],
+  "historical_strain_regressions_caught": {
+    "draft1_c0030d44_short_mux": {
+      "latch_family": "draft1_mux_regression",
+      "latch_count": 2,
+      "slot_span_mm": 17.6,
+      "root_fillet_r_mm": 1.4,
+      "central_stem_w_mm": 3.8,
+      "free_post_fillet_span_mm": 14.8,
+      "effective_flex_span_excl_stem_mm": 11.0,
+      "fixed_guided_half_span_mm": 5.5,
+      "beam_thickness_t_mm": 1.05,
+      "lip_extension_mm": 0.72,
+      "nominal_centered_edge_gap_mm": 0.155,
+      "min_allowed_drift_to_wall_gap_mm": 0.0,
+      "trajectory_peak_delta_mm": 0.665,
+      "worst_required_operation_delta_mm": 0.82,
+      "physical_backstop_delta_mm": 1.15,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.665,
+        "bending_12t_d_Leff2_pct": 6.9248,
+        "axial_2p4_d_Leff2_pct": 0.8771,
+        "combined_total_pct": 7.8019,
+        "post_fillet_span_bending_ref_pct": 3.8253
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.74,
+        "bending_12t_d_Leff2_pct": 7.7058,
+        "axial_2p4_d_Leff2_pct": 1.0861,
+        "combined_total_pct": 8.7919
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.805,
+        "bending_12t_d_Leff2_pct": 8.3826,
+        "axial_2p4_d_Leff2_pct": 1.2853,
+        "combined_total_pct": 9.668
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.665,
+        "bending_12t_d_Leff2_pct": 6.9248,
+        "axial_2p4_d_Leff2_pct": 0.8771,
+        "combined_total_pct": 7.8019
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.82,
+        "bending_12t_d_Leff2_pct": 8.5388,
+        "axial_2p4_d_Leff2_pct": 1.3337,
+        "combined_total_pct": 9.8725
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 1.15,
+        "bending_12t_d_Leff2_pct": 11.9752,
+        "axial_2p4_d_Leff2_pct": 2.6231,
+        "combined_total_pct": 14.5983
+      }
+    },
+    "attempt2_429ac838_mouth_near_wall": {
+      "latch_family": "attempt2_mouth_c1_regression",
+      "latch_count": 4,
+      "slot_span_mm": 32.4,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 1.8,
+      "free_post_fillet_span_mm": 30.0,
+      "effective_flex_span_excl_stem_mm": 28.2,
+      "fixed_guided_half_span_mm": 14.1,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.62,
+      "nominal_centered_edge_gap_mm": 0.12,
+      "min_allowed_drift_to_wall_gap_mm": 0.015,
+      "trajectory_peak_delta_mm": 0.685,
+      "worst_required_operation_delta_mm": 0.685,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.58,
+        "bending_12t_d_Leff2_pct": 0.7527,
+        "axial_2p4_d_Leff2_pct": 0.1015,
+        "combined_total_pct": 0.8542,
+        "post_fillet_span_bending_ref_pct": 0.6651
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.655,
+        "bending_12t_d_Leff2_pct": 0.85,
+        "axial_2p4_d_Leff2_pct": 0.1295,
+        "combined_total_pct": 0.9795
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.8889,
+        "axial_2p4_d_Leff2_pct": 0.1416,
+        "combined_total_pct": 1.0305
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.8889,
+        "axial_2p4_d_Leff2_pct": 0.1416,
+        "combined_total_pct": 1.0305
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.8889,
+        "axial_2p4_d_Leff2_pct": 0.1416,
+        "combined_total_pct": 1.0305
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 1.0901,
+        "axial_2p4_d_Leff2_pct": 0.2129,
+        "combined_total_pct": 1.303
+      }
+    },
+    "attempt2_429ac838_xiao_0p66_trajectory": {
+      "latch_family": "attempt2_xiao_c1_regression",
+      "latch_count": 1,
+      "slot_span_mm": 32.4,
+      "root_fillet_r_mm": 1.2,
+      "central_stem_w_mm": 2.2,
+      "free_post_fillet_span_mm": 30.0,
+      "effective_flex_span_excl_stem_mm": 27.8,
+      "fixed_guided_half_span_mm": 13.9,
+      "beam_thickness_t_mm": 0.86,
+      "lip_extension_mm": 0.62,
+      "nominal_centered_edge_gap_mm": 0.215,
+      "min_allowed_drift_to_wall_gap_mm": 0.12,
+      "trajectory_peak_delta_mm": 0.66,
+      "worst_required_operation_delta_mm": 0.685,
+      "physical_backstop_delta_mm": 0.84,
+      "nominal_centered_release_strain": {
+        "delta_mm": 0.485,
+        "bending_12t_d_Leff2_pct": 0.6476,
+        "axial_2p4_d_Leff2_pct": 0.073,
+        "combined_total_pct": 0.7207,
+        "post_fillet_span_bending_ref_pct": 0.5561
+      },
+      "centered_max_board_release_strain": {
+        "delta_mm": 0.58,
+        "bending_12t_d_Leff2_pct": 0.7745,
+        "axial_2p4_d_Leff2_pct": 0.1045,
+        "combined_total_pct": 0.879
+      },
+      "sampled_0p015_buffer_near_wall_release_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.9147,
+        "axial_2p4_d_Leff2_pct": 0.1457,
+        "combined_total_pct": 1.0604
+      },
+      "actual_trajectory_peak_strain": {
+        "delta_mm": 0.66,
+        "bending_12t_d_Leff2_pct": 0.8813,
+        "axial_2p4_d_Leff2_pct": 0.1353,
+        "combined_total_pct": 1.0166
+      },
+      "worst_required_drift_or_trajectory_strain": {
+        "delta_mm": 0.685,
+        "bending_12t_d_Leff2_pct": 0.9147,
+        "axial_2p4_d_Leff2_pct": 0.1457,
+        "combined_total_pct": 1.0604
+      },
+      "physical_backstop_strain": {
+        "delta_mm": 0.84,
+        "bending_12t_d_Leff2_pct": 1.1217,
+        "axial_2p4_d_Leff2_pct": 0.2191,
+        "combined_total_pct": 1.3408
+      }
+    }
+  },
+  "oled_bay_sampled_drift_yaw_and_retention": {
+    "ch0_LEFT_1p30": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        35.2,
+        35.6
+      ],
+      "declared_pcb_h_range_mm": [
+        33.35,
+        33.65
+      ],
+      "declared_pcb_t_range_mm": [
+        1.15,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.235,
+      "max_sampled_dy_mm": 0.175,
+      "max_sampled_yaw_deg": 0.5241,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 26.15,
+      "min_top_left_lip_lift_block_volume_mm3": 0.1815,
+      "min_bot_right_lip_lift_block_volume_mm3": 0.1815
+    },
+    "ch5_RIGHT_1p30": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        35.2,
+        35.6
+      ],
+      "declared_pcb_h_range_mm": [
+        33.35,
+        33.65
+      ],
+      "declared_pcb_t_range_mm": [
+        1.15,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.235,
+      "max_sampled_dy_mm": 0.175,
+      "max_sampled_yaw_deg": 0.5241,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 26.15,
+      "min_top_left_lip_lift_block_volume_mm3": 0.1815,
+      "min_bot_right_lip_lift_block_volume_mm3": 0.1815
+    },
+    "ch1_FOURTH_0p96": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        27.0,
+        28.0
+      ],
+      "declared_pcb_h_range_mm": [
+        27.6,
+        28.0
+      ],
+      "declared_pcb_t_range_mm": [
+        1.05,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.525,
+      "max_sampled_dy_mm": 0.215,
+      "max_sampled_yaw_deg": 0.8395,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 14.65,
+      "min_top_left_lip_lift_block_volume_mm3": 0.141,
+      "min_bot_right_lip_lift_block_volume_mm3": 0.141
+    },
+    "ch6_FIFTH_0p96": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        27.0,
+        28.0
+      ],
+      "declared_pcb_h_range_mm": [
+        27.6,
+        28.0
+      ],
+      "declared_pcb_t_range_mm": [
+        1.05,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.525,
+      "max_sampled_dy_mm": 0.215,
+      "max_sampled_yaw_deg": 0.8395,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_header_interference_mm3": 0.0,
+      "max_fpc_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_single_corner_front_seat_area_mm2": 14.65,
+      "min_top_left_lip_lift_block_volume_mm3": 0.141,
+      "min_bot_right_lip_lift_block_volume_mm3": 0.141
+    },
+    "ch4_MOUTH1_0p91": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        37.85,
+        38.15
+      ],
+      "declared_pcb_h_range_mm": [
+        11.85,
+        12.15
+      ],
+      "declared_pcb_t_range_mm": [
+        1.15,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.18,
+      "max_sampled_dy_mm": 0.18,
+      "max_sampled_yaw_deg": 0.5304,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_front_header_solder_interference_mm3": 0.0,
+      "max_rear_header_and_plug_corridor_interference_mm3": 0.0,
+      "max_front_fpc_fold_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_ledge1_front_seat_area_mm2": 12.99,
+      "min_ledge2_front_seat_area_mm2": 8.66,
+      "min_spring_a_lip_lift_block_volume_mm3": 0.0647,
+      "min_spring_b_lip_lift_block_volume_mm3": 0.0619
+    },
+    "ch2_MOUTH2_0p91": {
+      "sampling_scope": "discrete_297_pose_grid_over_w_h_t_extrema_corners_and_small_angle_yaw_with_0p015mm_wall_buffer",
+      "sampled_rigid_body_poses": 297,
+      "declared_pcb_w_range_mm": [
+        37.85,
+        38.15
+      ],
+      "declared_pcb_h_range_mm": [
+        11.85,
+        12.15
+      ],
+      "declared_pcb_t_range_mm": [
+        1.15,
+        1.38
+      ],
+      "max_sampled_dx_mm": 0.18,
+      "max_sampled_dy_mm": 0.18,
+      "max_sampled_yaw_deg": 0.5304,
+      "max_pcb_interference_mm3": 0.0,
+      "max_front_glass_interference_mm3": 0.0,
+      "max_optical_cone_obstruction_mm3": 0.0,
+      "max_front_header_solder_interference_mm3": 0.0,
+      "max_rear_header_and_plug_corridor_interference_mm3": 0.0,
+      "max_front_fpc_fold_interference_mm3": 0.0,
+      "max_rear_smd_interference_mm3": 0.0,
+      "min_ledge1_front_seat_area_mm2": 12.99,
+      "min_ledge2_front_seat_area_mm2": 8.66,
+      "min_spring_a_lip_lift_block_volume_mm3": 0.0647,
+      "min_spring_b_lip_lift_block_volume_mm3": 0.0619
+    }
+  },
+  "mux_sampled_pin_bounded_drift_and_retention": {
+    "sampled_poses": 297,
+    "pin_radial_clearance_mm": 0.191,
+    "min_top_left_lip_lift_block_mm3": 0.1556,
+    "min_bot_right_lip_lift_block_mm3": 0.1556
+  },
+  "c2_xiao_densely_interpolated_staged_tilt_with_retained_deformed_spring": {
+    "nominal_38_solid_step_20p955x1p25": {
+      "VerificationScope": "densely_interpolated_discrete_poses_with_retained_deformed_spring_not_continuous_swept_volume",
+      "poses_checked": 81,
+      "peak_rear_latch_delta_mm": 0.66,
+      "max_step_spacing_dx_dz_mm_dtilt_deg": [
+        0.07,
+        0.265,
+        0.375
+      ],
+      "max_interference_with_retained_deformed_plate_mm3": 0.0
+    },
+    "synthetic_max_tolerance_21p05x1p36": {
+      "VerificationScope": "densely_interpolated_discrete_poses_with_retained_deformed_spring_not_continuous_swept_volume",
+      "poses_checked": 81,
+      "peak_rear_latch_delta_mm": 0.66,
+      "max_step_spacing_dx_dz_mm_dtilt_deg": [
+        0.07,
+        0.265,
+        0.375
+      ],
+      "max_interference_with_retained_deformed_plate_mm3": 0.0
+    }
+  },
+  "c2_oled_5_stage_single_finger_sequential_release_with_retained_deformed_springs": {
+    "large_1p30_ch0": {
+      "VerificationScope": "densely_interpolated_5_stage_single_finger_prop_and_release_with_retained_deformed_springs_and_all_keepouts",
+      "tilt_axis": "transverse_rot_x_lift_top_bare_edge_around_bottom_bare_edge",
+      "tested_pcb_thickness_mm": 1.38,
+      "keepouts_included": [
+        "pcb_substrate",
+        "front_glass_max",
+        "header_shroud_and_pins",
+        "front_fpc_fold",
+        "rear_smd_cluster"
+      ],
+      "simultaneous_two_latch_flex_required": false,
+      "stage2_prop_tilt_deg": 6.29,
+      "hands_free_stage3_prop_engagement_mm3": 31.6159,
+      "peak_single_latch_delta_mm": 0.7,
+      "interpolated_poses_checked": 48,
+      "max_interference_mm3": 0.0
+    },
+    "small_0p96_ch1": {
+      "VerificationScope": "densely_interpolated_5_stage_single_finger_prop_and_release_with_retained_deformed_springs_and_all_keepouts",
+      "tilt_axis": "transverse_rot_x_lift_top_bare_edge_around_bottom_bare_edge",
+      "tested_pcb_thickness_mm": 1.38,
+      "keepouts_included": [
+        "pcb_substrate",
+        "front_glass_max",
+        "header_shroud_and_pins",
+        "front_fpc_fold",
+        "rear_smd_cluster"
+      ],
+      "simultaneous_two_latch_flex_required": false,
+      "stage2_prop_tilt_deg": 7.586,
+      "hands_free_stage3_prop_engagement_mm3": 29.4676,
+      "peak_single_latch_delta_mm": 0.74,
+      "interpolated_poses_checked": 48,
+      "max_interference_mm3": 0.0
+    },
+    "mouth_0p91_ch4": {
+      "VerificationScope": "densely_interpolated_5_stage_single_finger_prop_and_release_with_retained_deformed_springs_and_all_keepouts",
+      "tilt_axis": "longitudinal_rot_y_lift_left_header_end_around_right_bare_end",
+      "tested_pcb_thickness_mm": 1.38,
+      "keepouts_included": [
+        "pcb_substrate",
+        "front_glass_max",
+        "header_shroud_and_pins",
+        "front_fpc_fold",
+        "rear_smd_cluster"
+      ],
+      "simultaneous_two_latch_flex_required": false,
+      "stage2_prop_tilt_deg": 6.786,
+      "hands_free_stage3_prop_engagement_mm3": 7.4393,
+      "peak_single_latch_delta_mm": 0.68,
+      "interpolated_poses_checked": 48,
+      "max_interference_mm3": 0.0
+    }
+  },
+  "c2_mux_two_latch_pin_exit_with_retained_deformed_springs": {
+    "VerificationScope": "densely_sampled_0p25mm_vertical_pin_exit_with_both_deformed_springs_and_eagle_components_retained",
+    "simultaneous_two_paddle_release_required": true,
+    "peak_latch_delta_mm": 0.66,
+    "poses_checked": 37,
+    "max_interference_mm3": 0.0
+  },
+  "c2_deformed_arm_backstop_hardware_and_finger_probe_checks": [
+    {
+      "latch": "ch0_TL",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.69,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        20.2,
+        91.5,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch0_BR",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.69,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        47.8,
+        47.4,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch5_TL",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.69,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -47.8,
+        91.5,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch5_BR",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.69,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -20.2,
+        47.4,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch1_TL",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.82,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        18.4,
+        43.66,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch1_BR",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.82,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        38.6,
+        5.14,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch6_TL",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.82,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -38.6,
+        43.66,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch6_BR",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.82,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -18.4,
+        5.14,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch4_A",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.365,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        14.3,
+        -1.99,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch4_B",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.365,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        48.1,
+        -24.57,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch2_A",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.365,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -43.7,
+        -1.99,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "ch2_B",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 5.365,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -9.9,
+        -24.57,
+        6.5
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "mux_TL",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 6.743,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -14.2,
+        -32.83,
+        6.9
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "mux_BR",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 6.743,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        14.2,
+        -89.77,
+        10.15
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    },
+    {
+      "latch": "xiao_rear",
+      "deformed_arm_at_0p82mm_vs_static_plate_mm3": 0.0,
+      "deformed_arm_at_0p82mm_vs_all_8_boards_mm3": 0.0,
+      "backstop_engagement_at_1p06mm_mm3": 8.521,
+      "dia_6mm_finger_probe_center_xyz_mm": [
+        -56.51,
+        -68.2,
+        8.26
+      ],
+      "dia_6mm_probe_vs_deformed_plate_mm3": 0.0,
+      "dia_6mm_probe_vs_installed_8_boards_mm3": 0.0
+    }
+  ]
+}

@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-09T00:43:01Z",
+  "generated_at_utc": "2026-12-09T03:09:17Z",
   "project": "xiao-six-screen-faceplate",
   "part_revision": "R1",
   "physical_status": "not_tested_unprinted",
-  "file_count": 40,
+  "file_count": 65,
   "files": [
     {
       "path": "README.md",
-      "sha256": "4a6ab8fcfe5125a8d93806587b4d60297bda8652c16be5ac9b0547e06e4c2a12",
-      "bytes": 39183
+      "sha256": "84464722565ef2aee3baf57789ba213f820e72c0a1e9380219d373eea5b6aeef",
+      "bytes": 39612
     },
     {
       "path": "cad/parameters.json",
@@ -129,6 +129,131 @@
       "path": "print/xiao_six_screen_faceplate.stl",
       "sha256": "92dde8f20de5d040fa9daa9c8dc31a32fd724e05bd4a7838f28e10bb9c374c49",
       "bytes": 920384
+    },
+    {
+      "path": "r2-one-piece/README.md",
+      "sha256": "b0da4b182ca56a4f3bdb3351dfd41f1b0130b65b39205bdd7a3c133047fbe398",
+      "bytes": 21488
+    },
+    {
+      "path": "r2-one-piece/cad/parameters.json",
+      "sha256": "6797c7633063e615906b138c308c8d1af5d6c06de211544cc3ceae7da1a02d04",
+      "bytes": 10791
+    },
+    {
+      "path": "r2-one-piece/cad/xiao_six_screen_onepiece.scad",
+      "sha256": "025c0a2d116ebcd3e5b0a6f262ff924cf91cd9b9c9643608454150e7fc3a1ad4",
+      "bytes": 43733
+    },
+    {
+      "path": "r2-one-piece/images/01-front-exterior.png",
+      "sha256": "7f4d9e13db24fdfa813c1f8228f3ea66545380fa0573ccdd5135143aa74fad2b",
+      "bytes": 1041857
+    },
+    {
+      "path": "r2-one-piece/images/02-rear-assembled-onepiece.png",
+      "sha256": "c48f9709362f5e6c4765495ed71f1ce503cacce6bc95cae02f7f7ca069c62359",
+      "bytes": 1446150
+    },
+    {
+      "path": "r2-one-piece/images/03-onepiece-clips-and-release.png",
+      "sha256": "989b3102cf352fefe5f83b3d8beb9e520f763dd7fbec49e45090fbf733aa523d",
+      "bytes": 1225219
+    },
+    {
+      "path": "r2-one-piece/licenses/ATTRIBUTION.md",
+      "sha256": "28949f579bdc7b0e6d58179cda49016a509faca9569b5c1246855de9e05af2ae",
+      "bytes": 3601
+    },
+    {
+      "path": "r2-one-piece/licenses/CC-BY-SA-4.0.txt",
+      "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+      "bytes": 20137
+    },
+    {
+      "path": "r2-one-piece/print/u1-sliced/u1-sliced-manifest.json",
+      "sha256": "76c7fd6d64b5e3786082b5d03984a4d95e175baea0af7045c9dca837df541461",
+      "bytes": 8316
+    },
+    {
+      "path": "r2-one-piece/print/u1-sliced/xiao-six-screen-onepiece-u1-generic-pla.gcode.3mf",
+      "sha256": "897aedf3c8c99667c633538ae97ca73f55102579eb6cf6d3c1179a502974166c",
+      "bytes": 1723268
+    },
+    {
+      "path": "r2-one-piece/print/xiao-six-screen-onepiece-plate.3mf",
+      "sha256": "1c484ac16f864c63d4be90a7ad852a9cad6ad101e4f59525ce663df932841aae",
+      "bytes": 242300
+    },
+    {
+      "path": "r2-one-piece/print/xiao_six_screen_onepiece.stl",
+      "sha256": "825a39af18580e9bcf73e2315f22c2bb13dfc8e4b85d6d7164e3f05287a83c86",
+      "bytes": 1273084
+    },
+    {
+      "path": "r2-one-piece/source/build_and_verify.py",
+      "sha256": "0d3cef0e0a76cf1d2b17120d1c0c852b65e28a7830d4a599274da237c0e61032",
+      "bytes": 100231
+    },
+    {
+      "path": "r2-one-piece/source/render_previews.py",
+      "sha256": "1efec1c5d031b907678c554b3bd8d92150607989384427726a32c71f0db2b28c",
+      "bytes": 40924
+    },
+    {
+      "path": "r2-one-piece/source/slice_verify.py",
+      "sha256": "07f3c4310d2a2a36c69f533a6737f687c9dd41a3414f2223f8ea5e6c9ce3ccdc",
+      "bytes": 68527
+    },
+    {
+      "path": "r2-one-piece/source/update_manifests.py",
+      "sha256": "e84b265051a115d3cf5e42e870f65735eba327766a1e41dcb41ff8e7da105d03",
+      "bytes": 6323
+    },
+    {
+      "path": "r2-one-piece/sources.json",
+      "sha256": "a37f90faddf01715e46a1b508ad1b6f48de34eb9db3c3a77b7ea5d20dcfb366e",
+      "bytes": 10495
+    },
+    {
+      "path": "r2-one-piece/verification/REVIEW-CLOSURE.md",
+      "sha256": "d13e5d16aed2bc7cdac1d2bd8640a4867409ad008e416ad3aa255b70cac67849",
+      "bytes": 10558
+    },
+    {
+      "path": "r2-one-piece/verification/geometry-verification.json",
+      "sha256": "f4ef002061bbad83d2800c4577a8974553db24c691e9fdef6d0a12604bd542b2",
+      "bytes": 17917
+    },
+    {
+      "path": "r2-one-piece/verification/glyph-toolpaths-snapmaker_u1.png",
+      "sha256": "84d1cf78c43ec30ac869c986df98e22e79f16662996e38f5c6b054039e0bb51f",
+      "bytes": 58295
+    },
+    {
+      "path": "r2-one-piece/verification/sha256.json",
+      "sha256": "dddd4bb626fde6ef7c31583e3f0c8f638174a36680b864af201444e5d2dfdcd3",
+      "bytes": 4338
+    },
+    {
+      "path": "r2-one-piece/verification/slicer-verification.json",
+      "sha256": "82011ff82d06e55c446578f8e64442dede8d82f6eb48fdb16c43ff8ba43cccab",
+      "bytes": 26762
+    },
+    {
+      "path": "r2-one-piece/verification/strain-and-clearance-report.json",
+      "sha256": "1c388a616ca0c444eb6c0d73c9e62cac2064e57748628a2ef2e2bf804fb3c1f4",
+      "bytes": 31960
+    },
+    {
+      "path": "r2-one-piece/verification/u1-layer-preview-onepiece.png",
+      "sha256": "e6c5e0272d1ada8cd5bc1fd01c975b519b7a43995980aa71f42a3e65deeb7b62",
+      "bytes": 125778
+    },
+    {
+      "path": "r2-one-piece/verification/u1-layer-preview-springs-and-lips.png",
+      "sha256": "2d1fe835a687892f1d09f2de500d7e324e60a718651be87f7809bfb321e43af1",
+      "bytes": 117886
     },
     {
       "path": "source/build_and_verify.py",

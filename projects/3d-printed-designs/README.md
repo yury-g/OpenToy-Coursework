@@ -2,7 +2,7 @@
 
 [Visual development history](DEVELOPMENT.md)
 
-[XIAO six-screen adjustable faceplate (eyes + mouths)](xiao-six-screen-faceplate/README.md) · [XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)
+[XIAO six-screen one-piece faceplate (`R2` · zero screws/clamps)](xiao-six-screen-faceplate/r2-one-piece/README.md) · [XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)
 
 [Retro Mini enclosure & modular covers](retro-mini/README.md) · [ditherCam captive flip enclosure](ditherCam/README.md) · [Modular accessory mounts (`v0.2` · `R2`)](modular-accessory-mounts/README.md) · [CYD tri-fold A6 and design history](cyd-trifold/README.md)
 
@@ -26,13 +26,13 @@ Three large SH1106 displays and two GME12864-11 displays load from the back, wit
 
 [First-fit coupon plate](xiao-five-eye-faceplate/print/first-fit-coupon-plate.3mf) · [Full plate and assembly guide](xiao-five-eye-faceplate/README.md) · [Editable source](xiao-five-eye-faceplate/cad/xiao_five_eye_faceplate.scad) · [Digital checks](xiao-five-eye-faceplate/verification/)
 
-## XIAO six-screen faceplate (two eye rows + two 0.91-inch mouths)
+## XIAO six-screen one-piece faceplate (`R2` — two eye rows + two 0.91-inch mouths, zero loose parts)
 
-[![Six rectangular display windows in the flat XIAO six-screen faceplate, CAD render](xiao-six-screen-faceplate/images/01-front-exterior.png)](xiao-six-screen-faceplate/README.md)
+[![Six rectangular display windows in the flat XIAO six-screen one-piece R2 faceplate, CAD render](xiao-six-screen-faceplate/r2-one-piece/images/01-front-exterior.png)](xiao-six-screen-faceplate/r2-one-piece/README.md)
 
-Two `1.30"` SH1106 eyes (`ch0`/`ch5`), two `0.96"` GME12864-11 eyes (`ch1`/`ch6`), and two `0.91"` Hosyond `V1.6` `128×32` mouths (`ch4`/`ch2`) load from the open back with bare-FR-4 clamps (`CLG1`, `CSM1`, `CMN1`), `MW1` Qwiic mux spacers, and side XIAO USB-C access (`ch7` omitted in CAD only; `172 × 204 mm` for Snapmaker U1). **`R1` is CAD- and U1-slicer-checked; physical print and live module fit are Not tested.**
+**One single printed part (`X6F R2`, `172 × 204 × 16 mm`, `1` connected shell on Snapmaker U1)** retains all eight electronics boards from the open back — two `1.30"` SH1106 eyes (`ch0`/`ch5`), two `0.96"` GME12864-11 eyes (`ch1`/`ch6`), two `0.91"` Hosyond `V1.6` `128×32` mouths (`ch4`/`ch2`), the SparkFun `BOB-16784` Qwiic mux (`4` tapered locating pins + `2` planar springs), and the side-serviceable XIAO ESP32-S3 — using `15` integral long-span planar XY bridge springs with **zero screws, zero loose clamps, and zero shims** (`ch7` omitted in CAD only). **`R2` is CAD-, strain-screening-, and U1-slicer-checked (`1` object, `3h 23m`, `121 g` PLA); physical print, holding force, creep, and live board fit are Not tested.** Earlier multi-piece [`R1`](xiao-six-screen-faceplate/README.md) remains preserved history.
 
-[Portable faceplate `.3mf`](xiao-six-screen-faceplate/print/xiao-six-screen-faceplate-plate.3mf) · [Portable clamps & shims `.3mf`](xiao-six-screen-faceplate/print/six-screen-clamps-and-shims-plate.3mf) · [Saved U1 `Generic PLA` `.gcode.3mf`](xiao-six-screen-faceplate/print/u1-sliced/) · [Optional tri-bay coupon](xiao-six-screen-faceplate/print/mouth-and-eye-fit-coupon-plate.3mf) · [Guide and BOM](xiao-six-screen-faceplate/README.md) · [Editable source](xiao-six-screen-faceplate/cad/xiao_six_screen_faceplate.scad) · [Digital checks](xiao-six-screen-faceplate/verification/)
+[Saved U1 `Generic PLA` `.gcode.3mf` (`1` object)](xiao-six-screen-faceplate/r2-one-piece/print/u1-sliced/xiao-six-screen-onepiece-u1-generic-pla.gcode.3mf) · [Portable `.3mf` (`1` object)](xiao-six-screen-faceplate/r2-one-piece/print/xiao-six-screen-onepiece-plate.3mf) · [Single-part STL](xiao-six-screen-faceplate/r2-one-piece/print/xiao_six_screen_onepiece.stl) · [One-piece `R2` guide](xiao-six-screen-faceplate/r2-one-piece/README.md) · [Editable OpenSCAD](xiao-six-screen-faceplate/r2-one-piece/cad/xiao_six_screen_onepiece.scad) · [Digital & G-code checks](xiao-six-screen-faceplate/r2-one-piece/verification/) · [Superseded `R1` history](xiao-six-screen-faceplate/README.md)
 
 ## Inside the Orange Face design
 
