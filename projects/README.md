@@ -36,6 +36,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 [Soldered Inkplate 2 offline dither demos](inkplate-2/README.md) — native `212×104` tri-color (black/white/red) e-paper demos on `ESP32-D0WD-V3` (`Inkplate_Boards:esp32:Inkplate2`, `InkplateLibrary 11.2.3`): `0.1.0` single-refresh coastal lighthouse (physically confirmed), `0.2.0` Delsarte 9-eye slideshow (physically confirmed), and `0.3.0` combined 16-slide Print Gallery (9 Delsarte eyes + 7 A. L. Jansson 1904–1906 Queen City Ink specimen cards; `60 s` RTC random deep-sleep slideshow; bounded `app0` install and startup log verified, physical inspection pending).
 
+[Seeed Studio reTerminal E1002 6-color Spectra 6 gallery](reterminal-e1002/README.md) — `0.1.0` (`2026-12-09`) native `800×480` 6-color Spectra 6 (`ED2208`) offline exhibition slideshow on `ESP32-S3` (`17` slides: 1888 Flammarion Engraving + 7 Augustus L. Jansson 1903–1907 prints + 9 Delsarte 1886 eyes; `60 s` timer deep sleep + instant `GPIO 3/4/5` top-button EXT1 wake). Bounded `app0` install and `22.1 s` live refresh verified; physical inspection pending.
+
 [XIAO + Qwiic OLEDs](xiao-qwiic-oled/README.md) — `0.6.0` installed: five eyes (`ch0/5/7/1/6`) plus two [Hosyond mouths](../hardware/hosyond-oled-0.91/README.md) (`ch4/ch2`), same expression loop with offset timing. Live checks pass for all seven displays; physical appearance pending. [Verification](xiao-qwiic-oled/MOUTH-RESULT.md).
 
 [Waveshare 4.2 RLCD](waveshare-rlcd-4.2/README.md) — installed experimental Suite 0.2.9 with four apps, sensor readings, optional tilt and bounded haptics. [Electronic acceptance and performance limits](waveshare-rlcd-4.2/docs/ACCESSORIES.md); physical and optical checks remain open.

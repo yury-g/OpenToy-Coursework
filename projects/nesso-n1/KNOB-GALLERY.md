@@ -42,4 +42,4 @@ arduino-cli compile \
 | Asset generation & target build | **Passed** | `16` full-color `240 × 135` RGB565 frames (`1,036,800` B, `sha256: 97b8d1075979558e...`); compiled `app0` `1,453,472` B (`46%` of `3 MB`, `5%` RAM). |
 | Backup & bounded `app0` install | **Passed** | `0x000000`–`0x310000` backed up privately outside Git and verified via `esptool verify-flash`; `app0` (`0x10000`) written and verified (`digest matched`). |
 | Live I2C bus & Modulino Knob check | **Passed** | Live `M5.In_I2C` scan reported `0x38,0x3a,0x43,0x44,0x49,0x55,0x68`; `knob_detected=1 kind=modulino_knob addr=0x3a errors=0`, `display=240x135`, `slide=1/16`. Serial handle closed cleanly. |
-| Physical display & knob rotation feel | **Pending owner confirmation** | Awaiting owner physical turn/press check and visual confirmation of color accuracy and legibility on the Nesso N1 TFT. |
+| Physical display & knob rotation feel | **Confirmed** | Owner confirmed physical Nesso N1 display and Modulino Knob scrolling (`2026-12-09`). |

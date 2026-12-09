@@ -26,3 +26,4 @@ venv/
 .env.*
 !.env.example
 projects/nesso-n1/firmware/NessoKnobGallery/gallery_frames.h
+projects/reterminal-e1002/firmware/ReTerminalE1002Gallery/spectra6_gallery.h
