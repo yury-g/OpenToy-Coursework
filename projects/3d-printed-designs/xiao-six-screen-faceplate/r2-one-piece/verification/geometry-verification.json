@@ -1,0 +1,869 @@
+{
+  "generated_at_utc": "2026-12-09T03:07:24Z",
+  "openscad_version": "OpenSCAD version 2026.03.16",
+  "part_revision": "R2",
+  "printed_part_count": 1,
+  "loose_fasteners_or_clamps": 0,
+  "physical_status": "not_tested_unprinted",
+  "scad_file": "cad/xiao_six_screen_onepiece.scad",
+  "scad_sha256": "025c0a2d116ebcd3e5b0a6f262ff924cf91cd9b9c9643608454150e7fc3a1ad4",
+  "parameters_file": "cad/parameters.json",
+  "parameters_sha256": "6797c7633063e615906b138c308c8d1af5d6c06de211544cc3ceae7da1a02d04",
+  "authoritative_scalar_count": 110,
+  "mesh_verification": {
+    "stl_file": "print/xiao_six_screen_onepiece.stl",
+    "molded_code": "X6F R2",
+    "auxiliary_floor_codes": [
+      "CH0",
+      "CH5",
+      "CH6 CH1",
+      "CH4",
+      "CH2",
+      "MUX",
+      "XIAO"
+    ],
+    "on_mating_surface": false,
+    "sha256": "825a39af18580e9bcf73e2315f22c2bb13dfc8e4b85d6d7164e3f05287a83c86",
+    "bytes": 1273084,
+    "triangles": 25460,
+    "vertices": 12672,
+    "shells": 1,
+    "is_watertight": true,
+    "is_volume": true,
+    "volume_mm3": 112891.891,
+    "bounds_min_mm": [
+      -86.0,
+      -102.0,
+      0.0
+    ],
+    "bounds_max_mm": [
+      86.0,
+      102.0,
+      16.0
+    ],
+    "extents_mm": [
+      172.0,
+      204.0,
+      16.0
+    ]
+  },
+  "floor_label_isolation_checks": [
+    {
+      "label_text": "X6F R2",
+      "word_bbox_xy_mm": [
+        47.316,
+        -68.1,
+        64.684,
+        -63.9
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "CH0",
+      "word_bbox_xy_mm": [
+        30.125,
+        93.5,
+        37.875,
+        96.9
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "CH5",
+      "word_bbox_xy_mm": [
+        -37.875,
+        93.5,
+        -30.125,
+        96.9
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "CH6 CH1",
+      "word_bbox_xy_mm": [
+        -7.429,
+        22.8,
+        7.429,
+        26.0
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "CH4",
+      "word_bbox_xy_mm": [
+        68.125,
+        -14.98,
+        75.875,
+        -11.58
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "CH2",
+      "word_bbox_xy_mm": [
+        -75.875,
+        -14.98,
+        -68.125,
+        -11.58
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "MUX",
+      "word_bbox_xy_mm": [
+        -4.873,
+        -67.5,
+        4.873,
+        -63.3
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    },
+    {
+      "label_text": "XIAO",
+      "word_bbox_xy_mm": [
+        -77.746,
+        -44.1,
+        -66.254,
+        -39.9
+      ],
+      "checked_moat_width_mm": 1.0,
+      "moat_ring_solid_overlap_mm3": 0.0,
+      "overhead_solid_overlap_mm3": 0.0
+    }
+  ],
+  "character_bboxes_mm": [
+    {
+      "char": "X",
+      "label_text": "X6F R2",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.828,
+      "bbox_min_mm": [
+        47.3155,
+        -68.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        49.9655,
+        -63.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.5126
+    },
+    {
+      "char": "6",
+      "label_text": "X6F R2",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        50.5455,
+        -68.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        53.1955,
+        -63.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.8922
+    },
+    {
+      "char": "F",
+      "label_text": "X6F R2",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        53.7755,
+        -68.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        56.4255,
+        -63.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.4986
+    },
+    {
+      "char": "R",
+      "label_text": "X6F R2",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.828,
+      "bbox_min_mm": [
+        58.8045,
+        -68.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        61.4545,
+        -63.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.829
+    },
+    {
+      "char": "2",
+      "label_text": "X6F R2",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        62.0345,
+        -68.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        64.6845,
+        -63.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.4687
+    },
+    {
+      "char": "C",
+      "label_text": "CH0",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        30.125,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        32.375,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.8219
+    },
+    {
+      "char": "H",
+      "label_text": "CH0",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        32.875,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        35.125,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.3285
+    },
+    {
+      "char": "0",
+      "label_text": "CH0",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        35.625,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        37.875,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.6656
+    },
+    {
+      "char": "C",
+      "label_text": "CH5",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -37.875,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -35.625,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.8219
+    },
+    {
+      "char": "H",
+      "label_text": "CH5",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -35.125,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -32.875,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.3285
+    },
+    {
+      "char": "5",
+      "label_text": "CH5",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -32.375,
+        93.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -30.125,
+        96.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.435
+    },
+    {
+      "char": "C",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        -7.4295,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -5.4295,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.4489
+    },
+    {
+      "char": "H",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        -5.0095,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -3.0095,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.9688
+    },
+    {
+      "char": "6",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        -2.5895,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -0.5895,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.1347
+    },
+    {
+      "char": "C",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        1.1705,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        3.1705,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.4489
+    },
+    {
+      "char": "H",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        3.5905,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        5.5905,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.9688
+    },
+    {
+      "char": "1",
+      "label_text": "CH6 CH1",
+      "nominal_bar_sw_mm": 0.86,
+      "min_stroke_mm": 0.86,
+      "bbox_min_mm": [
+        6.0105,
+        22.8,
+        2.4
+      ],
+      "bbox_max_mm": [
+        7.4295,
+        26.0,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 1.7877
+    },
+    {
+      "char": "C",
+      "label_text": "CH4",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        68.125,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        70.375,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.8219
+    },
+    {
+      "char": "H",
+      "label_text": "CH4",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        70.875,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        73.125,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.3285
+    },
+    {
+      "char": "4",
+      "label_text": "CH4",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        73.625,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        75.875,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.7436
+    },
+    {
+      "char": "C",
+      "label_text": "CH2",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -75.875,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -73.625,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.8219
+    },
+    {
+      "char": "H",
+      "label_text": "CH2",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -73.125,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -70.875,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.3285
+    },
+    {
+      "char": "2",
+      "label_text": "CH2",
+      "nominal_bar_sw_mm": 0.88,
+      "min_stroke_mm": 0.88,
+      "bbox_min_mm": [
+        -70.375,
+        -14.98,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -68.125,
+        -11.58,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.435
+    },
+    {
+      "char": "M",
+      "label_text": "MUX",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.828,
+      "bbox_min_mm": [
+        -4.873,
+        -67.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -1.587,
+        -63.3,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.9897
+    },
+    {
+      "char": "U",
+      "label_text": "MUX",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        -1.007,
+        -67.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        1.643,
+        -63.3,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.422
+    },
+    {
+      "char": "X",
+      "label_text": "MUX",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.828,
+      "bbox_min_mm": [
+        2.223,
+        -67.5,
+        2.4
+      ],
+      "bbox_max_mm": [
+        4.873,
+        -63.3,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.5126
+    },
+    {
+      "char": "X",
+      "label_text": "XIAO",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.828,
+      "bbox_min_mm": [
+        -77.746,
+        -44.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -75.096,
+        -39.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 3.5126
+    },
+    {
+      "char": "I",
+      "label_text": "XIAO",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        -74.516,
+        -44.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -72.714,
+        -39.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 2.7629
+    },
+    {
+      "char": "A",
+      "label_text": "XIAO",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        -72.134,
+        -44.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -69.484,
+        -39.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.3191
+    },
+    {
+      "char": "O",
+      "label_text": "XIAO",
+      "nominal_bar_sw_mm": 0.9,
+      "min_stroke_mm": 0.9,
+      "bbox_min_mm": [
+        -68.904,
+        -44.1,
+        2.4
+      ],
+      "bbox_max_mm": [
+        -66.254,
+        -39.9,
+        3.0
+      ],
+      "cad_raised_volume_mm3": 4.895
+    }
+  ],
+  "qwiic_mux_corridor_checks": {
+    "ch0_plus_x": {
+      "eagle_element": "J1",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        17.3,
+        -81.934,
+        31.8,
+        -75.534,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch1_plus_x": {
+      "eagle_element": "J8",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        17.3,
+        -71.774,
+        31.8,
+        -65.374,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch2_plus_x": {
+      "eagle_element": "J9",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        17.3,
+        -61.614,
+        31.8,
+        -55.214,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch3_plus_x": {
+      "eagle_element": "J10",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "spare_accessible_port",
+      "corridor_bbox_xy_z_mm": [
+        17.3,
+        -51.454,
+        31.8,
+        -45.054,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch4_minus_x": {
+      "eagle_element": "J23",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        -31.799,
+        -51.455,
+        -17.299,
+        -45.055,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch5_minus_x": {
+      "eagle_element": "J24",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        -31.799,
+        -61.615,
+        -17.299,
+        -55.215,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch6_minus_x": {
+      "eagle_element": "J25",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        -31.799,
+        -71.775,
+        -17.299,
+        -65.375,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "ch7_minus_x": {
+      "eagle_element": "J26",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "spare_accessible_port",
+      "corridor_bbox_xy_z_mm": [
+        -31.799,
+        -81.935,
+        -17.299,
+        -75.535,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "J3_upper_MAIN_plus_y": {
+      "eagle_element": "J3",
+      "usable_in_place": true,
+      "role_in_six_screen_study": "active_six_screen_or_main_lead",
+      "corridor_bbox_xy_z_mm": [
+        -3.2,
+        -38.575,
+        3.2,
+        -24.075,
+        7.05,
+        13.7
+      ],
+      "corridor_interference_mm3": 0.0
+    },
+    "J2_lower_MAIN_minus_y": {
+      "eagle_element": "J2",
+      "usable_in_place": false,
+      "status": "blocked_by_bottom_perimeter_rim_use_upper_MAIN_J3",
+      "rim_intersection_with_mouth_corridor_mm3": 119.168
+    }
+  },
+  "xiao_step_38_solid_summary": {
+    "source_step": "hardware/xiao/source/xiao-esp32s3-base-v3.step",
+    "solid_count": 38,
+    "sampled_seated_tolerance_poses": 351,
+    "min_toe_hood_lift_block_mm3": 0.159,
+    "min_rear_latch_lift_block_mm3": 0.2288,
+    "densely_interpolated_trajectory_poses_checked": 162,
+    "max_trajectory_interference_with_retained_deformed_spring_mm3": 0.0
+  },
+  "negative_regressions": {
+    "c1_attempt2_mouth_near_wall_exceeded_1pct_caught": {
+      "strain_pct": 1.0305,
+      "rejected_by_1pct_gate": true
+    },
+    "c1_attempt2_xiao_0p66_traj_exceeded_1pct_caught": {
+      "strain_pct": 1.0166,
+      "rejected_by_1pct_gate": true
+    },
+    "c2_unflexed_xiao_latch_blocks_tilt_entry_caught": {
+      "interference_mm3": 0.8394,
+      "rejected": true
+    },
+    "c2_unflexed_mux_latches_block_pin_exit_caught": {
+      "interference_mm3": 0.5325,
+      "rejected": true
+    },
+    "empty_pocket_disable_lips_rejected": {
+      "lifted_overlap_mm3": 0.0,
+      "rejected_by_positive_retention_gate": true
+    },
+    "glass_intrusion_rejected": {
+      "detected_glass_collision_mm3": 35.1,
+      "rejected": true
+    },
+    "plate_exceeds_u1_bed": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "bezel_skin_too_thin": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "spring_skin_too_thin": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "under_beam_gap_too_thin": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "gme_pocket_too_shallow": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "lip_clearance_too_small": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "mouth_ledge1_hits_glass": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "mouth_ledge2_hits_fpc": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "xiao_rest_hits_max_len": {
+      "rejected": true,
+      "returncode": 1
+    },
+    "unknown_part_target": {
+      "rejected": true,
+      "returncode": 1
+    }
+  }
+}

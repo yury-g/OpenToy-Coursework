@@ -1,0 +1,212 @@
+{
+  "generated_at_utc": "2026-12-09T03:07:32Z",
+  "project": "xiao-six-screen-faceplate-r2-one-piece",
+  "part_revision": "R2",
+  "printed_part_count": 1,
+  "loose_fasteners_or_clamps": 0,
+  "physical_status": "not_tested_unprinted",
+  "printer_actions": "NONE (zero printer/network upload or job start)",
+  "source_hashes": {
+    "cad/xiao_six_screen_onepiece.scad": "025c0a2d116ebcd3e5b0a6f262ff924cf91cd9b9c9643608454150e7fc3a1ad4",
+    "cad/parameters.json": "6797c7633063e615906b138c308c8d1af5d6c06de211544cc3ceae7da1a02d04",
+    "print/xiao_six_screen_onepiece.stl": "825a39af18580e9bcf73e2315f22c2bb13dfc8e4b85d6d7164e3f05287a83c86",
+    "verification/geometry-verification.json": "f4ef002061bbad83d2800c4577a8974553db24c691e9fdef6d0a12604bd542b2"
+  },
+  "slicer_cli": "Snapmaker_Orca-01.10.01.50",
+  "profile_inheritance_chains": {
+    "machine": [
+      {
+        "name": "fdm_klipper",
+        "relative_profile_file": "machine/fdm_klipper.json",
+        "sha256": "16aca9ed7d36c23955156c57ca8ff464c672208e981889bfa6237c58f782c801"
+      },
+      {
+        "name": "fdm_toolchanger",
+        "relative_profile_file": "machine/fdm_toolchanger.json",
+        "sha256": "c2adacdbccbc716f58c217dbb5579023836a44c87195c8c0218e29b4699ce4f5"
+      },
+      {
+        "name": "fdm_U1",
+        "relative_profile_file": "machine/fdm_U1.json",
+        "sha256": "cb9a6a6b4ff649af28b9e62a7adef476aec8ea1324b0721b4891e90e86c65bda"
+      },
+      {
+        "name": "Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "machine/Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a"
+      }
+    ],
+    "process": [
+      {
+        "name": "fdm_process_U1",
+        "relative_profile_file": "process/fdm_process_U1.json",
+        "sha256": "5ffa2b9bf9e56a51340688524020c75794a121fdc8d64f7b11c123dba8db09ee"
+      },
+      {
+        "name": "fdm_process_U1_common",
+        "relative_profile_file": "process/fdm_process_U1_common.json",
+        "sha256": "7436e174799ed11fb28148e8fe0c68b1d2c4b1adb97545e4e93ed1182aa7a0d2"
+      },
+      {
+        "name": "fdm_process_U1_0.20",
+        "relative_profile_file": "process/fdm_process_U1_0.20.json",
+        "sha256": "72d16c3d73e9e083298ded50d7fee294e910f45f3ca78854beeacfff1d15db66"
+      },
+      {
+        "name": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "process/0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908"
+      }
+    ],
+    "filament": [
+      {
+        "name": "fdm_filament_common",
+        "relative_profile_file": "filament/fdm_filament_common.json",
+        "sha256": "64b1add41307ffdb91867ceb49e1fb01aabef76fe29ff3df31b2cec0436c6d4e"
+      },
+      {
+        "name": "fdm_filament_pla_category",
+        "relative_profile_file": "filament/fdm_filament_pla_category.json",
+        "sha256": "fd0f5682de6bd7e6c745c6e5899656e539bfc744b1768f993772155e73aac0ee"
+      },
+      {
+        "name": "Generic PLA @U1 base",
+        "relative_profile_file": "filament/Generic PLA @U1 base.json",
+        "sha256": "b2885cd12d5e638c4faeca430c6f6e09e32d259f54577b86ed5239c122f19162"
+      },
+      {
+        "name": "Generic PLA @U1 0.4 nozzle",
+        "relative_profile_file": "filament/Generic PLA @U1 0.4 nozzle.json",
+        "sha256": "fbb0a4db03135d964fdb31ecf4fafad139e6a68f7dbbc1e1d62a0a3cf64ac64e"
+      }
+    ]
+  },
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "filament_spool_qualification_note": "Uses installed stock 'Generic PLA @U1 0.4 nozzle' profile (conservative 12 mm3/s max volumetric speed, 220 C nozzle, 65 C Textured PEI Plate); owner's physical PLA spool brand has NOT been observed or calibrated.",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "stock_advisory_note": "Stock Snapmaker_Orca records informational warning 1000C001 ('bed_temperature_too_high_than_filament': 65 C Textured PEI bed > 45 C PLA vitrification threshold); preserved unmodified from stock Generic PLA @U1 profile.",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "wall_loops": 4,
+    "sparse_infill_density": "20%",
+    "nozzle_temperature_c": 220,
+    "textured_pei_plate_temp_c": 65,
+    "filament_max_volumetric_speed_mm3_s": 12.0,
+    "orientation": "single_piece_flat_on_z0_exterior_face_down_open_back_up",
+    "supports": false,
+    "brim": false
+  },
+  "plates": {
+    "xiao-six-screen-onepiece-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/xiao-six-screen-onepiece-u1-generic-pla.gcode.3mf",
+      "sha256": "897aedf3c8c99667c633538ae97ca73f55102579eb6cf6d3c1179a502974166c",
+      "bytes": 1723268,
+      "container_format": "Snapmaker_Orca native sliced .gcode.3mf (Open3MF + Metadata/plate_1.gcode + MD5 + project_settings.config + slice_info.config)",
+      "source_portable_geometry_3mf": "print/xiao-six-screen-onepiece-plate.3mf",
+      "source_portable_geometry_3mf_sha256": "1c484ac16f864c63d4be90a7ad852a9cad6ad101e4f59525ce663df932841aae",
+      "placed_object_count": 1,
+      "placed_bbox_xy_mm": [
+        49.0,
+        33.0,
+        221.0,
+        237.0
+      ],
+      "layers": 80,
+      "max_z_mm": 16.0,
+      "estimated_filament_g": 120.64,
+      "estimated_filament_m": 40.448,
+      "estimated_print_time": "3h 23m 5s",
+      "prediction_seconds": 12185,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_and_sanitization_audit": {
+        "sanitization_modified_archive": false,
+        "sanitization_actions": [
+          "none_required_clean_isolated_datadir_export"
+        ],
+        "privacy_tokens_checked_zero_matches": [
+          "home_user_path",
+          "temp_var_folders_path",
+          "local_username",
+          "printhost_apikey",
+          "access_code",
+          "non_empty_DesignerUserId"
+        ],
+        "gcode_md5_verified": "F496BD4AA23524007DDF56B00724CB47",
+        "embedded_gcode_sha256": "5ce98ecea9584efaf7d2aa70ea13db1fad3b63d2ee79f94b18361393a7286046",
+        "embedded_gcode_bytes": 8075550,
+        "archive_member_count": 12,
+        "archive_members": [
+          {
+            "name": "[Content_Types].xml",
+            "uncompressed_bytes": 432,
+            "compressed_bytes": 221
+          },
+          {
+            "name": "Metadata/plate_1.json",
+            "uncompressed_bytes": 351,
+            "compressed_bytes": 233
+          },
+          {
+            "name": "3D/3dmodel.model",
+            "uncompressed_bytes": 1287,
+            "compressed_bytes": 556
+          },
+          {
+            "name": "3D/_rels/3dmodel.model.rels",
+            "uncompressed_bytes": 290,
+            "compressed_bytes": 204
+          },
+          {
+            "name": "3D/Objects/xiao_six_screen_onepiece_1.model",
+            "uncompressed_bytes": 1960681,
+            "compressed_bytes": 242257
+          },
+          {
+            "name": "Metadata/project_settings.config",
+            "uncompressed_bytes": 37905,
+            "compressed_bytes": 7845
+          },
+          {
+            "name": "Metadata/plate_1.gcode.md5",
+            "uncompressed_bytes": 32,
+            "compressed_bytes": 37
+          },
+          {
+            "name": "Metadata/plate_1.gcode",
+            "uncompressed_bytes": 8075550,
+            "compressed_bytes": 1468950
+          },
+          {
+            "name": "Metadata/_rels/model_settings.config.rels",
+            "uncompressed_bytes": 256,
+            "compressed_bytes": 172
+          },
+          {
+            "name": "Metadata/model_settings.config",
+            "uncompressed_bytes": 1170,
+            "compressed_bytes": 387
+          },
+          {
+            "name": "Metadata/slice_info.config",
+            "uncompressed_bytes": 890,
+            "compressed_bytes": 387
+          },
+          {
+            "name": "_rels/.rels",
+            "uncompressed_bytes": 675,
+            "compressed_bytes": 265
+          }
+        ]
+      }
+    }
+  }
+}

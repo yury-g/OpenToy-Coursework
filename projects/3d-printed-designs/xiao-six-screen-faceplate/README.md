@@ -1,6 +1,9 @@
-# XIAO Six-Screen Faceplate — adjustable open-back faceplate (`R1`)
+# XIAO Six-Screen Faceplate — adjustable open-back faceplate (`R1`, superseded by one-piece `R2`)
 
-[3D printed designs](../README.md) · [All projects](../../README.md) · [XIAO eyes and mouths (`0.6.0`)](../../xiao-qwiic-oled/README.md) · [XIAO 5-eye faceplate (`R1`)](../xiao-five-eye-faceplate/README.md) · [Orange Face concept reference](../orange-face/README.md) · [Provenance (`sources.json`)](sources.json)
+> [!IMPORTANT]
+> **Superseded by One-Piece `R2` (`X6F R2`):** For the recommended single-piece print with **zero screws and zero loose clamps, spacers, or shims**, open **[`r2-one-piece/README.md`](r2-one-piece/README.md)** (`1` connected part, `1` sliced U1 object). All `R1` multi-piece files below remain preserved as historical reference.
+
+[3D printed designs](../README.md) · [All projects](../../README.md) · [One-piece `R2` (`X6F R2`)](r2-one-piece/README.md) · [XIAO eyes and mouths (`0.6.0`)](../../xiao-qwiic-oled/README.md) · [XIAO 5-eye faceplate (`R1`)](../xiao-five-eye-faceplate/README.md) · [Orange Face concept reference](../orange-face/README.md) · [Provenance (`sources.json`)](sources.json)
 
 Flat rounded open-back faceplate for a six-screen XIAO ESP32-S3 I2C OLED arrangement (`2 × 1.30"` `SH1106` eyes + `2 × 0.96"` `GME12864-11` `SSD1306` eyes + `2 × 0.91"` Hosyond `0.91 OLED V1.6` / `MC091GW` `128×32` `SSD1306` mouths, all at `0x3C` behind a SparkFun `BOB-16784` `TCA9548A` Qwiic mux). Follows the [Orange Face](../orange-face/README.md) concept — flat exterior printed face-down on `Z = 0` with zero front lettering, clean visible display windows, open protective rear rim, and rear board loading — derived from the reviewed [XIAO 5-Eye Faceplate (`R1`)](../xiao-five-eye-faceplate/README.md) pipeline with newly authored three-row `172.0 × 204.0 × 16.0 mm` Snapmaker U1 geometry and dedicated `CMN1` bare-FR-4 mouth clamps.
 

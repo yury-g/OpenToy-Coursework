@@ -1,0 +1,1051 @@
+{
+  "generated_at_utc": "2026-12-09T03:07:32Z",
+  "verification_scope": "headless_snapmaker_u1_single_object_generic_pla_slicing_and_saved_gcode_3mf_readback_unprinted",
+  "part_revision": "R2",
+  "printed_part_count": 1,
+  "physical_status": "not_tested_unprinted",
+  "nominal_cad_under_beam_air_gap_mm": {
+    "z_cad_range_mm": [
+      1.2,
+      2.2
+    ],
+    "nominal_height_mm": 1.0,
+    "beam_underside_z_cad_mm": 2.2
+  },
+  "saved_gcode_under_beam_bridge_layers": {
+    "front_skin_top_layer": {
+      "layer_index": 6,
+      "z_gcode_mm": 1.2
+    },
+    "unextruded_air_gap_layers": {
+      "layer_indices": [
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "count": 5,
+      "z_gcode_list_mm": [
+        1.4,
+        1.6,
+        1.8,
+        2.0,
+        2.2
+      ]
+    },
+    "first_extruded_bridge_layer": {
+      "layer_index": 12,
+      "z_gcode_mm": 2.4,
+      "gcode_feature_type": "Overhang wall",
+      "deposited_cad_slab_z_mm": [
+        2.2,
+        2.4
+      ]
+    }
+  },
+  "bridge_freedom_qualification_note": "Saved G-code confirms zero extruded toolpaths across all 5 unextruded 0.20 mm G-code layers (Layers 7\u201311, Z_gcode=1.40..2.20 mm, corresponding to the 1.00 mm nominal CAD air gap Z_cad=1.20..2.20 mm beneath the Z_cad=2.20 mm beam underside), followed by the first anchored ;TYPE:Overhang wall bridge pass at Layer 12 (Z_gcode=2.40 mm, depositing nominal CAD slab Z_cad=2.20..2.40 mm) across all 15 straight 31.8\u201333.2 mm free bridge spans (34.2\u201335.6 mm center-to-center spans); physical bridge sag, stringing, and free spring flexure remain a first-print inspection gate (Not tested).",
+  "portable_geometry_only_3mf_plate": {
+    "file": "print/xiao-six-screen-onepiece-plate.3mf",
+    "sha256": "1c484ac16f864c63d4be90a7ad852a9cad6ad101e4f59525ce663df932841aae",
+    "bytes": 242300,
+    "object_count": 1,
+    "connected_shells": 1,
+    "part_counts": {
+      "faceplate_r2": 1
+    },
+    "fits_snapmaker_u1_270x270": true,
+    "plate_bounds_min_mm": [
+      49.0,
+      33.0,
+      0.0
+    ],
+    "plate_bounds_max_mm": [
+      221.0,
+      237.0,
+      16.0
+    ],
+    "plate_span_xy_mm": [
+      172.0,
+      204.0
+    ],
+    "contains_gcode_or_machine_credentials": false
+  },
+  "saved_machine_specific_u1_plate": {
+    "saved_file": "print/u1-sliced/xiao-six-screen-onepiece-u1-generic-pla.gcode.3mf",
+    "sha256": "897aedf3c8c99667c633538ae97ca73f55102579eb6cf6d3c1179a502974166c",
+    "bytes": 1723268,
+    "container_format": "Snapmaker_Orca native sliced .gcode.3mf (Open3MF + Metadata/plate_1.gcode + MD5 + project_settings.config + slice_info.config)",
+    "source_portable_geometry_3mf": "print/xiao-six-screen-onepiece-plate.3mf",
+    "source_portable_geometry_3mf_sha256": "1c484ac16f864c63d4be90a7ad852a9cad6ad101e4f59525ce663df932841aae",
+    "placed_object_count": 1,
+    "placed_bbox_xy_mm": [
+      49.0,
+      33.0,
+      221.0,
+      237.0
+    ],
+    "layers": 80,
+    "max_z_mm": 16.0,
+    "estimated_filament_g": 120.64,
+    "estimated_filament_m": 40.448,
+    "estimated_print_time": "3h 23m 5s",
+    "prediction_seconds": 12185,
+    "supports_used": false,
+    "brim_used": false,
+    "stock_orca_warnings": [
+      "bed_temperature_too_high_than_filament"
+    ],
+    "privacy_and_sanitization_audit": {
+      "sanitization_modified_archive": false,
+      "sanitization_actions": [
+        "none_required_clean_isolated_datadir_export"
+      ],
+      "privacy_tokens_checked_zero_matches": [
+        "home_user_path",
+        "temp_var_folders_path",
+        "local_username",
+        "printhost_apikey",
+        "access_code",
+        "non_empty_DesignerUserId"
+      ],
+      "gcode_md5_verified": "F496BD4AA23524007DDF56B00724CB47",
+      "embedded_gcode_sha256": "5ce98ecea9584efaf7d2aa70ea13db1fad3b63d2ee79f94b18361393a7286046",
+      "embedded_gcode_bytes": 8075550,
+      "archive_member_count": 12,
+      "archive_members": [
+        {
+          "name": "[Content_Types].xml",
+          "uncompressed_bytes": 432,
+          "compressed_bytes": 221
+        },
+        {
+          "name": "Metadata/plate_1.json",
+          "uncompressed_bytes": 351,
+          "compressed_bytes": 233
+        },
+        {
+          "name": "3D/3dmodel.model",
+          "uncompressed_bytes": 1287,
+          "compressed_bytes": 556
+        },
+        {
+          "name": "3D/_rels/3dmodel.model.rels",
+          "uncompressed_bytes": 290,
+          "compressed_bytes": 204
+        },
+        {
+          "name": "3D/Objects/xiao_six_screen_onepiece_1.model",
+          "uncompressed_bytes": 1960681,
+          "compressed_bytes": 242257
+        },
+        {
+          "name": "Metadata/project_settings.config",
+          "uncompressed_bytes": 37905,
+          "compressed_bytes": 7845
+        },
+        {
+          "name": "Metadata/plate_1.gcode.md5",
+          "uncompressed_bytes": 32,
+          "compressed_bytes": 37
+        },
+        {
+          "name": "Metadata/plate_1.gcode",
+          "uncompressed_bytes": 8075550,
+          "compressed_bytes": 1468950
+        },
+        {
+          "name": "Metadata/_rels/model_settings.config.rels",
+          "uncompressed_bytes": 256,
+          "compressed_bytes": 172
+        },
+        {
+          "name": "Metadata/model_settings.config",
+          "uncompressed_bytes": 1170,
+          "compressed_bytes": 387
+        },
+        {
+          "name": "Metadata/slice_info.config",
+          "uncompressed_bytes": 890,
+          "compressed_bytes": 387
+        },
+        {
+          "name": "_rels/.rels",
+          "uncompressed_bytes": 675,
+          "compressed_bytes": 265
+        }
+      ]
+    }
+  },
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "filament_spool_qualification_note": "Uses installed stock 'Generic PLA @U1 0.4 nozzle' profile (conservative 12 mm3/s max volumetric speed, 220 C nozzle, 65 C Textured PEI Plate); owner's physical PLA spool brand has NOT been observed or calibrated.",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "stock_advisory_note": "Stock Snapmaker_Orca records informational warning 1000C001 ('bed_temperature_too_high_than_filament': 65 C Textured PEI bed > 45 C PLA vitrification threshold); preserved unmodified from stock Generic PLA @U1 profile.",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "wall_loops": 4,
+    "sparse_infill_density": "20%",
+    "nozzle_temperature_c": 220,
+    "textured_pei_plate_temp_c": 65,
+    "filament_max_volumetric_speed_mm3_s": 12.0,
+    "orientation": "single_piece_flat_on_z0_exterior_face_down_open_back_up",
+    "supports": false,
+    "brim": false
+  },
+  "gcode_metrics": {
+    "layers": 80,
+    "max_z_mm": 16.0,
+    "filament_g": 120.64,
+    "filament_m": 40.448,
+    "estimated_time": "3h 23m 5s",
+    "support_extrusion_e_mm": 0,
+    "brim_raft_extrusion_e_mm": 0,
+    "bridge_extrusion_e_mm": 45.182,
+    "overhang_wall_extrusion_e_mm": 34.155,
+    "outer_wall_extrusion_e_mm": 8010.43,
+    "inner_wall_extrusion_e_mm": 10620.77,
+    "verified_bed_temp_commands": [
+      "M140 S65",
+      "M190 S65"
+    ],
+    "verified_220c_nozzle_commands": [
+      "M104 T0 S220",
+      "M109 S220",
+      "M109 T0 S220"
+    ],
+    "gcode_footer_profile_summary": {
+      "curr_bed_type": "Textured PEI Plate",
+      "filament_max_volumetric_speed": "12",
+      "filament_settings_id": "\"Generic PLA @U1 0.4 nozzle\"",
+      "hot_plate_temp": "65",
+      "nozzle_temperature": "220",
+      "nozzle_temperature_initial_layer": "220",
+      "print_settings_id": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+      "printer_settings_id": "Snapmaker U1 (0.4 nozzle)",
+      "textured_plate_temp": "65",
+      "textured_plate_temp_initial_layer": "65"
+    }
+  },
+  "saved_gcode_structural_and_spring_checks": {
+    "open_display_windows": {
+      "ch0_large": {
+        "obstructing_segments_all_layers": 0
+      },
+      "ch5_large": {
+        "obstructing_segments_all_layers": 0
+      },
+      "ch1_small": {
+        "obstructing_segments_all_layers": 0
+      },
+      "ch6_small": {
+        "obstructing_segments_all_layers": 0
+      },
+      "ch4_mouth": {
+        "obstructing_segments_all_layers": 0
+      },
+      "ch2_mouth": {
+        "obstructing_segments_all_layers": 0
+      }
+    },
+    "usb_c_u_channel_intrusions_z6_to_z16": 0,
+    "all_15_springs_verified": {
+      "ch0_TL": {
+        "front_skin_z020_z120_segments": [
+          42,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          22
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch0_BR": {
+        "front_skin_z020_z120_segments": [
+          40,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          19
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch5_TL": {
+        "front_skin_z020_z120_segments": [
+          42,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          20
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch5_BR": {
+        "front_skin_z020_z120_segments": [
+          42,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          22
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch1_TL": {
+        "front_skin_z020_z120_segments": [
+          43,
+          51
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          21
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch1_BR": {
+        "front_skin_z020_z120_segments": [
+          42,
+          51
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          22
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch6_TL": {
+        "front_skin_z020_z120_segments": [
+          44,
+          51
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          22
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch6_BR": {
+        "front_skin_z020_z120_segments": [
+          43,
+          51
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          15,
+          15,
+          23
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch4_A": {
+        "front_skin_z020_z120_segments": [
+          50,
+          50
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          41,
+          15,
+          11,
+          18
+        ],
+        "z400_ribbon_segments": [
+          9,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 4,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch4_B": {
+        "front_skin_z020_z120_segments": [
+          41,
+          50
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          30,
+          15,
+          11,
+          18
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 3,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch2_A": {
+        "front_skin_z020_z120_segments": [
+          50,
+          50
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          40,
+          15,
+          11,
+          18
+        ],
+        "z400_ribbon_segments": [
+          9,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 4,
+        "z1020_release_paddle_segments": 3
+      },
+      "ch2_B": {
+        "front_skin_z020_z120_segments": [
+          40,
+          50
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          30,
+          15,
+          21,
+          19
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 6.2,
+        "retaining_lip_segments": 3,
+        "z1020_release_paddle_segments": 3
+      },
+      "mux_TL": {
+        "front_skin_z020_z120_segments": [
+          42,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          14,
+          16,
+          16
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 7.8,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 7
+      },
+      "mux_BR": {
+        "front_skin_z020_z120_segments": [
+          40,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          14,
+          16,
+          16
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 7.8,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 7
+      },
+      "xiao_rear": {
+        "front_skin_z020_z120_segments": [
+          42,
+          49
+        ],
+        "under_beam_5_layer_air_gap_z140_z220_intrusions": 0,
+        "z240_first_bridge_layer_halfspan_and_root_segments": [
+          14,
+          14,
+          15,
+          15
+        ],
+        "z400_ribbon_segments": [
+          2,
+          2
+        ],
+        "z400_flex_slot_intrusions": 0,
+        "retaining_lip_layer_z_mm": 8.2,
+        "retaining_lip_segments": 1,
+        "z1020_release_paddle_segments": 4
+      }
+    },
+    "mouth_bare_fr4_ledges_z420": {
+      "ch4": {
+        "ledge1_z420_segments": 3,
+        "ledge2_z420_segments": 5
+      },
+      "ch2": {
+        "ledge1_z420_segments": 3,
+        "ledge2_z420_segments": 5
+      }
+    },
+    "mux_4_tapered_pins_z620_segments": [
+      81,
+      80,
+      82,
+      80
+    ],
+    "xiao_2_toe_hoods_z860_segments": [
+      3,
+      3
+    ]
+  },
+  "floor_label_character_checks": {
+    "verified_character_count": 30,
+    "characters": [
+      {
+        "char": "X",
+        "label_text": "X6F R2",
+        "segment_count": 110,
+        "outer_wall_segments": 110,
+        "extruded_e_mm": 1.4219,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "6",
+        "label_text": "X6F R2",
+        "segment_count": 138,
+        "outer_wall_segments": 105,
+        "extruded_e_mm": 2.0122,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "F",
+        "label_text": "X6F R2",
+        "segment_count": 129,
+        "outer_wall_segments": 105,
+        "extruded_e_mm": 1.4384,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "R",
+        "label_text": "X6F R2",
+        "segment_count": 146,
+        "outer_wall_segments": 117,
+        "extruded_e_mm": 1.9846,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "2",
+        "label_text": "X6F R2",
+        "segment_count": 154,
+        "outer_wall_segments": 126,
+        "extruded_e_mm": 1.8411,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH0",
+        "segment_count": 105,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 1.1523,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH0",
+        "segment_count": 135,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.3628,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "0",
+        "label_text": "CH0",
+        "segment_count": 85,
+        "outer_wall_segments": 72,
+        "extruded_e_mm": 1.496,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH5",
+        "segment_count": 105,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 1.1524,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH5",
+        "segment_count": 135,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.3601,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "5",
+        "label_text": "CH5",
+        "segment_count": 147,
+        "outer_wall_segments": 126,
+        "extruded_e_mm": 1.4046,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH6 CH1",
+        "segment_count": 90,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 0.9519,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH6 CH1",
+        "segment_count": 120,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.1543,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "6",
+        "label_text": "CH6 CH1",
+        "segment_count": 105,
+        "outer_wall_segments": 105,
+        "extruded_e_mm": 1.2101,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH6 CH1",
+        "segment_count": 90,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 0.9519,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH6 CH1",
+        "segment_count": 120,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.1543,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "1",
+        "label_text": "CH6 CH1",
+        "segment_count": 87,
+        "outer_wall_segments": 87,
+        "extruded_e_mm": 0.6679,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH4",
+        "segment_count": 105,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 1.1511,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH4",
+        "segment_count": 135,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.362,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "4",
+        "label_text": "CH4",
+        "segment_count": 117,
+        "outer_wall_segments": 105,
+        "extruded_e_mm": 1.1227,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "C",
+        "label_text": "CH2",
+        "segment_count": 105,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 1.1511,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "H",
+        "label_text": "CH2",
+        "segment_count": 135,
+        "outer_wall_segments": 120,
+        "extruded_e_mm": 1.362,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "2",
+        "label_text": "CH2",
+        "segment_count": 147,
+        "outer_wall_segments": 126,
+        "extruded_e_mm": 1.4059,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "M",
+        "label_text": "MUX",
+        "segment_count": 160,
+        "outer_wall_segments": 138,
+        "extruded_e_mm": 1.9682,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "U",
+        "label_text": "MUX",
+        "segment_count": 110,
+        "outer_wall_segments": 90,
+        "extruded_e_mm": 1.8092,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "X",
+        "label_text": "MUX",
+        "segment_count": 108,
+        "outer_wall_segments": 108,
+        "extruded_e_mm": 1.422,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "X",
+        "label_text": "XIAO",
+        "segment_count": 108,
+        "outer_wall_segments": 108,
+        "extruded_e_mm": 1.4219,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "I",
+        "label_text": "XIAO",
+        "segment_count": 168,
+        "outer_wall_segments": 108,
+        "extruded_e_mm": 1.1444,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "A",
+        "label_text": "XIAO",
+        "segment_count": 140,
+        "outer_wall_segments": 108,
+        "extruded_e_mm": 1.7769,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      },
+      {
+        "char": "O",
+        "label_text": "XIAO",
+        "segment_count": 93,
+        "outer_wall_segments": 72,
+        "extruded_e_mm": 2.0121,
+        "sliced_z_layers_mm": [
+          2.6,
+          2.8,
+          3.0
+        ]
+      }
+    ],
+    "moat_isolation_checks": [
+      {
+        "label_text": "X6F R2",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "CH0",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "CH5",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "CH6 CH1",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "CH4",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "CH2",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "MUX",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      },
+      {
+        "label_text": "XIAO",
+        "gcode_moat_ring_mm": [
+          0.18,
+          1.15
+        ],
+        "intruding_extrusion_segments": 0
+      }
+    ]
+  },
+  "rendered_gcode_preview_sheets": {
+    "u1-layer-preview-onepiece.png": {
+      "file": "verification/u1-layer-preview-onepiece.png",
+      "sha256": "e6c5e0272d1ada8cd5bc1fd01c975b519b7a43995980aa71f42a3e65deeb7b62",
+      "dimensions_px": [
+        1680,
+        1560
+      ]
+    },
+    "u1-layer-preview-springs-and-lips.png": {
+      "file": "verification/u1-layer-preview-springs-and-lips.png",
+      "sha256": "2d1fe835a687892f1d09f2de500d7e324e60a718651be87f7809bfb321e43af1",
+      "dimensions_px": [
+        1680,
+        1220
+      ]
+    },
+    "glyph-toolpaths-snapmaker_u1.png": {
+      "file": "verification/glyph-toolpaths-snapmaker_u1.png",
+      "sha256": "84d1cf78c43ec30ac869c986df98e22e79f16662996e38f5c6b054039e0bb51f",
+      "dimensions_px": [
+        1600,
+        912
+      ]
+    }
+  }
+}
