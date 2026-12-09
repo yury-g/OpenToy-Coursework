@@ -1,5 +1,8 @@
 # OpenToy on Arduino Nesso N1
 
+- **Face v2 (`NessoFace`):** Interactive procedural face with touch, IMU, buttons, and BLE relay (documented below).
+- **Modulino Knob Historical Print Gallery (`NessoKnobGallery`, `0.1.0`):** Offline `240 × 135` full-color 16-slide gallery (7 Augustus L. Jansson 1903–1907 Queen City Ink prints + 9 Delsarte 1886 eye plates) scrolled over Qwiic with an Arduino Modulino Knob (`0x3A`). See [KNOB-GALLERY.md](KNOB-GALLERY.md).
+
 Nesso runs the OpenToy Face v2 renderer on its built-in 135 × 240 display. Tap the left, center, or right third of the screen to tickle that side of the face. Turn the device upright for the gravity-driven face orientation. Shake it for a startled, then dizzy pose. The two programmable buttons shift the shade of orange.
 
 The Nesso chapter combines the [Orange Face](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/orange-face) reactions and shared OpenToy curves with the [Face v2 command format](../../docs/PROTOCOL.md#live-commands). The [Nearby Buddy](https://github.com/yury-g/OpenToy-Coursework/tree/feature/nearby-buddy/projects/nearby-buddy) pair uses a separate, enrolled BLE proximity protocol.

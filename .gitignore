@@ -25,3 +25,4 @@ venv/
 .env
 .env.*
 !.env.example
+projects/nesso-n1/firmware/NessoKnobGallery/gallery_frames.h
