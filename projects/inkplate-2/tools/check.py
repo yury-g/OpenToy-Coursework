@@ -33,6 +33,9 @@ SOURCE_PNG = PROJ / "artwork" / "coastal-lighthouse-source.png"
 HEADER_H = PROJ / "firmware" / "Inkplate2DitherDemo" / "demo_image.h"
 SKETCH_INO = PROJ / "firmware" / "Inkplate2DitherDemo" / "Inkplate2DitherDemo.ino"
 PREVIEW_PNG = PROJ / "previews" / "demo-preview-212x104.png"
+EYES_HEADER_H = PROJ / "firmware" / "Inkplate2DelsarteEyes" / "delsarte_eyes.h"
+EYES_SKETCH_INO = PROJ / "firmware" / "Inkplate2DelsarteEyes" / "Inkplate2DelsarteEyes.ino"
+EYES_SAMPLE_PNG = PROJ / "previews" / "delsarte-normo-normal-212x104.png"
 
 
 def parse_header_bytes(path: Path) -> tuple[bytes, str]:
@@ -104,10 +107,44 @@ def main() -> int:
         assert tok not in ino_no_comments, f"Forbidden network/periodic-refresh token found in sketch: {tok}"
 
     print(
-        f"PASS: 212x104 2-BPP header ({len(packed)}B, sha256={sha[:16]}...), "
+        f"PASS [Lighthouse]: 212x104 2-BPP header ({len(packed)}B, sha256={sha[:16]}...), "
         f"preview bit-exact, W={white_pct:.1f}% B={black_pct:.1f}% R={red_pct:.1f}%, "
         f"dither_transitions={transitions}, offline sketch checks OK"
     )
+
+    # 5. Validate 9-frame Delsarte Eyes slideshow pack
+    if EYES_HEADER_H.is_file():
+        etext = EYES_HEADER_H.read_text(encoding="utf-8")
+        m_sha = re.search(r'DELSARTE_EYES_SHA256\[\]\s*=\s*"([0-9a-f]{64})"', etext)
+        assert m_sha, "Missing DELSARTE_EYES_SHA256"
+        hex_vals = re.findall(r"0x([0-9A-Fa-f]{2})", etext.split("DELSARTE_EYES[", 1)[1])
+        all_bytes = bytes(int(h, 16) for h in hex_vals)
+        assert len(all_bytes) == 9 * 5512, f"Expected 49608 bytes for 9 eyes, got {len(all_bytes)}"
+        assert hashlib.sha256(all_bytes).hexdigest() == m_sha.group(1), "Delsarte combined SHA-256 mismatch"
+        for i in range(9):
+            fgrid = unpack_2bpp(all_bytes[i * 5512 : (i + 1) * 5512], TARGET_W, TARGET_H)
+            red_px = sum(1 for row in fgrid for c in row if c == INKPLATE2_RED)
+            assert red_px == 9, f"Expected 3x3=9 red indicator pixels on eye {i}, got {red_px}"
+        # Verify exact sample preview matches eye index 4 (Normo-normal)
+        normo = unpack_2bpp(all_bytes[4 * 5512 : 5 * 5512], TARGET_W, TARGET_H)
+        sprev = Image.open(EYES_SAMPLE_PNG).convert("RGB")
+        assert sprev.size == (TARGET_W, TARGET_H)
+        spx = sprev.load()
+        for y in range(TARGET_H):
+            for x in range(TARGET_W):
+                assert spx[x, y] == PALETTE_RGB[normo[y][x]], f"Delsarte sample mismatch at ({x},{y})"
+        eino = EYES_SKETCH_INO.read_text(encoding="utf-8")
+        eino_nc = re.sub(r"//.*", "", re.sub(r"/\*.*?\*/", "", eino, flags=re.S))
+        assert "ARDUINO_INKPLATE2" in eino_nc
+        assert "RTC_DATA_ATTR" in eino_nc
+        assert eino_nc.count("display.display()") == 1
+        assert "esp_deep_sleep_start()" in eino_nc
+        for tok in ("WiFi.h", "WiFiClient", "HTTPClient", "http://", "https://", "SSID", "PASSWORD"):
+            assert tok not in eino_nc, f"Forbidden network token in Delsarte sketch: {tok}"
+        print(
+            f"PASS [DelsarteEyes]: 9x212x104 2-BPP pack ({len(all_bytes)}B, sha256={m_sha.group(1)[:16]}...), "
+            "Normo-normal preview bit-exact, 9/9 red gaze dots OK, offline RTC deep-sleep checks OK"
+        )
     return 0
 
 

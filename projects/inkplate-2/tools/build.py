@@ -36,7 +36,13 @@ def find_arm64_esptool_dir() -> Path | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compile Inkplate2DitherDemo externally (no upload).")
+    parser = argparse.ArgumentParser(description="Compile an Inkplate 2 sketch externally (no upload).")
+    parser.add_argument(
+        "--sketch",
+        default="Inkplate2DelsarteEyes",
+        choices=["Inkplate2DelsarteEyes", "Inkplate2DitherDemo"],
+        help="Firmware sketch folder under projects/inkplate-2/firmware/.",
+    )
     parser.add_argument(
         "--build-path",
         type=Path,
@@ -51,6 +57,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    sketch_dir = PROJ / "firmware" / args.sketch
     build_dir = args.build_path.resolve()
     if PROJ.parents[1] in build_dir.parents or build_dir == PROJ.parents[1]:
         raise SystemExit(f"Refusing to place build output inside the Git repo: {build_dir}")
@@ -69,7 +76,7 @@ def main() -> int:
     if esptool_dir is not None:
         cmd.extend(["--build-property", f"tools.esptool_py.path={esptool_dir}"])
 
-    cmd.append(str(SKETCH_DIR))
+    cmd.append(str(sketch_dir))
 
     env = os.environ.copy()
     if platform.system() == "Darwin" and Path("/Library/Developer/CommandLineTools").exists():
@@ -78,7 +85,7 @@ def main() -> int:
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, check=True, env=env)
 
-    app_bin = build_dir / "Inkplate2DitherDemo.ino.bin"
+    app_bin = build_dir / f"{args.sketch}.ino.bin"
     if not app_bin.is_file():
         raise SystemExit(f"Expected compiled binary missing: {app_bin}")
     digest = hashlib.sha256(app_bin.read_bytes()).hexdigest()
