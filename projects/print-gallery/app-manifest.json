@@ -30,6 +30,13 @@
     }
   ],
   "targets": {
+    "crowpanel-p4": {
+      "display": "1024x600 MIPI-DSI IPS + GT911 touch",
+      "slides": 17,
+      "firmware_version": "0.7.0",
+      "integration": "Two-tab ESPHome LVGL app: unified Weather & Climate panel (no air sensors or cameras) + 17-slide full-screen Print Gallery",
+      "controls": "Bottom tabs switch Weather & Climate <-> Print Gallery; swipe left/right or tap </Pause/>/Hide inside Gallery; vertical swipe opens Developer panel"
+    },
     "waveshare-1.85c-box-v2": {
       "display": "360x360 round IPS ST77916 (QSPI)",
       "slides": 17,

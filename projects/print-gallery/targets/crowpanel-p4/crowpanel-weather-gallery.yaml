@@ -1,0 +1,300 @@
+esphome:
+  name: crowpanel-esphome-view
+  friendly_name: CrowPanel Weather & Print Gallery
+  includes:
+    - weather_climate_dashboard.h
+    - developer_panel.h
+    - p4_gallery_data.h
+    - gallery_view.h
+  libraries:
+    - "bitbank2/JPEGDEC=https://github.com/bitbank2/JPEGDEC.git#1.8.4"
+  platformio_options:
+    build_flags:
+      - -DLV_USE_SNAPSHOT=1
+      - -DLV_USE_IMAGE=1
+      - -DLV_USE_LINE=1
+  on_boot:
+    priority: -100
+    then:
+      - lambda: >-
+          home_dashboard::ui.configure_developer(id(backlight));
+          home_dashboard::ui.set_icon(0, id(emoji_sun));
+          home_dashboard::ui.set_icon(1, id(emoji_partly));
+          home_dashboard::ui.set_icon(2, id(emoji_cloud));
+          home_dashboard::ui.set_icon(3, id(emoji_rain));
+          home_dashboard::ui.set_icon(4, id(emoji_snow));
+          home_dashboard::ui.set_icon(5, id(emoji_storm));
+          home_dashboard::ui.set_icon(6, id(emoji_moon));
+          home_dashboard::ui.set_icon(7, id(emoji_fog));
+          home_dashboard::ui.set_icon(8, id(emoji_coat));
+          home_dashboard::ui.set_icon(9, id(emoji_shirt));
+          home_dashboard::ui.set_icon(10, id(emoji_umbrella));
+          home_dashboard::ui.set_icon(11, id(emoji_glasses));
+          home_dashboard::ui.begin(
+            id(body_font)->get_lv_font(),
+            id(title_font)->get_lv_font(),
+            id(value_font)->get_lv_font(),
+            id(hero_font)->get_lv_font()
+          );
+  project:
+    name: opentoy.esphome_view
+    version: "0.7.0"
+
+esp32:
+  variant: esp32p4
+  engineering_sample: true
+  cpu_frequency: 360MHz
+  flash_size: 16MB
+  partitions: partitions.csv
+  framework:
+    type: esp-idf
+    advanced:
+      enable_idf_experimental_features: true
+      enable_ota_rollback: false
+
+psram:
+  speed: 200MHz
+
+esp_ldo:
+  - channel: 3
+    voltage: 2.5V
+  - channel: 4
+    voltage: passthrough
+
+esp32_hosted:
+  variant: esp32c6
+  active_high: true
+  bus_width: 1
+  reset_pin: GPIO32
+  cmd_pin: GPIO19
+  clk_pin: GPIO18
+  d0_pin: GPIO14
+
+wifi:
+  reboot_timeout: 0s
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  id: native_api
+  actions:
+    - action: capture_screen
+      then:
+        - lambda: home_dashboard::ui.capture();
+    - action: capture_read
+      variables:
+        offset: int
+      then:
+        - lambda: home_dashboard::ui.capture_read(offset);
+    - action: capture_release
+      then:
+        - lambda: home_dashboard::ui.capture_release();
+    - action: firmware_status
+      then:
+        - lambda: home_dashboard::ui.firmware_status();
+    - action: show_screen
+      variables:
+        screen: int
+      then:
+        - lambda: home_dashboard::ui.show(screen);
+  reboot_timeout: 0s
+  encryption:
+    key: !secret crowpanel_api_key
+
+logger:
+  level: DEBUG
+  initial_level: INFO
+  baud_rate: 921600
+  hardware_uart: UART0
+  tx_buffer_size: 2048
+  logs:
+    homeassistant.text_sensor: WARN
+    text_sensor: WARN
+
+i2c:
+  sda: GPIO45
+  scl: GPIO46
+
+touchscreen:
+  - platform: gt911
+    reset_pin: GPIO40
+    interrupt_pin: GPIO42
+
+output:
+  - platform: ledc
+    pin: GPIO31
+    id: backlight_pwm
+
+light:
+  - platform: monochromatic
+    id: backlight
+    output: backlight_pwm
+    restore_mode: RESTORE_AND_ON
+
+display:
+  - platform: mipi_dsi
+    model: WAVESHARE-ESP32-P4-WIFI6-TOUCH-LCD-7B
+    reset_pin: GPIO41
+    pclk_frequency: 51MHz
+    hsync_pulse_width: 70
+    vsync_pulse_width: 10
+    dimensions: [1024, 600]
+    color_order: RGB
+    color_depth: 16
+    update_interval: never
+    auto_clear_enabled: false
+
+time:
+  - platform: homeassistant
+    id: home_clock
+    timezone: America/New_York
+
+json:
+
+font:
+  - file: assets/Barlow-Regular.ttf
+    id: body_font
+    size: 18
+    glyphs: [" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·"]
+  - file: assets/Barlow-Regular.ttf
+    id: title_font
+    size: 24
+    glyphs: [" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·"]
+  - file: assets/Barlow-Regular.ttf
+    id: value_font
+    size: 40
+    glyphs: [" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·"]
+  - file: assets/Barlow-Regular.ttf
+    id: hero_font
+    size: 66
+    glyphs: [" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·"]
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+    bssid:
+      name: Mesh Access Point
+  - platform: homeassistant
+    id: outdoor_history
+    entity_id: sensor.crowpanel_outdoor_history
+    attribute: payload
+    internal: true
+    on_value:
+      - lambda: home_dashboard::ui.receive_outdoor(x);
+  - platform: homeassistant
+    id: home_snapshot
+    entity_id: sensor.crowpanel_home_snapshot
+    attribute: payload
+    internal: true
+    on_value:
+      - lambda: home_dashboard::ui.receive(x);
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            api.connected:
+              state_subscription_only: true
+          then:
+            - lambda: home_dashboard::ui.tick(id(home_clock).now(), true);
+          else:
+            - lambda: home_dashboard::ui.tick(id(home_clock).now(), false);
+  - interval: 2s
+    then:
+      - lambda: home_dashboard::ui.stream_capture();
+
+lvgl:
+  default_font: body_font
+  pages:
+    - id: root_page
+      bg_color: 0x101C24
+      widgets:
+        - label:
+            text: ""
+
+image:
+  - platform: file
+    file: assets/sun.png
+    id: emoji_sun
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/partly.png
+    id: emoji_partly
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/cloud.png
+    id: emoji_cloud
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/rain.png
+    id: emoji_rain
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/snow.png
+    id: emoji_snow
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/storm.png
+    id: emoji_storm
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/moon.png
+    id: emoji_moon
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/fog.png
+    id: emoji_fog
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/coat.png
+    id: emoji_coat
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/shirt.png
+    id: emoji_shirt
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/umbrella.png
+    id: emoji_umbrella
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    file: assets/glasses.png
+    id: emoji_glasses
+    type: RGB
+    transparency: alpha_channel
+
+ota:
+  - platform: esphome
+    password: !secret dashboard_ota_password
+
+safe_mode:
+
+sensor:
+  - platform: wifi_signal
+    id: dashboard_wifi_signal
+    name: Wi-Fi Signal
+    update_interval: 30s
+    entity_category: diagnostic
+    on_value:
+      - lambda: home_dashboard::ui.network_signal(x);
+  - platform: uptime
+    name: Uptime
+    update_interval: 60s
+    entity_category: diagnostic
+
+binary_sensor:
+  - platform: status
+    name: Online

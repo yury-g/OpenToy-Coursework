@@ -1,7 +1,7 @@
 #pragma once
-// Print Gallery LVGL view for CrowPanel ESP32-P4 (1024x600 MIPI-DSI + GT911 touch)
+// Print Gallery LVGL view for OpenToy CrowPanel ESP32-P4 (1024x600 MIPI-DSI + GT911 touch)
 // Decodes embedded 1024x600 baseline JPEGs into PSRAM via JPEGDEC and displays them 1:1
-// alongside a toggleable floating bar with Home / Weather / Prev / Pause / Next / Hide controls.
+// alongside a toggleable floating bar with Weather & Climate / Prev / Pause / Next / Hide controls.
 
 #include "esphome/core/log.h"
 #include "esp_heap_caps.h"
@@ -16,11 +16,11 @@ namespace home_dashboard {
 
 class PrintGalleryView {
  public:
-  static constexpr int PAGE_ID = 7;
+  static constexpr int PAGE_ID = 3;
   static constexpr uint32_t SLIDE_INTERVAL_MS = 12000;
 
   template <class Dashboard>
-  void build(Dashboard &ui, lv_obj_t *parent, lv_event_cb_t go_home_cb, lv_event_cb_t go_weather_cb) {
+  void build(Dashboard &ui, lv_obj_t *parent, lv_event_cb_t go_weather_cb) {
     parent_ = parent;
     lv_obj_set_pos(parent_, 0, 0);
     lv_obj_set_size(parent_, p4_gallery::SLIDE_W, p4_gallery::SLIDE_H);
@@ -34,7 +34,7 @@ class PrintGalleryView {
     lv_obj_add_flag(img_, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(img_, canvas_tap_cb, LV_EVENT_CLICKED, this);
 
-    // Sleek translucent dark floating control bar along the clean bottom margin (y=536..592)
+    // Translucent dark floating control bar along the clean bottom margin (y=534..588)
     bar_ = lv_obj_create(parent_);
     lv_obj_remove_style_all(bar_);
     lv_obj_set_pos(bar_, 16, 534);
@@ -68,24 +68,21 @@ class PrintGalleryView {
       return b;
     };
 
-    auto *b_home = make_btn("Home", 10, 88, 0x1C2C35, 0xEFF4EF);
-    lv_obj_add_event_cb(b_home, go_home_cb, LV_EVENT_CLICKED, &ui);
-
-    auto *b_weather = make_btn("Weather", 106, 108, 0x1C2C35, 0xA9D9BE);
+    auto *b_weather = make_btn("Weather & Climate", 10, 198, 0x1C2C35, 0xA9D9BE);
     lv_obj_add_event_cb(b_weather, go_weather_cb, LV_EVENT_CLICKED, &ui);
 
-    auto *b_prev = make_btn("<", 232, 54, 0x1C2C35, 0xEFF4EF);
+    auto *b_prev = make_btn("<", 224, 54, 0x1C2C35, 0xEFF4EF);
     lv_obj_add_event_cb(b_prev, prev_cb, LV_EVENT_CLICKED, this);
 
-    pause_btn_ = make_btn("Pause", 294, 88, 0x1C2C35, 0xEFF4EF);
+    pause_btn_ = make_btn("Pause", 286, 88, 0x1C2C35, 0xEFF4EF);
     lv_obj_add_event_cb(pause_btn_, pause_cb, LV_EVENT_CLICKED, this);
 
-    auto *b_next = make_btn(">", 390, 54, 0x1C2C35, 0xEFF4EF);
+    auto *b_next = make_btn(">", 382, 54, 0x1C2C35, 0xEFF4EF);
     lv_obj_add_event_cb(b_next, next_cb, LV_EVENT_CLICKED, this);
 
     caption_ = lv_label_create(bar_);
-    lv_obj_set_pos(caption_, 458, 16);
-    lv_obj_set_width(caption_, 424);
+    lv_obj_set_pos(caption_, 450, 16);
+    lv_obj_set_width(caption_, 432);
     lv_obj_set_style_text_font(caption_, ui.body_, 0);
     lv_obj_set_style_text_color(caption_, lv_color_hex(0xEFF4EF), 0);
     lv_label_set_long_mode(caption_, LV_LABEL_LONG_CLIP);
@@ -172,9 +169,6 @@ class PrintGalleryView {
              idx + 1, p4_gallery::SLIDE_COUNT, meta.slug,
              static_cast<unsigned long>(millis() - t0));
   }
-
-  int current_index() const { return index_; }
-  bool is_paused() const { return paused_; }
 
  private:
   static inline uint16_t *s_target_buf_ = nullptr;
