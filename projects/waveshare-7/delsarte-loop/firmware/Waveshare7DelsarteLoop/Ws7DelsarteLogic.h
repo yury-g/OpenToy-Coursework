@@ -112,21 +112,99 @@ inline bool decodePackBits(const uint8_t *src, size_t srcLen, uint8_t *dst, size
     return di == dstLen && si == srcLen;
 }
 
+inline constexpr uint16_t GT911_REG_STATUS = 0x814EU;
+inline constexpr uint16_t GT911_REG_POINT1 = GT911_REG_STATUS + 1U; // 0x814F: track_id + X + Y + size
+inline constexpr size_t   GT911_POINT_BYTES = 8U;
+inline constexpr uint8_t  GT911_MAX_POINTS  = 5U;
+
+enum class Gt911DecodeStatus : uint8_t {
+    NotReady = 0,
+    NoContact,
+    Contact,
+    RejectedOutOfRange,
+    InvalidCount,
+    ReadError,
+    AckError,
+};
+
+struct Gt911Frame {
+    Gt911DecodeStatus status = Gt911DecodeStatus::NotReady;
+    TouchSample sample{};
+    uint8_t rawCount = 0;
+    uint8_t trackId = 0;
+    uint16_t rawX = 0;
+    uint16_t rawY = 0;
+};
+
 inline bool gt911StatusValid(uint8_t statusByte) {
     const bool ready = (statusByte & 0x80U) != 0U;
     const uint8_t points = statusByte & 0x0FU;
-    return ready && points <= 5U;
+    return ready && points <= GT911_MAX_POINTS;
 }
 
-inline TouchSample decodeGt911Touch(uint8_t statusByte, const uint8_t *point1Bytes6, bool ok) {
-    if (!ok || !gt911StatusValid(statusByte) || point1Bytes6 == nullptr) return {};
+inline Gt911Frame parseGt911Frame(uint8_t statusByte, const uint8_t *point1Bytes8, bool pointReadOk) {
+    Gt911Frame frame{};
+    if ((statusByte & 0x80U) == 0U) {
+        frame.status = Gt911DecodeStatus::NotReady;
+        return frame;
+    }
     const uint8_t points = statusByte & 0x0FU;
-    if (points == 0U) return TouchSample{false, -1, -1};
-    // GT911 point 1 record starts at 0x8150: [track_id, x_l, x_h, y_l, y_h, size_l]
-    const int x = static_cast<int>(point1Bytes6[1]) | (static_cast<int>(point1Bytes6[2]) << 8);
-    const int y = static_cast<int>(point1Bytes6[3]) | (static_cast<int>(point1Bytes6[4]) << 8);
-    if (x < 0 || x >= SCREEN_W || y < 0 || y >= SCREEN_H) return {};
-    return TouchSample{true, x, y};
+    frame.rawCount = points;
+    if (points > GT911_MAX_POINTS) {
+        frame.status = Gt911DecodeStatus::InvalidCount;
+        return frame;
+    }
+    if (points == 0U) {
+        frame.status = Gt911DecodeStatus::NoContact;
+        return frame;
+    }
+    if (!pointReadOk || point1Bytes8 == nullptr) {
+        frame.status = Gt911DecodeStatus::ReadError;
+        return frame;
+    }
+    // GT911 point 1 record starts at 0x814F (per Waveshare esp_lcd_touch_gt911.c lines 272-289):
+    // [0]=track_id, [1]=x_l, [2]=x_h, [3]=y_l, [4]=y_h, [5..6]=size, [7]=reserved
+    frame.trackId = point1Bytes8[0];
+    frame.rawX = static_cast<uint16_t>(point1Bytes8[1]) | (static_cast<uint16_t>(point1Bytes8[2]) << 8);
+    frame.rawY = static_cast<uint16_t>(point1Bytes8[3]) | (static_cast<uint16_t>(point1Bytes8[4]) << 8);
+    if (frame.rawX >= static_cast<uint16_t>(SCREEN_W) || frame.rawY >= static_cast<uint16_t>(SCREEN_H)) {
+        frame.status = Gt911DecodeStatus::RejectedOutOfRange;
+        return frame;
+    }
+    frame.status = Gt911DecodeStatus::Contact;
+    frame.sample = TouchSample{true, static_cast<int>(frame.rawX), static_cast<int>(frame.rawY)};
+    return frame;
+}
+
+inline TouchSample decodeGt911Touch(uint8_t statusByte, const uint8_t *point1Bytes8, bool ok) {
+    return parseGt911Frame(statusByte, point1Bytes8, ok).sample;
+}
+
+template <typename ReadFn, typename WriteFn>
+inline Gt911Frame pollGt911Once(ReadFn &&readReg, WriteFn &&writeRegByte) {
+    Gt911Frame frame{};
+    uint8_t status = 0;
+    if (!readReg(GT911_REG_STATUS, &status, 1U)) {
+        frame.status = Gt911DecodeStatus::ReadError;
+        return frame;
+    }
+    if ((status & 0x80U) == 0U) {
+        frame.status = Gt911DecodeStatus::NotReady;
+        return frame;
+    }
+    const uint8_t count = status & 0x0FU;
+    uint8_t pt[GT911_POINT_BYTES] = {};
+    if (count > 0U && count <= GT911_MAX_POINTS) {
+        if (!readReg(GT911_REG_POINT1, pt, GT911_POINT_BYTES)) {
+            frame.status = Gt911DecodeStatus::ReadError;
+            return frame;
+        }
+    }
+    if (!writeRegByte(GT911_REG_STATUS, 0x00U)) {
+        frame.status = Gt911DecodeStatus::AckError;
+        return frame;
+    }
+    return parseGt911Frame(status, pt, true);
 }
 
 inline bool modulinoPinstrapValid(uint8_t addr, uint8_t pinstrap) {
@@ -563,6 +641,12 @@ public:
 
     bool tick(uint32_t nowMs) {
         if (mode_ == DisplayMode::Provenance) return false;
+
+        if (touchActive_ && longPressEligible_ &&
+            static_cast<uint32_t>(nowMs - touchDownMs_) >= LONG_PRESS_PROVENANCE_MS) {
+            openProvenance_(nowMs);
+            return true;
+        }
 
         updateMotion_(nowMs);
 

@@ -1,8 +1,8 @@
-# Delsarte Smooth-Gaze Giant Eye — Waveshare 7" Touch LCD (`v1.0.0`)
+# Delsarte Smooth-Gaze Giant Eye — Waveshare 7" Touch LCD (`v1.0.1`)
 
 [← Waveshare 7" track](../README.md) · [Four-device Delsarte family](../../delsarte-eye/README.md) · [Hardware reference & schematic](../../../hardware/waveshare-7/README.md) · [Artwork attribution](SOURCES.md)
 
-Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye (`v1.0.0`)** for **`ESP32-S3-Touch-LCD-7` (SKU `27078`, `V1.2`)**. One stationary eyeball fills the screen rim-to-rim across the canonical **9 gaze anchors** and **10-step clockwise loop** (`Center → Top → Top-Right → Right → Bottom-Right → Bottom → Bottom-Left → Left → Top-Left → Top → wrap to Center`), with smooth sub-pixel iris gliding inside a locked sclera mask (`outside_mask_diff_pixels == 0`, zero software draw errors `disp_errs=0` over continuous PSRAM RGB scanout; physical display appearance remains unverified at release).
+Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye (`v1.0.1`)** for **`ESP32-S3-Touch-LCD-7` (SKU `27078`, `V1.2`)**. One stationary eyeball fills the screen rim-to-rim across the canonical **9 gaze anchors** and **10-step clockwise loop** (`Center → Top → Top-Right → Right → Bottom-Right → Bottom → Bottom-Left → Left → Top-Left → Top → wrap to Center`), with smooth sub-pixel iris gliding inside a locked sclera mask (`outside_mask_diff_pixels == 0`, zero software draw errors `disp_errs=0` over continuous PSRAM RGB scanout; physical display appearance remains unverified at release).
 
 | Default View (Touch SKU `27078` Mockup) | Provenance Modal (`1.2 s` Long-Press) | Smooth Clockwise Motion (Simulated) |
 | --- | --- | --- |
@@ -34,13 +34,15 @@ Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye 
 
 ---
 
-## Build, Host Tests & Verification Summary (`v1.0.0`)
+## Build, Host Tests & Verification Summary (`v1.0.1`)
+
+- **`v1.0.1` `GT911` Register-Offset Fix:** Owner testing of `v1.0.0` showed physical finger taps did not move the eye (`v1.0.0` read 6 point bytes starting at `0x8150` while `decodeGt911Touch()` expected a leading `track_id` byte, shifting a real `X=600, Y=300` coordinate into out-of-range `(11266, 5121)`). `v1.0.1` aligns `pollGt911Once()` to start point 1 reads at **`0x814F`** (`8` bytes: `[track_id, x_l, x_h, y_l, y_h, size_l, size_h, reserved]`, matching Waveshare's `esp_lcd_touch_gt911.c`), clears `0x814E` only after point reads succeed, tracks ready/contact/decode/reject/ack counters on `?`, and adds stationary long-press detection in `Controller::tick()`.
 
 ```bash
 # 1. Regenerate Toronto-derived pack, previews & invariants
 uv run --with pillow --with numpy python3 projects/waveshare-7/delsarte-loop/tools/build_ws7_delsarte.py
 
-# 2. Run C++17 host unit tests (logic, timeline, composer, pinstrap validation)
+# 2. Run C++17 host unit tests (GT911 0x814F register mock, timeline, composer, pinstrap validation)
 SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk \
   /Library/Developer/CommandLineTools/usr/bin/clang++ -std=c++17 -Wall -Wextra -Werror \
   -I projects/waveshare-7/delsarte-loop/firmware/Waveshare7DelsarteLoop \
@@ -55,8 +57,9 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk \
 
 | Check Category | Observed Verification (2026-12-10) | Scope / Open Physical Check |
 | --- | --- | --- |
-| **Artwork & Host Tests** | `584,456 B` PackBits-RLE pack (`sha256` prefix `f5be883ce8de5e82`), `outside_diffs = 0`, `clang++` host suite **PASS** | Software invariant & C++ logic |
-| **Target Build & Flash** | `948,624 B` `.ino.bin` (`30%` of `3,145,728 B` `app0`), flashed to `0x10000` only, `verify-flash` & byte-for-byte `read-flash` SHA-256 exact match; non-app partitions verified untouched (`bootloader+pt`, `nvs`, `otadata`, `spiffs`, `coredump`) | Pre-write 16 MiB private backup verified |
-| **Board Init & I²C** | `WS7_STATUS`: `ready=1 ch422g=1 panel=800x480 gt911_addr=0x5D gt911_pid=911? gt911_max=800x480 disp_errs=0 touch_errs=0`, `591` error-free `GT911` polls (`594 µs` last / `1,305 µs` max I²C) | Electrical bus & display scanout; `knob_conn=0` |
-| **Draw & Motion Timing** | Full-frame draw `126–127 ms`; `482 × 210` dirty sclera blit `40.8–45.8 ms` (`max 92.1 ms`); synthetic command first draw `84.6–86.6 ms`, full settle `220 ms` (`SYN_TOUCH`, `SYN_KNOB`, `SYN_PROV`) | Measured on board using serial-injected synthetic commands |
-| **Physical Appearance & Touch** | **Open** | Physical LCD appearance, fingertip `3 × 3` touch, and long-press provenance remain unverified until owner visual confirmation |
+| **Pre-Fix Defect Repro (`v1.0.0`)** | Physical taps reported failing on `v1.0.0`; register repro fixture (`X=600, Y=300` from `0x8150`) misparsed `(11266, 5121)` and rejected contact | True physical bug + register-boundary reproduction |
+| **Artwork & Host Tests (`v1.0.1`)** | `584,456 B` PackBits-RLE pack (`sha256` prefix `f5be883ce8de5e82`), `outside_diffs = 0`, `clang++` `GT911` `0x814F` register suite **PASS** | Software invariant, `0x814F` parser & C++ logic |
+| **Target Build & Flash (`v1.0.1`)** | `949,168 B` `.ino.bin` (`30%` of `3,145,728 B` `app0`), flashed to `0x10000` only, `verify-flash` & byte-for-byte `read-flash` SHA-256 `12ed34d4...` exact match; non-app partitions verified untouched | Pre-write `v1.0.0` + 16 MiB private backups preserved |
+| **Board Init & I²C (`v1.0.1`)** | `WS7_STATUS`: `version=1.0.1 ready=1 ch422g=1 panel=800x480 gt911_addr=0x5D gt911_pid=911? gt911_max=800x480 touch_samples=211 touch_ready=3 touch_contacts=0 touch_decoded=0 touch_rejected=0 touch_errs=0 touch_ack_errs=0 disp_errs=0` (`593–1,291 µs` I²C) | Electrical bus & display scanout; `knob_conn=1` (`0x3A`) seen on boot capture (no accessory change in task) |
+| **Draw & Motion Timing** | `v1.0.1` full draw `127 ms`, dirty blit `45.5–92.3 ms`; `v1.0.0` synthetic command (`t`/`k`/`p`) timings `84.6–86.6 ms` first draw, `220 ms` settle | Bench software render & serial-injected synthetic commands (prior to `v1.0.1` finger test) |
+| **Physical Appearance & Touch (`v1.0.1`)** | **Open** | Physical LCD appearance, fingertip `3 × 3` touch (`v1.0.1`), and `1.2 s` long-press provenance remain unverified until owner tap test |

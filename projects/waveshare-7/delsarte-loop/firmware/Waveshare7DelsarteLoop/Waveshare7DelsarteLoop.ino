@@ -21,7 +21,7 @@
 #include "Ws7DelsarteLogic.h"
 #include "ws7_delsarte_pack.h"
 
-static constexpr char FW_VERSION[] = "1.0.0";
+static constexpr char FW_VERSION[] = "1.0.1";
 static constexpr char BUILD_TARGET[] = "waveshare-7-st7262-v12";
 
 // I2C0 (shared by CH422G, GT911, and optional H1 external I2C via M1 NDC7002N level shifter)
@@ -68,8 +68,16 @@ static char s_gt911Pid[5] = "----";
 static uint16_t s_gt911MaxW = 0;
 static uint16_t s_gt911MaxH = 0;
 static uint32_t s_touchSamples = 0;
+static uint32_t s_touchReady = 0;
+static uint32_t s_touchContacts = 0;
+static uint32_t s_touchDecoded = 0;
+static uint32_t s_touchRejected = 0;
 static uint32_t s_touchErrs = 0;
+static uint32_t s_touchAckErrs = 0;
 static uint32_t s_touchDownEvents = 0;
+static int s_lastTouchX = -1;
+static int s_lastTouchY = -1;
+static int s_lastTouchCell = -1;
 static uint32_t s_lastTouchPollMs = 0;
 
 static uint32_t s_lastKnobPollMs = 0;
@@ -335,37 +343,59 @@ static void pollTouch(uint32_t nowMs) {
     s_lastTouchPollMs = nowMs;
 
     const uint32_t t0 = micros();
-    uint8_t status = 0;
-    bool ok = gt911ReadReg(s_gt911Addr, 0x814EU, &status, 1);
-    uint8_t pt[6] = {};
-    if (ok && (status & 0x80U) != 0U) {
-        const uint8_t count = status & 0x0FU;
-        if (count > 0 && count <= 5) {
-            ok = gt911ReadReg(s_gt911Addr, 0x8150U, pt, 6);
-        }
-        gt911WriteRegByte(s_gt911Addr, 0x814EU, 0x00U);
-    }
+    const ws7_delsarte::Gt911Frame frame = ws7_delsarte::pollGt911Once(
+        [](uint16_t reg, uint8_t *buf, size_t len) -> bool {
+            return gt911ReadReg(s_gt911Addr, reg, buf, len);
+        },
+        [](uint16_t reg, uint8_t val) -> bool {
+            return gt911WriteRegByte(s_gt911Addr, reg, val);
+        });
     const uint32_t dtUs = micros() - t0;
     s_lastTouchI2cUs = dtUs;
     if (dtUs > s_maxTouchI2cUs) s_maxTouchI2cUs = dtUs;
 
     s_touchSamples++;
-    if (!ok) {
-        s_touchErrs++;
-        s_ctrl.onTouchLost(nowMs);
-        return;
-    }
-    if ((status & 0x80U) == 0U) {
-        return; // No new scan frame ready
-    }
-    const ws7_delsarte::TouchSample ts = ws7_delsarte::decodeGt911Touch(status, pt, true);
-    if (ts.down) s_touchDownEvents++;
-    if (s_ctrl.onTouch(ts.down, ts.x, ts.y, nowMs)) {
-        if (s_ctrl.isAnimating() && !s_trackingAnimLatency) {
-            s_animCmdStartUs = micros();
-            s_firstChangeTransferUs = 0U;
-            s_trackingAnimLatency = true;
-        }
+    switch (frame.status) {
+        case ws7_delsarte::Gt911DecodeStatus::NotReady:
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::NoContact:
+            s_touchReady++;
+            s_ctrl.onTouch(false, -1, -1, nowMs);
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::Contact:
+            s_touchReady++;
+            s_touchContacts++;
+            s_touchDecoded++;
+            s_touchDownEvents++;
+            s_lastTouchX = frame.sample.x;
+            s_lastTouchY = frame.sample.y;
+            s_lastTouchCell = static_cast<int>(ws7_delsarte::mapWs7TouchToGaze(frame.sample.x, frame.sample.y).index);
+            if (s_ctrl.onTouch(true, frame.sample.x, frame.sample.y, nowMs)) {
+                if (s_ctrl.isAnimating() && !s_trackingAnimLatency) {
+                    s_animCmdStartUs = micros();
+                    s_firstChangeTransferUs = 0U;
+                    s_trackingAnimLatency = true;
+                }
+            }
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::RejectedOutOfRange:
+            s_touchReady++;
+            s_touchContacts++;
+            s_touchRejected++;
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::InvalidCount:
+            s_touchReady++;
+            s_touchRejected++;
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::AckError:
+            s_touchReady++;
+            s_touchAckErrs++;
+            s_ctrl.onTouchLost(nowMs);
+            return;
+        case ws7_delsarte::Gt911DecodeStatus::ReadError:
+            s_touchErrs++;
+            s_ctrl.onTouchLost(nowMs);
+            return;
     }
 }
 
@@ -428,7 +458,8 @@ static void pollOptionalKnob(uint32_t nowMs) {
 static void printStatusLine() {
     Serial.printf(
         "WS7_STATUS version=%s target=%s ready=%d ch422g=%d panel=%ux%u gt911_addr=0x%02X gt911_pid=%s gt911_max=%ux%u "
-        "step=%u gaze=%u prov=%d anim=%d touch_samples=%lu touch_errs=%lu touch_downs=%lu "
+        "step=%u gaze=%u prov=%d anim=%d touch_samples=%lu touch_ready=%lu touch_contacts=%lu touch_decoded=%lu "
+        "touch_rejected=%lu touch_errs=%lu touch_ack_errs=%lu touch_downs=%lu last_touch=%d,%d,%d "
         "touch_i2c_us=%lu/%lu dirty_us=%lu/%lu full_ms=%lu first_draw_us=%lu anim_ms=%lu "
         "knob_conn=%d knob_addr=0x%02X knob_errs=%lu knob_bad_pinstrap=%lu disp_errs=%lu pack_sha=%s\n",
         FW_VERSION,
@@ -446,8 +477,16 @@ static void printStatusLine() {
         s_ctrl.isProvenance() ? 1 : 0,
         s_ctrl.isAnimating() ? 1 : 0,
         static_cast<unsigned long>(s_touchSamples),
+        static_cast<unsigned long>(s_touchReady),
+        static_cast<unsigned long>(s_touchContacts),
+        static_cast<unsigned long>(s_touchDecoded),
+        static_cast<unsigned long>(s_touchRejected),
         static_cast<unsigned long>(s_touchErrs),
+        static_cast<unsigned long>(s_touchAckErrs),
         static_cast<unsigned long>(s_touchDownEvents),
+        s_lastTouchX,
+        s_lastTouchY,
+        s_lastTouchCell,
         static_cast<unsigned long>(s_lastTouchI2cUs),
         static_cast<unsigned long>(s_maxTouchI2cUs),
         static_cast<unsigned long>(s_lastDirtyDrawUs),
