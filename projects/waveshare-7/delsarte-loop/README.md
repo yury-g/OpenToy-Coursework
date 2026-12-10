@@ -2,7 +2,7 @@
 
 [← Waveshare 7" track](../README.md) · [Four-device Delsarte family](../../delsarte-eye/README.md) · [Hardware reference & schematic](../../../hardware/waveshare-7/README.md) · [Artwork attribution](SOURCES.md)
 
-Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye (`v1.0.0`)** for **`ESP32-S3-Touch-LCD-7` (SKU `27078`, `V1.2`)**. One stationary eyeball fills the screen rim-to-rim across the canonical **9 gaze anchors** and **10-step clockwise loop** (`Center → Top → Top-Right → Right → Bottom-Right → Bottom → Bottom-Left → Left → Top-Left → Top → wrap to Center`), with smooth sub-pixel iris gliding inside a locked sclera mask (`outside_mask_diff_pixels == 0`, zero PSRAM flicker/tearing).
+Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye (`v1.0.0`)** for **`ESP32-S3-Touch-LCD-7` (SKU `27078`, `V1.2`)**. One stationary eyeball fills the screen rim-to-rim across the canonical **9 gaze anchors** and **10-step clockwise loop** (`Center → Top → Top-Right → Right → Bottom-Right → Bottom → Bottom-Left → Left → Top-Left → Top → wrap to Center`), with smooth sub-pixel iris gliding inside a locked sclera mask (`outside_mask_diff_pixels == 0`, zero software draw errors `disp_errs=0` over continuous PSRAM RGB scanout; physical display appearance remains unverified at release).
 
 | Default View (Touch SKU `27078` Mockup) | Provenance Modal (`1.2 s` Long-Press) | Smooth Clockwise Motion (Simulated) |
 | --- | --- | --- |

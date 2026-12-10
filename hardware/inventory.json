@@ -1,5 +1,5 @@
 {
-  "inventory_generated_at": "2026-12-10T14:09:19Z",
+  "inventory_generated_at": "2026-12-10T14:23:15Z",
   "scope": "Manufacturer hardware gallery local file index. Each device README and sources.json supplies upstream source URLs, retrieval/check timestamps, revisions, and license details. Checksums identify this repository copy, not independent certification.",
   "files": [
     {
@@ -208,7 +208,7 @@
     {
       "path": "nesso-n1/checksums.json",
       "bytes": 2308,
-      "sha256": "5dd3d9f383d458f0aa8a2b1e5d0b6b217619fbf737dafe3bfad92a0597ab1d5d",
+      "sha256": "b8af00538ee076ec97a6431d99759ab2734f3888d8ff1229fe17404a9eeaf405",
       "role": "manifest",
       "provenance": "nesso-n1/README.md"
     },
@@ -523,7 +523,7 @@
     {
       "path": "uno-q/checksums.json",
       "bytes": 19257,
-      "sha256": "73b5984aa073fa6fc556f1120a102587f1c9643bf197b65ae6b558699e2119a8",
+      "sha256": "f8156bb89c932daa4a8af751a8abe3a82cc1351ffb29d7bfa3129d803fbbf4f2",
       "role": "manifest",
       "provenance": "uno-q/README.md"
     },
@@ -1341,8 +1341,8 @@
     },
     {
       "path": "waveshare-7/README.md",
-      "bytes": 8728,
-      "sha256": "a1bf489acc073491d0c83aff0e96061d971fd342f74dec4631476edcbf8ccaff",
+      "bytes": 9087,
+      "sha256": "c3b9c66456c52f4326470179df68bd506a8595eb2faf0ce4db60d53a21e385c3",
       "role": "docs",
       "provenance": "waveshare-7/README.md"
     },
@@ -1390,8 +1390,8 @@
     },
     {
       "path": "waveshare-7/sources.json",
-      "bytes": 9774,
-      "sha256": "44e35dc9c835d664d952b507a782c488e63cfe8e78882b286f939fd476be550c",
+      "bytes": 10779,
+      "sha256": "9c63e600ab0d8c585fefd93100acad009bf612e677f549cd6472313ee208d60b",
       "role": "manifest",
       "provenance": "waveshare-7/README.md"
     },

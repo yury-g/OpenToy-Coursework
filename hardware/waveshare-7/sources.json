@@ -177,17 +177,33 @@
       "id": "official-sdk-demos",
       "category": "Official SDK / examples",
       "status": "linked_only",
-      "original_url": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7/tree/067da21f8a7f0db5855fb433a385e29b7de16edd",
-      "landing_page": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Instructions-For-Use",
+      "original_url": "https://codeload.github.com/waveshareteam/ESP32-S3-Touch-LCD-7/zip/067da21f8a7f0db5855fb433a385e29b7de16edd",
+      "landing_page": "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7/tree/067da21f8a7f0db5855fb433a385e29b7de16edd",
       "archived_path": null,
       "source_commit": "067da21f8a7f0db5855fb433a385e29b7de16edd",
       "source_published_at": "2026-12-03T11:24:24Z",
-      "retrieved_at": null,
-      "checked_at": "2026-12-10T13:46:30Z",
-      "sha256": null,
-      "bytes": null,
-      "license": "Apache-2.0",
-      "notes": "Arduino/ESP-IDF examples (01_I2C_Test..10_lvgl_v9_demo, ESP-IDF 08/09_lvgl_v8/v9_demo) plus downloadable files.waveshare.com/wiki/ESP32-S3-Touch-LCD-7/ESP32-S3-LCD-7.zip"
+      "retrieved_at": "2026-12-10T14:20:00Z",
+      "checked_at": "2026-12-10T14:20:00Z",
+      "sha256": "9fde4e3f7f1838c51f842a3312d5512992ac79c6b86c4ae3392242453da9f7c6",
+      "bytes": 113946760,
+      "license": "Apache-2.0 (with upstream component notices)",
+      "notes": "Pinned repository ZIP (01_I2C_Test..10_lvgl_v9_demo, ESP-IDF demos; landing Docs: https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Instructions-For-Use), retained locally outside Git without generated build cache"
+    },
+    {
+      "id": "vendor-demo-package-zip",
+      "category": "Official SDK / examples",
+      "status": "linked_only",
+      "original_url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-7/ESP32-S3-LCD-7.zip",
+      "landing_page": "https://docs.waveshare.com/ESP32-S3-Touch-LCD-7/Resources-And-Documents",
+      "archived_path": null,
+      "source_commit": null,
+      "source_published_at": "2026-05-18T00:00:00Z",
+      "retrieved_at": "2026-12-10T14:20:00Z",
+      "checked_at": "2026-12-10T14:20:00Z",
+      "sha256": "3b5b69ce53b72699840987fc85cd0a0bce1eff2b3ac9b08576e9be57cef41782",
+      "bytes": 6368848,
+      "license": "linked-only (vendor demo package; server Last-Modified 2026-05-18)",
+      "notes": "Official Waveshare wiki demo bundle ZIP retained locally outside Git"
     }
   ]
 }
