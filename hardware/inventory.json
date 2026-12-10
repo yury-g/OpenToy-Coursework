@@ -1,5 +1,5 @@
 {
-  "inventory_generated_at": "2026-12-05T21:13:49Z",
+  "inventory_generated_at": "2026-12-10T14:09:19Z",
   "scope": "Manufacturer hardware gallery local file index. Each device README and sources.json supplies upstream source URLs, retrieval/check timestamps, revisions, and license details. Checksums identify this repository copy, not independent certification.",
   "files": [
     {
@@ -18,8 +18,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8791,
-      "sha256": "ea1b0e76054d5f72f45cbbcf5381f7d6ce1f82c96dd703236a2ac90a8121d2df",
+      "bytes": 9162,
+      "sha256": "e5542de847689b02c8e0326595bddf8bdcdd24c966a4f1a00052c60e6474a0a8",
       "role": "docs",
       "provenance": "README.md"
     },
@@ -208,7 +208,7 @@
     {
       "path": "nesso-n1/checksums.json",
       "bytes": 2308,
-      "sha256": "c1d8bd9814a1b3138e38e94dca4c0f043a40eef8b272d842c1a5440f5fab3b46",
+      "sha256": "5dd3d9f383d458f0aa8a2b1e5d0b6b217619fbf737dafe3bfad92a0597ab1d5d",
       "role": "manifest",
       "provenance": "nesso-n1/README.md"
     },
@@ -523,7 +523,7 @@
     {
       "path": "uno-q/checksums.json",
       "bytes": 19257,
-      "sha256": "7c8766d4d53b3a9bb448293b896a44844765bad73bec8e23bb53ef6e3d5fdc5d",
+      "sha256": "73b5984aa073fa6fc556f1120a102587f1c9643bf197b65ae6b558699e2119a8",
       "role": "manifest",
       "provenance": "uno-q/README.md"
     },
@@ -1338,6 +1338,62 @@
       "sha256": "72970cbe6a70c00e1eba917c40a74bcc65f5679736160acb29c287864a5e9c94",
       "role": "manifest",
       "provenance": "waveshare-1.69/README.md"
+    },
+    {
+      "path": "waveshare-7/README.md",
+      "bytes": 8728,
+      "sha256": "a1bf489acc073491d0c83aff0e96061d971fd342f74dec4631476edcbf8ccaff",
+      "role": "docs",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/licenses/Apache-2.0.txt",
+      "bytes": 11338,
+      "sha256": "bb01037d243b2614f6c0bcf65671eff4a004b65ef687a4fd4925a9ab068bd613",
+      "role": "license",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/previews/dimensions-pdf.png",
+      "bytes": 116825,
+      "sha256": "ac153c4f72b7b22195f21b2efa5f540b5bc15e5a40a3d8fc88147339e8cc0039",
+      "role": "preview",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/previews/pcb-silkscreen-v1.2.png",
+      "bytes": 307177,
+      "sha256": "897d3cd971db2266e31efbdbf05b1ae9f54eb0a7b2653bf00e5760c61b1dde67",
+      "role": "preview",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/previews/schematic-v1.2.png",
+      "bytes": 309994,
+      "sha256": "06ced4c1276e274a1fad58656185d9c8bb5ad7281bd48698878b1c1c7aca470f",
+      "role": "preview",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/source/ESP32-S3-LCD-7.pdf",
+      "bytes": 89233,
+      "sha256": "3cb161ad5de9cc6a150038d5b10a4a028a6f714975da4ddd94b4b427db39e652",
+      "role": "original",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/source/ESP32-S3-Touch-LCD-7-Sch.pdf",
+      "bytes": 2027038,
+      "sha256": "025bbbdf2c5aea16e485d02736d2c954e8757f3418c193372d932316ab3ae164",
+      "role": "original",
+      "provenance": "waveshare-7/README.md"
+    },
+    {
+      "path": "waveshare-7/sources.json",
+      "bytes": 9774,
+      "sha256": "44e35dc9c835d664d952b507a782c488e63cfe8e78882b286f939fd476be550c",
+      "role": "manifest",
+      "provenance": "waveshare-7/README.md"
     },
     {
       "path": "waveshare-rlcd/LICENSE-Waveshare.txt",

@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 E1002_DIR = ROOT / "projects/reterminal-e1002/delsarte-loop"
 NESSO_DIR = ROOT / "projects/nesso-n1/delsarte-loop"
 ROUND_DIR = ROOT / "projects/waveshare-1.85c/delsarte-loop"
+WS7_DIR = ROOT / "projects/waveshare-7/delsarte-loop"
 HUB_IMAGES = ROOT / "projects/delsarte-eye/images"
 
 CLOCKWISE_INDICES = [4, 1, 2, 5, 8, 7, 6, 3, 0, 1]
@@ -440,7 +441,81 @@ def render_round_mockup(
 
 
 # ---------------------------------------------------------------------------
-# 4. Family Hero (1440 x 640) & Root Gallery Card (960 x 540)
+# 4. Waveshare ESP32-S3-Touch-LCD-7 SKU 27078 (192.96 x 110.76 mm cover glass,
+#    4 x R7.89 corners, 154.88 x 86.72 mm lens VA: 19.04 mm L/R, 11.00 mm top,
+#    13.04 mm bottom; rear PCB 106.01 x 65.65 mm on 4 x M3.00 standoffs)
+# ---------------------------------------------------------------------------
+
+def render_ws7_mockup(
+    screen_img: Image.Image,
+    mode_label: str,
+    badge_text: str,
+    footer_text: str,
+    highlight_long_press: bool = False,
+    step_text: str | None = None,
+) -> Image.Image:
+    W, H = 1120, 820
+    canvas = Image.new("RGB", (W, H), (22, 26, 34))
+    draw = ImageDraw.Draw(canvas)
+
+    draw_canvas_header_footer(
+        canvas,
+        'Waveshare 7" Touch LCD — Delsarte Eye (v1.0.0)',
+        f"ESP32-S3-Touch-LCD-7 (192.96 × 110.76 mm cover, 154.88 × 86.72 mm VA, 800 × 480 ST7262 + GT911) · {mode_label}",
+        badge_text,
+        (38, 72, 108),
+        (200, 232, 255),
+        footer_text,
+    )
+
+    f_sub = load_font(13, bold=False)
+
+    # Exact 800 x 480 native pixels inside proportional 192.96 x 110.76 mm capacitive cover glass
+    scr_w, scr_h = 800, 480
+    inset_lr, inset_top, inset_bot = 98, 61, 72
+    body_w = scr_w + inset_lr * 2        # 996 px (~192.96 mm)
+    body_h = scr_h + inset_top + inset_bot  # 613 px (~110.76 mm)
+    bx0 = (W - body_w) // 2
+    by0 = 104
+    bx1 = bx0 + body_w
+    by1 = by0 + body_h
+
+    # Drop shadow + thin rear metallic rim + black capacitive cover glass (4 x R7.89 corners)
+    draw.rounded_rectangle((bx0 + 6, by0 + 10, bx1 + 6, by1 + 10), radius=42, fill=(10, 12, 16))
+    draw.rounded_rectangle((bx0, by0, bx1, by1), radius=42, fill=(16, 18, 22), outline=(88, 96, 110), width=2)
+    draw.rounded_rectangle((bx0 + 3, by0 + 3, bx1 - 3, by1 - 3), radius=39, outline=(38, 44, 52), width=1)
+
+    # Exact 800 x 480 active viewport (1:1 native pixels, asymmetric 11.00 mm top / 13.04 mm bottom bezel)
+    sx0 = bx0 + inset_lr
+    sy0 = by0 + inset_top
+    scr_rgb = screen_img.convert("RGB")
+    if scr_rgb.size != (scr_w, scr_h):
+        scr_rgb = scr_rgb.resize((scr_w, scr_h), Image.Resampling.LANCZOS)
+    canvas.paste(scr_rgb, (sx0, sy0))
+
+    if highlight_long_press:
+        draw.rectangle((sx0 - 3, sy0 - 3, sx0 + scr_w + 2, sy0 + scr_h + 2), outline=(138, 206, 255), width=3)
+
+    # Front-plane notes below cover glass (4 x M3.00 standoffs + 106.01 x 65.65 mm PCB sit behind glass)
+    rear_note = (
+        step_text
+        if step_text
+        else "GT911 Touch (0x5D): 3 × 3 retarget (120 ms saccade) · Long-press 1.2 s: Provenance · 4 s hold -> Autoplay"
+    )
+    draw_centered_text(draw, W // 2, by1 + 22, rear_note, f_sub, (206, 214, 226))
+    draw_centered_text(
+        draw,
+        W // 2,
+        by1 + 42,
+        "Rear V1.2 PCB (106.01 × 65.65 mm, 4×M3 behind glass): CH422G, UART1 (CH343P), H2 (3V3/5V) + H1 HY2.0",
+        f_sub,
+        (154, 166, 182),
+    )
+    return canvas
+
+
+# ---------------------------------------------------------------------------
+# 5. Four-Device Family Hero (1440 x 780) & Root Gallery Card (960 x 540)
 # ---------------------------------------------------------------------------
 
 def draw_mini_devices(
@@ -457,7 +532,6 @@ def draw_mini_devices(
     # Mini E1002 (176 x 120 ratio, thin bezels, top buttons White-L/White-R then Green right)
     ex0, ey0, ew, eh = e_box
     draw.rounded_rectangle((ex0, ey0, ex0 + ew, ey0 + eh), radius=7, fill=(238, 240, 242), outline=(172, 178, 186), width=2)
-    # Top buttons right-of-center
     draw.rounded_rectangle((ex0 + int(ew * 0.54), ey0 - 4, ex0 + int(ew * 0.585), ey0 + 3), radius=2, fill=(224, 226, 230))
     draw.rounded_rectangle((ex0 + int(ew * 0.595), ey0 - 4, ex0 + int(ew * 0.64), ey0 + 3), radius=2, fill=(224, 226, 230))
     draw.rounded_rectangle((ex0 + int(ew * 0.66), ey0 - 4, ex0 + int(ew * 0.708), ey0 + 3), radius=2, fill=(46, 158, 90))
@@ -465,22 +539,19 @@ def draw_mini_devices(
     sh = int(round(eh * (96.0 / 120.0)))
     sx = ex0 + (ew - sw) // 2
     sy = ey0 + int(round(eh * (7.0 / 120.0)))
-    e_thumb = e_center.convert("RGB").resize((sw, sh), Image.Resampling.LANCZOS)
-    canvas.paste(e_thumb, (sx, sy))
+    canvas.paste(e_center.convert("RGB").resize((sw, sh), Image.Resampling.LANCZOS), (sx, sy))
 
-    # Mini Nesso N1 (48 x 24 black case, front pill button on left, off-center LCD on right) + Modulino Knob (41 x 25.36)
+    # Mini Nesso N1 (48 x 24 black case, front pill button on left, off-center LCD on right) + Modulino Knob
     nx0, ny0, scale = n_pos
     nw = int(round(48.0 * scale))
     nh = int(round(24.0 * scale))
     rad = int(round(3.0 * scale))
     draw.rounded_rectangle((nx0, ny0, nx0 + nw, ny0 + nh), radius=rad, fill=(24, 27, 32), outline=(88, 96, 108), width=2)
-    # Front KEY1 vertical pill button on left
     bx = nx0 + int(round(7.0 * scale))
     by = ny0 + nh // 2
     bh_half = int(round(5.0 * scale))
     bw_half = max(3, int(round(1.15 * scale)))
     draw.rounded_rectangle((bx - bw_half, by - bh_half, bx + bw_half, by + bh_half), radius=bw_half, fill=(154, 212, 186))
-    # Off-center LCD on right
     gw = int(round(29.28 * scale))
     gh = int(round(16.5 * scale))
     gx0 = nx0 + nw - int(round(6.39 * scale)) - gw
@@ -488,12 +559,8 @@ def draw_mini_devices(
     draw.rounded_rectangle((gx0, gy0, gx0 + gw, gy0 + gh), radius=4, fill=(10, 12, 16))
     nsw = int(round(gw * 0.84))
     nsh = int(round(nsw * 135.0 / 240.0))
-    nsx = gx0 + (gw - nsw) // 2
-    nsy = gy0 + (gh - nsh) // 2
-    n_thumb = n_center.convert("RGB").resize((nsw, nsh), Image.Resampling.LANCZOS)
-    canvas.paste(n_thumb, (nsx, nsy))
+    canvas.paste(n_center.convert("RGB").resize((nsw, nsh), Image.Resampling.LANCZOS), (gx0 + (gw - nsw) // 2, gy0 + (gh - nsh) // 2))
 
-    # Modulino Knob (41 x 25.36 mm) at same scale right beside Nesso, wired from top edge J3
     kw = int(round(41.0 * scale))
     kh = int(round(25.36 * scale))
     kx0 = nx0 + nw + int(round(4.5 * scale))
@@ -501,10 +568,10 @@ def draw_mini_devices(
     q_x = nx0 + int(round(35.4 * scale))
     for wi, col in enumerate(((30, 32, 36), (210, 56, 56), (76, 134, 214), (228, 186, 52))):
         ox = q_x - 3 + wi * 2
-        ey = ny0 - 12 - wi * 2
-        draw.line((ox, ny0, ox, ey, kx0 - 10, ey, kx0 - 10, ky0 + kh // 2 - 4 + wi * 2, kx0, ky0 + kh // 2 - 4 + wi * 2), fill=col, width=2)
+        ey = ny0 - 10 - wi * 2
+        draw.line((ox, ny0, ox, ey, kx0 - 8, ey, kx0 - 8, ky0 + kh // 2 - 3 + wi * 2, kx0, ky0 + kh // 2 - 3 + wi * 2), fill=col, width=2)
     draw.rounded_rectangle((kx0, ky0, kx0 + kw, ky0 + kh), radius=8, fill=(0, 118, 124), outline=(74, 190, 194), width=2)
-    kr = max(14, int(round(kh * 0.28)))
+    kr = max(12, int(round(kh * 0.28)))
     ecx, ecy = kx0 + kw // 2, ky0 + kh // 2
     draw.ellipse((ecx - kr, ecy - kr, ecx + kr, ecy + kr), fill=(52, 58, 68), outline=(150, 162, 176), width=2)
     draw.line((ecx, ecy, ecx + int(kr * 0.55), ecy - int(kr * 0.55)), fill=(246, 206, 98), width=3)
@@ -513,7 +580,7 @@ def draw_mini_devices(
     rcx, rcy, r_scr = r_pos
     r_out = int(round(r_scr * (58.0 / 46.08)))
     draw.ellipse((rcx - r_out, rcy - r_out, rcx + r_out, rcy + r_out), fill=(42, 46, 54), outline=(92, 98, 110), width=3)
-    draw.ellipse((rcx - r_scr - 5, rcy - r_scr - 5, rcx + r_scr + 5, rcy + r_scr + 5), fill=(18, 20, 24))
+    draw.ellipse((rcx - r_scr - 4, rcy - r_scr - 4, rcx + r_scr + 4, rcy + r_scr + 4), fill=(18, 20, 24))
     r_thumb = r_center.convert("RGB").resize((2 * r_scr, 2 * r_scr), Image.Resampling.LANCZOS)
     rmask = Image.new("L", (2 * r_scr, 2 * r_scr), 0)
     ImageDraw.Draw(rmask).ellipse((0, 0, 2 * r_scr - 1, 2 * r_scr - 1), fill=255)
@@ -521,73 +588,96 @@ def draw_mini_devices(
     draw.ellipse((rcx - r_scr, rcy - r_scr, rcx + r_scr, rcy + r_scr), outline=(88, 94, 106), width=2)
 
 
-def render_family_hero(e1002_center: Image.Image, nesso_center: Image.Image, round_center: Image.Image) -> Image.Image:
-    W, H = 1440, 640
+def draw_mini_ws7(canvas: Image.Image, box: tuple[int, int, int, int], ws7_center: Image.Image) -> None:
+    draw = ImageDraw.Draw(canvas)
+    wx0, wy0, ww, wh = box
+    rad = max(8, int(round(ww * (7.89 / 192.96))))
+    draw.rounded_rectangle((wx0, wy0, wx0 + ww, wy0 + wh), radius=rad, fill=(16, 18, 22), outline=(92, 98, 110), width=2)
+    sw = int(round(ww * (154.88 / 192.96)))
+    sh = int(round(wh * (86.72 / 110.76)))
+    sx = wx0 + int(round(ww * (19.04 / 192.96)))
+    sy = wy0 + int(round(wh * (11.00 / 110.76)))
+    canvas.paste(ws7_center.convert("RGB").resize((sw, sh), Image.Resampling.LANCZOS), (sx, sy))
+
+
+def render_family_hero(
+    e1002_center: Image.Image,
+    nesso_center: Image.Image,
+    round_center: Image.Image,
+    ws7_center: Image.Image,
+) -> Image.Image:
+    W, H = 1440, 820
     canvas = Image.new("RGB", (W, H), (20, 24, 32))
     draw = ImageDraw.Draw(canvas)
 
     draw_canvas_header_footer(
         canvas,
-        "Delsarte Giant Eye — Three-Device OpenToy Family",
-        "One shared 1886 Stebbins stationary eyeball across E-Paper (176×120 mm), Nesso N1 (48×24 mm) + Knob, and Round LCD (Ø58 mm)",
-        "3 INSTALLED PORTS",
+        "Delsarte Giant Eye — Four-Device OpenToy Family",
+        "One shared 1886 Stebbins stationary eyeball across E1002 E-Paper, Nesso N1 + Knob, Waveshare 1.85C Round, and Waveshare 7\" LCD",
+        "4 INSTALLED PORTS",
         (46, 82, 114),
         (206, 232, 252),
-        "Manufacturer-proportioned device mockups with exact installed framebuffers (E1002 v2.1.0, Nesso N1 v2.3.0, Waveshare Rev 2 v1.0.0) · Not hardware photos.",
+        "Manufacturer-proportioned device mockups with exact native framebuffers (E1002 v2.1.0, Nesso v2.3.0, 1.85C v1.0.0, 7\" v1.0.0) · Not photos.",
     )
 
     f_hdr = load_font(18, bold=True)
     f_sub = load_font(13, bold=False)
 
-    cols = [
-        (28, 468, "1. reTerminal E1002", "800×480 E-Paper · 176×120 mm · v2.1.0", "Top buttons: White-L/White-R/Green · 60 s hold"),
-        (496, 944, "2. Arduino Nesso N1 + Modulino", "240×135 TFT (48×24 mm) + 0x3A Knob · v2.3.0", "Front KEY1 + Touch + Knob scrub · 120 ms saccade"),
-        (972, 1412, "3. Waveshare 1.85C BOX Rev 2", "360×360 Round LCD (Ø58 mm) · v1.0.0", "Circular touch + long-press · Optional J6 0x3A knob"),
+    # 2x2 balanced grid
+    cards = [
+        (28, 96, 706, 424, "1. reTerminal E1002 (v2.1.0)", "800×480 Spectra 6 E-Paper · 176×120 mm", "Top buttons: White-L/White-R/Green · 60 s hold"),
+        (734, 96, 1412, 424, "2. Arduino Nesso N1 + Modulino Knob (v2.3.0)", "240×135 TFT (48×24 mm) + 0x3A Knob (41×25.36 mm)", "Front KEY1 + Touch + Knob scrub · 120 ms saccade"),
+        (28, 444, 706, 772, "3. Waveshare 1.85C BOX Rev 2 (v1.0.0)", "360×360 Round QSPI LCD · Ø58 mm housing", "Circular touch + 1.2 s long-press · Optional J6 0x3A knob"),
+        (734, 444, 1412, 772, "4. Waveshare 7\" Touch LCD (v1.0.0)", "800×480 ST7262 RGB LCD + GT911 · 192.96×110.76 mm", "3×3 capacitive touch + 1.2 s long-press · Optional H1/H2 3.3V knob"),
     ]
-    for x0, x1, title, spec, ctrl in cols:
-        draw.rounded_rectangle((x0, 96, x1, 584), radius=14, fill=(30, 35, 45), outline=(60, 68, 82), width=1)
-        draw.text((x0 + 18, 112), title, font=f_hdr, fill=(242, 244, 248))
-        draw.text((x0 + 18, 138), spec, font=f_sub, fill=(162, 198, 224))
-        draw.text((x0 + 18, 548), ctrl, font=f_sub, fill=(184, 194, 208))
+    for x0, y0, x1, y1, title, spec, ctrl in cards:
+        draw.rounded_rectangle((x0, y0, x1, y1), radius=14, fill=(30, 35, 45), outline=(60, 68, 82), width=1)
+        draw.text((x0 + 20, y0 + 14), title, font=f_hdr, fill=(242, 244, 248))
+        draw.text((x0 + 20, y0 + 40), spec, font=f_sub, fill=(162, 198, 224))
+        draw.text((x0 + 20, y1 - 30), ctrl, font=f_sub, fill=(184, 194, 208))
 
-    # Mini proportions:
-    # E1002: 368 x 251 (176:120 exact) centered at panel 1
-    # Nesso + Knob: scale = 4.35 px/mm -> Nesso 209 x 104, Knob 178 x 110, gap 20 = total 407 inside [496..944]
-    # Round: r_scr = 114 -> r_out = 143 inside [972..1412]
     draw_mini_devices(
         canvas,
-        e_box=(64, 212, 368, 251),
-        n_pos=(516, 286, 4.35),
-        r_pos=(1192, 338, 114),
+        e_box=(206, 168, 322, 219),
+        n_pos=(858, 226, 4.7),
+        r_pos=(367, 608, 92),
         e_center=e1002_center,
         n_center=nesso_center,
         r_center=round_center,
     )
+    draw_mini_ws7(canvas, (894, 514, 358, 211), ws7_center)
     return canvas
 
 
-def render_root_card(e1002_center: Image.Image, nesso_center: Image.Image, round_center: Image.Image) -> Image.Image:
+def render_root_card(
+    e1002_center: Image.Image,
+    nesso_center: Image.Image,
+    round_center: Image.Image,
+    ws7_center: Image.Image,
+) -> Image.Image:
     W, H = 960, 540
     img = Image.new("RGB", (W, H), (22, 26, 34))
     draw = ImageDraw.Draw(img)
     draw.rectangle((0, 0, W, 62), fill=(18, 22, 28))
-    draw.text((22, 12), "Delsarte Giant Eye · Three-Device Family", font=load_font(22, bold=True), fill=(242, 244, 248))
-    draw.text((22, 38), "E1002 (176×120 mm, v2.1.0) · Nesso N1 (48×24 mm) + Knob (v2.3.0) · Waveshare Round (Ø58 mm, v1.0.0)", font=load_font(13, bold=False), fill=(168, 182, 200))
+    draw.text((22, 12), "Delsarte Giant Eye · Four-Device Family", font=load_font(22, bold=True), fill=(242, 244, 248))
+    draw.text((22, 38), "E1002 (v2.1.0) · Nesso N1 + Knob (v2.3.0) · Waveshare Round (v1.0.0) · Waveshare 7\" Touch LCD (v1.0.0)", font=load_font(13, bold=False), fill=(168, 182, 200))
 
     draw_mini_devices(
         img,
-        e_box=(26, 128, 276, 188),
-        n_pos=(330, 178, 3.15),
-        r_pos=(798, 220, 92),
+        e_box=(20, 152, 200, 136),
+        n_pos=(242, 198, 2.25),
+        r_pos=(556, 220, 68),
         e_center=e1002_center,
         n_center=nesso_center,
         r_center=round_center,
     )
+    draw_mini_ws7(img, (664, 152, 276, 158), ws7_center)
 
-    f_lbl = load_font(14, bold=True)
-    draw.text((26, 356), "E1002 (800×480 E-Paper)", font=f_lbl, fill=(224, 232, 240))
-    draw.text((330, 356), "Nesso N1 + Modulino Knob", font=f_lbl, fill=(224, 232, 240))
-    draw.text((688, 356), "Waveshare 1.85C (360×360)", font=f_lbl, fill=(224, 232, 240))
+    f_lbl = load_font(13, bold=True)
+    draw.text((20, 342), "E1002 (800×480 E-Paper)", font=f_lbl, fill=(224, 232, 240))
+    draw.text((242, 342), "Nesso N1 + Knob", font=f_lbl, fill=(224, 232, 240))
+    draw.text((470, 342), "Waveshare 1.85C (360×360)", font=f_lbl, fill=(224, 232, 240))
+    draw.text((688, 342), "Waveshare 7\" (800×480)", font=f_lbl, fill=(224, 232, 240))
 
     draw.rectangle((0, H - 36, W, H), fill=(18, 22, 28))
     draw.text((22, H - 25), "DEVICE MOCKUPS · Manufacturer-proportioned frames with exact framebuffers · Not hardware photos", font=load_font(12, bold=False), fill=(176, 186, 200))
@@ -616,6 +706,7 @@ def main() -> None:
     sys.path.insert(0, str(E1002_DIR / "tools"))
     sys.path.insert(0, str(NESSO_DIR / "tools"))
     sys.path.insert(0, str(ROUND_DIR / "tools"))
+    sys.path.insert(0, str(WS7_DIR / "tools"))
 
     from delsarte_giant_eye_master import (
         build_premultiplied_iris_luma,
@@ -778,11 +869,65 @@ def main() -> None:
             r_gif_durs.append(480 if t == 0.0 else 90)
     save_gif(r_gif_frames, r_gif_durs, ROUND_DIR / "previews/round-device-framed-smooth.gif", (660, 444))
 
-    # 4. Family Hero & Root Gallery Card
+    # 4. Waveshare 7" Touch LCD previews (Toronto 2174x3158 leaf 162 -> exact 800x480 archival LUT compositor)
+    from build_ws7_delsarte import render_ws7_toronto_nine_gaze
+
+    toronto_crop = WS7_DIR / "artwork/delsarte-1886-toronto-chart-viii-normo.png"
+    ws7_res = render_ws7_toronto_nine_gaze(toronto_crop, plate_path, 800, 480, rim_fill_x=0.96, max_fill_y=0.90)
+    ws7_iris_luma = build_premultiplied_iris_luma(ws7_res.iris_patch_rgba)
+    ws7_anchor_rgbs = [Image.open(WS7_DIR / "previews/frames" / f).convert("RGB") for f in FRAME_FILES]
+    ws7_center = ws7_anchor_rgbs[4]
+    ws7_prov = Image.open(WS7_DIR / "previews/ws7-provenance-800x480.png").convert("RGB")
+
+    render_ws7_mockup(
+        ws7_center,
+        "Default Artwork View (Step 0/9 · Center)",
+        "DEVICE MOCKUP · EXACT FRAMEBUFFER",
+        'Dimension-based Touch SKU 27078 mockup (192.96×110.76 mm) · Exact 800×480 RGB565 LUT output (v1.0.0) · Not a photo.',
+    ).save(WS7_DIR / "previews/ws7-device-framed-center.png", optimize=True)
+
+    render_ws7_mockup(
+        ws7_prov,
+        "Provenance Modal (1.2 s Long-Press / Knob Press)",
+        "DEVICE MOCKUP · PROVENANCE MODAL",
+        'Dimension-based Touch SKU 27078 mockup (192.96×110.76 mm) · Exact 800×480 provenance card (v1.0.0) · Not a photo.',
+        highlight_long_press=True,
+    ).save(WS7_DIR / "previews/ws7-device-framed-provenance.png", optimize=True)
+
+    ws7_gif_frames, ws7_gif_durs = [], []
+    for leg_idx, a_idx in enumerate(CLOCKWISE_INDICES):
+        b_idx = CLOCKWISE_INDICES[(leg_idx + 1) % len(CLOCKWISE_INDICES)]
+        ax, ay = ws7_res.gaze_centers_px[a_idx]
+        bx, by = ws7_res.gaze_centers_px[b_idx]
+        for s_i, t in enumerate([0.0, 0.34, 0.68, 1.0]):
+            if s_i == 3:
+                continue
+            if t == 0.0:
+                scr_rgb = ws7_anchor_rgbs[a_idx]
+            else:
+                u = ease_in_out_cubic(t)
+                scr_rgb = nesso_gray_to_rgb(
+                    composite_smooth_frame_gray(ws7_res, ws7_iris_luma, ax + (bx - ax) * u, ay + (by - ay) * u),
+                    n_lut_rgb,
+                )
+            lbl = GAZE_SHORT_LABELS[a_idx]
+            ws7_gif_frames.append(
+                render_ws7_mockup(
+                    scr_rgb,
+                    f"Simulated Smooth Motion ({leg_idx + 1}/10 · {lbl})",
+                    "SIMULATED SMOOTH MOTION",
+                    "Simulated smooth motion using exact 800×480 archival compositor (120 ms saccade / 480 ms idle glide) · Not a video.",
+                    step_text=f"Step {leg_idx + 1}/10 ({lbl}) · 482×210 sclera PSRAM blit",
+                )
+            )
+            ws7_gif_durs.append(480 if t == 0.0 else 90)
+    save_gif(ws7_gif_frames, ws7_gif_durs, WS7_DIR / "previews/ws7-device-framed-smooth.gif", (760, 556))
+
+    # 5. Four-Device Family Hero & Root Gallery Card
     HUB_IMAGES.mkdir(parents=True, exist_ok=True)
-    render_family_hero(e_center, n_center, r_center).save(HUB_IMAGES / "delsarte-eye-devices-family.png", optimize=True)
-    render_root_card(e_center, n_center, r_center).save(HUB_IMAGES / "delsarte-eye-card.png", optimize=True)
-    print("Regenerated all manufacturer-proportioned device mockups cleanly.")
+    render_family_hero(e_center, n_center, r_center, ws7_center).save(HUB_IMAGES / "delsarte-eye-devices-family.png", optimize=True)
+    render_root_card(e_center, n_center, r_center, ws7_center).save(HUB_IMAGES / "delsarte-eye-card.png", optimize=True)
+    print("Regenerated all manufacturer-proportioned 4-device mockups cleanly.")
 
 
 if __name__ == "__main__":
