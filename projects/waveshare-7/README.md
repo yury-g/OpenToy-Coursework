@@ -8,7 +8,7 @@
 
 | Project | Version | Controls & Motion | Status |
 | --- | --- | --- | --- |
-| [Delsarte Smooth-Gaze Giant Eye](delsarte-loop/README.md) | **`1.0.0`** | `3 × 3` `GT911` capacitive touch retarget (`120 ms` saccade), `1.2 s` long-press Provenance, `4 s` hold → calm `480 ms` clockwise autoplay | **Installed (`948,624 B` `app0` readback match)** & UART0 boot/`GT911`/`ST7262` verified; physical panel & fingertip checks open |
+| [Delsarte Smooth-Gaze Giant Eye](delsarte-loop/README.md) | **`1.0.1`** | `3 × 3` `GT911` capacitive touch retarget (`120 ms` saccade), `1.2 s` long-press Provenance, `4 s` hold → calm `480 ms` clockwise autoplay | **Installed (`949,168 B` `app0` readback match, `GT911` `0x814F` fix)** & UART0 boot/`GT911` (`touch_ready=3`, `touch_errs=0`)/`ST7262` verified; physical `v1.0.1` tap & visual checks open |
 
 ## External Modulino Knob (`ABX00107`) wiring requirement
 
