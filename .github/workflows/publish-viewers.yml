@@ -23,6 +23,8 @@ on:
       - 'tests/device_viewer_test.py'
       - 'tests/vibes_viewer_test.py'
       - 'tests/modmount_dashboard_test.py'
+      - 'projects/reterminal-e1002/delsarte-loop/viewer/**'
+      - 'projects/nesso-n1/delsarte-loop/simulator/**'
       - 'LICENSE'
   pull_request:
     paths:
@@ -46,6 +48,8 @@ on:
       - 'tests/device_viewer_test.py'
       - 'tests/vibes_viewer_test.py'
       - 'tests/modmount_dashboard_test.py'
+      - 'projects/reterminal-e1002/delsarte-loop/viewer/**'
+      - 'projects/nesso-n1/delsarte-loop/simulator/**'
       - 'LICENSE'
   workflow_dispatch:
 permissions:

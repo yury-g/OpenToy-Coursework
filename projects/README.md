@@ -44,6 +44,8 @@ For XIAO and earlier mechanical work, use the **[archive](../archive/README.md)*
 
 **[The Vibes Are People](vibes/README.md)** — `0.1.0` (`2026-12-03`, host-tested WASM + compiled RLCD `400 × 300` candidate, install pending) standalone technique library app (`12` scenes, `9` dithers, `Browse → Live → Parameter → Paginated Info → Return`, offline credits). See [Visual Techniques Library](../library/visual-techniques/README.md) and [Class Outline](../library/visual-techniques/CLASS.md).
 
+**[Delsarte Giant Eye · Three-Device Family](delsarte-eye/README.md)** — shared 1886 Stebbins Chart VIII stationary eyeball installed on [reTerminal E1002 (`v2.1.0`)](reterminal-e1002/delsarte-loop/README.md), [Arduino Nesso N1 + Modulino Knob (`v2.3.0`)](nesso-n1/delsarte-loop/README.md), and [Waveshare 1.85C BOX Rev 2 (`v1.0.0`)](waveshare-1.85c/delsarte-loop/README.md), with [J6 Modulino wiring guide](waveshare-1.85c/MODULINO-WIRING.md) and interactive GitHub Pages viewers.
+
 [Tab5](tab5/README.md) runs Camera Eye with remote snapshots. [UNO Q TFT Eyes](uno-q/README.md) runs on the bench shield. Readback and a post-flash Tab5 photo confirmed the Eyes build.
 
 [Copy-Face source](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/copy-face) — CrowPanel prototype; real camera/mouth work unfinished. [Vibe Coding Camera Eye](vibe-coding-camera-eye/README.md) — Tab5 camera helper with verified live captures of the round Waveshare and UNO Q TFT.
@@ -68,6 +70,7 @@ below distinguish those locations from files included in OpenToy's `main` branch
 | Waveshare 1.47B app suite (`Waveshare147b`) | Waveshare ESP32-S3-LCD-1.47B (B variant only) | [Project guide & firmware in this repository](waveshare-1.47b/README.md) |
 | XIAO + Qwiic OLEDs | XIAO ESP32-S3 + TCA9548A + 1–7 OLEDs; optional gamepad/IMU | [Project guide](xiao-qwiic-oled/README.md) · [Installed 0.6.0 verification](xiao-qwiic-oled/MOUTH-RESULT.md) |
 | Nesso Face | Arduino Nesso N1 | [OpenToy `feature/nesso-n1`](https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/nesso-n1) |
+| Delsarte Giant Eye (`E1002` / `Nesso N1` / `Waveshare 1.85C`) | Seeed reTerminal E1002 (`v2.1.0`); Arduino Nesso N1 + Modulino Knob (`v2.3.0`); Waveshare 1.85C Rev 2 (`v1.0.0`) | [Family overview](delsarte-eye/README.md) · [E1002](reterminal-e1002/delsarte-loop/README.md) · [Nesso N1](nesso-n1/delsarte-loop/README.md) · [Waveshare 1.85C](waveshare-1.85c/delsarte-loop/README.md) · [J6 wiring guide](waveshare-1.85c/MODULINO-WIRING.md) |
 | Animatronic Eyes 1 — eye puppetry | Reverse TFT + QT gamepad; Nesso N1 touchscreen + motion + autonomous idle | [Feather controls](animatronic-eyes/README.md) · [Nesso touch](animatronic-eyes/NESSO.md) · [History](../docs/V1-EYES.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v1.0.0-eyes) |
 | Animatronic Eyes 1 — round touch/personality port | Waveshare ESP32-S3-Touch-LCD-1.85C-BOX-EN V2 | [Source + controls](animatronic-eyes/WAVESHARE.md) · [Compatibility / test matrix](waveshare-1.85c/README.md) |
 | Animatronic Eyes 2 — doodle puppetry | Reverse TFT + QT gamepad | [Source + controls](animatronic-eyes/README.md) · [History](../docs/V2-FACE.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/v2.0.0-face) |

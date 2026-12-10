@@ -11,6 +11,7 @@ The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the 
 | Waveshare ESP32-S3-LCD-1.47B | [3D board & 6-app viewer](https://yury-g.github.io/OpenToy-Coursework/devices/waveshare-1.47b/) ([source guide](../devices/README.md)) |
 | Modular accessory mounts (`ModMount v0.2`) | [3D R2 fit-test dashboard & bench log](https://yury-g.github.io/OpenToy-Coursework/modmount/) ([mount guide](../projects/3d-printed-designs/modular-accessory-mounts/README.md) · [v0.2 R2 release](../projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/README.md)) |
 | The Vibes Are People | [Live technique library & 400×300 WASM app](https://yury-g.github.io/OpenToy-Coursework/vibes/) ([app guide](../projects/vibes/README.md) · [catalog](../library/visual-techniques/README.md)) |
+| Delsarte Giant Eye | [10-step timeline viewer & editor](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/) · [Nesso N1 + Modulino simulator](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/nesso-simulator/) ([three-device family guide](../projects/delsarte-eye/README.md)) |
 
 These are browser simulations and CAD views. Physical test results remain in each project guide. The original HTML files still work offline.
 
