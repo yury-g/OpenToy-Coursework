@@ -1,0 +1,700 @@
+{
+  "schema": "opentoy-delsarte-smooth-v2.2",
+  "project": "OpenToy reTerminal E1002 Delsarte Clockwise Nine-Gaze Giant Eye (Shared Browser/GIF Smooth v2.2)",
+  "version": "2.1.0",
+  "media_motion_version": "2.2.0",
+  "date": "2026-12-09",
+  "unique_gaze_count": 9,
+  "timeline_length": 10,
+  "timeline_indices": [
+    4,
+    1,
+    2,
+    5,
+    8,
+    7,
+    6,
+    3,
+    0,
+    1
+  ],
+  "smooth_motion": {
+    "easing": "ease_in_out_cubic",
+    "auto_transition_ms": 480,
+    "auto_hold_ms": 1720,
+    "manual_transition_ms": 240,
+    "manual_hold_ms": 4000,
+    "render_interval_ms": 33,
+    "min_delta_px": 0.25,
+    "gif_inbetweens_per_leg": 3,
+    "gif_inbetween_ms": 90,
+    "gif_anchor_hold_ms": [
+      820,
+      520,
+      520,
+      520,
+      520,
+      520,
+      520,
+      520,
+      520,
+      520
+    ]
+  },
+  "target": {
+    "board": "Seeed Studio reTerminal E1002",
+    "mcu": "ESP32-S3",
+    "display": "7.3-inch 800x480 Spectra 6 (ED2208)",
+    "firmware_version": "2.1.0",
+    "refresh_policy": "full_refresh_only_existing_waveform_discrete_anchors",
+    "documented_typical_refresh_s": [
+      15,
+      20
+    ],
+    "hold_after_refresh_s": 60,
+    "network": "offline",
+    "camera_or_tracking": false
+  },
+  "source": {
+    "title": "Chart VIII: Attitudes of the Eyeball",
+    "author": "Genevieve Stebbins",
+    "work": "Delsarte System of Dramatic Expression",
+    "publisher": "Edgar S. Werner (New York)",
+    "year": 1886,
+    "illustrator": "uncertain / undocumented in 1886 edition",
+    "rights": "Public domain",
+    "file": "artwork/delsarte-1886-eyeball-plate.jpg",
+    "sha256": "529a3f0ca4e52d56ad4583c915ea7ee37dfbec19f887411217e8f34d0b223d57",
+    "reconstruction_note": "Single giant stationary eyeball registered from Normo-normal (prior slide 13/17); isolated authentic 1886 iris/pupil with symmetrically reconstructed upper arc, clipped strictly inside fixed sclera at 9 exact anchor keyframes; smooth in-betweens generated procedurally for Nesso/browser/GIF while E1002 retains discrete 60 s anchor refreshes."
+  },
+  "registration_audit": {
+    "native_gray": {
+      "label": "e1002-native-gray",
+      "frame_count": 9,
+      "unique_hashes": 9,
+      "outside_mask_diff_pixels": 0,
+      "inside_mask_motion_pixels": 76731,
+      "per_frame_diff_vs_center": [
+        51109,
+        36361,
+        48500,
+        55445,
+        0,
+        52756,
+        54768,
+        45335,
+        54068
+      ]
+    },
+    "packed_4bpp_roundtrip": {
+      "label": "e1002-packed-4bpp",
+      "frame_count": 9,
+      "unique_hashes": 9,
+      "outside_mask_diff_pixels": 0,
+      "inside_mask_motion_pixels": 64763,
+      "per_frame_diff_vs_center": [
+        22813,
+        15627,
+        20799,
+        25071,
+        0,
+        23818,
+        25702,
+        21963,
+        25023
+      ]
+    },
+    "stationary_eye_bbox_px": [
+      11,
+      88,
+      788,
+      396
+    ],
+    "horizontal_rim_fill_ratio": 0.973
+  },
+  "timeline_audit": {
+    "timeline_indices": [
+      4,
+      1,
+      2,
+      5,
+      8,
+      7,
+      6,
+      3,
+      0,
+      1
+    ],
+    "timeline_length": 10,
+    "unique_gaze_count": 9,
+    "perimeter_clockwise_indices": [
+      1,
+      2,
+      5,
+      8,
+      7,
+      6,
+      3,
+      0
+    ],
+    "max_axis_step": 1,
+    "min_axis_change": 1,
+    "transitions": [
+      {
+        "from_step": 0,
+        "to_step": 1,
+        "from_asset": 4,
+        "to_asset": 1,
+        "from_dir": "center",
+        "to_dir": "up-center",
+        "dr": -1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 1,
+        "to_step": 2,
+        "from_asset": 1,
+        "to_asset": 2,
+        "from_dir": "up-center",
+        "to_dir": "up-right",
+        "dr": 0,
+        "dc": 1,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 2,
+        "to_step": 3,
+        "from_asset": 2,
+        "to_asset": 5,
+        "from_dir": "up-right",
+        "to_dir": "right",
+        "dr": 1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 3,
+        "to_step": 4,
+        "from_asset": 5,
+        "to_asset": 8,
+        "from_dir": "right",
+        "to_dir": "down-right",
+        "dr": 1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 4,
+        "to_step": 5,
+        "from_asset": 8,
+        "to_asset": 7,
+        "from_dir": "down-right",
+        "to_dir": "down-center",
+        "dr": 0,
+        "dc": -1,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 5,
+        "to_step": 6,
+        "from_asset": 7,
+        "to_asset": 6,
+        "from_dir": "down-center",
+        "to_dir": "down-left",
+        "dr": 0,
+        "dc": -1,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 6,
+        "to_step": 7,
+        "from_asset": 6,
+        "to_asset": 3,
+        "from_dir": "down-left",
+        "to_dir": "left",
+        "dr": -1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 7,
+        "to_step": 8,
+        "from_asset": 3,
+        "to_asset": 0,
+        "from_dir": "left",
+        "to_dir": "up-left",
+        "dr": -1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 8,
+        "to_step": 9,
+        "from_asset": 0,
+        "to_asset": 1,
+        "from_dir": "up-left",
+        "to_dir": "up-center",
+        "dr": 0,
+        "dc": 1,
+        "chebyshev": 1,
+        "manhattan": 1
+      },
+      {
+        "from_step": 9,
+        "to_step": 0,
+        "from_asset": 1,
+        "to_asset": 4,
+        "from_dir": "up-center",
+        "to_dir": "center",
+        "dr": 1,
+        "dc": 0,
+        "chebyshev": 1,
+        "manhattan": 1
+      }
+    ]
+  },
+  "pack": {
+    "header": "firmware/ReTerminalE1002DelsarteLoop/delsarte_loop_pack.h",
+    "artwork_frame_count": 9,
+    "timeline_length": 10,
+    "provenance_frame_index": 9,
+    "compressed_bytes": 121385,
+    "sha256": "e7bafb816b4ea7465096e014a44e275f631733ffb7d64ba901f1294d88e6d226"
+  },
+  "deliverables": {
+    "contact_sheet_3x3": "previews/delsarte-nine-gaze-3x3-sheet.png",
+    "diff_audit_overlay": "previews/delsarte-diff-audit-800x480.png",
+    "provenance_png": "previews/frames/provenance-800x480.png",
+    "preview_gif_640x384": {
+      "path": "previews/delsarte-peeking-loop-640x384.gif",
+      "bytes": 220821,
+      "n_frames": 40,
+      "anchor_frames": 10,
+      "inbetweens_per_leg": 3,
+      "unique_anchors": 9,
+      "decoded_anchor_order": [
+        4,
+        1,
+        2,
+        5,
+        8,
+        7,
+        6,
+        3,
+        0,
+        1
+      ],
+      "outside_mask_diff_pixels": 0,
+      "total_cycle_ms": 8200,
+      "loop": 0,
+      "smooth_audit": {
+        "label": "gif-640x384-smooth",
+        "frame_count": 40,
+        "outside_mask_diff_pixels": 0,
+        "min_dark_iris_pixels": 4824,
+        "max_dark_iris_pixels": 6355,
+        "max_large_dark_components": 3
+      },
+      "sha256": "c008d972421a0dfb90daf810dca67a4678a85badd05b239510fc182a952b5802"
+    },
+    "email_signature_gif_280x168": {
+      "path": "previews/delsarte-signature-280x168.gif",
+      "bytes": 71577,
+      "n_frames": 40,
+      "anchor_frames": 10,
+      "inbetweens_per_leg": 3,
+      "unique_anchors": 9,
+      "decoded_anchor_order": [
+        4,
+        1,
+        2,
+        5,
+        8,
+        7,
+        6,
+        3,
+        0,
+        1
+      ],
+      "outside_mask_diff_pixels": 0,
+      "total_cycle_ms": 8200,
+      "loop": 0,
+      "smooth_audit": {
+        "label": "gif-280x168-smooth",
+        "frame_count": 40,
+        "outside_mask_diff_pixels": 0,
+        "min_dark_iris_pixels": 954,
+        "max_dark_iris_pixels": 1333,
+        "max_large_dark_components": 5
+      },
+      "sha256": "bc2fe072ddeccb9ed8e9fc11f8040dc442d45655d2bed6cfa8545d4694dc554b"
+    },
+    "email_signature_png_280x168": {
+      "path": "previews/delsarte-signature-280x168.png",
+      "bytes": 35146
+    },
+    "layered_svg_master": {
+      "path": "artwork/delsarte-peeking-master-reconstruction.svg",
+      "status": "RECONSTRUCTED LAYERED MASTER"
+    },
+    "offline_viewer": "viewer/index.html"
+  },
+  "timeline": [
+    {
+      "step": 0,
+      "asset_index": 4,
+      "slug": "05-center",
+      "label": "Normo-normal",
+      "direction": "center",
+      "row": 1,
+      "col": 1,
+      "role": "center",
+      "hold_s": 60,
+      "preview_ms": 1500
+    },
+    {
+      "step": 1,
+      "asset_index": 1,
+      "slug": "02-up-center",
+      "label": "Normo-excentric",
+      "direction": "up-center",
+      "row": 0,
+      "col": 1,
+      "role": "top (outbound bridge)",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 2,
+      "asset_index": 2,
+      "slug": "03-up-right",
+      "label": "Concentro-excentric",
+      "direction": "up-right",
+      "row": 0,
+      "col": 2,
+      "role": "top-right",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 3,
+      "asset_index": 5,
+      "slug": "06-right",
+      "label": "Concentro-normal",
+      "direction": "right",
+      "row": 1,
+      "col": 2,
+      "role": "right",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 4,
+      "asset_index": 8,
+      "slug": "09-down-right",
+      "label": "Concentro-concentric",
+      "direction": "down-right",
+      "row": 2,
+      "col": 2,
+      "role": "bottom-right",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 5,
+      "asset_index": 7,
+      "slug": "08-down-center",
+      "label": "Normo-concentric",
+      "direction": "down-center",
+      "row": 2,
+      "col": 1,
+      "role": "bottom",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 6,
+      "asset_index": 6,
+      "slug": "07-down-left",
+      "label": "Excentro-concentric",
+      "direction": "down-left",
+      "row": 2,
+      "col": 0,
+      "role": "bottom-left",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 7,
+      "asset_index": 3,
+      "slug": "04-left",
+      "label": "Excentro-normal",
+      "direction": "left",
+      "row": 1,
+      "col": 0,
+      "role": "left",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 8,
+      "asset_index": 0,
+      "slug": "01-up-left",
+      "label": "Excentro-excentric",
+      "direction": "up-left",
+      "row": 0,
+      "col": 0,
+      "role": "top-left",
+      "hold_s": 60,
+      "preview_ms": 1100
+    },
+    {
+      "step": 9,
+      "asset_index": 1,
+      "slug": "02-up-center",
+      "label": "Normo-excentric",
+      "direction": "up-center",
+      "row": 0,
+      "col": 1,
+      "role": "top (return bridge)",
+      "hold_s": 60,
+      "preview_ms": 1100
+    }
+  ],
+  "gaze_states": [
+    {
+      "index": 0,
+      "row": 0,
+      "col": 0,
+      "id": "excentro-excentric",
+      "slug": "01-up-left",
+      "label": "Excentro-excentric",
+      "direction": "up-left",
+      "plane": "Plane of the Superior",
+      "prior_17_slot": "09/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        33.0,
+        20.5
+      ],
+      "iris_center_800x480_px": [
+        222.32,
+        203.74
+      ],
+      "compressed_bytes": 12141,
+      "raw_bytes": 192000,
+      "sha256_raw": "6f473686bcef7fd6cc0984865ebaa799e38b425768b98009f2a2f4b655cbfce5",
+      "preview_png": "previews/frames/01-up-left.png"
+    },
+    {
+      "index": 1,
+      "row": 0,
+      "col": 1,
+      "id": "normo-excentric",
+      "slug": "02-up-center",
+      "label": "Normo-excentric",
+      "direction": "up-center",
+      "plane": "Plane of the Superior",
+      "prior_17_slot": "10/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        49.0,
+        17.5
+      ],
+      "iris_center_800x480_px": [
+        338.36,
+        181.98
+      ],
+      "compressed_bytes": 11773,
+      "raw_bytes": 192000,
+      "sha256_raw": "36d24227c2cf6478b9beb0254fb923c024312fe597365957687130ae9bb4f01a",
+      "preview_png": "previews/frames/02-up-center.png"
+    },
+    {
+      "index": 2,
+      "row": 0,
+      "col": 2,
+      "id": "concentro-excentric",
+      "slug": "03-up-right",
+      "label": "Concentro-excentric",
+      "direction": "up-right",
+      "plane": "Plane of the Superior",
+      "prior_17_slot": "11/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        64.0,
+        21.5
+      ],
+      "iris_center_800x480_px": [
+        447.14,
+        210.99
+      ],
+      "compressed_bytes": 11867,
+      "raw_bytes": 192000,
+      "sha256_raw": "9ce3f8070d775f73e6f1a2b39402d128d20eec8bd9bca694c2df9d43ff723251",
+      "preview_png": "previews/frames/03-up-right.png"
+    },
+    {
+      "index": 3,
+      "row": 1,
+      "col": 0,
+      "id": "excentro-normal",
+      "slug": "04-left",
+      "label": "Excentro-normal",
+      "direction": "left",
+      "plane": "Normal",
+      "prior_17_slot": "12/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        31.0,
+        26.0
+      ],
+      "iris_center_800x480_px": [
+        207.81,
+        243.63
+      ],
+      "compressed_bytes": 12485,
+      "raw_bytes": 192000,
+      "sha256_raw": "2b881a1d720ca7266c0b14ad689e7f7fa1846716db9230d03b06fc6794d224e3",
+      "preview_png": "previews/frames/04-left.png"
+    },
+    {
+      "index": 4,
+      "row": 1,
+      "col": 1,
+      "id": "normo-normal",
+      "slug": "05-center",
+      "label": "Normo-normal",
+      "direction": "center",
+      "plane": "Normal",
+      "prior_17_slot": "13/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        49.0,
+        24.0
+      ],
+      "iris_center_800x480_px": [
+        338.36,
+        229.12
+      ],
+      "compressed_bytes": 12997,
+      "raw_bytes": 192000,
+      "sha256_raw": "4399b5dc2689aa45ebabcb79986ef0bb4bfc554a525742ca6141610d73a24284",
+      "preview_png": "previews/frames/05-center.png"
+    },
+    {
+      "index": 5,
+      "row": 1,
+      "col": 2,
+      "id": "concentro-normal",
+      "slug": "06-right",
+      "label": "Concentro-normal",
+      "direction": "right",
+      "plane": "Normal",
+      "prior_17_slot": "14/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        66.5,
+        26.5
+      ],
+      "iris_center_800x480_px": [
+        465.27,
+        247.25
+      ],
+      "compressed_bytes": 12086,
+      "raw_bytes": 192000,
+      "sha256_raw": "fdde70c136744361f5c05b2d4b5f35df242e569cea656222fd984d1e0957028f",
+      "preview_png": "previews/frames/06-right.png"
+    },
+    {
+      "index": 6,
+      "row": 2,
+      "col": 0,
+      "id": "excentro-concentric",
+      "slug": "07-down-left",
+      "label": "Excentro-concentric",
+      "direction": "down-left",
+      "plane": "Plane of the Inferior",
+      "prior_17_slot": "15/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        33.5,
+        32.0
+      ],
+      "iris_center_800x480_px": [
+        225.94,
+        287.14
+      ],
+      "compressed_bytes": 12660,
+      "raw_bytes": 192000,
+      "sha256_raw": "dce05a5343dfc4abbb8aff178ff7f663a5d707060807113f25a8da49f55932ec",
+      "preview_png": "previews/frames/07-down-left.png"
+    },
+    {
+      "index": 7,
+      "row": 2,
+      "col": 1,
+      "id": "normo-concentric",
+      "slug": "08-down-center",
+      "label": "Normo-concentric",
+      "direction": "down-center",
+      "plane": "Plane of the Inferior",
+      "prior_17_slot": "16/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        49.0,
+        34.0
+      ],
+      "iris_center_800x480_px": [
+        338.36,
+        301.64
+      ],
+      "compressed_bytes": 12912,
+      "raw_bytes": 192000,
+      "sha256_raw": "763b231d316776e02398b619d4a52414156b0e52500cd7cc23851d5e726fabff",
+      "preview_png": "previews/frames/08-down-center.png"
+    },
+    {
+      "index": 8,
+      "row": 2,
+      "col": 2,
+      "id": "concentro-concentric",
+      "slug": "09-down-right",
+      "label": "Concentro-concentric",
+      "direction": "down-right",
+      "plane": "Plane of the Inferior",
+      "prior_17_slot": "17/17",
+      "artwork_only": true,
+      "hold_s": 60,
+      "iris_center_crop_px": [
+        64.5,
+        32.5
+      ],
+      "iris_center_800x480_px": [
+        450.77,
+        290.77
+      ],
+      "compressed_bytes": 12361,
+      "raw_bytes": 192000,
+      "sha256_raw": "5d77689334ed266455a26de50dd5336a48dca1a4b27be79129a252dbbd3e633c",
+      "preview_png": "previews/frames/09-down-right.png"
+    }
+  ]
+}

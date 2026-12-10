@@ -20,6 +20,14 @@ Automatic glances and independently timed blinks when untouched. Larger original
 Tilt and shake particles, hold the heat button, push them with your finger and
 hear generated sound. [Visual guide](https://github.com/yury-g/OpenToy-Coursework/blob/main/projects/gravity-water/README.md) · [Nesso installation](https://github.com/yury-g/OpenToy-Coursework/blob/main/projects/gravity-water/INSTALL.md) · [Saved source release](https://github.com/yury-g/OpenToy-Coursework/tree/gravity-water-v0.3.0)
 
+## Delsarte Giant Eye — Smooth-Gaze + Modulino Knob (`v2.3.0`)
+
+[<img src="../nesso-n1/delsarte-loop/previews/nesso-device-framed-center.png" width="420" alt="Manufacturer-proportioned Nesso N1 and Modulino Knob mockup showing Center Delsarte eye">](../nesso-n1/delsarte-loop/README.md)
+
+*Manufacturer-proportioned device mockup (`48 × 24 mm` black Nesso N1 + `41 × 25.36 mm` Modulino Knob) framing exact `240 × 135` archival RGB565 output — not a hardware photo.*
+
+One giant stationary 1886 Stebbins eyeball with `120 ms` saccadic touch/knob retargeting and `480 ms` clockwise autoplay inside the fixed sclera mask (`outside_mask_diff_pixels == 0`). [Guide & bench evidence](../nesso-n1/delsarte-loop/README.md) · [Interactive browser simulator](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/nesso-simulator/) · [Three-device family](../delsarte-eye/README.md).
+
 ## Nesso Face
 
 Touch zones, gravity-driven face orientation, shake reactions and shade buttons.
