@@ -23,7 +23,10 @@
 #include <cstdio>
 #include <esp_ota_ops.h>
 
+#include "OtaPolicy.h"
+#include "Esp32HttpsOtaAdapter.h"
 #include "NessoDelsarteLogic.h"
+#include "NessoOtaBridge.h"
 #include "nesso_delsarte_pack.h"
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
@@ -31,8 +34,8 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 namespace {
 
 constexpr const char *APP_NAME = "OpenToy Nesso N1 Delsarte Smooth-Gaze";
-constexpr const char *APP_VERSION = "2.3.0";
-constexpr const char *APP_DATE = "2026-12-09";
+constexpr const char *APP_VERSION = "2.4.0-ota-rc1";
+constexpr const char *APP_DATE = "2026-12-11";
 constexpr uint32_t KNOB_I2C_FREQ = 100000U;
 constexpr uint32_t TOUCH_I2C_FREQ = 100000U;
 constexpr uint8_t TOUCH_I2C_ADDR = 0x38;
@@ -48,7 +51,19 @@ Controller ctrl;
 KnobTracker knob;
 
 bool boardReady = false;
+bool touchInitialized = false;
 uint32_t bootReadyMs = 0;
+
+opentoy_ota::Esp32SlotInfo s_slots{};
+opentoy_ota::OtaSessionPolicy s_otaPolicy{};
+opentoy_ota::WifiProvisionState s_wifi{};
+NessoRuntimeHealthSnapshot s_healthSnap{};
+opentoy_ota::BoardHealthAdapter s_healthAdapter = makeNessoBoardHealthAdapter(&s_healthSnap);
+const opentoy_ota::TlsTrustConfig s_tlsTrust{
+    NESSO_TLS_ROOT_CA_PEM,
+    NESSO_TLS_CRT_BUNDLE,
+    NESSO_TLS_CRT_BUNDLE_SIZE,
+};
 uint32_t lastKnobReadMs = 0;
 uint32_t lastKnobProbeMs = 0;
 uint32_t lastTouchPollMs = 0;
@@ -84,8 +99,22 @@ uint32_t firstDrawCount = 0;
 uint32_t lastAnimTotalMs = 0;
 uint32_t serialDrops = 0;
 
-char serialLine[64]{};
+char serialLine[256]{};
 size_t serialLen = 0;
+
+void refreshHealthSnapshot() {
+    s_healthSnap.boardDetected = boardReady;
+    s_healthSnap.displayGeometryOk =
+        boardReady && (M5.Display.width() == NESSO_EXPECTED_W) && (M5.Display.height() == NESSO_EXPECTED_H);
+    s_healthSnap.spriteAllocated = boardReady && (frameSprite.getBuffer() != nullptr);
+    s_healthSnap.fullFramesDrawn = fullFramesDrawn;
+    s_healthSnap.touchInitialized = touchInitialized;
+    s_healthSnap.touchSamples = touchSamples;
+    s_healthSnap.touchErrors = touchErrors;
+    s_healthSnap.otaSubsystemReady = (s_slots.runningOffset != 0U) && (WiFi.getMode() == WIFI_MODE_NULL || WiFi.getMode() == WIFI_STA);
+    s_healthSnap.knobConnected = knob.connected();
+    s_healthSnap.knobErrors = knob.totalErrors();
+}
 
 const char *modeName(DisplayMode m) {
     switch (m) {
@@ -260,7 +289,9 @@ void printStatus() {
     const uint32_t avgTouchI2cUs = (touchSamples > 0) ? (touchI2cSumUs / touchSamples) : 0U;
     const uint32_t avgFirstDrawUs = (firstDrawCount > 0) ? (firstDrawSumUs / firstDrawCount) : 0U;
     Serial.printf(
-        "STATUS app=\"%s\" version=%s date=%s board=nesso_n1 slot=0x%lx display=%dx%d rot=%u "
+        "STATUS app=\"%s\" version=%s date=%s board=nesso_n1 rev=%s chip=%s layout=%s slot=0x%lx inactive=0x%lx "
+        "dual_ota=%d pending_verify=%d rollback_verified=%d ota_stage=%u ota_trust=%s wifi_setup=1 %s "
+        "display=%dx%d rot=%u "
         "mode=%s curve=%s step=%u/%u gaze=%u/9(%u,%u) slug=%s anim=%d settled=%d pupil=%.1f,%.1f "
         "hold_rem_ms=%lu paused=%d "
         "knob_conn=%d knob_addr=0x%02x knob_pinstrap=0x%02x knob_pos=%d knob_samples=%lu knob_turns=%lu "
@@ -272,7 +303,17 @@ void printStatus() {
         APP_NAME,
         APP_VERSION,
         APP_DATE,
+        NESSO_BOARD_REV,
+        NESSO_BOARD_CHIP,
+        NESSO_LAYOUT_ID,
         static_cast<unsigned long>(slotAddr),
+        static_cast<unsigned long>(s_slots.inactiveOffset),
+        s_slots.dualSlotAvailable ? 1 : 0,
+        s_slots.pendingVerify ? 1 : 0,
+        s_slots.bootloaderRollbackVerified ? 1 : 0,
+        static_cast<unsigned>(s_otaPolicy.stage()),
+        NESSO_PRIVATE_ENROLLMENT_PRESENT ? "enrolled" : "unprovisioned",
+        s_wifi.redactedSummary().c_str(),
         M5.Display.width(),
         M5.Display.height(),
         static_cast<unsigned>(DISPLAY_ROTATION),
@@ -562,6 +603,35 @@ void handleSerialCommand(const char *cmd, uint32_t now) {
     } else if (strcmp(cmd, "pause") == 0) {
         ctrl.setManualPaused(!ctrl.manualPaused(), now);
         Serial.printf("event=synthetic_pause paused=%d\n", ctrl.manualPaused() ? 1 : 0);
+    } else if (strcmp(cmd, "OT_WIFI_OPEN") == 0) {
+        s_wifi.openSetupWindow(now);
+        Serial.println(s_wifi.lastAck.c_str());
+    } else if (opentoy_ota::WifiProvisionState::isWifiCommandLine(cmd)) {
+        s_wifi.applySerialProvisionLine(cmd, now);
+        Serial.println(s_wifi.lastAck.c_str());
+    } else if (strncmp(cmd, "OT_OTA_PULL ", 12) == 0) {
+        if (!NESSO_PRIVATE_ENROLLMENT_PRESENT) {
+            Serial.println("ERR OT_OTA_REJECTED reason=unprovisioned_trust_enrollment");
+        } else if (!s_wifi.credentialsLoaded) {
+            Serial.println("ERR OT_OTA_REJECTED reason=no_wifi_creds");
+        } else {
+            const char *url = cmd + 12;
+            const opentoy_ota::OtaRejectReason rc = opentoy_ota::pullSignedManifestAndFirmware(
+                s_otaPolicy,
+                url,
+                NESSO_TRUSTED_KEYS,
+                NESSO_TRUST_KEY_COUNT,
+                s_wifi.ssid,
+                s_wifi.passphrase,
+                s_tlsTrust);
+            WiFi.mode(WIFI_OFF);
+            if (rc == opentoy_ota::OtaRejectReason::None) {
+                Serial.println("OK OT_OTA_STAGED_REBOOT_READY");
+                ESP.restart();
+            } else {
+                Serial.printf("ERR OT_OTA_REJECTED code=%u\n", static_cast<unsigned>(rc));
+            }
+        }
     }
 }
 
@@ -619,6 +689,20 @@ void setup() {
     Serial.setTxBufferSize(2048);
     Serial.begin(115200);
     delay(250);
+
+    // Keep radio OFF at boot and enter pending-verify tracking BEFORE display/peripheral checks
+    // so a failing OTA candidate still hits watchdog rollback instead of hanging silently.
+    WiFi.mode(WIFI_OFF);
+    s_slots = opentoy_ota::inspectEsp32Slots(NESSO_BOOTLOADER_ROLLBACK_ENROLLED);
+    s_otaPolicy = opentoy_ota::OtaSessionPolicy(
+        makeNessoDeviceTargetSpec(
+            s_slots.runningOffset,
+            s_slots.inactiveOffset,
+            s_slots.inactiveSize,
+            s_slots.bootloaderRollbackVerified));
+    if (s_slots.pendingVerify) {
+        s_otaPolicy.enterPendingBootVerification(millis());
+    }
 
     Serial.println();
     Serial.println("=== OpenToy Nesso N1 Delsarte Smooth-Gaze ===");
@@ -680,6 +764,7 @@ void setup() {
         tCfg.bus_shared = false;
         tCfg.freq = TOUCH_I2C_FREQ;
         touch->config(tCfg);
+        touchInitialized = true;
     }
 
     if (M5.Display.width() != SCREEN_W || M5.Display.height() != SCREEN_H) {
@@ -708,6 +793,7 @@ void setup() {
     if (ctrl.consumeRenderRequest(bootReadyMs) != RenderRequest::None) {
         renderFullFrame();
     }
+    refreshHealthSnapshot();
     printStatus();
 }
 
@@ -750,6 +836,15 @@ void loop() {
                      static_cast<unsigned long>(firstDrawLastUs),
                      static_cast<unsigned long>(dirtyFramesDrawn),
                      static_cast<unsigned long>(lastDirtyDrawUs));
+        }
+    }
+    if (s_otaPolicy.pendingBootVerify()) {
+        refreshHealthSnapshot();
+        const opentoy_ota::OtaStage st = s_otaPolicy.tickHealth(now, opentoy_ota::sampleBoardHealth(s_healthAdapter));
+        if (st == opentoy_ota::OtaStage::Confirmed) {
+            opentoy_ota::confirmCandidateOrRollback(s_healthAdapter, false);
+        } else if (st == opentoy_ota::OtaStage::RolledBack) {
+            opentoy_ota::confirmCandidateOrRollback(s_healthAdapter, true);
         }
     }
     pollSerial(now);
