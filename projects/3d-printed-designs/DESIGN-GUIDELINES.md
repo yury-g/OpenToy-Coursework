@@ -2,7 +2,7 @@
 
 Owner preferences recorded December 11, 2026. Apply to new prototypes; preserve published revisions and document deliberate exceptions.
 
-- **Use the least practical plastic early.** Start with thin shells and small representative fit coupons. Add local ribs, fillets or reinforcement where loads, retention, print orientation or span stiffness need them. Avoid large solid bases used merely to simplify CAD.
+- **Use as little plastic as practical early.** Start with thin shells and small representative fit coupons. Add local ribs, fillets or reinforcement where loads, retention, print orientation or span stiffness need them. Avoid large solid bases used merely to simplify CAD.
 - **Keep the form and assembly simple.** Favor rounded shells, broad retaining lips and roomy service openings. Avoid fragile tall posts and unnecessary small parts. Preserve removal, cables, USB/card access and room for fingers.
 - **Make moving joints printable.** When requested, localized print-in-place captured pivots should use short integral trunnions/socket features, with open space between them. Separate pins or a through-axle are different mechanisms and must not silently replace that request.
 - **Protect hardware through a defined load path.** Thin is not an absolute thickness target. Do not rely on glass, solder, batteries or unsupported PCB regions as springs or closing stops. Give structural support enough material and contact area; state uncertain geometry and required physical tests.
