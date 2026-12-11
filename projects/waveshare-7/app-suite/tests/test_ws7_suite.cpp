@@ -28,15 +28,6 @@ void encodeGt911Point(uint8_t* dst, uint8_t trackId, uint16_t x, uint16_t y, uin
   dst[7] = 0U;
 }
 
-uint32_t hashBuf32(const uint16_t* px, size_t n) {
-  uint32_t h = 2166136261u;
-  for (size_t i = 0; i < n; ++i) {
-    h ^= px[i];
-    h *= 16777619u;
-  }
-  return h;
-}
-
 DelsartePsramBuffers buildDelsarteTestBuffers() {
   DelsartePsramBuffers out{};
   const size_t fullPx = size_t(SCREEN_W) * SCREEN_H;
@@ -123,6 +114,7 @@ void testRoadChaseBootPlayRailsPauseAndTelemetry() {
   router->reset(100U, 0x70570101u);
   assert(router->activeApp() == WS7_APP_ROADCHASE);
   assert(!router->pickerOpen());
+  assert(!router->overlayVisible());
   assert(router->roadChase().game().state == road_chase::ST_PLAY);
 
   const float startRoadB = router->roadChase().game().pl.b;
@@ -138,34 +130,38 @@ void testRoadChaseBootPlayRailsPauseAndTelemetry() {
     router->stepTouchAndLogic(t, down, true);
     if (router->renderFrame(t, *scratch, *frame)) {
       comp->composeFullRgb565(*router, *frame, dBuf, rgb565.data());
-      router->completeFrameTelemetry(t + 4U, 1500U, 2500U, hashBuf32(rgb565.data(), rgb565.size()), true);
+      const uint32_t h = hashRgb565Frame32(rgb565.data(), rgb565.size());
+      const bool wr = router->shouldWriteFramebuffer(h, false);
+      router->recordFramebufferResult(
+          t + 4U, 1500U, wr ? 2500U : 0U, h,
+          wr ? FrameWriteResult::Updated : FrameWriteResult::SkippedUnchanged);
     }
   }
   assert(router->railHighlight().steerRight);
   assert(router->roadChase().game().pl.b > startRoadB + 0.1f);
-  assert(router->telemetry().framesCompleted >= 10U);
-  assert(router->telemetry().completedFps > 0U);
-  assert(router->telemetry().lastInputToUpdateMs <= 30U);
+  assert(router->telemetry().fbUpdatesCompleted >= 10U);
+  assert(router->telemetry().fbUpdateFps > 0U);
+  assert(router->telemetry().lastInputToFbUpdateMs <= 30U);
 
   // Release touch
   MultiTouchFrame up{};
   up.status = MultiTouchStatus::NoContact;
   router->stepTouchAndLogic(740U, up, true);
 
-  // Toggle HUD overlay OFF -> physics score/position must continue without resetting!
+  // Toggle HUD overlay ON -> physics score/position must continue without resetting!
   MultiTouchFrame hudTap{};
   hudTap.status = MultiTouchStatus::Contact;
   hudTap.count = 1U;
   hudTap.points[0] = TouchPoint{0, 760, 24, 20};
   const float bBeforeHud = router->roadChase().game().pl.b;
   router->stepTouchAndLogic(760U, hudTap, true);
-  assert(!router->overlayVisible());
+  assert(router->overlayVisible());
   assert(router->roadChase().game().pl.b >= bBeforeHud - 0.15f);
   assert(router->roadChase().game().score >= startScore);
   router->stepTouchAndLogic(780U, up, true);
-  // Restore HUD overlay
+  // Restore HUD overlay OFF (default clean state)
   router->stepTouchAndLogic(800U, hudTap, true);
-  assert(router->overlayVisible());
+  assert(!router->overlayVisible());
   router->stepTouchAndLogic(820U, up, true);
 
   // Toggle Pause
@@ -249,12 +245,89 @@ void testAppPickerVirtualClockFreezeAndAllFiveApps() {
   freeDelsarteTestBuffers(dBuf);
 }
 
+void testHashDomainsDuplicateSkipAndFailedWriteRetry() {
+  auto router = std::make_unique<Ws7SuiteRouter>();
+  auto scratch = std::make_unique<rlcd_suite::SuiteRenderScratch>();
+  auto frame = std::make_unique<road_chase::DisplayFrame>();
+  auto comp = std::make_unique<Ws7SuiteCompositor>();
+  assert(scratch->ensureDitherInitialized(hostAlloc, hostFree, 0xD174u, nullptr, nullptr, nullptr, nullptr, hostAlloc, hostFree));
+  assert(scratch->ensureVibesInitialized(hostAlloc, hostFree, 0x561Bu, nullptr, nullptr, nullptr, nullptr, hostAlloc, hostFree));
+
+  DelsartePsramBuffers dBuf = buildDelsarteTestBuffers();
+  std::vector<uint16_t> rgb565(size_t(SCREEN_W) * SCREEN_H, 0U);
+  router->reset(100U, 0x70570101u);
+
+  auto pumpFrame = [&](uint32_t t, bool simulateFail = false) -> bool {
+    const bool want = router->renderFrame(t, *scratch, *frame);
+    if (!want) {
+      router->recordFramebufferResult(t, 100U, 0U, 0U, FrameWriteResult::SkippedUnchanged);
+      return false;
+    }
+    comp->composeFullRgb565(*router, *frame, dBuf, rgb565.data());
+    const uint32_t fbHash = hashRgb565Frame32(rgb565.data(), rgb565.size());
+    if (!router->shouldWriteFramebuffer(fbHash, false)) {
+      router->recordFramebufferResult(t, 300U, 0U, fbHash, FrameWriteResult::SkippedUnchanged);
+      return false;
+    }
+    if (simulateFail) {
+      router->recordFramebufferResult(t, 300U, 900U, fbHash, FrameWriteResult::WriteFailed);
+      return false;
+    }
+    router->recordFramebufferResult(t, 300U, 2000U, fbHash, FrameWriteResult::Updated);
+    return true;
+  };
+
+  // Pause RoadChase so the rendered frame is completely stationary.
+  router->toggleRoadChasePause(120U);
+  assert(pumpFrame(120U));
+  const uint32_t updatesAtPause = router->telemetry().fbUpdatesCompleted;
+  const uint32_t skipsBeforeIdle = router->telemetry().fbUpdatesSkippedUnchanged;
+
+  // Repeated ticks while paused with zero input MUST skip panel writes and count unchanged.
+  assert(!pumpFrame(140U));
+  assert(!pumpFrame(160U));
+  assert(router->telemetry().fbUpdatesCompleted == updatesAtPause);
+  assert(router->telemetry().fbUpdatesSkippedUnchanged == skipsBeforeIdle + 2U);
+
+  // Forced re-compose of the exact same paused final frame also skips write cleanly.
+  comp->composeFullRgb565(*router, *frame, dBuf, rgb565.data());
+  const uint32_t pausedHash = hashRgb565Frame32(rgb565.data(), rgb565.size());
+  assert(!router->shouldWriteFramebuffer(pausedHash, false));
+
+  // HUD ON changes final RGB565 frame -> writes once; repeated tick skips.
+  router->toggleOverlay();
+  assert(pumpFrame(180U));
+  assert(router->telemetry().fbUpdatesCompleted == updatesAtPause + 1U);
+  assert(!pumpFrame(200U));
+
+  // Simulated panel write failure on HUD OFF MUST increment fbWriteFailures (not skipped),
+  // leave committed hash intact, and retry automatically on next tick.
+  router->toggleOverlay();
+  assert(!pumpFrame(220U, true));
+  assert(router->telemetry().fbWriteFailures == 1U);
+  assert(router->telemetry().fbUpdatesCompleted == updatesAtPause + 1U);
+  // Next tick retries automatically even without new input!
+  assert(pumpFrame(240U, false));
+  assert(router->telemetry().fbUpdatesCompleted == updatesAtPause + 2U);
+
+  // Picker & settled Delsarte must also avoid duplicate writes when stationary.
+  router->openPicker(260U);
+  assert(pumpFrame(260U));
+  assert(!pumpFrame(280U));
+  router->setActiveApp(WS7_APP_DELSARTE, 300U);
+  assert(pumpFrame(300U));
+  assert(!pumpFrame(320U));
+
+  freeDelsarteTestBuffers(dBuf);
+}
+
 }  // namespace
 
 int main() {
   testMultiTouchDecodeAndStaleExpiry();
   testRoadChaseBootPlayRailsPauseAndTelemetry();
   testAppPickerVirtualClockFreezeAndAllFiveApps();
+  testHashDomainsDuplicateSkipAndFailedWriteRetry();
   std::printf("ALL_WS7_SUITE_HOST_TESTS_PASSED\n");
   return 0;
 }

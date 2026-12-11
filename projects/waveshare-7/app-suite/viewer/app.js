@@ -77,7 +77,7 @@
     return {
       activeApp: 0,
       pickerOpen: false,
-      overlayVisible: true,
+      overlayVisible: false,
       autoFireAssist: true,
       simFps: 30,
       fpsCount: 0,
@@ -156,7 +156,7 @@
     btnHud.textContent = `HUD OVERLAY: ${state.overlayVisible ? 'ON' : 'OFF'}`;
     const appName = APPS[state.activeApp].label;
     const subState = state.pickerOpen ? 'PICKER' : (state.activeApp === 0 ? `ST_${state.rc.state}` : 'ACTIVE');
-    summaryEl.textContent = `APP: ${appName} · ${subState} · SIM ${state.simFps}/30 FPS`;
+    summaryEl.textContent = `APP: ${appName} · ${subState} · SIM ${state.simFps} FB/S`;
     canvas.dataset.activeApp = APPS[state.activeApp].id;
     canvas.dataset.pickerOpen = state.pickerOpen ? '1' : '0';
     canvas.dataset.rcState = state.rc.state;
@@ -220,13 +220,12 @@
       return;
     }
 
-    // Shared top-left APPS button & top-right HUD button
-    if (x < RAIL_W && y < 64) {
+    if (x < RAIL_W && y < (state.activeApp === 4 && !state.overlayVisible ? 40 : 64)) {
       state.pickerOpen = true;
       syncDomButtons();
       return;
     }
-    if (x >= W - RAIL_W && y < 64) {
+    if ((state.activeApp === 0 || state.overlayVisible) && x >= W - RAIL_W && y < 64) {
       state.overlayVisible = !state.overlayVisible;
       syncDomButtons();
       return;
@@ -563,7 +562,7 @@
     drawRailBtn(0, 404, RAIL_W, 74, '>>', 'RIGHT', COLORS.railPanel);
 
     const rx = W - RAIL_W;
-    drawRailBtn(rx, 0, RAIL_W, 64, 'HUD', state.overlayVisible ? 'ON' : 'PERF', COLORS.railPanel);
+    drawRailBtn(rx, 0, RAIL_W, 64, 'HUD', state.overlayVisible ? 'ON' : 'OFF', COLORS.railPanel);
     drawRailBtn(rx, 66, RAIL_W, 68, 'MODE', MODES[rc.modeIdx].slice(0, 4), COLORS.railAccent);
     drawRailBtn(rx, 136, RAIL_W, 68, 'AF', state.autoFireAssist ? 'ON' : 'OFF',
                 state.autoFireAssist ? COLORS.railAccent : COLORS.railPanel);
@@ -615,8 +614,6 @@
     ctx.fillRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(ditherBuf, VP_X, 0, VP_W, H);
-    drawRailBtn(0, 0, RAIL_W, 52, 'APPS', null, COLORS.railPanel);
-    drawRailBtn(W - RAIL_W, 0, RAIL_W, 52, 'HUD', 'PERF', COLORS.railPanel);
     drawRailBtn(0, 200, RAIL_W, 88, 'ALG', 'MODE', COLORS.railPanel);
     drawRailBtn(W - RAIL_W, 200, RAIL_W, 88, 'NEXT', 'SCENE', COLORS.railAccent);
   }
@@ -643,8 +640,6 @@
         ctx.fill();
       }
     }
-    drawRailBtn(0, 0, RAIL_W, 52, 'APPS', null, COLORS.railPanel);
-    drawRailBtn(W - RAIL_W, 0, RAIL_W, 52, 'HUD', 'PERF', COLORS.railPanel);
     drawRailBtn(W - RAIL_W, 408, RAIL_W, 68, 'PERS', persLabels[state.eyes.persIdx], COLORS.railPanel);
   }
 
@@ -681,8 +676,6 @@
       ctx.arc(px, py, 26, 0, Math.PI * 2);
       ctx.fill();
     }
-    drawRailBtn(0, 0, RAIL_W, 52, 'APPS', null, COLORS.railPanel);
-    drawRailBtn(W - RAIL_W, 0, RAIL_W, 52, 'HUD', 'PERF', COLORS.railPanel);
   }
 
   function drawPickerOverlay() {
@@ -743,16 +736,36 @@
     else drawDelsarteView();
 
     const edge = state.activeApp === 4;
-    const lx = edge ? 92 : VP_X + 10;
-    const rx = edge ? W - 92 : VP_X + VP_W - 10;
-    const lightInk = state.activeApp === 1;
+    if (state.activeApp !== 0) {
+      if (state.overlayVisible) {
+        drawRailBtn(0, 0, RAIL_W, 52, 'APPS', null, COLORS.railPanel);
+        drawRailBtn(W - RAIL_W, 0, RAIL_W, 52, 'HUD', 'ON', COLORS.railPanel);
+      } else if (edge) {
+        ctx.fillStyle = COLORS.paperWhite;
+        ctx.fillRect(6, 6, 56, 24);
+        ctx.strokeStyle = COLORS.railBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(7, 7, 54, 22);
+        ctx.fillStyle = COLORS.paperInk;
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('APPS', 34, 18);
+      } else {
+        drawRailBtn(8, 6, 64, 28, 'APPS', null, COLORS.railPanel);
+      }
+    }
+
     if (state.overlayVisible) {
+      const lx = edge ? 92 : VP_X + 10;
+      const rx = edge ? W - 92 : VP_X + VP_W - 10;
+      const lightInk = state.activeApp === 1;
       drawHaloLabel(`${APPS[state.activeApp].label} V0.1.0 2026-12-11`, lx, 8, 'left',
                     lightInk ? COLORS.eyesWhite : COLORS.paperInk, lightInk ? '#0e1014' : '#f8f6ee');
       drawHaloLabel('BAT --', rx, 8, 'right',
                     lightInk ? COLORS.eyesWhite : COLORS.paperInk, lightInk ? '#0e1014' : '#f8f6ee');
+      drawHaloLabel(`SIM ${state.simFps} FB/S`, rx, H - 24, 'right', COLORS.paperInk, '#f8f6ee');
     }
-    drawHaloLabel(`SIM ${state.simFps}/30FPS`, rx, H - 24, 'right', COLORS.paperInk, '#f8f6ee');
   }
 
   function frameLoop(nowMs) {

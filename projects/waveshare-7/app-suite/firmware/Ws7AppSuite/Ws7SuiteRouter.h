@@ -49,17 +49,24 @@ struct Ws7RailHighlight {
   bool restart = false;
 };
 
+enum class FrameWriteResult : uint8_t {
+  SkippedUnchanged = 0,
+  Updated,
+  WriteFailed,
+};
+
 struct Ws7SuiteTelemetry {
   uint32_t framesAttempted = 0U;
-  uint32_t framesCompleted = 0U;
-  uint32_t framesSkippedUnchanged = 0U;
-  uint32_t completedFps = 0U;
-  uint32_t lastRenderUs = 0U;
-  uint32_t maxRenderUs = 0U;
-  uint32_t lastBlitUs = 0U;
-  uint32_t maxBlitUs = 0U;
-  uint32_t lastInputToUpdateMs = 0U;
-  uint32_t maxInputToUpdateMs = 0U;
+  uint32_t fbUpdatesCompleted = 0U;
+  uint32_t fbUpdatesSkippedUnchanged = 0U;
+  uint32_t fbWriteFailures = 0U;
+  uint32_t fbUpdateFps = 0U;
+  uint32_t lastComposeUs = 0U;
+  uint32_t maxComposeUs = 0U;
+  uint32_t lastDrawBitmapUs = 0U;
+  uint32_t maxDrawBitmapUs = 0U;
+  uint32_t lastInputToFbUpdateMs = 0U;
+  uint32_t maxInputToFbUpdateMs = 0U;
   uint32_t touchSamples = 0U;
   uint32_t touchContacts = 0U;
   uint32_t staleClears = 0U;
@@ -70,7 +77,7 @@ class Ws7SuiteRouter {
   void reset(uint32_t nowMs, uint32_t seed = 0x70570101u) {
     activeApp_ = WS7_APP_ROADCHASE;
     pickerOpen_ = false;
-    overlayVisible_ = true;
+    overlayVisible_ = false;
     autoFireAssist_ = true;
     hasSynSteer_ = false;
     synSteerVx_ = 0.0f;
@@ -102,8 +109,11 @@ class Ws7SuiteRouter {
     fpsWindowCompleted_ = 0U;
     pendingInputTimestampMs_ = 0U;
     hasPendingInputLatency_ = false;
-    lastContentHash_ = 0U;
-    hasContentHash_ = false;
+    lastSourceHash_ = 0U;
+    hasSourceHash_ = false;
+    lastCommittedFbHash_ = 0U;
+    hasCommittedFbHash_ = false;
+    retryPendingWrite_ = false;
     dirty_ = true;
   }
 
@@ -149,7 +159,7 @@ class Ws7SuiteRouter {
     } else if (activeApp_ == WS7_APP_DELSARTE) {
       delsarte_.onTouch(false, -1, -1, nowMs);
     }
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void openPicker(uint32_t nowMs) {
@@ -164,7 +174,7 @@ class Ws7SuiteRouter {
         vibes_.suspend(nowMs);
       }
       pickerOpen_ = true;
-      dirty_ = true;
+      invalidateFrameHashes();
     }
   }
 
@@ -180,17 +190,17 @@ class Ws7SuiteRouter {
     } else if (activeApp_ == WS7_APP_VIBES) {
       vibes_.enter(nowMs, false);
     }
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void toggleOverlay() {
     overlayVisible_ = !overlayVisible_;
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void toggleAutoFireAssist() {
     autoFireAssist_ = !autoFireAssist_;
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void cycleRoadChaseMode(uint32_t nowMs) {
@@ -203,7 +213,7 @@ class Ws7SuiteRouter {
       g.newGame(road_chase::MODE_CREATIVE);
     }
     roadChase_.enter(nowMs, false);
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void toggleRoadChasePause(uint32_t nowMs) {
@@ -219,7 +229,7 @@ class Ws7SuiteRouter {
     pd.start = true;
     pd.downMask = (1u << road_chase::kPinStart);
     roadChase_.onInputPoll(nowMs, st, pd);
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void setSyntheticControl(float vx, float vy, bool fireHold) {
@@ -227,7 +237,7 @@ class Ws7SuiteRouter {
     synSteerVx_ = std::max(-1.0f, std::min(1.0f, vx));
     synSteerVy_ = std::max(-1.0f, std::min(1.0f, vy));
     synFireHold_ = fireHold;
-    dirty_ = true;
+    invalidateFrameHashes();
   }
 
   void stepTouchAndLogic(uint32_t nowMs, const MultiTouchFrame& touchFrame, bool touchSampled) {
@@ -281,10 +291,17 @@ class Ws7SuiteRouter {
   bool renderFrame(uint32_t nowMs,
                    rlcd_suite::SuiteRenderScratch& scratch,
                    road_chase::DisplayFrame& outRlcdFrame,
-                   uint32_t* outRenderUs = nullptr) {
-    (void)outRenderUs;
+                   uint32_t* outSourceHash = nullptr) {
+    const bool forceCompose = dirty_ || retryPendingWrite_ || !hasCommittedFbHash_;
     if (pickerOpen_) {
+      if (!forceCompose) {
+        if (outSourceHash) *outSourceHash = lastSourceHash_;
+        return false;
+      }
       outRlcdFrame.clearWhite();
+      lastSourceHash_ = 0U;
+      hasSourceHash_ = false;
+      if (outSourceHash) *outSourceHash = 0U;
       return true;
     }
     if (activeApp_ == WS7_APP_ROADCHASE) {
@@ -293,11 +310,20 @@ class Ws7SuiteRouter {
       snap.overlayVisible = false; // Full 640x480 playfield without RLCD mini-bar clutter.
       uint32_t h = 0U;
       road_chase::renderDisplayFrameWithContentHash(snap, outRlcdFrame, &h);
-      return (h != lastContentHash_) || !hasContentHash_ || dirty_;
+      const bool srcChanged = !hasSourceHash_ || (h != lastSourceHash_);
+      lastSourceHash_ = h;
+      hasSourceHash_ = true;
+      if (outSourceHash) *outSourceHash = h;
+      return srcChanged || forceCompose;
     }
     if (activeApp_ == WS7_APP_EYES1) {
       eyes_.renderToDisplayFrame(eyes_.pose(), eyes_.virtualNow(nowMs), false, outRlcdFrame, scratch);
-      return true;
+      const uint32_t h = hashRlcdBytes32(outRlcdFrame.bytes, sizeof(outRlcdFrame.bytes));
+      const bool srcChanged = !hasSourceHash_ || (h != lastSourceHash_);
+      lastSourceHash_ = h;
+      hasSourceHash_ = true;
+      if (outSourceHash) *outSourceHash = h;
+      return srcChanged || forceCompose;
     }
     if (activeApp_ == WS7_APP_DITHER) {
       dither_gallery::GallerySnapshot snap{};
@@ -305,7 +331,11 @@ class Ws7SuiteRouter {
       dither_.takeSnapshot(nowMs, false, snap, vms);
       uint32_t h = 0U;
       dither_.renderToDisplayFrame(snap, vms, outRlcdFrame, scratch, &h);
-      return (h != lastContentHash_) || !hasContentHash_ || dirty_;
+      const bool srcChanged = !hasSourceHash_ || (h != lastSourceHash_);
+      lastSourceHash_ = h;
+      hasSourceHash_ = true;
+      if (outSourceHash) *outSourceHash = h;
+      return srcChanged || forceCompose;
     }
     if (activeApp_ == WS7_APP_VIBES) {
       vibes_app::VibesSnapshot snap{};
@@ -313,52 +343,70 @@ class Ws7SuiteRouter {
       vibes_.takeSnapshot(nowMs, false, snap, vms);
       uint32_t h = 0U;
       vibes_.renderToDisplayFrame(snap, vms, outRlcdFrame, scratch, &h);
-      return (h != lastContentHash_) || !hasContentHash_ || dirty_;
+      const bool srcChanged = !hasSourceHash_ || (h != lastSourceHash_);
+      lastSourceHash_ = h;
+      hasSourceHash_ = true;
+      if (outSourceHash) *outSourceHash = h;
+      return srcChanged || forceCompose;
     }
     // DELSARTE renders directly from ws7_pack in Ws7SuiteCompositor.
-    return dirty_ || delsarte_.isAnimating();
+    if (outSourceHash) *outSourceHash = 0U;
+    return forceCompose || delsarte_.isAnimating();
   }
 
-  void completeFrameTelemetry(uint32_t doneMs,
-                              uint32_t renderUs,
-                              uint32_t blitUs,
-                              uint32_t frameHash,
-                              bool transferred) {
+  bool shouldWriteFramebuffer(uint32_t composedFbHash, bool forceDraw) const {
+    return forceDraw || retryPendingWrite_ || !hasCommittedFbHash_ ||
+           (composedFbHash != lastCommittedFbHash_);
+  }
+
+  void recordFramebufferResult(uint32_t doneMs,
+                               uint32_t composeUs,
+                               uint32_t drawBitmapUs,
+                               uint32_t composedFbHash,
+                               FrameWriteResult result) {
     telemetry_.framesAttempted++;
-    const bool changed = !hasContentHash_ || (frameHash != lastContentHash_);
-    if (transferred && changed) {
-      telemetry_.framesCompleted++;
+    if (result == FrameWriteResult::Updated) {
+      telemetry_.fbUpdatesCompleted++;
       fpsWindowCompleted_++;
-      lastContentHash_ = frameHash;
-      hasContentHash_ = true;
+      lastCommittedFbHash_ = composedFbHash;
+      hasCommittedFbHash_ = true;
       dirty_ = false;
+      retryPendingWrite_ = false;
       if (hasPendingInputLatency_) {
         const uint32_t latMs = static_cast<uint32_t>(doneMs - pendingInputTimestampMs_);
-        telemetry_.lastInputToUpdateMs = latMs;
-        if (latMs > telemetry_.maxInputToUpdateMs) telemetry_.maxInputToUpdateMs = latMs;
+        telemetry_.lastInputToFbUpdateMs = latMs;
+        if (latMs > telemetry_.maxInputToFbUpdateMs) telemetry_.maxInputToFbUpdateMs = latMs;
         hasPendingInputLatency_ = false;
       }
+    } else if (result == FrameWriteResult::WriteFailed) {
+      telemetry_.fbWriteFailures++;
+      retryPendingWrite_ = true;
+      dirty_ = true;
     } else {
-      telemetry_.framesSkippedUnchanged++;
+      telemetry_.fbUpdatesSkippedUnchanged++;
+      if (!retryPendingWrite_) {
+        dirty_ = false;
+      }
     }
-    telemetry_.lastRenderUs = renderUs;
-    if (renderUs > telemetry_.maxRenderUs) telemetry_.maxRenderUs = renderUs;
-    telemetry_.lastBlitUs = blitUs;
-    if (blitUs > telemetry_.maxBlitUs) telemetry_.maxBlitUs = blitUs;
+    telemetry_.lastComposeUs = composeUs;
+    if (composeUs > telemetry_.maxComposeUs) telemetry_.maxComposeUs = composeUs;
+    telemetry_.lastDrawBitmapUs = drawBitmapUs;
+    if (drawBitmapUs > telemetry_.maxDrawBitmapUs) telemetry_.maxDrawBitmapUs = drawBitmapUs;
 
     const uint32_t elapsed = static_cast<uint32_t>(doneMs - fpsWindowStartMs_);
     if (elapsed >= 1000U) {
-      telemetry_.completedFps = (fpsWindowCompleted_ * 1000U + elapsed / 2U) / elapsed;
+      telemetry_.fbUpdateFps = (fpsWindowCompleted_ * 1000U + elapsed / 2U) / elapsed;
       fpsWindowStartMs_ = doneMs;
       fpsWindowCompleted_ = 0U;
-    } else if (telemetry_.framesCompleted > 0U && telemetry_.completedFps == 0U && elapsed >= 250U) {
-      telemetry_.completedFps = (fpsWindowCompleted_ * 1000U + elapsed / 2U) / elapsed;
+    } else if (telemetry_.fbUpdatesCompleted > 0U && telemetry_.fbUpdateFps == 0U && elapsed >= 250U) {
+      telemetry_.fbUpdateFps = (fpsWindowCompleted_ * 1000U + elapsed / 2U) / elapsed;
     }
 
     if (activeApp_ == WS7_APP_ROADCHASE && !pickerOpen_) {
       road_chase::RoadChaseSnapshot snap{};
       roadChase_.takeSnapshot(doneMs, snap);
-      roadChase_.completeDisplayFrame(doneMs, (renderUs + blitUs) / 1000U, transferred, snap);
+      roadChase_.completeDisplayFrame(doneMs, (composeUs + drawBitmapUs) / 1000U,
+                                      result == FrameWriteResult::Updated, snap);
     }
   }
 
@@ -487,6 +535,9 @@ class Ws7SuiteRouter {
       if (synFireHold_) fireHeld = true;
     }
 
+    if (std::memcmp(&hl, &railHighlight_, sizeof(hl)) != 0) {
+      dirty_ = true;
+    }
     railHighlight_ = hl;
 
     const uint32_t actionBits =
@@ -544,11 +595,11 @@ class Ws7SuiteRouter {
   }
 
   void stepDelsarteTouch(uint32_t nowMs, bool anyDown, bool newTap, int p0x, int p0y) {
-    if (newTap && p0x < 96 && p0y < 48) {
+    if (newTap && p0x < 80 && p0y < 40) {
       openPicker(nowMs);
       return;
     }
-    if (newTap && p0x >= 704 && p0y < 48) {
+    if (overlayVisible_ && newTap && p0x >= 704 && p0y < 52) {
       toggleOverlay();
       return;
     }
@@ -561,11 +612,11 @@ class Ws7SuiteRouter {
   }
 
   void stepRlcPortedTouch(uint32_t nowMs, bool anyDown, bool newTap, int p0x, int p0y) {
-    if (newTap && p0x < 96 && p0y < 48) {
+    if (newTap && p0x < 80 && p0y < 52) {
       openPicker(nowMs);
       return;
     }
-    if (newTap && p0x >= 704 && p0y < 48) {
+    if (overlayVisible_ && newTap && p0x >= 704 && p0y < 52) {
       toggleOverlay();
       return;
     }
@@ -597,7 +648,9 @@ class Ws7SuiteRouter {
         eyesDragActive_ = false;
       }
       eyes_.onInputPoll(nowMs, stick, pad);
-      dirty_ = true;
+      if (anyDown || newTap) {
+        dirty_ = true;
+      }
     } else {
       // DITHER / VIBES touch zones: right rail cycles next scene/effect, left rail cycles algo/style, center toggles play/pause.
       if (newTap) {
@@ -621,9 +674,23 @@ class Ws7SuiteRouter {
     }
   }
 
+  static inline uint32_t hashRlcdBytes32(const uint8_t* data, size_t len) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0U; i < len; ++i) {
+      h ^= data[i];
+      h *= 16777619u;
+    }
+    return h ? h : 1u;
+  }
+
+  void invalidateFrameHashes() {
+    hasSourceHash_ = false;
+    dirty_ = true;
+  }
+
   Ws7AppId activeApp_ = WS7_APP_ROADCHASE;
   bool pickerOpen_ = false;
-  bool overlayVisible_ = true;
+  bool overlayVisible_ = false;
   bool autoFireAssist_ = true;
   bool hasSynSteer_ = false;
   float synSteerVx_ = 0.0f;
@@ -651,8 +718,11 @@ class Ws7SuiteRouter {
   uint32_t fpsWindowCompleted_ = 0U;
   uint32_t pendingInputTimestampMs_ = 0U;
   bool hasPendingInputLatency_ = false;
-  uint32_t lastContentHash_ = 0U;
-  bool hasContentHash_ = false;
+  uint32_t lastSourceHash_ = 0U;
+  bool hasSourceHash_ = false;
+  uint32_t lastCommittedFbHash_ = 0U;
+  bool hasCommittedFbHash_ = false;
+  bool retryPendingWrite_ = false;
   bool dirty_ = true;
 };
 

@@ -17,6 +17,23 @@ inline constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
                                (uint16_t(b) >> 3U));
 }
 
+inline uint32_t hashRgb565Frame32(const uint16_t* px, size_t count) {
+  if (!px || count == 0U) return 1u;
+  uint32_t h = 2166136261u;
+  const size_t pairs = count / 2U;
+  for (size_t i = 0U; i < pairs; ++i) {
+    const uint32_t pair = static_cast<uint32_t>(px[2U * i]) |
+                          (static_cast<uint32_t>(px[2U * i + 1U]) << 16U);
+    h ^= pair;
+    h *= 16777619u;
+  }
+  if ((count & 1U) != 0U) {
+    h ^= px[count - 1U];
+    h *= 16777619u;
+  }
+  return h ? h : 1u;
+}
+
 struct CompositorColors {
   static constexpr uint16_t kPaperWhite = rgb565(242, 238, 224);
   static constexpr uint16_t kPaperInk = rgb565(22, 26, 30);
@@ -80,7 +97,9 @@ class Ws7SuiteCompositor {
     if (app == WS7_APP_ROADCHASE) {
       drawCenteredRlcdViewport(rlcdFrame, dst800x480, CompositorColors::kPaperWhite, CompositorColors::kPaperInk);
       drawRoadChaseRails(router, dst800x480);
-      drawStatusBar(router, dst800x480, VIEWPORT_X0 + 8, VIEWPORT_X0 + VIEWPORT_W - 8, false);
+      if (router.overlayVisible()) {
+        drawStatusBar(router, dst800x480, VIEWPORT_X0 + 8, VIEWPORT_X0 + VIEWPORT_W - 8, false);
+      }
       return;
     }
 
@@ -253,7 +272,7 @@ class Ws7SuiteCompositor {
 
     // Right rail
     const int rx = SCREEN_W - RAIL_W;
-    drawRailButton(dst, rx, 0, RAIL_W, 64, "HUD", router.overlayVisible() ? "ON" : "PERF",
+    drawRailButton(dst, rx, 0, RAIL_W, 64, "HUD", router.overlayVisible() ? "ON" : "OFF",
                    hl.hud ? CompositorColors::kRailActive : CompositorColors::kRailPanel,
                    CompositorColors::kRailBorder, CompositorColors::kRailText);
     drawRailButton(dst, rx, 66, RAIL_W, 68, "MODE",
@@ -332,12 +351,17 @@ class Ws7SuiteCompositor {
     if (router.overlayVisible()) {
       drawRailButton(dst, 0, 0, RAIL_W, 52, "APPS", nullptr,
                      CompositorColors::kRailPanel, CompositorColors::kRailBorder, CompositorColors::kRailText);
-      drawRailButton(dst, SCREEN_W - RAIL_W, 0, RAIL_W, 52, "HUD", "PERF",
+      drawRailButton(dst, SCREEN_W - RAIL_W, 0, RAIL_W, 52, "HUD", "ON",
                      CompositorColors::kRailPanel, CompositorColors::kRailBorder, CompositorColors::kRailText);
       drawStatusBar(router, dst, leftBound, rightBound, router.activeApp() == WS7_APP_EYES1);
+    } else if (delSarteEdgeToEdge) {
+      // Discreet corner affordance in the empty upper-left margin; leaves non-game plate clean.
+      drawRailButton(dst, 6, 6, 56, 24, "APPS", nullptr,
+                     CompositorColors::kPaperWhite, CompositorColors::kRailBorder, CompositorColors::kDarkText);
     } else {
-      // Minimal bottom-right performance FPS meter stays visible per APP-STATUS-BAR.md.
-      drawCompactPerfFpsGauge(router, dst, rightBound - 8, SCREEN_H - 22);
+      // Discreet pill inside the dark 80px sidebar outside the 640x480 art frame.
+      drawRailButton(dst, 8, 6, 64, 28, "APPS", nullptr,
+                     CompositorColors::kRailPanel, CompositorColors::kRailBorder, CompositorColors::kRailText);
     }
   }
 
@@ -346,25 +370,24 @@ class Ws7SuiteCompositor {
                      int leftX,
                      int rightX,
                      bool lightInk) const {
+    if (!router.overlayVisible()) return;
     const uint16_t fg = lightInk ? CompositorColors::kEyesWhite : CompositorColors::kDarkText;
     const uint16_t halo = lightInk ? CompositorColors::kHaloDark : CompositorColors::kHaloWhite;
     const auto& info = kWs7Apps[uint8_t(router.activeApp()) % kWs7AppCount];
 
-    if (router.overlayVisible()) {
-      char header[64];
-      std::snprintf(header, sizeof(header), "%s V%s %s", info.label, SUITE_VERSION, SUITE_CREATED);
-      drawHaloText(dst, leftX, 6, header, fg, halo, 2);
+    char header[64];
+    std::snprintf(header, sizeof(header), "%s V%s %s", info.label, SUITE_VERSION, SUITE_CREATED);
+    drawHaloText(dst, leftX, 6, header, fg, halo, 2);
 
-      const int batW = road_chase::render_detail::textWidth(SUITE_BATTERY_TEXT, 2);
-      drawHaloText(dst, rightX - batW, 6, SUITE_BATTERY_TEXT, fg, halo, 2);
-    }
+    const int batW = road_chase::render_detail::textWidth(SUITE_BATTERY_TEXT, 2);
+    drawHaloText(dst, rightX - batW, 6, SUITE_BATTERY_TEXT, fg, halo, 2);
     drawCompactPerfFpsGauge(router, dst, rightX, SCREEN_H - 20);
   }
 
   void drawCompactPerfFpsGauge(const Ws7SuiteRouter& router, uint16_t* dst, int rightX, int y) const {
     const auto& t = router.telemetry();
     char fpsText[32];
-    std::snprintf(fpsText, sizeof(fpsText), "%lu/30FPS", static_cast<unsigned long>(t.completedFps));
+    std::snprintf(fpsText, sizeof(fpsText), "%lu FB/S", static_cast<unsigned long>(t.fbUpdateFps));
     const int tw = road_chase::render_detail::textWidth(fpsText, 2);
     drawHaloText(dst, rightX - tw, y, fpsText, CompositorColors::kDarkText, CompositorColors::kHaloWhite, 2);
   }

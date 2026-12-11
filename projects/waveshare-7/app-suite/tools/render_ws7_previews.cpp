@@ -87,7 +87,8 @@ int main(int argc, char** argv) {
     router->stepTouchAndLogic(t, steerRight, (t < 320U));
     router->renderFrame(t, *scratch, *frame);
     comp->composeFullRgb565(*router, *frame, dBuf, rgb565.data());
-    router->completeFrameTelemetry(t + 2U, 1200U, 2100U, t | 1U, true);
+    const uint32_t fbHash = hashRgb565Frame32(rgb565.data(), rgb565.size());
+    router->recordFramebufferResult(t + 2U, 1200U, 2100U, fbHash, FrameWriteResult::Updated);
   }
   writePpmFromRgb565(outDir + "/ws7-suite-roadchase.ppm", rgb565.data());
 

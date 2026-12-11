@@ -8,7 +8,7 @@
 
 | Project | Version | Controls & Motion | Status |
 | --- | --- | --- | --- |
-| [Touch-First OpenToy App Suite](app-suite/README.md) | **`0.1.0`** | **RoadChase playable first** (`640×480` + L/R touch rails + `AF` assist), discoverable **APPS** picker across `RoadChase`, `Eyes 1`, `Dither Gallery`, `Vibes`, and `Delsarte Giant Eye`, `HUD/PERF` toggle, `zero_external_i2c` | **Built (`1,650,320 B` `huge_app` `app0`), C++17 host & headless-Chrome browser suite tested** ([live preview](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/)); **not flashed** onto hardware yet while read-only ROM check shows `GPIO8/SDA = 0` low |
+| [Touch-First OpenToy App Suite](app-suite/README.md) | **`0.1.0`** | **RoadChase playable first** (`640×480` + L/R touch rails + `AF` assist), discoverable **APPS** picker across `RoadChase`, `Eyes 1`, `Dither Gallery`, `Vibes`, and `Delsarte Giant Eye` (clean default art entry, opt-in `HUD` perf overlay), `zero_external_i2c` | **Built (`1,650,592 B` `huge_app` `app0`), C++17 host & headless-Chrome browser suite tested** ([live preview](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/)); **not flashed** onto hardware yet while read-only ROM check shows `GPIO8/SDA = 0` low |
 | [Delsarte Smooth-Gaze Giant Eye](delsarte-loop/README.md) | **`1.0.1`** | `3 × 3` `GT911` capacitive touch retarget (`120 ms` saccade), `1.2 s` long-press Provenance, `4 s` hold → calm `480 ms` clockwise autoplay | **Installed (`949,168 B` `app0` readback match, `GT911` `0x814F` fix)** & UART0 boot/`GT911` (`touch_ready=3`, `touch_errs=0`)/`ST7262` verified; physical `v1.0.1` tap & visual checks open |
 
 ## External Modulino Knob (`ABX00107`) wiring requirement
