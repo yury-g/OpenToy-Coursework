@@ -1,0 +1,270 @@
+{
+  "generated_at_utc": "2026-12-11T22:43:22Z",
+  "project": "retro-command-deck",
+  "revision": "r3-stand",
+  "part_revision": "R3",
+  "physical_status": "not_tested_unprinted",
+  "printer_actions": "NONE",
+  "slicer_cli": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "enable_support": false,
+    "brim": false,
+    "raft": false
+  },
+  "plates": {
+    "r3-plate1-sh1-screen-holder-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r3-plate1-sh1-screen-holder-u1-generic-pla.gcode.3mf",
+      "is_primary_first_print": true,
+      "stage": "Plate 1 (PRIMARY FIRST PRINT \u2014 Complete Standalone Screen Holder)",
+      "sha256": "6958aee2116b2f66f4e5125f92a0e20177cd1a1039133911b47111ea62624784",
+      "bytes": 648944,
+      "source_portable_geometry_3mf": "print/r3-plate1-sh1-screen-holder.3mf",
+      "source_portable_geometry_3mf_sha256": "000293172cc1e5e14bd53ea5be3a6b1ca0a82f009344f0656e757bcb93538793",
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.03e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "SH1 R3",
+            "vertices": 1346,
+            "faces": 2720,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.03e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "placed_object_count": 1,
+      "layers": 587,
+      "max_z_mm": 117.4,
+      "estimated_filament_g": 59.03,
+      "estimated_filament_m": 0.0,
+      "estimated_print_time": "2h 20m 38s",
+      "prediction_seconds": 8438,
+      "supports_used": false,
+      "brim_used": false,
+      "support_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 96.78,
+      "bridge_extrusion_mm": 9783.64,
+      "extrusion_xy_bounds_mm": [
+        33.21,
+        123.01,
+        236.79,
+        146.99
+      ],
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS"
+    },
+    "r3-plate2-bs1-base-stand-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r3-plate2-bs1-base-stand-u1-generic-pla.gcode.3mf",
+      "is_primary_first_print": false,
+      "stage": "Plate 2 (Companion Open Control Base & 3-Angle Stand)",
+      "sha256": "efc464de6c36e2bfedebd7860c05534e4ee31bc55dae09f2818f2dbfc112487c",
+      "bytes": 1079010,
+      "source_portable_geometry_3mf": "print/r3-plate2-bs1-base-stand.3mf",
+      "source_portable_geometry_3mf_sha256": "7597c099d266f91d183da1a3d4c4460e7957504dcf2b9b826bc6eb1584bc7141",
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.6e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "BS1 R3",
+            "vertices": 4738,
+            "faces": 9472,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.6e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "placed_object_count": 1,
+      "layers": 255,
+      "max_z_mm": 51.0,
+      "estimated_filament_g": 157.48,
+      "estimated_filament_m": 0.0,
+      "estimated_print_time": "4h 41m 16s",
+      "prediction_seconds": 16876,
+      "supports_used": false,
+      "brim_used": false,
+      "support_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 0.0,
+      "bridge_extrusion_mm": 60628.2,
+      "extrusion_xy_bounds_mm": [
+        12.21,
+        34.21,
+        257.79,
+        235.79
+      ],
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS"
+    },
+    "r3-plate3-carriers-clips-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r3-plate3-carriers-clips-u1-generic-pla.gcode.3mf",
+      "is_primary_first_print": false,
+      "stage": "Plate 3 (Reused ModMount v0.1 Carriers & Clips)",
+      "sha256": "3416dfcda141864288c256df91394c55e6ae30bc9bbbea0c0a4a5484edaf7e15",
+      "bytes": 2134438,
+      "source_portable_geometry_3mf": "print/r3-plate3-carriers-clips.3mf",
+      "source_portable_geometry_3mf_sha256": "1f38ae466b8acd16c46db56c6a3d587d85abb07859785112952a687e6853902f",
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.34e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "KNC R1 #1",
+            "vertices": 3705,
+            "faces": 7438,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 9e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "KNC R1 #2",
+            "vertices": 3705,
+            "faces": 7438,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 7.9e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "KNC R1 #3",
+            "vertices": 3705,
+            "faces": 7438,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.06e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "PAD R1",
+            "vertices": 3815,
+            "faces": 7658,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.34e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #1",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 8e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #2",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 8e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #3",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.03e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #4",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.03e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #5",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.03e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "CLP R2 #6",
+            "vertices": 885,
+            "faces": 1766,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.03e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "placed_object_count": 10,
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 30.54,
+      "estimated_filament_m": 0.0,
+      "estimated_print_time": "1h 38m 42s",
+      "prediction_seconds": 5922,
+      "supports_used": false,
+      "brim_used": false,
+      "support_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 1423.31,
+      "bridge_extrusion_mm": 17641.94,
+      "extrusion_xy_bounds_mm": [
+        55.33,
+        85.71,
+        224.4,
+        209.12
+      ],
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS"
+    }
+  }
+}

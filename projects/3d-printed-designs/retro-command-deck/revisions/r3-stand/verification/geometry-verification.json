@@ -1,0 +1,220 @@
+{
+  "schema": "opentoy-retro-command-deck-r3-geometry-v1",
+  "generated_at_utc": "2026-12-11T22:41:19Z",
+  "part_revision": "R3",
+  "physical_status": "NOT_TESTED_UNPRINTED",
+  "fail_closed_csg_regressions": {
+    "syntax_error_rejected": "PASS_REJECTED",
+    "unknown_module_rejected": "PASS_REJECTED",
+    "missing_include_rejected": "PASS_REJECTED",
+    "assert_failure_rejected": "PASS_REJECTED",
+    "true_empty_intersection_passes": "PASS_ZERO_VOLUME"
+  },
+  "raw_print_stls": {
+    "screen_holder.stl": {
+      "physical_id": "SH1 R3",
+      "part_key": "screen_holder",
+      "vertices": 1346,
+      "facets": 2720,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.009282,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 70535.822,
+      "min_mm": [
+        -102.0,
+        -12.2,
+        0.0
+      ],
+      "max_mm": [
+        102.0,
+        12.2,
+        117.5
+      ],
+      "size_mm": [
+        204.0,
+        24.4,
+        117.5
+      ],
+      "volume_cm3": 70.5358,
+      "sha256": "eab6e65b43a9f52800418e562882db57aaf95202933a1ec68ee73515c61305ac",
+      "watertight": true
+    },
+    "base_stand.stl": {
+      "physical_id": "BS1 R3",
+      "part_key": "base_stand",
+      "vertices": 4738,
+      "facets": 9472,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.008422,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 142808.4049,
+      "min_mm": [
+        -123.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        123.0,
+        202.0,
+        51.0
+      ],
+      "size_mm": [
+        246.0,
+        202.0,
+        51.0
+      ],
+      "volume_cm3": 142.8084,
+      "sha256": "b7045cb4a8dab6866666e204a77ec369218ea24d1226d4ba2d9f291aa2abe2da",
+      "watertight": true
+    },
+    "carrier_knob_abx00107.stl": {
+      "physical_id": "KNC R1",
+      "part_key": "carrier_knob",
+      "vertices": 3705,
+      "facets": 7438,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.001344,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 7480.8218,
+      "min_mm": [
+        -14.88,
+        -22.5,
+        0.0
+      ],
+      "max_mm": [
+        14.88,
+        22.5,
+        14.0
+      ],
+      "size_mm": [
+        29.76,
+        45.0,
+        14.0
+      ],
+      "volume_cm3": 7.4808,
+      "sha256": "7ab8d8cf9eb8f4f8cace9ad62490cb296912b7cfc52e878f751987de08cd968b",
+      "watertight": true
+    },
+    "carrier_gamepad_5743.stl": {
+      "physical_id": "PAD R1",
+      "part_key": "carrier_gamepad",
+      "vertices": 3815,
+      "facets": 7658,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.000468,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 5455.5494,
+      "min_mm": [
+        -27.6,
+        -13.63,
+        0.0
+      ],
+      "max_mm": [
+        27.6,
+        13.63,
+        11.77
+      ],
+      "size_mm": [
+        55.2,
+        27.26,
+        11.77
+      ],
+      "volume_cm3": 5.4555,
+      "sha256": "d4e222cdf7111f80a0d7072df2ed398fc759024d1e90f28b73aa1bcdd1e014e8",
+      "watertight": true
+    },
+    "modmount_clip.stl": {
+      "physical_id": "CLP R2",
+      "part_key": "modmount_clip",
+      "vertices": 885,
+      "facets": 1766,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.003499,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 431.6867,
+      "min_mm": [
+        -14.61,
+        -11.45,
+        0.0
+      ],
+      "max_mm": [
+        14.61,
+        11.2,
+        2.5
+      ],
+      "size_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "volume_cm3": 0.4317,
+      "sha256": "6e9aef7e418b9412cc2bc4a79d06e2cd2f7baa8d6e165a86c5fa243af03c4fdb",
+      "watertight": true
+    }
+  },
+  "waveshare_843_leaf_step_check": {
+    "leaf_count_checked": 843,
+    "violations": 0,
+    "max_rear_y_scr_mm": 17.6,
+    "rear_bumper_rim_y_scr_mm": 21.4,
+    "rear_bumper_protection_margin_mm": 3.8,
+    "direct_step_mesh_top_slide_check": {
+      "source_stl_vertices": 945234,
+      "top_slide_vertex_containment": {
+        "dz_0mm": {
+          "tested_critical_step_verts": 5392,
+          "inside_sh1_solid_count": 0
+        },
+        "dz_35mm": {
+          "tested_critical_step_verts": 2660,
+          "inside_sh1_solid_count": 0
+        },
+        "dz_75mm": {
+          "tested_critical_step_verts": 2660,
+          "inside_sh1_solid_count": 0
+        },
+        "dz_115mm": {
+          "tested_critical_step_verts": 0,
+          "inside_sh1_solid_count": 0
+        }
+      },
+      "pass": true
+    },
+    "pass": true
+  },
+  "assembled_116deg_envelope_mm": [
+    246.0,
+    224.909,
+    123.108
+  ]
+}

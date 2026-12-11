@@ -1,0 +1,191 @@
+[
+  {
+    "file": "print/r3-plate1-sh1-screen-holder.3mf",
+    "sha256": "000293172cc1e5e14bd53ea5be3a6b1ca0a82f009344f0656e757bcb93538793",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.629508155118113e-08,
+    "bounds": [
+      [
+        33.0,
+        122.8,
+        0.0
+      ],
+      [
+        237.0,
+        147.2,
+        117.5
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/r3-plate1-sh1-screen-holder-u1-generic-pla.gcode.3mf",
+    "sha256": "6958aee2116b2f66f4e5125f92a0e20177cd1a1039133911b47111ea62624784",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 1.0250997075078633e-05,
+    "bounds": [
+      [
+        33.0,
+        122.8000031,
+        0.0
+      ],
+      [
+        237.0,
+        147.1999969,
+        117.5
+      ]
+    ],
+    "saved_metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 587,
+      "max_z_mm": 117.4,
+      "estimated_filament_g": 59.03,
+      "estimated_filament_m": 0.0,
+      "estimated_time": "2h 20m 38s",
+      "prediction_seconds": 8438,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 96.78,
+      "bridge_extrusion_mm": 9783.64,
+      "extrusion_xy_bounds_mm": [
+        33.21,
+        123.01,
+        236.79,
+        146.99
+      ]
+    },
+    "gcode_md5_verified": true
+  },
+  {
+    "file": "print/r3-plate2-bs1-base-stand.3mf",
+    "sha256": "7597c099d266f91d183da1a3d4c4460e7957504dcf2b9b826bc6eb1584bc7141",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 6.481359770244712e-08,
+    "bounds": [
+      [
+        12.0,
+        34.0,
+        0.0
+      ],
+      [
+        258.0,
+        236.0,
+        51.0
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/r3-plate2-bs1-base-stand-u1-generic-pla.gcode.3mf",
+    "sha256": "efc464de6c36e2bfedebd7860c05534e4ee31bc55dae09f2818f2dbfc112487c",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 1.6004548500839327e-05,
+    "bounds": [
+      [
+        12.0,
+        34.0,
+        0.0
+      ],
+      [
+        258.0,
+        236.0,
+        51.0
+      ]
+    ],
+    "saved_metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 255,
+      "max_z_mm": 51.0,
+      "estimated_filament_g": 157.48,
+      "estimated_filament_m": 0.0,
+      "estimated_time": "4h 41m 16s",
+      "prediction_seconds": 16876,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 0.0,
+      "bridge_extrusion_mm": 60628.2,
+      "extrusion_xy_bounds_mm": [
+        12.21,
+        34.21,
+        257.79,
+        235.79
+      ]
+    },
+    "gcode_md5_verified": true
+  },
+  {
+    "file": "print/r3-plate3-carriers-clips.3mf",
+    "sha256": "1f38ae466b8acd16c46db56c6a3d587d85abb07859785112952a687e6853902f",
+    "objects": 10,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 8.030891373905551e-08,
+    "bounds": [
+      [
+        55.12,
+        85.5,
+        0.0
+      ],
+      [
+        224.61,
+        209.325,
+        14.0
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/r3-plate3-carriers-clips-u1-generic-pla.gcode.3mf",
+    "sha256": "3416dfcda141864288c256df91394c55e6ae30bc9bbbea0c0a4a5484edaf7e15",
+    "objects": 10,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 1.3419844597289335e-05,
+    "bounds": [
+      [
+        55.119997,
+        85.5,
+        0.0
+      ],
+      [
+        224.6100006,
+        209.3249969,
+        14.0
+      ]
+    ],
+    "saved_metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 30.54,
+      "estimated_filament_m": 0.0,
+      "estimated_time": "1h 38m 42s",
+      "prediction_seconds": 5922,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 1423.31,
+      "bridge_extrusion_mm": 17641.94,
+      "extrusion_xy_bounds_mm": [
+        55.33,
+        85.71,
+        224.4,
+        209.12
+      ]
+    },
+    "gcode_md5_verified": true
+  }
+]
