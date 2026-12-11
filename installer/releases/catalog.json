@@ -153,11 +153,11 @@
       "priorCliBaseline": "Waveshare7DelsarteLoop v1.0.1 (GT911 0x814F)",
       "statusSummary": {
         "usbBrowser": "readonly-preflight-only",
-        "otaDevicePull": "unsupported-1slot",
-        "benchHardware": "parked-excluded",
+        "otaDevicePull": "compile-only-blocked-1slot-migration-pending",
+        "benchHardware": "readonly-verified-1slot-sda-low-blocker",
         "publicProductionOffer": false
       },
-      "manualIdentification": "Historical profile only: SKU 27078 V1.2 (800x480 ST7262, not 7B). Installed 1-slot huge_app (no app1); device currently parked.",
+      "manualIdentification": "Read-only qualified V1.2 (SKU 27078, 800x480 ST7262, not 7B). Dec 11 ROM check verified 8/8 flash digests (installed 1-slot huge_app v1.0.1 and blank 0x400000..0x700000); live GPIO8/SDA=0 and unresolved H2=3.3 V/knob cable block migration and OTA. v1.1.0-ota-rc1 (knob_policy=fail_closed_disabled) is compile-only, not flashed.",
       "recoveryGuide": "hardware/waveshare-7/README.md",
       "projectGuide": "projects/waveshare-7/delsarte-loop/README.md"
     }

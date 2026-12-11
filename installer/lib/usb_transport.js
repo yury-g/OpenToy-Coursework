@@ -102,7 +102,7 @@ export function parseIdentityFromSerialLine(line, { observedAtMs = Date.now(), s
   }
 
   let boardId = null;
-  if (kv.target === 'waveshare-7-st7262-v12') {
+  if (kv.target === 'waveshare-7-st7262-v12' || kv.board === 'waveshare_7_v12' || kv.board === 'waveshare-7-v12') {
     boardId = 'waveshare-7-v12';
   } else if (kv.board === 'waveshare_185c_v2' || kv.board === 'waveshare-1.85c-rev2') {
     boardId = 'waveshare-1.85c-rev2';

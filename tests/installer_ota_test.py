@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import socketserver
+import struct
 import subprocess
 import sys
 import tempfile
@@ -1276,6 +1277,123 @@ console.log('PASS_NODE_WEBCRYPTO_MODULES');
             subprocess.run(cmd, env=env, check=True)
             res = subprocess.run([str(bin_path)], capture_output=True, text=True, check=True)
             self.assertIn("PASS: all 8 Nesso v2.4.0-ota-rc1", res.stdout)
+
+    def test_08_ws7_migration_and_ota_deck_host_suites(self):
+        # Refuse any tracked or leftover private WS7 enrollment header inside Git.
+        self.assertEqual(list(ROOT.rglob("Ws7OtaPrivateEnrollment.h")), [], "Private WS7 enrollment header must never enter Git")
+
+        # 1. Partition migration round-trip + negative rejection + interrupted recovery simulation.
+        sys.path.insert(0, str(ROOT / "tools/ota"))
+        import ws7_partition_migration as wpm  # type: ignore
+
+        orig_entries = [
+            wpm.PartitionEntry("nvs", 0x01, 0x02, 0x9000, 0x5000),
+            wpm.PartitionEntry("otadata", 0x01, 0x00, 0xE000, 0x2000),
+            wpm.PartitionEntry("app0", 0x00, 0x10, 0x10000, 0x300000),
+            wpm.PartitionEntry("spiffs", 0x01, 0x82, 0x310000, 0xE0000),
+            wpm.PartitionEntry("coredump", 0x01, 0x03, 0x3F0000, 0x10000),
+        ]
+        orig_pt = wpm.encode_partition_table(orig_entries)
+        self.assertEqual(hashlib.sha256(orig_pt).hexdigest(), wpm.INSTALLED_5ENTRY_TABLE_SHA256)
+
+        csv_entries = wpm.parse_partition_csv(
+            (ROOT / "projects/waveshare-7/delsarte-loop/partitions/ws7_dual_ota_16mb.csv").read_text()
+        )
+        fake_16m = bytearray(b"\xff" * wpm.FLASH_16MB_BYTES)
+        fake_16m[0x0000:0x0004] = b"\xe9\x03\x02\x4f"
+        fake_16m[0x8000:0x9000] = orig_pt
+        fake_16m[0x9000:0x9004] = b"NVSD"
+        fake_16m[0x7F0000:0x7F0004] = b"CDUP"  # historical upper data preserved
+        # Historical factory otadata: sector 0 seq=1 state=UNDEFINED with valid CRC, sector 1 seq=0 unused.
+        fake_16m[0xE000:0xE020] = struct.pack("<I20sII", 1, b"\xff" * 20, wpm.OTA_IMG_UNDEFINED, wpm.esp_otadata_crc32(1))
+        fake_16m[0xF000:0xF020] = struct.pack("<I20sII", 0, b"\xff" * 20, wpm.OTA_IMG_UNDEFINED, 0xFFFFFFFF)
+
+        sim = wpm.simulate_staged_migration(bytes(fake_16m), csv_entries)
+        self.assertTrue(sim["ok"], sim)
+        self.assertEqual(sim["executionMode"], "offline-dry-run-only")
+        self.assertFalse(sim["livePreflightImplemented"])
+        self.assertEqual(sim["candidateTableSha256"], wpm.EXPECTED_CANDIDATE_TABLE_SHA256)
+        self.assertEqual(sim["originalImageSha256"], sim["rollbackRestoredSha256"])
+        self.assertEqual(sim["parsedTargetNames"], ["nvs", "otadata", "app0", "spiffs", "coredump", "app1"])
+        self.assertEqual(sim["upperNonFfPreserved"], 4)
+        self.assertTrue(sim["otadataPreflight"]["ok"])
+
+        # Sequence modulo shift (seq=2 maps to ota_0 on 1-slot vs ota_1 on 2-slot) MUST reject.
+        seq2_img = bytearray(fake_16m)
+        seq2_img[0xF000:0xF020] = struct.pack("<I20sII", 2, b"\xff" * 20, wpm.OTA_IMG_VALID, wpm.esp_otadata_crc32(2))
+        bad_seq2 = wpm.validate_migration_plan(bytes(seq2_img), csv_entries)
+        self.assertFalse(bad_seq2["ok"])
+        self.assertTrue(any("modulo" in r for r in bad_seq2["reasons"]), bad_seq2)
+
+        # Invalid/unsettled otadata states (PENDING_VERIFY, NEW, INVALID, ABORTED) and bad CRC MUST reject.
+        for bad_state in (wpm.OTA_IMG_NEW, wpm.OTA_IMG_PENDING_VERIFY, wpm.OTA_IMG_INVALID, wpm.OTA_IMG_ABORTED):
+            st_img = bytearray(fake_16m)
+            st_img[0xE000:0xE020] = struct.pack("<I20sII", 1, b"\xff" * 20, bad_state, wpm.esp_otadata_crc32(1))
+            res_st = wpm.validate_migration_plan(bytes(st_img), csv_entries)
+            self.assertFalse(res_st["ok"], bad_state)
+
+        bad_crc_img = bytearray(fake_16m)
+        bad_crc_img[0xE01C:0xE020] = b"\x00\x00\x00\x00"
+        self.assertFalse(wpm.validate_migration_plan(bytes(bad_crc_img), csv_entries)["ok"])
+
+        # Candidate drift against fixed EXPECTED_CANDIDATE_TABLE_SHA256 MUST reject.
+        drifted = [e if e.name != "app1" else wpm.PartitionEntry("app1", 0x00, 0x11, 0x410000, 0x300000) for e in csv_entries]
+        bad_cand = wpm.validate_migration_plan(bytes(fake_16m), drifted)
+        self.assertFalse(bad_cand["ok"])
+        self.assertTrue(any("Candidate partition table SHA-256" in r for r in bad_cand["reasons"]), bad_cand)
+
+        # Reject 1 non-0xFF byte in candidate app1 0x400000..0x700000
+        dirty_dest = bytearray(fake_16m)
+        dirty_dest[0x500000] = 0xAA
+        bad_plan = wpm.validate_migration_plan(bytes(dirty_dest), csv_entries)
+        self.assertFalse(bad_plan["ok"])
+        self.assertTrue(any("non-blank" in r for r in bad_plan["reasons"]), bad_plan)
+
+        # Reject wrong capacity, altered nvs partition, or mismatched table hash
+        self.assertFalse(wpm.validate_migration_plan(bytes(fake_16m[:1024]), csv_entries)["ok"])
+        altered = [e if e.name != "nvs" else wpm.PartitionEntry("nvs", 0x01, 0x02, 0x9000, 0x4000) for e in csv_entries]
+        self.assertFalse(wpm.validate_migration_plan(bytes(fake_16m), altered)["ok"])
+
+        # 2. Compile & run both Waveshare 7 host C++ suite and CommandDeckInput host C++ suite.
+        cxx, env = _find_cxx()
+        with tempfile.TemporaryDirectory(prefix="ws7-ota-host-") as td:
+            ws7_bin = Path(td) / "test_ws7_delsarte"
+            subprocess.run(
+                [
+                    cxx,
+                    "-std=c++17",
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    "-I",
+                    str(ROOT / "shared/opentoy_ota"),
+                    str(ROOT / "projects/waveshare-7/delsarte-loop/tests/test_ws7_delsarte.cpp"),
+                    "-o",
+                    str(ws7_bin),
+                ],
+                env=env,
+                check=True,
+            )
+            res = subprocess.run([str(ws7_bin)], capture_output=True, text=True, check=True)
+            self.assertIn("PASS: all Waveshare 7\" v1.1.0-ota-rc1", res.stdout)
+
+            deck_bin = Path(td) / "command_deck_host_test"
+            subprocess.run(
+                [
+                    cxx,
+                    "-std=c++17",
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    str(ROOT / "tests/command_deck_host_test.cpp"),
+                    "-o",
+                    str(deck_bin),
+                ],
+                env=env,
+                check=True,
+            )
+            res_deck = subprocess.run([str(deck_bin)], capture_output=True, text=True, check=True)
+            self.assertIn("PASS: all CommandDeckInput", res_deck.stdout)
 
 
 if __name__ == "__main__":

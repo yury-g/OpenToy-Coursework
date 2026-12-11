@@ -1,4 +1,7 @@
-# Delsarte Smooth-Gaze Giant Eye — Waveshare 7" Touch LCD (`v1.0.1`)
+# Delsarte Smooth-Gaze Giant Eye — Waveshare 7" Touch LCD
+
+> **Installed Hardware (`v1.0.1`, 1-Slot `huge_app`) vs. Live Read-Only Check (Dec 11) vs. Current Source (`v1.1.0-ota-rc1`, Compile-Only):**
+> The hardware unit on the bench remains untouched on installed **`v1.0.1`** (`949,168 B`) and the factory 5-entry `huge_app` table (`c798c117...`). December 11 read-only ROM qualification verified `8/8` flash digests on silicon (including `3 MiB` `0xFF` at `0x400000..0x700000` and upper `9 MiB`), while observing `GPIO8/SDA=0` with `H2`/cable still unresolved (`0` flash writes, no legacy `v1.0.1` boot). Current `main` holds the off-device **`v1.1.0-ota-rc1`** signed OTA + USB preflight integration (`knob_policy=fail_closed_disabled`, compile-only, fail-closed without out-of-Git private enrollment, not flashed).
 
 [← Waveshare 7" track](../README.md) · [Four-device Delsarte family](../../delsarte-eye/README.md) · [Hardware reference & schematic](../../../hardware/waveshare-7/README.md) · [Artwork attribution](SOURCES.md)
 
@@ -29,37 +32,52 @@ Offline native **`800 × 480`** stationary **1886 Stebbins Chart VIII Giant Eye 
   - **Tap anywhere in the `3 × 3` grid:** Immediately retargets the iris to the matching gaze with a crisp **`120 ms`** ease-in-out cubic saccade (`160 ms` across opposite extrema), holds manual gaze for **`4 s`**, then resumes calm **`480 ms`** clockwise autoplay (`1,720 ms` hold per anchor).
   - **Long-press (`>= 1.2 s`) anywhere:** Toggles the offline **Provenance & Attribution** modal; tapping or long-pressing returns cleanly to the artwork.
 - **Optional External Arduino Modulino Knob (`ABX00107`, `0x3A`/`0x3B`):**
-  - **Current bench state:** **Left disconnected** (`knob_conn=0`). Do **not** plug a standard Qwiic lead into `H1` (`HY2.0-4P`) — check **`H2` = `3V3`** (`1–2`) first and build a **signal-matched `HY2.0 ↔ JST-SH` adapter** (`H1` swaps `VCC`/`GND` relative to Qwiic).
-  - Firmware polls `0x3A`/`0x3B` read-only with a `2 s` retry and strict `modulinoPinstrapValid()` checking. On V1.2's shared I²C0 bus, `CH422G` ACKs a secondary address in that range, so the firmware rejects pinstrap mismatches (`knob_bad_pinstrap`) without attaching or disturbing `CH422G` or `GT911`.
+  - **Current fail-closed default (`v1.1.0-ota-rc1`):** **`knob_policy=fail_closed_disabled`** (`knob_enabled=0`) — performs **zero** I²C reads or writes to `0x3A`/`0x3B` until electrical qualification confirms **`H2 = 3V3` (`1–2`)** and a continuity-verified **signal-matched `HY2.0 ↔ JST-SH` crossover adapter** (`H1` swaps `VCC`/`GND` relative to Qwiic). For future 3-knob modular bus options, see [Command Deck Readiness](../../../docs/COMMAND-DECK-READINESS.md).
+  - When explicitly enabled after qualification, `Ws7DelsarteLogic.h` polls `0x3A`/`0x3B` strictly with read-only 4-byte `Wire.requestFrom` packets (`0` write-direction probes on the shared `CH422G` `0x38..0x3B` write space), validates `raw[3] <= 1` and `modulinoPinstrapValid()`, and applies 3-sample button glitch filtering.
 
 ---
 
-## Build, Host Tests & Verification Summary (`v1.0.1`)
+## Build, Host Tests & Verification Summary (`v1.1.0-ota-rc1` Off-Device Candidate vs `v1.0.1` Installed Baseline)
 
-- **`v1.0.1` `GT911` Register-Offset Fix:** Owner testing of `v1.0.0` showed physical finger taps did not move the eye (`v1.0.0` read 6 point bytes starting at `0x8150` while `decodeGt911Touch()` expected a leading `track_id` byte, shifting a real `X=600, Y=300` coordinate into out-of-range `(11266, 5121)`). `v1.0.1` aligns `pollGt911Once()` to start point 1 reads at **`0x814F`** (`8` bytes: `[track_id, x_l, x_h, y_l, y_h, size_l, size_h, reserved]`, matching Waveshare's `esp_lcd_touch_gt911.c`), clears `0x814E` only after point reads succeed, tracks ready/contact/decode/reject/ack counters on `?`, and adds stationary long-press detection in `Controller::tick()`.
+All commands below run verbatim from the repository root:
 
 ```bash
-# 1. Regenerate Toronto-derived pack, previews & invariants
+# 1. Regenerate Toronto-derived art pack, previews & invariants
 uv run --with pillow --with numpy python3 projects/waveshare-7/delsarte-loop/tools/build_ws7_delsarte.py
 
-# 2. Run C++17 host unit tests (GT911 0x814F register mock, timeline, composer, pinstrap validation)
-SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk \
-  /Library/Developer/CommandLineTools/usr/bin/clang++ -std=c++17 -Wall -Wextra -Werror \
-  -I projects/waveshare-7/delsarte-loop/firmware/Waveshare7DelsarteLoop \
+# 2. Run C++17 host unit tests (with explicit -I shared/opentoy_ota; bare clang++ also passes via __has_include fallback)
+clang++ -std=c++17 -Wall -Wextra -Werror -I shared/opentoy_ota \
   projects/waveshare-7/delsarte-loop/tests/test_ws7_delsarte.cpp \
   -o /tmp/test_ws7_delsarte && /tmp/test_ws7_delsarte
 
-# 3. Compile target binary (FlashMode=dio matches original factory header e9 06 02 4f)
-/opt/homebrew/bin/arduino-cli compile \
+# 3. Compile-check fail-closed v1.1.0-ota-rc1 externally outside Git (normal build entry; never uploads)
+python3 projects/waveshare-7/delsarte-loop/tools/build_ws7_ota_candidate.py \
+  --output-dir /tmp/ws7-v11-ota
+
+# 4. Or compile directly in-tree via arduino-cli (__has_include resolves shared/opentoy_ota; FlashMode=dio)
+arduino-cli compile \
   --fqbn "esp32:esp32:esp32s3:FlashSize=16M,FlashMode=dio,PSRAM=opi,PartitionScheme=huge_app,CDCOnBoot=default,USBMode=hwcdc" \
-  projects/waveshare-7/delsarte-loop/firmware/Waveshare7DelsarteLoop
+  --build-path /tmp/ws7-v11-direct projects/waveshare-7/delsarte-loop/firmware/Waveshare7DelsarteLoop
+
+# 5. OFFLINE DRY-RUN ONLY: verify 16 MiB dual-OTA migration candidate against a local 16 MiB backup image
+python3 tools/ota/ws7_partition_migration.py dry-run-image \
+  --csv projects/waveshare-7/delsarte-loop/partitions/ws7_dual_ota_16mb.csv \
+  --image /path/to/private-16mb-backup.bin
 ```
 
-| Check Category | Observed Verification (2026-12-10) | Scope / Open Physical Check |
+### Reproducing the Installed `v1.0.1` Baseline (`GT911 0x814F`)
+
+```bash
+git worktree add --detach /tmp/opentoy-ws7-v101 603f2029ff39e7edbcf64c728be0a04b95240f76
+arduino-cli compile \
+  --fqbn "esp32:esp32:esp32s3:FlashSize=16M,FlashMode=dio,PSRAM=opi,PartitionScheme=huge_app,CDCOnBoot=default,USBMode=hwcdc" \
+  --build-path /tmp/ws7-v101 /tmp/opentoy-ws7-v101/projects/waveshare-7/delsarte-loop/firmware/Waveshare7DelsarteLoop
+git worktree remove /tmp/opentoy-ws7-v101
+```
+
+| Check Category | Observed Verification | Scope / Open Physical Check |
 | --- | --- | --- |
-| **Pre-Fix Defect Repro (`v1.0.0`)** | Physical taps reported failing on `v1.0.0`; register repro fixture (`X=600, Y=300` from `0x8150`) misparsed `(11266, 5121)` and rejected contact | True physical bug + register-boundary reproduction |
-| **Artwork & Host Tests (`v1.0.1`)** | `584,456 B` PackBits-RLE pack (`sha256` prefix `f5be883ce8de5e82`), `outside_diffs = 0`, `clang++` `GT911` `0x814F` register suite **PASS** | Software invariant, `0x814F` parser & C++ logic |
-| **Target Build & Flash (`v1.0.1`)** | `949,168 B` `.ino.bin` (`30%` of `3,145,728 B` `app0`), flashed to `0x10000` only, `verify-flash` & byte-for-byte `read-flash` SHA-256 `12ed34d4...` exact match; non-app partitions verified untouched | Pre-write `v1.0.0` + 16 MiB private backups preserved |
-| **Board Init & I²C (`v1.0.1`)** | `WS7_STATUS`: `version=1.0.1 ready=1 ch422g=1 panel=800x480 gt911_addr=0x5D gt911_pid=911? gt911_max=800x480 touch_samples=211 touch_ready=3 touch_contacts=0 touch_decoded=0 touch_rejected=0 touch_errs=0 touch_ack_errs=0 disp_errs=0` (`593–1,291 µs` I²C) | Electrical bus & display scanout; `knob_conn=1` (`0x3A`) seen on boot capture (no accessory change in task) |
-| **Draw & Motion Timing** | `v1.0.1` full draw `127 ms`, dirty blit `45.5–92.3 ms`; `v1.0.0` synthetic command (`t`/`k`/`p`) timings `84.6–86.6 ms` first draw, `220 ms` settle | Bench software render & serial-injected synthetic commands (prior to `v1.0.1` finger test) |
-| **Physical Appearance & Touch (`v1.0.1`)** | **Open** | Physical LCD appearance, fingertip `3 × 3` touch (`v1.0.1`), and `1.2 s` long-press provenance remain unverified until owner tap test |
+| **Offline Migration Dry-Run (`ws7_dual_ota_16mb`)** | `executionMode=offline-dry-run-only` (`livePreflightImplemented=false`): candidate table `sha256=06665374...`, valid historical `otadata` (`seq=1, UNDEFINED, CRC ok`), preserves all 5 original entries + upper non-`0xFF` sectors (`35,986 B`) | Live preflight of `0x8000`, `0xe000`, and `0x400000..0x700000` still required before any future write |
+| **Read-Only ROM Qualification (2026-12-11)** | `ESP32-S3 QFN56 v0.2`, `16 MB` (`0x46/0x4018`), `8/8` on-chip `verify-flash` matches (`orig_bl`, `orig_pt c798c117...`, `nvs`, `otadata`, `v1.0.1`, `spiffs+coredump`, blank `0x400000..0x700000`, upper `9 MiB`); `GPIO_IN_REG=0xfc003a01` (`GPIO0=1`, `GPIO8/SDA=0`, `GPIO9/SCL=1`) | Zero flash writes; `GPIO8/SDA=0` and unresolved `H2=3.3 V`/knob cable block live migration and OTA |
+| **Source & Compile Check (`v1.1.0-ota-rc1`)** | `test_ws7_delsarte.cpp` (`bare` & `-I`) **PASS**, `command_deck_host_test.cpp` **PASS**, `arduino-cli` (`1,525,296 B`, header `e906024f`) **PASS** | Host/compile-only (`knob_policy=fail_closed_disabled`, unprovisioned trust); not flashed |
+| **Installed Flash & Pre-Fix Defect (`v1.0.1`)** | Installed `949,168 B` (`12ed34d4...`, `GT911 0x814F` fix, [PR #47](https://github.com/yury-g/OpenToy-Coursework/pull/47)); initial Dec 10 `WS7_STATUS`: `ready=1 ch422g=1 gt911_addr=0x5D disp_errs=0` | Physical LCD appearance, fingertip `3 × 3` touch, external knob wiring (`H2=3.3 V`), and live `orig_bl` rollback remain open |
