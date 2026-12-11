@@ -1,0 +1,367 @@
+{
+  "schema": "opentoy-sg90-neck-fit-slicer-v2",
+  "generated_at_utc": "2026-12-11T17:06:03Z",
+  "part_revision": "R2",
+  "slicer_banner": "Snapmaker_Orca-01.10.01.50",
+  "effective_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "nozzle_temperature_c": 220,
+    "textured_pei_plate_temp_c": 65,
+    "filament_max_volumetric_speed_mm3_s": 12.0,
+    "supports": false,
+    "brim": false,
+    "stock_advisory_note": "Stock Generic PLA @U1 0.4 nozzle profile used unmodified; any stock advisory (such as 1000C001 Textured PEI 65 C > 45 C PLA vitrification) is preserved transparently."
+  },
+  "network_or_printer_actions": "NONE",
+  "portable_geometry_only_3mf_plates": {
+    "fit-plate-r2.3mf": {
+      "file": "print/fit-plate-r2.3mf",
+      "sha256": "323a41a85ecd7943aaf2f26678ee5750b2097e13ec00033a13bd5ab1d39920e4",
+      "bytes": 195262,
+      "object_count": 7,
+      "plate_bounds_min_mm": [
+        24.0,
+        23.0,
+        0.0
+      ],
+      "plate_bounds_max_mm": [
+        157.5,
+        164.9,
+        22.8
+      ],
+      "fits_snapmaker_u1_270x270": true,
+      "fits_compact_180x180": true,
+      "contains_gcode_or_credentials": false,
+      "reference_horns_included": 0
+    },
+    "prototype-full-r2.3mf": {
+      "file": "print/prototype-full-r2.3mf",
+      "sha256": "b48389ffb9d87bb6cd6008e318dec442251ec27cc16f0249d14034e6c0ccf903",
+      "bytes": 335719,
+      "object_count": 9,
+      "plate_bounds_min_mm": [
+        31.0,
+        30.0,
+        -0.0
+      ],
+      "plate_bounds_max_mm": [
+        242.0,
+        232.9,
+        73.25
+      ],
+      "fits_snapmaker_u1_270x270": true,
+      "fits_compact_180x180": false,
+      "contains_gcode_or_credentials": false,
+      "reference_horns_included": 0
+    }
+  },
+  "saved_machine_specific_u1_plates": {
+    "fit-plate-r2-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/fit-plate-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "f93af5a8716ae5ba2ac7277e8adc907e57da675b25f2add2ae536d3a4661ca35",
+      "bytes": 1703839,
+      "source_portable_geometry_3mf": "print/fit-plate-r2.3mf",
+      "source_portable_geometry_3mf_sha256": "323a41a85ecd7943aaf2f26678ee5750b2097e13ec00033a13bd5ab1d39920e4",
+      "placed_object_count": 7,
+      "placed_bbox_xy_mm": [
+        24.0,
+        23.0,
+        157.5,
+        164.9
+      ],
+      "layers": 114,
+      "max_z_mm": 22.8,
+      "estimated_filament_g": 52.81,
+      "estimated_filament_m": 17.71,
+      "estimated_print_time": "1h 49m 31s",
+      "prediction_seconds": 6571,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 18,
+        "gcode_md5": "9c32f1c6fb651e94381faec541e0ebf6",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "prototype-full-r2-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/prototype-full-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "a0a19d76f53d4c2f9110593a59d0a865d35271b703c2e793a8ecdce0d7cf7653",
+      "bytes": 4208509,
+      "source_portable_geometry_3mf": "print/prototype-full-r2.3mf",
+      "source_portable_geometry_3mf_sha256": "b48389ffb9d87bb6cd6008e318dec442251ec27cc16f0249d14034e6c0ccf903",
+      "placed_object_count": 9,
+      "placed_bbox_xy_mm": [
+        31.0,
+        30.0,
+        242.0,
+        232.7
+      ],
+      "layers": 366,
+      "max_z_mm": 73.2,
+      "estimated_filament_g": 149.18,
+      "estimated_filament_m": 50.02,
+      "estimated_print_time": "4h 52m 14s",
+      "prediction_seconds": 17534,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 20,
+        "gcode_md5": "d46a71758be02f6781009362b806bc70",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    }
+  },
+  "plate_slice_results": {
+    "fit-plate-r2.3mf": {
+      "layers": 114,
+      "max_z_mm": 22.8,
+      "filament_g": 52.81,
+      "filament_m": 17.71,
+      "estimated_time": "1h 49m 31s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 125.7,
+      "overhang_wall_extrusion_e_mm": 18.16,
+      "outer_wall_extrusion_e_mm": 5159.31,
+      "inner_wall_extrusion_e_mm": 5859.5,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "prediction_seconds": 6571
+    },
+    "prototype-full-r2.3mf": {
+      "layers": 366,
+      "max_z_mm": 73.2,
+      "filament_g": 149.18,
+      "filament_m": 50.02,
+      "estimated_time": "4h 52m 14s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 356.72,
+      "overhang_wall_extrusion_e_mm": 48.06,
+      "outer_wall_extrusion_e_mm": 12376.11,
+      "inner_wall_extrusion_e_mm": 16841.85,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "prediction_seconds": 17534
+    }
+  },
+  "individual_stl_slice_results": {
+    "fit_pockets.stl": {
+      "layers": 114,
+      "max_z_mm": 22.8,
+      "filament_g": 24.87,
+      "filament_m": 8.34,
+      "estimated_time": "48m 18s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 6.16,
+      "overhang_wall_extrusion_e_mm": 0.93,
+      "outer_wall_extrusion_e_mm": 2114.7,
+      "inner_wall_extrusion_e_mm": 2711.11
+    },
+    "shim_wedge_s1.stl": {
+      "layers": 15,
+      "max_z_mm": 3.0,
+      "filament_g": 0.45,
+      "filament_m": 0.15,
+      "estimated_time": "2m 27s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 49.11,
+      "inner_wall_extrusion_e_mm": 37.36
+    },
+    "shim_wedge_s2.stl": {
+      "layers": 19,
+      "max_z_mm": 3.8,
+      "filament_g": 0.61,
+      "filament_m": 0.21,
+      "estimated_time": "3m 1s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 66.82,
+      "inner_wall_extrusion_e_mm": 45.91
+    },
+    "fit_horns.stl": {
+      "layers": 30,
+      "max_z_mm": 6.0,
+      "filament_g": 8.71,
+      "filament_m": 2.92,
+      "estimated_time": "16m 39s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 0.0,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 503.71,
+      "inner_wall_extrusion_e_mm": 578.87
+    },
+    "fit_pip_pivot.stl": {
+      "layers": 55,
+      "max_z_mm": 11.0,
+      "filament_g": 11.35,
+      "filament_m": 3.8,
+      "estimated_time": "25m 36s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 37.3,
+      "overhang_wall_extrusion_e_mm": 17.23,
+      "outer_wall_extrusion_e_mm": 1443.75,
+      "inner_wall_extrusion_e_mm": 1803.01
+    },
+    "fit_duplo_base.stl": {
+      "layers": 35,
+      "max_z_mm": 7.0,
+      "filament_g": 3.31,
+      "filament_m": 1.11,
+      "estimated_time": "8m 55s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 11.56,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 303.61,
+      "inner_wall_extrusion_e_mm": 250.4
+    },
+    "fit_duplo_plate.stl": {
+      "layers": 51,
+      "max_z_mm": 10.2,
+      "filament_g": 3.79,
+      "filament_m": 1.27,
+      "estimated_time": "10m 40s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 72.18,
+      "overhang_wall_extrusion_e_mm": 0.0,
+      "outer_wall_extrusion_e_mm": 646.1,
+      "inner_wall_extrusion_e_mm": 437.23
+    },
+    "m1a_base.stl": {
+      "layers": 161,
+      "max_z_mm": 32.2,
+      "filament_g": 55.01,
+      "filament_m": 18.44,
+      "estimated_time": "1h 27m 46s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 9.15,
+      "overhang_wall_extrusion_e_mm": 0.82,
+      "outer_wall_extrusion_e_mm": 2897.12,
+      "inner_wall_extrusion_e_mm": 5098.05
+    },
+    "m1b_yaw_turn.stl": {
+      "layers": 91,
+      "max_z_mm": 18.2,
+      "filament_g": 14.9,
+      "filament_m": 4.99,
+      "estimated_time": "30m 44s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 102.4,
+      "overhang_wall_extrusion_e_mm": 9.22,
+      "outer_wall_extrusion_e_mm": 1040.0,
+      "inner_wall_extrusion_e_mm": 1461.72
+    },
+    "m2a_neck_yoke.stl": {
+      "layers": 366,
+      "max_z_mm": 73.2,
+      "filament_g": 35.87,
+      "filament_m": 12.03,
+      "estimated_time": "1h 22m 57s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 73.52,
+      "overhang_wall_extrusion_e_mm": 0.53,
+      "outer_wall_extrusion_e_mm": 4173.77,
+      "inner_wall_extrusion_e_mm": 5108.74
+    },
+    "m2b_pitch_carrier.stl": {
+      "layers": 58,
+      "max_z_mm": 11.6,
+      "filament_g": 10.62,
+      "filament_m": 3.56,
+      "estimated_time": "22m 58s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 13.6,
+      "overhang_wall_extrusion_e_mm": 7.81,
+      "outer_wall_extrusion_e_mm": 899.81,
+      "inner_wall_extrusion_e_mm": 1194.61
+    },
+    "m3_face_brow_pip.stl": {
+      "layers": 180,
+      "max_z_mm": 36.0,
+      "filament_g": 30.98,
+      "filament_m": 10.39,
+      "estimated_time": "1h 8m 43s",
+      "support_extrusion_e_mm": 0,
+      "brim_raft_extrusion_e_mm": 0,
+      "bridge_extrusion_e_mm": 152.43,
+      "overhang_wall_extrusion_e_mm": 29.67,
+      "outer_wall_extrusion_e_mm": 3148.55,
+      "inner_wall_extrusion_e_mm": 3825.59
+    }
+  },
+  "saved_gcode_feature_audits": {
+    "fit_pip_pivot_r2": {
+      "air_gap_layers_segment_counts": {
+        "z_3.80": 0,
+        "z_4.00": 0,
+        "z_4.20": 0
+      },
+      "bridge_layer_z4p40_segment_count": 31,
+      "pass": true
+    },
+    "fit_pkt_labels_z3p00_segments": 151,
+    "proto_f1_pip_brows_r2": {
+      "air_gap_layers_segment_counts": {
+        "z_3.80": 0,
+        "z_4.00": 0,
+        "z_4.20": 0
+      },
+      "bridge_layer_z4p40_segment_count": 31,
+      "pass": true
+    },
+    "proto_b1_open_bottom_z0p20_segments": 0
+  },
+  "rendered_gcode_inspection_sheets": {
+    "u1-gcode-fit-plate-layers.png": {
+      "file": "verification/u1-gcode-fit-plate-layers.png",
+      "sha256": "d5fc35511ec0eb7ee03dc887ceb4445fa9c4c7169d24b93ff799fa89a0cdefff",
+      "dimensions_px": [
+        1680,
+        1180
+      ]
+    },
+    "u1-gcode-prototype-pip-and-bridges.png": {
+      "file": "verification/u1-gcode-prototype-pip-and-bridges.png",
+      "sha256": "3ba8eeadfa6538521eaf23c9d7414d0459cd2f5ded7b3a1ccf21372fa5d11f39",
+      "dimensions_px": [
+        1680,
+        1180
+      ]
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-11",
+  "physical_status": "Not tested",
+  "checks": [
+    {
+      "file": "print/fit-plate-r2.3mf",
+      "sha256": "323a41a85ecd7943aaf2f26678ee5750b2097e13ec00033a13bd5ab1d39920e4",
+      "objects": 7,
+      "mesh_matches_placed_stls": true,
+      "identical_triangle_indices": false,
+      "symmetric_difference_mm3": 7.105427357601002e-15,
+      "max_vertex_error_mm": 7.911632288202205e-06,
+      "bounds": [
+        [
+          24.0,
+          23.0,
+          0.0
+        ],
+        [
+          157.5,
+          164.9,
+          22.8
+        ]
+      ]
+    },
+    {
+      "file": "print/u1-sliced/fit-plate-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "f93af5a8716ae5ba2ac7277e8adc907e57da675b25f2add2ae536d3a4661ca35",
+      "objects": 7,
+      "mesh_matches_placed_stls": true,
+      "identical_triangle_indices": false,
+      "symmetric_difference_mm3": 7.105427357601002e-15,
+      "max_vertex_error_mm": 8.042697226318749e-06,
+      "bounds": [
+        [
+          24.0,
+          23.0,
+          0.0
+        ],
+        [
+          157.5,
+          164.8999996,
+          22.7999992
+        ]
+      ],
+      "saved_metrics": {
+        "layers": 114,
+        "filament_g": 52.81,
+        "estimated_time": "1h 49m 31s",
+        "support_extrusion_e_mm": 0,
+        "brim_raft_extrusion_e_mm": 0
+      },
+      "audit": {
+        "entries_count": 18,
+        "gcode_md5": "9c32f1c6fb651e94381faec541e0ebf6",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      },
+      "pip": {
+        "air_gap_layers_segment_counts": {
+          "z_3.80": 0,
+          "z_4.00": 0,
+          "z_4.20": 0
+        },
+        "bridge_layer_z4p40_segment_count": 31,
+        "pass": true
+      }
+    },
+    {
+      "file": "print/prototype-full-r2.3mf",
+      "sha256": "b48389ffb9d87bb6cd6008e318dec442251ec27cc16f0249d14034e6c0ccf903",
+      "objects": 9,
+      "mesh_matches_placed_stls": true,
+      "identical_triangle_indices": false,
+      "symmetric_difference_mm3": 0.0,
+      "max_vertex_error_mm": 8.08277201706704e-06,
+      "bounds": [
+        [
+          31.0,
+          30.0,
+          0.0
+        ],
+        [
+          242.0,
+          232.9,
+          73.25
+        ]
+      ]
+    },
+    {
+      "file": "print/u1-sliced/prototype-full-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "a0a19d76f53d4c2f9110593a59d0a865d35271b703c2e793a8ecdce0d7cf7653",
+      "objects": 9,
+      "mesh_matches_placed_stls": true,
+      "identical_triangle_indices": false,
+      "symmetric_difference_mm3": 0.0,
+      "max_vertex_error_mm": 8.992456940607337e-06,
+      "bounds": [
+        [
+          31.0,
+          30.0,
+          0.0
+        ],
+        [
+          242.0,
+          232.90000179999998,
+          73.25
+        ]
+      ],
+      "saved_metrics": {
+        "layers": 366,
+        "filament_g": 149.18,
+        "estimated_time": "4h 52m 14s",
+        "support_extrusion_e_mm": 0,
+        "brim_raft_extrusion_e_mm": 0
+      },
+      "audit": {
+        "entries_count": 20,
+        "gcode_md5": "d46a71758be02f6781009362b806bc70",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      },
+      "pip": {
+        "air_gap_layers_segment_counts": {
+          "z_3.80": 0,
+          "z_4.00": 0,
+          "z_4.20": 0
+        },
+        "bridge_layer_z4p40_segment_count": 31,
+        "pass": true
+      }
+    }
+  ]
+}

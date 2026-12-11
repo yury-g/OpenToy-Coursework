@@ -1,0 +1,135 @@
+{
+  "date_checked": "2026-12-11",
+  "part_revision": "R2",
+  "owner_steering": "Final owner correction & clarifications (2026-12-11): no calipers available; use roomy pockets with separate printable wedge shims (S1 R2/S2 R2) and optional lower external hot-glue tack zones; use original supplied white SG90 horns ONLY (never manufacture replacement horns or printed splines; never place reference horn meshes on print plates). R2 uses supplied SINGLE-ARM stock horns on all 3 axes for zero-spline-twist straight-line insertion & reverse servicing.",
+  "sources": [
+    {
+      "id": "Source A",
+      "role": "Candidate brand listing (third-party, internally inconsistent, NOT authoritative owner geometry)",
+      "url": "https://manuals.plus/asin/B07MLR1498",
+      "candidate_diagram_url": "https://m.media-amazon.com/images/I/61q%2ByZWxs7L._AC_SL1500_.jpg",
+      "recorded_table_values": {
+        "item_weight_g": 12.0,
+        "stall_torque_kgcm": "1.2-1.4",
+        "dimensions_mm": [
+          20.3,
+          12.7,
+          30.5
+        ],
+        "dimensions_in": [
+          0.8,
+          0.5,
+          1.2
+        ]
+      },
+      "checked_date": "2026-12-11"
+    },
+    {
+      "id": "Source B",
+      "role": "Generic SG90 comparator (NOT proof of Beffkkip clone dimensions)",
+      "url": "https://towerpro.com.tw/product/sg90-7/",
+      "recorded_values": {
+        "dimensions_mm": [
+          23.0,
+          12.2,
+          29.0
+        ],
+        "weight_g": 9.0,
+        "stall_torque_4p8v_kgcm": 1.8,
+        "separate_uninterpreted_table_mm": {
+          "A": 30.3,
+          "B": 22.7,
+          "C": 27.0,
+          "D": 12.2,
+          "E": 32.3,
+          "F": 17.0
+        }
+      },
+      "checked_date": "2026-12-11"
+    },
+    {
+      "id": "Source C",
+      "role": "Established 16 mm DUPLO connector library",
+      "local_path": "projects/3d-printed-designs/modular-accessory-mounts/source/vendor/LEGO.scad",
+      "license": "MIT (Christopher Finke, derived from Thingiverse 5699)",
+      "note": "Owner reported larger DUPLO connectors worked best in prior experience; numerical clutch force on Snapmaker U1 Generic PLA remains physically unverified."
+    }
+  ],
+  "parameter_provenance": [
+    {
+      "param": "sg90_body_l",
+      "value_mm": 23.0,
+      "basis": "Source B comparator (23.0 mm; B=22.7 mm); Source A 20.3 mm inconsistent"
+    },
+    {
+      "param": "sg90_body_w",
+      "value_mm": 12.5,
+      "basis": "Design envelope spanning Source B (12.2 mm) & Source A (12.7 mm); +0.75/side pocket gives 14.0 mm"
+    },
+    {
+      "param": "sg90_body_h",
+      "value_mm": 22.8,
+      "basis": "Design assumption (near Source B table B=22.7 mm)"
+    },
+    {
+      "param": "sg90_ear_span",
+      "value_mm": 32.5,
+      "basis": "Design assumption (near Source B table E=32.3 mm; pocket allows 34.3 mm)"
+    },
+    {
+      "param": "sg90_ear_thick",
+      "value_mm": 2.5,
+      "basis": "Design assumption (micro-servo flange; unverified on owner batch)"
+    },
+    {
+      "param": "sg90_ear_z_bot",
+      "value_mm": 16.0,
+      "basis": "Design assumption (near Source B table F=17 mm; open roomy cradles tolerate +/-1.5 mm)"
+    },
+    {
+      "param": "sg90_shaft_offset",
+      "value_mm": 6.0,
+      "basis": "Design assumption (centered on ~12 mm turret; unverified)"
+    },
+    {
+      "param": "sg90_turret_d / h",
+      "value_mm": [
+        12.0,
+        4.2
+      ],
+      "basis": "Design assumption (reaches 27.0 mm, near Source B C=27 mm)"
+    },
+    {
+      "param": "sg90_spline_d / h",
+      "value_mm": [
+        4.9,
+        4.0
+      ],
+      "basis": "Design assumption (overall 31.0 mm, near Source B A=30.3 / Source A 30.5 mm; stock horn used)"
+    },
+    {
+      "param": "horn_sgl_l / w_root / w_tip / t",
+      "value_mm": [
+        17.5,
+        5.5,
+        3.8,
+        1.8
+      ],
+      "basis": "Design assumption for supplied white single-arm horn (verified physically via HRN R2 gauge)"
+    },
+    {
+      "param": "sg90_plug_w / t / l",
+      "value_mm": [
+        8.2,
+        3.0,
+        14.5
+      ],
+      "basis": "Design assumption for standard 3-pin 2.54 mm JR/Dupont female housing"
+    },
+    {
+      "param": "pocket_c_default",
+      "value_mm": 0.75,
+      "basis": "Design choice (+1.50 mm total) per Final Owner Correction for shims/hot-glue; fit plate tests 0.40/0.75/1.10"
+    }
+  ]
+}
