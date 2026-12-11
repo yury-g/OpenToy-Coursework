@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-asset-base="..">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SG90 Neck &amp; Expression Prototype (R2) · 3D Assembly &amp; Motion Viewer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>SG90 Neck &amp; Expression Prototype (<code>R2</code>) · 3D Viewer</h1>
+      <p class="subtitle">
+        Exact CAD STLs &amp; kinematics (3× SG90 · Yaw ±45°, Pitch ±25°, Linked Eyebrows ±25° software-limited) · CAD simulation only (physical fit &amp; bench test pending)
+      </p>
+    </div>
+    <nav class="nav-links" aria-label="Project files">
+      <a href="../README.md">README</a>
+      <a href="../PRINT-FIRST.md">PRINT-FIRST</a>
+      <a href="../RESULT.md">RESULT</a>
+      <a class="dl-btn" href="../print/u1-sliced/fit-plate-r2-u1-generic-pla.gcode.3mf" download>U1 Fit Plate (.gcode.3mf)</a>
+      <a class="dl-btn secondary" href="../print/fit-plate-r2.3mf" download>Neutral Fit Plate (.3mf)</a>
+      <a class="dl-btn secondary" href="../print/prototype-full-r2.3mf" download>Full Plate (.3mf)</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport-wrap" aria-label="Interactive 3D CAD canvas">
+      <div id="canvas-host" class="canvas-host"></div>
+      <div class="viewport-hud">
+        <div class="mode-pills" role="group" aria-label="Scene mode">
+          <button type="button" id="mode-assembled" class="pill active" aria-pressed="true">Assembled Mechanism</button>
+          <button type="button" id="mode-fitplate" class="pill" aria-pressed="false">First-Print Fit Plate</button>
+        </div>
+        <div class="hud-right">
+          <button type="button" id="btn-reset-cam" class="pill">Reset View</button>
+          <span id="load-status" class="status-pill" role="status" aria-live="polite">Loading CAD STLs…</span>
+        </div>
+      </div>
+      <div id="part-callout" class="part-callout" aria-live="polite">
+        <strong>Click any part</strong> in 3D or the part list to inspect its <code>R2</code> ID, Snapmaker U1 Generic PLA mass/time, and printable vs. non-printed hardware role.
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Controls, Part Identification, and Assembly Guide">
+      <section class="panel" id="motion-panel">
+        <h2>Motion &amp; Explode Controls</h2>
+        <div class="slider-row">
+          <label for="sl-yaw">Yaw (Servo 1 · Base) <output id="val-yaw">0°</output></label>
+          <input id="sl-yaw" type="range" min="-45" max="45" step="0.5" value="0">
+        </div>
+        <div class="slider-row">
+          <label for="sl-pitch">Pitch (Servo 2 · Yoke) <output id="val-pitch">0°</output></label>
+          <input id="sl-pitch" type="range" min="-25" max="25" step="0.5" value="0">
+        </div>
+        <div class="slider-row">
+          <label for="sl-brow">Linked Eyebrows (Servo 3) <output id="val-brow">0° (R: 0°)</output></label>
+          <input id="sl-brow" type="range" min="-25" max="25" step="0.5" value="0">
+        </div>
+        <div class="slider-row">
+          <label for="sl-explode">Explode Modules &amp; Servicing <output id="val-explode">0%</output></label>
+          <input id="sl-explode" type="range" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-autoplay" class="btn primary" aria-pressed="false">Play Motion</button>
+          <button type="button" id="btn-neutral" class="btn">Neutral</button>
+          <button type="button" id="btn-curious" class="btn">Curious</button>
+          <button type="button" id="btn-determined" class="btn">Determined</button>
+        </div>
+        <label class="toggle-line">
+          <input type="checkbox" id="chk-hardware" checked>
+          Show non-printed SG90 servos, supplied stock horns &amp; wire envelopes
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Part Identification (<code>R2</code>)</h2>
+        <p class="hint">3 functional modules = 5 structural PLA prints (<code>F1 R2</code> has 3 captive PIP bodies) + separate wedge shims. Supplied white stock horns are non-printed hardware.</p>
+        <ul id="part-list" class="part-list"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>Visual Assembly &amp; Servicing Guide</h2>
+        <details open>
+          <summary>1. Print Fit Plate First (Generic PLA @U1 · Supports OFF)</summary>
+          <p>Print <code>fit-plate-r2-u1-generic-pla.gcode.3mf</code> (or neutral <code>fit-plate-r2.3mf</code>). Test your Beffkkip SG90 + full 3-pin plug in <code>P.40</code>, <code>P.75</code> (default roomy), and <code>P1.1</code>, try wedges <code>S1 R2</code>/<code>S2 R2</code>, check supplied single-arm &amp; double-arm horns in <code>HRN R2</code>, free <code>PIP R2</code> (<code>G.45 R2</code>) brows by hand, and check <code>DB2 R2</code>/<code>DP2 R2</code> 16 mm DUPLO clutch.</p>
+        </details>
+        <details>
+          <summary>2. Release Print-in-Place Brows &amp; Assemble Empty Frame</summary>
+          <p>Free Left &amp; Right brows on <code>F1 R2</code> by hand (0 supports, 0 breakaway ties). Drop <code>Y1 R2</code> at +90° onto <code>B1 R2</code> and twist to 0° (captive across ±55°). Snap <code>N1 R2</code> onto <code>Y1 R2</code>'s 2×2 DUPLO studs. Tilt <code>P1 R2</code> +90° nose-up into <code>N1 R2</code>'s keyed C-cups, level to 0° (captive across ±40°), and snap <code>F1 R2</code> onto <code>P1 R2</code>'s front 2×2 DUPLO studs.</p>
+        </details>
+        <details>
+          <summary>3. Straight-Line Pre-Mounted Servo + Single-Arm Horn Insertion</summary>
+          <p>Center all 3 servos (<code>90° / 1500 µs</code>) on a separate regulated 5 V supply with common GND, attach each supplied <strong>single-arm stock horn</strong> (pointing over the servo body) using the servo's own center spline screw (recommended for axial retention), thread each 3-pin plug through its exit slot, and slide straight in without twisting any spline: <strong>Yaw</strong> straight UP from open bottom of <code>B1 R2</code>; <strong>Pitch</strong> straight DOWN into open top of <code>N1 R2</code>; <strong>Expression</strong> straight FORWARD into open back of <code>F1 R2</code>. Snug with <code>S1 R2</code>/<code>S2 R2</code> or removable hot-glue tack strictly at lower external windows.</p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
