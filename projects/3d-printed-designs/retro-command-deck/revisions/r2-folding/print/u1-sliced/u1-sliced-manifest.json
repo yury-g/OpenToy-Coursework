@@ -1,0 +1,222 @@
+{
+  "generated_at_utc": "2026-12-11T20:32:29Z",
+  "project": "retro-command-deck",
+  "revision": "r2-folding",
+  "part_revision": "R2",
+  "physical_status": "not_tested_unprinted",
+  "printer_actions": "NONE",
+  "slicer_cli": "Snapmaker_Orca-01.10.01.50",
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "supports": false,
+    "brim": false,
+    "raft": false,
+    "same_profile_as_r1_baseline": true
+  },
+  "plates": {
+    "r2-fit-coupons-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-fit-coupons-u1-generic-pla.gcode.3mf",
+      "is_coupon": true,
+      "stage": "Stage 1 Fit Coupons \u2014 Localized PIP Hinge Gap Study (H1/H2/H3 R2: 0.25/0.35/0.45 mm) + Broad Lip LC1 R2 + Strap SB1L R2 + Socket HS1 R2",
+      "sha256": "9a340188079d9d81cc2a06486d206752ac1d75796bbf3a26e355d52eaa9a93b5",
+      "bytes": 2244477,
+      "source_portable_geometry_3mf": "print/r2-fit-coupons.3mf",
+      "source_portable_geometry_3mf_sha256": "0cdc2cbce1de368538f649e30afb454df11edac1cf51aa37b7c592a1b8c266f8",
+      "solid_readback_check": {
+        "placed_objects": 6,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 6,
+      "first_layer_readback_xy_mm": [
+        28.8,
+        32.66,
+        145.95,
+        151.25
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        29.02,
+        32.87,
+        145.74,
+        151.04
+      ],
+      "gcode_3d_delta_mm": [
+        0.22,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 110,
+      "max_z_mm": 22.0,
+      "estimated_filament_g": 42.59,
+      "estimated_filament_m": 14.28,
+      "estimated_print_time": "1h 40m 33s",
+      "prediction_seconds": 6033,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "dfafb318efd147e77344bff046c0117f",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-base-shell-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-base-shell-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2A Full Console \u2014 Thin-Shell Open 6-Station Folding Base TB1 R2 (246 x 168 x 47 mm, Supports OFF)",
+      "sha256": "674b3d9ab7ebf9dc60186213bd238f1abbc8bc83e0011941d7097b2899facad5",
+      "bytes": 1199578,
+      "source_portable_geometry_3mf": "print/r2-u1-base-shell.3mf",
+      "source_portable_geometry_3mf_sha256": "675b6cf6f933b64ac46e1390f1720c96391078dcf45685f51d3f743a671496ac",
+      "solid_readback_check": {
+        "placed_objects": 1,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 1,
+      "first_layer_readback_xy_mm": [
+        12.5,
+        52.0,
+        258.5,
+        220.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        12.71,
+        52.21,
+        258.29,
+        219.79
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 235,
+      "max_z_mm": 47.0,
+      "estimated_filament_g": 139.22,
+      "estimated_filament_m": 46.678,
+      "estimated_print_time": "4h 13m 15s",
+      "prediction_seconds": 15195,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "772b21b37bca18b8a0563cf7bcba453b",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-lid-hinges-straps-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-lid-hinges-straps-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2B Full Console \u2014 Thin-Shell Screen Lid SL1 R2 + 2x H2 R2 PIP Hinges + 4x SB1L/SB1R R2 Straps on ONE Plate (Supports OFF)",
+      "sha256": "82b9002784bf992c69228f30d6f1ea07d75e375263b16157a49b8462ebe5839e",
+      "bytes": 2731719,
+      "source_portable_geometry_3mf": "print/r2-u1-lid-hinges-straps.3mf",
+      "source_portable_geometry_3mf_sha256": "e66744b044ca25bae7b3f1de976b2cbb9e48b791494c2267d3f9f970148e6aa3",
+      "solid_readback_check": {
+        "placed_objects": 7,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 7,
+      "first_layer_readback_xy_mm": [
+        16.31,
+        42.96,
+        254.69,
+        227.34
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        14.71,
+        42.46,
+        256.29,
+        227.13
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 116,
+      "max_z_mm": 23.2,
+      "estimated_filament_g": 72.86,
+      "estimated_filament_m": 24.427,
+      "estimated_print_time": "2h 36m 32s",
+      "prediction_seconds": 9392,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "b05e721f3ea119c4f2ff4403ee7db41e",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-carriers-clips-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-carriers-clips-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2C Full Console \u2014 Reused Manifold Carriers (3x KNC R1, 1x PAD R1) & 6x Canonical CLP R2 Clips (Supports OFF)",
+      "sha256": "a47d04502de2deb6bb004513adfb5bbe21f4e75de3d9cf4b6289469292369da9",
+      "bytes": 2051677,
+      "source_portable_geometry_3mf": "print/r2-u1-carriers-clips.3mf",
+      "source_portable_geometry_3mf_sha256": "96db2070b13aca18d66cf578414bf8f60a1b0bd0e1322f82b30a55674829f515",
+      "solid_readback_check": {
+        "placed_objects": 10,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 10,
+      "first_layer_readback_xy_mm": [
+        29.36,
+        26.67,
+        166.61,
+        144.26
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        29.33,
+        26.89,
+        166.4,
+        144.29
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 30.54,
+      "estimated_filament_m": 10.238,
+      "estimated_print_time": "1h 38m 40s",
+      "prediction_seconds": 5920,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "b19e583d0ff0d0da1d53625d1a9777d5",
+        "private_path_leaks": 0
+      }
+    }
+  }
+}

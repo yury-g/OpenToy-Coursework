@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.3.0-folding-r2",
+  "project": "retro-command-deck",
+  "revision": "r2-folding",
+  "part_revision": "R2",
+  "status": "Owner-authorized folding R2 first-fit CAD & U1 slice study — physical fit NOT TESTED; R1 preserved intact",
+  "units": "mm",
+  "coordinate_frame": {
+    "X": "Left (-X) to Right (+X), centered at 0 (conventional laptop hinge axis runs along X across deck width)",
+    "Y": "Front desk edge closest to user (Y=0) to Rear (+Y)",
+    "Z": "Desk surface (Z=0) upward (+Z)"
+  },
+  "design_architecture": {
+    "hinge_mechanism": "Localized captured-trunnion print-in-place (PIP) hinges at two endpoints of X hinge axis (X = +/-88.0 mm; 154.0 mm wide open space between them). Short integral 45 deg rounded-tip conical trunnions captured in matching sockets on both ends of each knuckle. NO separate pins, needles, rods, full-width axle, living hinge, or 360-degree mechanism.",
+    "print_architecture_decision": "Minimal broad-attached PIP hinge subassemblies (2x H2 R2 printed sideways with hinge axis vertical Z_print -> enable_support=0, circular concentricity, >=1.9 mm modeled Layer-1 & >=1.5 mm top-layer body separation) + flat-printed thin-shell Base TB1 R2 + flat-printed thin-shell Screen Lid SL1 R2. Rationale from evaluated monolithic orientations on Snapmaker U1 270x270 mm bed: flat-open monolithic (~246 x 295+ mm) exceeds the 270 mm bed axis-aligned without shrinking hardware, and folded monolithic suspends a 193 x 111 mm lid roof over the ModMount bay requiring extensive internal supports; separate broad-attached PIP modules avoid both tradeoffs while keeping zero inserted pivot pins.",
+    "open_angle_deg": 110.0,
+    "open_angle_note": "Builder starting point (adjustable parameter, not a measured owner preference).",
+    "folded_angle_deg": 0.0,
+    "print_angle_deg": 104.0,
+    "shell_wall_nominal_mm": 1.6,
+    "panel_floor_nominal_mm": 1.6,
+    "local_rib_thickness_mm": 2.4,
+    "modmount_pad_floor_mm": 2.0
+  },
+  "hinge_pip_mm": {
+    "centers_x_deck": [-88.0, 88.0],
+    "open_span_between_hinges_mm": 154.0,
+    "axis_y_deck": 158.0,
+    "axis_z_deck": 57.0,
+    "axial_width_mm": 22.0,
+    "cheek_thick_mm": 5.0,
+    "knuckle_outer_r_mm": 7.4,
+    "trunnion_base_r_mm": 4.9,
+    "trunnion_tip_r_mm": 2.4,
+    "trunnion_cone_h_mm": 2.5,
+    "trunnion_dome_h_mm": 0.7,
+    "cradle_inner_r_mm": 8.4,
+    "cradle_outer_r_mm": 11.2,
+    "cradle_arc_start_deg": 134.0,
+    "cradle_arc_end_deg": 330.0,
+    "lid_foot_u_start_mm": 12.2,
+    "lid_foot_u_end_mm": 21.8,
+    "lid_foot_thick_mm": 6.0,
+    "base_flange_x_range_mm": [-10.0, 18.0],
+    "base_flange_y_range_mm": [-17.0, -10.4],
+    "fastener_screw": "M3 x 8 mm SHCS/pan (1 per leaf = 4 total; same screw as Waveshare standoffs)",
+    "gap_study_variants": [
+      {
+        "id": "H1 R2",
+        "radial_clearance_mm": 0.25,
+        "diametral_clearance_mm": 0.50,
+        "cone_normal_clearance_mm": 0.177,
+        "flat_cheek_axial_gap_mm": 0.40,
+        "role": "Tight bound coupon (1.25 layers cone Z / 2.0 layers flat cheek Z)"
+      },
+      {
+        "id": "H2 R2",
+        "radial_clearance_mm": 0.35,
+        "diametral_clearance_mm": 0.70,
+        "cone_normal_clearance_mm": 0.247,
+        "flat_cheek_axial_gap_mm": 0.50,
+        "role": "Primary nominal candidate (1.75 layers cone Z / 2.5 layers flat cheek Z)"
+      },
+      {
+        "id": "H3 R2",
+        "radial_clearance_mm": 0.45,
+        "diametral_clearance_mm": 0.90,
+        "cone_normal_clearance_mm": 0.318,
+        "flat_cheek_axial_gap_mm": 0.60,
+        "role": "Loose / easy-breakaway bound coupon (2.25 layers cone Z / 3.0 layers flat cheek Z)"
+      }
+    ],
+    "default_production_radial_mm": 0.35
+  },
+  "base_shell_mm": {
+    "width": 246.0,
+    "depth": 168.0,
+    "front_rim_height": 12.0,
+    "side_wall_height": 14.0,
+    "outer_corner_r": 12.0,
+    "wall_t": 1.6,
+    "floor_t": 1.6,
+    "bay_floor_z": 2.0,
+    "bay_inner_x_half": 117.0,
+    "bay_y_min": 6.0,
+    "bay_y_max": 118.0,
+    "trough_y_min": 118.0,
+    "trough_y_max": 166.0,
+    "closed_stop_x": 119.0,
+    "closed_stop_y_range": [18.0, 32.0],
+    "closed_stop_top_z": 47.0,
+    "rear_bus_bay_clear_mm": [146.0, 44.0, 26.0]
+  },
+  "lid_shell_mm": {
+    "width": 206.0,
+    "height": 127.5,
+    "depth": 22.5,
+    "corner_r": 12.0,
+    "wall_t": 1.6,
+    "front_bezel_t": 2.0,
+    "front_lip_overlap": 3.0,
+    "glass_clearance_per_side": 0.50,
+    "y_front_local": -2.0,
+    "y_back_local": 20.5,
+    "z_center_local": -3.25,
+    "hinge_to_lid_bottom_offset_mm": 11.8,
+    "retainer_strap_thick_mm": 3.4,
+    "retainer_outer_screw_x_mm": 99.8,
+    "ear_stop_x_outer_mm": 121.0,
+    "ear_stop_height_mm": 12.0
+  },
+  "modmount_interface": {
+    "compatibility_spec": "opentoy-modmount-v0.1",
+    "interface_changed": false,
+    "canonical_source_scad": "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/modmount_v02.scad",
+    "clip_part_id": "CLP R2",
+    "minor_pitch_mm": 8.0,
+    "boss_height_mm": 1.8,
+    "carrier_deck_z_mm": 6.2,
+    "c_per_side_default_mm": 0.20,
+    "designed_lock_stations_xy": [
+      [-88.0, 50.0],
+      [-24.0, 82.0],
+      [32.0, 82.0],
+      [88.0, 82.0],
+      [-24.0, 26.0],
+      [32.0, 26.0]
+    ],
+    "station_names": [
+      "Station J (Future COM-15168 Reservation)",
+      "Station K1 (ABX00107 Knob 1)",
+      "Station K2 (ABX00107 Knob 2)",
+      "Station K3 (ABX00107 Knob 3)",
+      "Station SP (Spare Designed Lock Station — <=32 mm carrier)",
+      "Station GP (Adafruit #5743 Gamepad)"
+    ]
+  },
+  "controls_layout_mm": {
+    "abx00107_knobs": {
+      "count": 3,
+      "centers_xy": [[-24.0, 82.0], [32.0, 82.0], [88.0, 82.0]],
+      "center_to_center_x_mm": 56.0,
+      "carrier_standoff_h_mm": 4.2,
+      "carrier_pilot_d_mm": 2.75,
+      "pcb_manufacturer_sourced_mm": [41.00, 25.36, 1.60],
+      "shaft_manufacturer_sourced_mm": {
+        "diameter": 6.00,
+        "flat": 4.50,
+        "tip_flat_len": 5.00,
+        "pcb_to_shoulder": 4.50
+      },
+      "illustrative_unqualified_z_mm": {
+        "encoder_body_above_pcb": 6.5,
+        "total_shaft_above_pcb": 18.0,
+        "knob_cap_diameter": 22.0,
+        "knob_cap_height": 13.5
+      },
+      "source_url": "https://docs.arduino.cc/resources/datasheets/ABX00107-datasheet.pdf",
+      "source_sha256": "9482a5c4cd17613b48581fc43454f7102dff9c8e39b067ea1f7765f893a12007"
+    },
+    "adafruit_5743_gamepad": {
+      "count": 1,
+      "center_xy": [32.0, 26.0],
+      "carrier_standoff_h_mm": 3.6,
+      "carrier_pilot_d_mm": 2.20,
+      "pcb_step_sourced_mm": [50.80, 22.86, 1.57],
+      "assembled_step_height_mm": 13.07,
+      "hole_span_mm": [45.72, 17.78],
+      "source_mesh": "hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl"
+    },
+    "future_com15168_reservation": {
+      "status": "RESERVED FUTURE BAY ONLY — NOT INSTALLED HARDWARE",
+      "center_xy": [-88.0, 50.0],
+      "pcb_eagle_sourced_mm": [25.40, 50.80, 1.60],
+      "joystick_center_local_mm": [12.70, 12.70],
+      "reserved_sweep_halo_diameter_mm": 46.0,
+      "reserved_finger_halo_diameter_mm": 54.0,
+      "reserved_height_above_pcb_mm": 32.0,
+      "source_file": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
+      "source_blob_sha": "192ada4285d81558d03dc56e868513e83b40377f"
+    }
+  },
+  "waveshare_7_touch_sourced": {
+    "model": "Waveshare ESP32-S3-Touch-LCD-7 VER1.2 SKU 27078",
+    "zip_sha256": "d0d947c6a53e482f01c55cd367e17f9a35405f245d3c59180b533ccc915fc16c",
+    "license_status": "linked-only (unlicensed raw STEP kept outside Git; public repo uses dimension-based envelopes)",
+    "cover_lens_od_mm": [192.96, 110.76],
+    "cover_lens_corner_r_mm": 7.89,
+    "cover_lens_z_range_mm": [-56.40, 54.36],
+    "cover_lens_y_range_mm": [-0.80, 0.20],
+    "viewing_area_mm": [154.88, 86.72],
+    "step_placed_total_depth_mm": 18.40,
+    "outer_m3_standoffs_screen_local_xz": [[-61.61, 32.78], [64.59, 32.78], [-61.61, -32.87], [64.59, -32.87]]
+  },
+  "r1_baseline_comparison_reference": {
+    "r1_full_3_plates_filament_g": 488.26,
+    "r1_full_3_plates_time": "13h 24m 50s",
+    "r1_full_3_plates_seconds": 48290,
+    "u1_profile": "Snapmaker U1 (0.4 nozzle) / 0.20mm Standard @Snapmaker U1 (0.4 nozzle) / Generic PLA @U1 0.4 nozzle (3 walls, 15% sparse infill, Supports OFF, Brim OFF)"
+  }
+}
