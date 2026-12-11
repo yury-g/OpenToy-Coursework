@@ -779,6 +779,375 @@ document.getElementById('out').textContent = 'PASS_ALL_BROWSER_MODULE_TESTS';
 """
             )
 
+            student_flow_html = out / "installer/_ci_student_flow_harness.html"
+            student_flow_html.write_text(
+                r"""<!doctype html>
+<meta charset="utf-8">
+<title>Student Install DOM Flow Harness</title>
+<pre id="flow-out">RUNNING</pre>
+<div id="app-mount"></div>
+<script type="module">
+globalThis.__OPENTOY_DISABLE_AUTO_INIT__ = true;
+import { createInstallerApp } from './app.js';
+import { canonicalizePayload, sha256Hex } from './lib/manifest_policy.js';
+
+const assert = (cond, msg) => { if (!cond) throw new Error('FLOW_ASSERT_FAIL: ' + msg); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const waitUntil = async (fn, timeoutMs = 2000, label = 'condition') => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    if (fn()) return;
+    await sleep(10);
+  }
+  throw new Error('TIMEOUT waiting for ' + label);
+};
+
+const indexHtmlText = await (await fetch('./index.html', { cache: 'no-store' })).text();
+const realDoc = new DOMParser().parseFromString(indexHtmlText, 'text/html');
+const baseMarkup =
+  (realDoc.querySelector('header.topbar')?.outerHTML || '') +
+  (realDoc.querySelector('main.container')?.outerHTML || '') +
+  (realDoc.querySelector('#dialog-experimental')?.outerHTML || '') +
+  (realDoc.querySelector('footer.footer')?.outerHTML || '');
+
+const [realCatalogResp, realTrustResp] = await Promise.all([
+  fetch('./releases/catalog.json', { cache: 'no-store' }),
+  fetch('./releases/trust-keys.json', { cache: 'no-store' }),
+]);
+const realCatalog = await realCatalogResp.json();
+const realTrust = await realTrustResp.json();
+
+// Build valid 4096-byte 1.85C partition table (matching 290d1cd80e9e1e4f00f0f82f893f7ec675db596c03f2af0da0ac0e43cc796c63 format + valid MD5 terminator)
+const makePtBytes = () => {
+  const buf = new Uint8Array(4096).fill(0xff);
+  const dv = new DataView(buf.buffer);
+  const entries = [
+    { type: 0x01, subtype: 0x02, offset: 0x9000, size: 0x6000, label: 'nvs' },
+    { type: 0x00, subtype: 0x00, offset: 0x10000, size: 0x300000, label: 'factory' },
+    { type: 0x01, subtype: 0x81, offset: 0x310000, size: 0x84000, label: 'flash_test' },
+    { type: 0x01, subtype: 0x82, offset: 0x394000, size: 0x5c3000, label: 'model' },
+  ];
+  let off = 0;
+  for (const e of entries) {
+    dv.setUint16(off, 0x50aa, true);
+    buf[off + 2] = e.type;
+    buf[off + 3] = e.subtype;
+    dv.setUint32(off + 4, e.offset, true);
+    dv.setUint32(off + 8, e.size, true);
+    buf.fill(0, off + 12, off + 28);
+    buf.set(new TextEncoder().encode(e.label), off + 12);
+    off += 32;
+  }
+  dv.setUint16(off, 0xebeb, true);
+  return buf;
+};
+const ptBytes = makePtBytes();
+const ptSha = await sha256Hex(ptBytes);
+
+// Ephemeral production-tier P-256 test keypair + synthetic firmware for DOM button tests
+const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+const prodTrust = {
+  schemaVersion: 'opentoy.trust-keys.v1',
+  keys: [{ keyId: 'dom-test-prod-1', algorithm: 'ecdsa-p256-sha256', trustTier: 'production', jwk: await crypto.subtle.exportKey('jwk', kp.publicKey) }],
+};
+const fwBytes = new Uint8Array(512).fill(0x5a);
+fwBytes[0] = 0xe9;
+const fwSha = await sha256Hex(fwBytes);
+
+const makeSignedManifest = async (overrides = {}) => {
+  const m = {
+    schemaVersion: 'opentoy.release.v1',
+    releaseId: 'dom-185c-prod-2.0.0',
+    channel: 'classroom-pinned',
+    version: '2.0.0',
+    publishedAt: '2026-12-11T00:00:00Z',
+    target: {
+      boardId: 'waveshare-1.85c-rev2',
+      revision: 'Rev 2',
+      chip: 'esp32s3',
+      usbRoute: 'hwcdc',
+      layoutId: 'factory_3m_1slot',
+      appSlotOffset: '0x10000',
+      appSlotSize: 3145728,
+      dualSlotOta: false,
+    },
+    artifact: {
+      url: 'https://yury-g.github.io/OpenToy-Coursework/installer/releases/dom-185c-prod-2.0.0.bin',
+      byteLength: fwBytes.length,
+      sha256: fwSha,
+      imageMagic: '0xe9',
+    },
+    provenance: { repository: 'https://github.com/yury-g/OpenToy-Coursework', verificationStage: 'bench-qualified' },
+    security: { algorithm: 'ecdsa-p256-sha256', keyId: 'dom-test-prod-1', trustTier: 'production' },
+    ...overrides,
+  };
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: { name: 'SHA-256' } }, kp.privateKey, canonicalizePayload(m)));
+  let binStr = '';
+  for (const b of sig) binStr += String.fromCharCode(b);
+  m.signature = btoa(binStr);
+  return m;
+};
+
+const makeHarnessInstance = ({
+  catalogObj,
+  trustObj,
+  manifestObj = null,
+  manifestPath = './releases/dom-185c-manifest.json',
+  binaryData = fwBytes,
+  manifestRedirected = false,
+  artifactContentLength = null,
+  romPtBytes = ptBytes,
+  postVersionAfterReset = '2.0.0',
+  onWriteFlash = null,
+} = {}) => {
+  document.getElementById('app-mount').innerHTML = baseMarkup;
+  let currentVersion = '1.0.0';
+  let writeFlashCalls = 0;
+  let eraseFlashCalls = 0;
+  let eraseRegionCalls = 0;
+  let romMainCalls = 0;
+  let afterCalls = 0;
+  let lastWriteOpts = null;
+  let clock = 5000;
+  let binaryFetchCount = 0;
+
+  let portOpen = false;
+  let rxCtrl = null;
+  let curReadable = null;
+  let curWritable = null;
+
+  const pushSerial = (txt) => {
+    if (portOpen && rxCtrl) {
+      rxCtrl.enqueue(new TextEncoder().encode(txt + '\n'));
+    }
+  };
+  const mockPort = {
+    getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }),
+    get readable() { return curReadable; },
+    get writable() { return curWritable; },
+    async open() {
+      portOpen = true;
+      curReadable = new ReadableStream({ start(c) { rxCtrl = c; } });
+      curWritable = new WritableStream({
+        write(chunk) {
+          const cmd = new TextDecoder().decode(chunk).trim();
+          if (cmd === '?') {
+            setTimeout(() => {
+              clock += 20;
+              pushSerial(`STATUS version=${currentVersion} board=waveshare_185c_v2 rev="Rev 2" chip=esp32s3 layout=factory_3m_1slot slot=0x10000 mac=aa:bb:cc:dd:ee:01`);
+            }, 5);
+          }
+        },
+      });
+    },
+    async close() {
+      portOpen = false;
+      curReadable = null;
+      curWritable = null;
+      try { rxCtrl?.close(); } catch {}
+    },
+  };
+
+  const mockTransport = {
+    getVid: () => 0x303a,
+    getPid: () => 0x1001,
+    async disconnect() { portOpen = false; curReadable = null; curWritable = null; },
+  };
+  const mockLoader = {
+    IS_STUB: true,
+    chip: { CHIP_NAME: 'ESP32-S3', async readMac() { return 'aa:bb:cc:dd:ee:01'; } },
+    async main() { romMainCalls += 1; },
+    async getSecurityInfo() { return { flags: 0, flashCryptCnt: 0, parsedFlags: { SECURE_BOOT_EN: false, SECURE_DOWNLOAD_ENABLE: false, DIS_USB: false } }; },
+    async readFlash(addr) { return addr === 0x8000 ? romPtBytes : lastWriteOpts.fileArray[0].data; },
+    async writeFlash(opts) {
+      writeFlashCalls += 1;
+      lastWriteOpts = opts;
+      if (onWriteFlash) await onWriteFlash(opts);
+    },
+    async eraseFlash() { eraseFlashCalls += 1; },
+    async eraseRegion() { eraseRegionCalls += 1; },
+    async after() { afterCalls += 1; clock += 100; currentVersion = postVersionAfterReset; },
+  };
+
+  const jsonResp = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json' } });
+  const fakeFetch = async (url) => {
+    const u = String(url);
+    if (u.endsWith('/releases/catalog.json') || u === './releases/catalog.json') return jsonResp(catalogObj);
+    if (u.endsWith('/releases/trust-keys.json') || u === './releases/trust-keys.json') return jsonResp(trustObj);
+    if (u.endsWith(manifestPath.replace(/^\./, ''))) {
+      if (manifestRedirected) return { ok: true, status: 200, redirected: true, headers: new Headers(), arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(manifestObj)).buffer };
+      return jsonResp(manifestObj);
+    }
+    if (manifestObj && u === manifestObj.artifact?.url) {
+      binaryFetchCount += 1;
+      const hdrs = new Headers();
+      if (artifactContentLength !== null) hdrs.set('content-length', String(artifactContentLength));
+      return new Response(binaryData, { status: 200, headers: hdrs });
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  const app = createInstallerApp({
+    fetchFn: fakeFetch,
+    serialApi: { requestPort: async () => mockPort },
+    transportFactory: () => mockTransport,
+    loaderFactory: () => mockLoader,
+    nowFn: () => clock,
+  });
+
+  return {
+    app,
+    getStats: () => ({ writeFlashCalls, eraseFlashCalls, eraseRegionCalls, romMainCalls, afterCalls, binaryFetchCount }),
+  };
+};
+
+// 1. Real public catalog: no offer -> button disabled, direct click blocked cleanly
+{
+  const { app, getStats } = makeHarnessInstance({ catalogObj: realCatalog, trustObj: realTrust });
+  await app.init();
+  const btn = document.getElementById('btn-usb-install');
+  assert(btn.disabled === true && btn.textContent.includes('No Qualified Release'), 'Real catalog disables install button');
+  assert(app.resolveSelectedReleaseOffer() === null, 'Real catalog resolves zero production offers');
+  btn.disabled = false;
+  btn.click();
+  await sleep(20);
+  assert(document.getElementById('usb-status-msg').textContent.includes('Blocked: no qualified production release'), 'Direct bypass click blocked');
+  assert(getStats().writeFlashCalls === 0 && getStats().binaryFetchCount === 0, 'No fetch or write on blocked offer');
+}
+
+const makeQualCatalog = (relOverrides = {}) => {
+  const c = structuredClone(realCatalog);
+  const b = c.boards.find((x) => x.boardId === 'waveshare-1.85c-rev2');
+  b.statusSummary.publicProductionOffer = true;
+  b.browserTransportProfile.expectedPartitionTableSha256 = ptSha;
+  c.releases = [
+    {
+      label: 'Qualified 1.85C v2.0.0 Test',
+      boardId: 'waveshare-1.85c-rev2',
+      channel: 'classroom-pinned',
+      releaseId: 'dom-185c-prod-2.0.0',
+      manifestPath: './releases/dom-185c-manifest.json',
+      qualifiedProduction: true,
+      ciTestOnly: false,
+      ...relOverrides,
+    },
+    ...c.releases,
+  ];
+  return c;
+};
+
+const driveConnectIdentifyAndBackup = async () => {
+  const sel = document.getElementById('select-board');
+  sel.value = 'waveshare-1.85c-rev2';
+  sel.dispatchEvent(new Event('change'));
+  document.getElementById('btn-usb-connect').click();
+  await waitUntil(() => !document.getElementById('btn-usb-identify').disabled, 1000, 'identify button enabled');
+  document.getElementById('btn-usb-identify').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('Qualified release'), 1000, 'qualified identity msg');
+  const chk = document.getElementById('chk-backup-reviewed');
+  chk.click();
+  await sleep(10);
+  assert(!document.getElementById('btn-usb-install').disabled, 'Install button enabled once qualified release + fresh identity + backup checked');
+};
+
+// 2. Fetch security & pre-write guards via real DOM clicks (cross-origin manifest, redirect, disallowed artifact URL, oversize, bad PT)
+{
+  const hCross = makeHarnessInstance({ catalogObj: makeQualCatalog({ manifestPath: 'https://evil.example.org/OpenToy-Coursework/installer/releases/m.json' }), trustObj: prodTrust, manifestObj: await makeSignedManifest() });
+  await hCross.app.init();
+  await driveConnectIdentifyAndBackup();
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('Blocked before flash'), 1000, 'cross-origin block');
+  assert(hCross.getStats().romMainCalls === 0 && hCross.getStats().writeFlashCalls === 0, 'Cross-origin manifestPath blocked before ROM');
+
+  const hRedir = makeHarnessInstance({ catalogObj: makeQualCatalog(), trustObj: prodTrust, manifestObj: await makeSignedManifest(), manifestRedirected: true });
+  await hRedir.app.init();
+  await driveConnectIdentifyAndBackup();
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('Redirects are disallowed'), 1000, 'redirect block');
+  assert(hRedir.getStats().romMainCalls === 0 && hRedir.getStats().writeFlashCalls === 0, 'Redirected response blocked before ROM');
+
+  const hOver = makeHarnessInstance({ catalogObj: makeQualCatalog(), trustObj: prodTrust, manifestObj: await makeSignedManifest(), artifactContentLength: 99999999 });
+  await hOver.app.init();
+  await driveConnectIdentifyAndBackup();
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('exceeds cap'), 1000, 'oversize block');
+  assert(hOver.getStats().romMainCalls === 0 && hOver.getStats().writeFlashCalls === 0, 'Oversize binary blocked before ROM');
+
+  const badPt = ptBytes.slice();
+  badPt[40] ^= 0x01;
+  const hBadPt = makeHarnessInstance({ catalogObj: makeQualCatalog(), trustObj: prodTrust, manifestObj: await makeSignedManifest(), romPtBytes: badPt });
+  await hBadPt.app.init();
+  await driveConnectIdentifyAndBackup();
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('Blocked before flash'), 1000, 'PT mismatch block');
+  assert(hBadPt.getStats().writeFlashCalls === 0 && !hBadPt.app.getState().recoveryRequired && !document.getElementById('btn-usb-install').disabled, 'Pre-write PT refusal does not write or trap in recovery');
+}
+
+// 3. Concurrent click & selection change guard + exact readback & reboot success via real DOM buttons
+{
+  let releaseWrite;
+  const writeGate = new Promise((r) => { releaseWrite = r; });
+  const hConc = makeHarnessInstance({
+    catalogObj: makeQualCatalog(),
+    trustObj: prodTrust,
+    manifestObj: await makeSignedManifest(),
+    onWriteFlash: async () => { await writeGate; },
+  });
+  await hConc.app.init();
+  await driveConnectIdentifyAndBackup();
+
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => hConc.getStats().writeFlashCalls === 1, 1500, 'writeFlash entered');
+
+  // While write is active: controls locked, second click & board switch ignored!
+  assert(hConc.app.getState().installInProgress === true, 'installInProgress active');
+  assert(document.getElementById('select-board').disabled === true, 'select-board disabled during write');
+  assert(document.getElementById('btn-usb-install').disabled === true, 'btn-usb-install disabled during write');
+  assert(document.getElementById('btn-usb-disconnect').disabled === true, 'btn-usb-disconnect disabled during write');
+  document.getElementById('btn-usb-install').click();
+  document.getElementById('select-board').value = 'arduino-nesso-n1';
+  document.getElementById('select-board').dispatchEvent(new Event('change'));
+  await sleep(20);
+  assert(hConc.getStats().writeFlashCalls === 1 && hConc.app.getState().selectedBoardId === 'waveshare-1.85c-rev2', 'Concurrent click & board switch did not race or reset');
+
+  releaseWrite();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('Verified complete: waveshare-1.85c-rev2 running 2.0.0'), 2000, 'verified complete');
+  const st = hConc.getStats();
+  assert(st.writeFlashCalls === 1 && st.eraseFlashCalls === 0 && st.eraseRegionCalls === 0 && st.afterCalls === 1, 'Bounded single app write + readback + reboot completed');
+  const passedStages = document.querySelectorAll('#stage-list li[data-ok="true"]');
+  assert(passedStages.length === 7, 'All 7 DOM stages marked PASS after verified complete');
+}
+
+// 4. Post-intent write loss preserves UNKNOWN/RECOVERY state and blocks retry / selection changes
+{
+  const hLoss = makeHarnessInstance({
+    catalogObj: makeQualCatalog(),
+    trustObj: prodTrust,
+    manifestObj: await makeSignedManifest(),
+    onWriteFlash: async () => { throw new Error('Simulated USB disconnect during write'); },
+  });
+  await hLoss.app.init();
+  await driveConnectIdentifyAndBackup();
+  document.getElementById('btn-usb-install').click();
+  await waitUntil(() => document.getElementById('usb-status-msg').textContent.includes('MANUAL RECOVERY REQUIRED'), 1500, 'manual recovery banner');
+
+  assert(hLoss.app.getState().recoveryRequired === true, 'recoveryRequired set on post-intent loss');
+  assert(document.getElementById('btn-usb-install').disabled === true && document.getElementById('btn-usb-install').textContent.includes('Manual Recovery Required'), 'Install button locked in Manual Recovery Required');
+  assert(document.getElementById('select-board').disabled === true, 'Board selection locked in recovery state');
+
+  // Even a forced click or board change event cannot clear recovery or retry write!
+  document.getElementById('btn-usb-install').click();
+  document.getElementById('select-board').value = 'arduino-nesso-n1';
+  document.getElementById('select-board').dispatchEvent(new Event('change'));
+  await sleep(20);
+  assert(hLoss.getStats().writeFlashCalls === 1 && hLoss.app.getState().recoveryRequired === true, 'No auto-write retry allowed after post-intent failure');
+}
+
+document.getElementById('flow-out').textContent = 'PASS_STUDENT_DOM_FLOW_TESTS';
+</script>
+"""
+            )
+
             handler = functools.partial(QuietHandler, directory=str(out))
             with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
                 port = httpd.server_address[1]
@@ -827,6 +1196,23 @@ document.getElementById('out').textContent = 'PASS_ALL_BROWSER_MODULE_TESTS';
                     )
                     self.assertEqual(proc_mod.returncode, 0, proc_mod.stderr)
                     self.assertIn("PASS_ALL_BROWSER_MODULE_TESTS", proc_mod.stdout, proc_mod.stdout + "\n" + proc_mod.stderr)
+
+                    proc_flow = subprocess.run(
+                        [
+                            chrome,
+                            "--headless=new",
+                            "--disable-gpu",
+                            "--no-sandbox",
+                            "--virtual-time-budget=5000",
+                            "--dump-dom",
+                            f"http://127.0.0.1:{port}/installer/_ci_student_flow_harness.html",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                    )
+                    self.assertEqual(proc_flow.returncode, 0, proc_flow.stderr)
+                    self.assertIn("PASS_STUDENT_DOM_FLOW_TESTS", proc_flow.stdout, proc_flow.stdout + "\n" + proc_flow.stderr)
                 finally:
                     httpd.shutdown()
 
