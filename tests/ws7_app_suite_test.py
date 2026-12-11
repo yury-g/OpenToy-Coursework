@@ -199,11 +199,12 @@ window.addEventListener('load', () => {
   document.getElementById('btn-pause').click();
   assert(canvas.dataset.rcState === 'PLAY', 'resumed');
 
-  // Toggle HUD overlay
+  assert(canvas.dataset.overlayVisible === '0', 'hud starts off by default');
+  // Toggle HUD overlay ON -> OFF
   document.getElementById('btn-hud').click();
-  assert(canvas.dataset.overlayVisible === '0', 'hud off');
+  assert(canvas.dataset.overlayVisible === '1', 'hud toggled on');
   document.getElementById('btn-hud').click();
-  assert(canvas.dataset.overlayVisible === '1', 'hud on');
+  assert(canvas.dataset.overlayVisible === '0', 'hud toggled back off');
 
   // Picker switch through all 5 apps using real pointer coordinates scaled to canvas client rect
   const cards = [

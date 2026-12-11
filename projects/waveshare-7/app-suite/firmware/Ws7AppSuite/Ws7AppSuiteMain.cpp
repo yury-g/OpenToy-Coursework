@@ -79,8 +79,6 @@ uint16_t s_gt911MaxW = 0U;
 uint16_t s_gt911MaxH = 0U;
 uint32_t s_touchErrs = 0U;
 uint32_t s_lastTouchPollMs = 0U;
-uint32_t s_lastBlitHash = 0U;
-bool s_hasBlitHash = false;
 
 // PSRAM buffers & runtime objects
 uint16_t* s_frameRgb565 = nullptr;
@@ -263,53 +261,42 @@ bool initSuiteBuffers() {
   return ditherOk && vibesOk;
 }
 
-uint32_t sampleStrideHash32(const uint16_t* px, size_t count) {
-  uint32_t h = 2166136261u;
-  // Sample every 17th pixel across the 384k-pixel frame (~22.5k samples) plus metadata state
-  // in software so hashing runs quickly while detecting layout, sprite, and HUD transitions.
-  for (size_t i = 0; i < count; i += 17U) {
-    h ^= px[i];
-    h *= 16777619u;
-  }
-  return h ? h : 1u;
-}
-
 void renderAndBlitIfNeeded(uint32_t nowMs, bool forceDraw) {
   if (!s_buffersOk || !s_router || !s_scratch || !s_rlcdFrame || !s_frameRgb565 || !s_compositor) return;
 
   const uint32_t tRender0 = micros();
-  const bool wantRender = s_router->renderFrame(nowMs, *s_scratch, *s_rlcdFrame) || forceDraw;
-  if (!wantRender) {
-    const uint32_t renderUs = micros() - tRender0;
-    s_router->completeFrameTelemetry(nowMs, renderUs, 0U, 0U, false);
+  const bool wantCompose = s_router->renderFrame(nowMs, *s_scratch, *s_rlcdFrame) || forceDraw;
+  if (!wantCompose) {
+    const uint32_t composeUs = micros() - tRender0;
+    s_router->recordFramebufferResult(
+        nowMs, composeUs, 0U, 0U, ws7_suite::FrameWriteResult::SkippedUnchanged);
     return;
   }
 
   s_compositor->composeFullRgb565(*s_router, *s_rlcdFrame, s_delsarteBufs, s_frameRgb565);
-  const uint32_t frameHash =
-      sampleStrideHash32(s_frameRgb565, size_t(ws7_suite::SCREEN_W) * ws7_suite::SCREEN_H) ^
-      (uint32_t(s_router->activeApp()) << 24U) ^
-      (s_router->pickerOpen() ? 0x01000000U : 0U) ^
-      (s_router->overlayVisible() ? 0x02000000U : 0U) ^
-      (s_router->autoFireAssist() ? 0x04000000U : 0U);
-  const uint32_t renderUs = micros() - tRender0;
+  const uint32_t fbHash = ws7_suite::hashRgb565Frame32(
+      s_frameRgb565, size_t(ws7_suite::SCREEN_W) * ws7_suite::SCREEN_H);
+  const uint32_t composeUs = micros() - tRender0;
 
-  uint32_t blitUs = 0U;
-  bool transferred = false;
-  const bool hashChanged = !s_hasBlitHash || (frameHash != s_lastBlitHash);
-  if (s_displayReady && s_panel && (forceDraw || hashChanged)) {
+  if (!s_router->shouldWriteFramebuffer(fbHash, forceDraw)) {
+    s_router->recordFramebufferResult(
+        millis(), composeUs, 0U, fbHash, ws7_suite::FrameWriteResult::SkippedUnchanged);
+    return;
+  }
+
+  uint32_t drawBitmapUs = 0U;
+  ws7_suite::FrameWriteResult writeRes = ws7_suite::FrameWriteResult::WriteFailed;
+  if (s_displayReady && s_panel) {
     const uint32_t tBlit0 = micros();
     if (esp_lcd_panel_draw_bitmap(
             s_panel, 0, 0, ws7_suite::SCREEN_W, ws7_suite::SCREEN_H, s_frameRgb565) == ESP_OK) {
-      transferred = true;
-      s_lastBlitHash = frameHash;
-      s_hasBlitHash = true;
+      writeRes = ws7_suite::FrameWriteResult::Updated;
     } else {
       s_displayErrs++;
     }
-    blitUs = micros() - tBlit0;
+    drawBitmapUs = micros() - tBlit0;
   }
-  s_router->completeFrameTelemetry(millis(), renderUs, blitUs, frameHash, transferred);
+  s_router->recordFramebufferResult(millis(), composeUs, drawBitmapUs, fbHash, writeRes);
 }
 
 void printStatusLine() {
@@ -322,8 +309,8 @@ void printStatusLine() {
       "gt911_addr=0x%02X gt911_pid=%s gt911_max=%ux%u "
       "active_app=%u app_id=%s picker=%d overlay=%d auto_fire=%d "
       "rc_state=%u rc_mode=%u rc_score=%lu rc_speed=%lu "
-      "completed_fps=%lu frames_attempted=%lu frames_completed=%lu frames_skipped=%lu "
-      "render_us=%lu/%lu blit_us=%lu/%lu input_lat_ms=%lu/%lu "
+      "fb_update_fps=%lu frames_attempted=%lu fb_updates=%lu fb_skipped_unchanged=%lu fb_write_failures=%lu "
+      "compose_us=%lu/%lu draw_bitmap_us=%lu/%lu input_to_fb_ms=%lu/%lu "
       "touch_samples=%lu touch_contacts=%lu stale_clears=%lu touch_errs=%lu disp_errs=%lu "
       "knob_policy=zero_external_i2c wifi=off\n",
       FW_VERSION,
@@ -347,16 +334,17 @@ void printStatusLine() {
       static_cast<unsigned>(rc.mode),
       static_cast<unsigned long>(rc.score),
       static_cast<unsigned long>(rc.pl.speed * 24.0f + 0.5f),
-      static_cast<unsigned long>(t.completedFps),
+      static_cast<unsigned long>(t.fbUpdateFps),
       static_cast<unsigned long>(t.framesAttempted),
-      static_cast<unsigned long>(t.framesCompleted),
-      static_cast<unsigned long>(t.framesSkippedUnchanged),
-      static_cast<unsigned long>(t.lastRenderUs),
-      static_cast<unsigned long>(t.maxRenderUs),
-      static_cast<unsigned long>(t.lastBlitUs),
-      static_cast<unsigned long>(t.maxBlitUs),
-      static_cast<unsigned long>(t.lastInputToUpdateMs),
-      static_cast<unsigned long>(t.maxInputToUpdateMs),
+      static_cast<unsigned long>(t.fbUpdatesCompleted),
+      static_cast<unsigned long>(t.fbUpdatesSkippedUnchanged),
+      static_cast<unsigned long>(t.fbWriteFailures),
+      static_cast<unsigned long>(t.lastComposeUs),
+      static_cast<unsigned long>(t.maxComposeUs),
+      static_cast<unsigned long>(t.lastDrawBitmapUs),
+      static_cast<unsigned long>(t.maxDrawBitmapUs),
+      static_cast<unsigned long>(t.lastInputToFbUpdateMs),
+      static_cast<unsigned long>(t.maxInputToFbUpdateMs),
       static_cast<unsigned long>(t.touchSamples),
       static_cast<unsigned long>(t.touchContacts),
       static_cast<unsigned long>(t.staleClears),
