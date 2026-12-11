@@ -30,7 +30,7 @@
   <main class="container">
     <section id="panel-student" class="panel" role="tabpanel" aria-labelledby="tab-btn-student">
       <div class="callout callout-warn">
-        <strong>Read-Only Identity Preflight &amp; Signed Fixture Demo — Browser Flashing Pending:</strong> Web Serial here performs <strong>read-only identity inspection</strong> plus same-origin WebCrypto ECDSA P-256 fixture checks. Browser flash writes, readback verification, and production firmware binaries remain disabled until transport &amp; device qualification finish. Signed CI fixtures, compile-only builds, simulations, and prior CLI installs do not count as browser flash or end-to-end OTA.
+        <strong>Bounded App-Slot Engine Behind Fail-Closed Gate — Public Writes Disabled:</strong> Real <code>esptool-js@0.7.1</code> bounded app-slot flashing (<code>writeFlash</code> with <code>eraseAll: false</code> + <code>readFlash</code> partition/byte verification) is wired behind strict identity, backup, ROM security, partition-digest, and production signature gates. Public writes stay disabled until a qualified production firmware binary is published and bench-verified on hardware. CI fixtures, compile-only builds, simulations, and prior CLI installs never qualify as hardware flash or OTA.
       </div>
       <div class="grid-2">
         <article class="card">
@@ -58,10 +58,15 @@
 
           <div id="board-guidance" class="callout callout-info" aria-live="polite"></div>
 
+          <label class="field" style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;">
+            <input id="chk-backup-reviewed" type="checkbox" style="width:auto;margin-top:4px;">
+            <span>I have a verified private flash backup saved outside Git and reviewed the Board Recovery Guide before any future write.</span>
+          </label>
+
           <div class="button-row">
             <button id="btn-usb-connect" type="button" class="btn btn-primary">Connect USB Board</button>
             <button id="btn-usb-identify" type="button" class="btn" disabled>Read Running Identity (?)</button>
-            <button id="btn-usb-install" type="button" class="btn btn-warn" disabled>Browser Write Pending (Read-Only Preflight)</button>
+            <button id="btn-usb-install" type="button" class="btn btn-warn" disabled>Install App-Slot Update (No Qualified Release)</button>
             <button id="btn-usb-disconnect" type="button" class="btn" disabled>Disconnect</button>
           </div>
           <p id="usb-status-msg" class="status-line" role="status" aria-live="polite">No USB device connected.</p>
@@ -72,12 +77,12 @@
           <p class="muted">Each stage reports independently. Disconnecting or failing verification never marks an update complete.</p>
           <ol id="stage-list" class="stage-list">
             <li data-stage="connected"><span class="stage-dot"></span><strong>USB Port Connected</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="identified"><span class="stage-dot"></span><strong>Confirmed Firmware Identity &amp; Layout</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="signatureVerified"><span class="stage-dot"></span><strong>ECDSA P-256 Signature &amp; SHA-256 Gate</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="transferComplete"><span class="stage-dot"></span><strong>App-Slot Transfer</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="readbackVerified"><span class="stage-dot"></span><strong>Readback Integrity</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="rebooted"><span class="stage-dot"></span><strong>Reboot</strong> <span class="stage-val">Pending</span></li>
-            <li data-stage="runningVersionConfirmed"><span class="stage-dot"></span><strong>Observed Running Version</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="identified"><span class="stage-dot"></span><strong>Fresh Firmware Identity &amp; Backup Review</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="signatureVerified"><span class="stage-dot"></span><strong>Production Signature, ROM Security &amp; Partition Digest</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="transferComplete"><span class="stage-dot"></span><strong>Bounded App-Slot Transfer (eraseAll=false)</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="readbackVerified"><span class="stage-dot"></span><strong>Exact Byte &amp; SHA-256 Readback</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="rebooted"><span class="stage-dot"></span><strong>Hard Reset &amp; Reconnect</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="runningVersionConfirmed"><span class="stage-dot"></span><strong>Fresh Observed Board &amp; Version</strong> <span class="stage-val">Pending</span></li>
           </ol>
 
           <hr class="sep">

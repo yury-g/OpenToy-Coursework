@@ -227,12 +227,35 @@ class InstallerOtaSuiteTest(unittest.TestCase):
             self.assertTrue((out / "installer/releases/trust-keys.json").is_file())
             self.assertTrue((out / "installer/releases/ci-fixture/manifest.json").is_file())
             self.assertTrue((out / "installer/releases/ci-fixture/opentoy-ci-fixture.bin").is_file())
+            self.assertTrue((out / "installer/lib/esptool_adapter.js").is_file())
+            self.assertTrue((out / "installer/vendor/esptool-js/bundle.js").is_file())
+            self.assertTrue((out / "installer/vendor/esptool-js/LICENSE.txt").is_file())
+            self.assertTrue((out / "installer/vendor/esptool-js/PROVENANCE.json").is_file())
             self.assertTrue((out / "LICENSE.txt").is_file())
 
+            prov = json.loads((out / "installer/vendor/esptool-js/PROVENANCE.json").read_text())
+            self.assertEqual(prov["package"], "esptool-js")
+            self.assertEqual(prov["version"], "0.7.1")
+            self.assertEqual(prov["license"], "Apache-2.0")
+            self.assertEqual(
+                hashlib.sha256((out / "installer/vendor/esptool-js/bundle.js").read_bytes()).hexdigest(),
+                prov["files"]["bundle.js"]["sha256"],
+            )
+            self.assertEqual(
+                hashlib.sha256((out / "installer/vendor/esptool-js/LICENSE.txt").read_bytes()).hexdigest(),
+                prov["files"]["LICENSE.txt"]["sha256"],
+            )
+
             cat = json.loads((out / "installer/releases/catalog.json").read_text())
-            self.assertEqual(cat["browserWriteTransportStatus"], "pending-readonly-preflight-only")
+            self.assertEqual(cat["browserWriteTransportStatus"], "adapter-implemented-production-release-pending")
+            by_id = {b["boardId"]: b for b in cat["boards"]}
+            self.assertEqual(by_id["waveshare-1.85c-rev2"]["statusSummary"]["usbBrowser"], "adapter-ready-no-prod-release")
+            self.assertEqual(
+                by_id["waveshare-1.85c-rev2"]["browserTransportProfile"]["expectedPartitionTableSha256"],
+                "290d1cd80e9e1e4f00f0f82f893f7ec675db596c03f2af0da0ac0e43cc796c63",
+            )
             for b in cat["boards"]:
-                self.assertEqual(b["statusSummary"]["usbBrowser"], "readonly-preflight-only")
+                self.assertIn(b["statusSummary"]["usbBrowser"], {"readonly-preflight-only", "adapter-ready-no-prod-release"})
                 self.assertFalse(b["statusSummary"]["publicProductionOffer"])
 
             for folder in ("installer", "tools/ota", "shared/opentoy_ota"):
@@ -258,7 +281,7 @@ class InstallerOtaSuiteTest(unittest.TestCase):
 <title>CI Harness</title>
 <pre id="out">RUNNING</pre>
 <script type="module">
-import { evaluateInstallGate, evaluatePostBootVersion, isUrlInAllowlist } from './lib/manifest_policy.js';
+import { evaluateInstallGate, evaluatePostBootVersion, isUrlInAllowlist, canonicalizePayload, sha256Hex } from './lib/manifest_policy.js';
 import {
   FakeUsbTransport,
   WebSerialTransport,
@@ -268,6 +291,8 @@ import {
   redactSerialLine,
 } from './lib/usb_transport.js';
 import { TelemetryStore, BoundedDiagnosticRunner, parseTelemetryLine } from './lib/telemetry_contract.js';
+import { EsptoolAppSlotAdapter, parseEspPartitionTable, evaluateRomSecurityInfo } from './lib/esptool_adapter.js';
+import * as EsptoolPkg from './vendor/esptool-js/bundle.js';
 
 const assert = (cond, msg) => { if (!cond) throw new Error('ASSERT_FAIL: ' + msg); };
 const assertRejects = async (fn, substr, label) => {
@@ -378,9 +403,10 @@ const wsSilent = new WebSerialTransport({
   serialApi: { requestPort: async () => silentPort },
   onLine: (l) => silentLogs.push(l),
 });
-assert(wsSilent.capabilities.flashWrite === false, 'WebSerialTransport must advertise read-only flashWrite=false');
+assert(wsSilent.capabilities.flashWrite === true && wsSilent.capabilities.appSlotOnly === true && wsSilent.capabilities.fullEraseForbidden === true, 'WebSerialTransport advertises bounded app-slot capabilities');
+assert(typeof EsptoolPkg.ESPLoader === 'function' && typeof EsptoolPkg.Transport === 'function', 'Same-origin esptool-js@0.7.1 bundle exports ESPLoader & Transport');
 const blockedWrite = await wsSilent.runGatedInstall();
-assert(!blockedWrite.ok, 'WebSerialTransport runGatedInstall must fail honestly');
+assert(!blockedWrite.ok, 'WebSerialTransport runGatedInstall must fail when disconnected');
 await wsSilent.connect();
 // Inject pre-query status without wifi capability: subsequent identify() MUST clear cached identity and fail on timeout!
 silentPort.pushLine('STATUS version=1.0.0 board=nesso_n1 rev=TPX00227-rev1 chip=esp32c6 layout=app3M_fat9M_16MB slot=0x10000');
@@ -490,6 +516,264 @@ const cmdFmt = formatWifiProvisionCommand({ reqId: 'abcd1234', ssid: 'My Lab', p
 assert(cmdFmt.command.startsWith('OT_WIFI_SET abcd1234 '));
 assert(typeof checkWebSerialSupport().secureOrigin === 'boolean');
 
+// 8. Real EsptoolAppSlotAdapter unit & state-machine tests with recording injected loader
+const makePtBytes = (entries) => {
+  const buf = new Uint8Array(4096);
+  buf.fill(0xff);
+  const dv = new DataView(buf.buffer);
+  let off = 0;
+  for (const e of entries) {
+    dv.setUint16(off, 0x50aa, true);
+    buf[off + 2] = e.type;
+    buf[off + 3] = e.subtype;
+    dv.setUint32(off + 4, e.offset, true);
+    dv.setUint32(off + 8, e.size, true);
+    const lbl = new TextEncoder().encode(e.label);
+    buf.fill(0, off + 12, off + 28);
+    buf.set(lbl.subarray(0, 15), off + 12);
+    dv.setUint32(off + 28, e.flags || 0, true);
+    off += 32;
+  }
+  dv.setUint16(off, 0xebeb, true); // MD5 terminator entry
+  return buf;
+};
+const validPtBytes = makePtBytes([
+  { type: 0x01, subtype: 0x02, offset: 0x9000, size: 0x6000, label: 'nvs' },
+  { type: 0x00, subtype: 0x00, offset: 0x10000, size: 0x300000, label: 'factory' },
+  { type: 0x01, subtype: 0x81, offset: 0x310000, size: 0x84000, label: 'flash_test' },
+  { type: 0x01, subtype: 0x82, offset: 0x394000, size: 0x5c3000, label: 'model' },
+]);
+const ptParsed = await parseEspPartitionTable(validPtBytes);
+assert(ptParsed.ok && ptParsed.entries.length === 4 && ptParsed.entries[1].isApp && ptParsed.entries[1].label === 'factory', 'Partition table decoder parses all 4 entries');
+assert(!evaluateRomSecurityInfo({ flags: 1, flashCryptCnt: 0, parsedFlags: { SECURE_BOOT_EN: true, SECURE_DOWNLOAD_ENABLE: false, DIS_USB: false } }).ok, 'SECURE_BOOT_EN must block flash');
+assert(!evaluateRomSecurityInfo({ flags: 0, flashCryptCnt: 1, parsedFlags: { SECURE_BOOT_EN: false, SECURE_DOWNLOAD_ENABLE: false, DIS_USB: false } }).ok, 'flashCryptCnt != 0 must block flash');
+
+// Generate ephemeral test production-tier ECDSA P-256 keypair strictly in-memory for testing the adapter
+const testKp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+const pubJwk = await crypto.subtle.exportKey('jwk', testKp.publicKey);
+const prodTrustStore = { keys: [{ keyId: 'test-prod-185c', algorithm: 'ecdsa-p256-sha256', trustTier: 'production', jwk: pubJwk }] };
+
+const signTestManifest = async (overrides = {}, binPayload = null) => {
+  const fw = binPayload || new Uint8Array(512).fill(0x5a);
+  if (!binPayload) fw[0] = 0xe9;
+  const fwSha = await sha256Hex(fw);
+  const man = {
+    schemaVersion: 'opentoy.release.v1',
+    releaseId: 'test-185c-prod-2.0.0',
+    channel: 'stable',
+    version: '2.0.0',
+    publishedAt: '2026-12-11T00:00:00Z',
+    target: {
+      boardId: 'waveshare-1.85c-rev2',
+      revision: 'Rev 2',
+      chip: 'esp32s3',
+      usbRoute: 'hwcdc',
+      layoutId: 'factory_3m_1slot',
+      appSlotOffset: '0x10000',
+      appSlotSize: 3145728,
+      dualSlotOta: false,
+    },
+    artifact: {
+      url: 'https://yury-g.github.io/OpenToy-Coursework/installer/releases/test-185c.bin',
+      byteLength: fw.length,
+      sha256: fwSha,
+      imageMagic: '0xe9',
+    },
+    provenance: { repository: 'https://github.com/yury-g/OpenToy-Coursework', verificationStage: 'bench-qualified' },
+    security: { algorithm: 'ecdsa-p256-sha256', keyId: 'test-prod-185c', trustTier: 'production' },
+    ...overrides,
+  };
+  const sigBuf = await crypto.subtle.sign({ name: 'ECDSA', hash: { name: 'SHA-256' } }, testKp.privateKey, canonicalizePayload(man));
+  let bStr = '';
+  for (const b of new Uint8Array(sigBuf)) bStr += String.fromCharCode(b);
+  man.signature = btoa(bStr);
+  return { manifest: man, fw };
+};
+
+const makeRecordingEnv = ({
+  preId = null,
+  postId = null,
+  romChip = 'ESP32-S3',
+  isStub = true,
+  romMac = 'aa:bb:cc:dd:ee:01',
+  romVid = 0x303a,
+  romPid = 0x1001,
+  secInfo = { flags: 0, flashCryptCnt: 0, parsedFlags: { SECURE_BOOT_EN: false, SECURE_DOWNLOAD_ENABLE: false, DIS_USB: false } },
+  ptData = validPtBytes,
+  readbackTransform = (b) => new Uint8Array(b),
+  throwInWrite = null,
+  nowStart = 5000,
+} = {}) => {
+  const calls = [];
+  let clock = nowStart;
+  const mockPort = { getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }) };
+  const preIdentity = preId || {
+    confirmed: true,
+    layoutQualified: true,
+    fresh: true,
+    identitySource: 'live-serial-observed',
+    observedAtMs: 4900,
+    boardId: 'waveshare-1.85c-rev2',
+    revision: 'Rev 2',
+    chip: 'esp32s3',
+    layoutId: 'factory_3m_1slot',
+    appSlotOffset: '0x10000',
+    version: '1.0.0',
+    rawKv: { mac: 'aa:bb:cc:dd:ee:01' },
+  };
+  const postIdentity = postId || {
+    confirmed: true,
+    layoutQualified: true,
+    fresh: true,
+    observedAtMs: 5200,
+    boardId: 'waveshare-1.85c-rev2',
+    version: '2.0.0',
+  };
+  let idCount = 0;
+  const serialDriver = {
+    connected: true,
+    async identify() {
+      idCount += 1;
+      calls.push(['serial.identify', idCount]);
+      return idCount === 1 ? preIdentity : postIdentity;
+    },
+    async suspendForRom() { calls.push(['serial.suspendForRom']); },
+    async resumeAfterRom() { calls.push(['serial.resumeAfterRom']); },
+  };
+  let lastWriteOpts = null;
+  const stats = { writeFlashCalls: 0, eraseFlashCalls: 0, eraseRegionCalls: 0, afterCalls: 0 };
+  const mockTransport = {
+    getVid: () => romVid,
+    getPid: () => romPid,
+    async disconnect() { calls.push(['transport.disconnect']); },
+  };
+  const mockLoader = {
+    IS_STUB: isStub,
+    chip: {
+      CHIP_NAME: romChip,
+      async readMac() { calls.push(['loader.readMac']); return romMac; },
+    },
+    async main(mode) { calls.push(['loader.main', mode]); },
+    async getSecurityInfo() { calls.push(['loader.getSecurityInfo']); return secInfo; },
+    async readFlash(addr, size) {
+      calls.push(['loader.readFlash', addr, size]);
+      if (addr === 0x8000) return ptData;
+      return readbackTransform(lastWriteOpts.fileArray[0].data);
+    },
+    async writeFlash(opts) {
+      stats.writeFlashCalls += 1;
+      lastWriteOpts = opts;
+      calls.push(['loader.writeFlash', opts.fileArray[0].address, opts.fileArray[0].data.length, opts.eraseAll]);
+      if (throwInWrite) throw throwInWrite;
+    },
+    async eraseFlash() { stats.eraseFlashCalls += 1; calls.push(['loader.eraseFlash']); },
+    async eraseRegion() { stats.eraseRegionCalls += 1; calls.push(['loader.eraseRegion']); },
+    async after(mode) { stats.afterCalls += 1; clock += 100; calls.push(['loader.after', mode]); },
+  };
+  const profile = {
+    resetMode: 'usb_reset',
+    expectedPartitionTableSha256: ptParsed.sha256,
+    expectedAppPartitionLabel: 'factory',
+    expectedAppOffset: '0x10000',
+    expectedMac: 'aa:bb:cc:dd:ee:01',
+  };
+  const adapter = new EsptoolAppSlotAdapter({
+    port: mockPort,
+    serialDriver,
+    targetProfile: profile,
+    transportFactory: () => mockTransport,
+    loaderFactory: () => mockLoader,
+    nowFn: () => clock,
+  });
+  return { adapter, calls, stats, getLastWriteOpts: () => lastWriteOpts };
+};
+
+const goodBackup = { confirmed: true, backupVerified: true, recoveryGuideReviewed: true };
+const { manifest: prodMan185c, fw: prodFw185c } = await signTestManifest();
+
+// A. Pre-flash negative gate tests (ALL must block with ZERO writeFlash/eraseFlash/eraseRegion!)
+{
+  const e1 = makeRecordingEnv();
+  const r1 = await e1.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: { confirmed: true, backupVerified: false, recoveryGuideReviewed: true } });
+  assert(!r1.ok && r1.state === 'blocked_before_write' && !r1.recoveryRequired && e1.stats.writeFlashCalls === 0 && e1.calls.length === 0, 'Unverified backup blocks before ROM access');
+
+  const eCi = makeRecordingEnv({ preId: { confirmed: true, layoutQualified: true, fresh: true, identitySource: 'live-serial-observed', boardId: 'arduino-nesso-n1', revision: 'TPX00227-rev1', chip: 'esp32c6', layoutId: 'app3M_fat9M_16MB', appSlotOffset: '0x10000', version: '2.3.0' } });
+  const rCi = await eCi.adapter.flashAppSlot({ manifest, trustStore, artifactBytes: binBytes, backupReview: goodBackup });
+  assert(!rCi.ok && rCi.state === 'blocked_before_write' && eCi.stats.writeFlashCalls === 0 && !eCi.calls.some((c) => c[0] === 'loader.main'), 'CI fixture rejected before ROM sync');
+
+  const eStale = makeRecordingEnv({ preId: { confirmed: true, layoutQualified: true, fresh: false, boardId: 'waveshare-1.85c-rev2', revision: 'Rev 2', chip: 'esp32s3', layoutId: 'factory_3m_1slot', appSlotOffset: '0x10000', version: '1.0.0' } });
+  const rStale = await eStale.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rStale.ok && rStale.state === 'blocked_before_write' && eStale.stats.writeFlashCalls === 0, 'Stale pre-flash identity blocks write');
+
+  const eChip = makeRecordingEnv({ romChip: 'ESP32-C6' });
+  const rChip = await eChip.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rChip.ok && rChip.state === 'blocked_before_write' && eChip.stats.writeFlashCalls === 0, 'ROM chip mismatch blocks write');
+
+  const eVid = makeRecordingEnv({ romPid: 0x9999 });
+  const rVid = await eVid.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rVid.ok && rVid.state === 'blocked_before_write' && eVid.stats.writeFlashCalls === 0, 'USB PID change in ROM blocks write');
+
+  const eMac = makeRecordingEnv({ romMac: 'aa:bb:cc:dd:ee:ff' });
+  const rMac = await eMac.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rMac.ok && rMac.state === 'blocked_before_write' && eMac.stats.writeFlashCalls === 0, 'ROM MAC mismatch blocks write');
+
+  const eSec = makeRecordingEnv({ secInfo: { flags: 1, flashCryptCnt: 0, parsedFlags: { SECURE_BOOT_EN: true, SECURE_DOWNLOAD_ENABLE: false, DIS_USB: false } } });
+  const rSec = await eSec.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rSec.ok && rSec.state === 'blocked_before_write' && eSec.stats.writeFlashCalls === 0, 'ROM secure boot blocks write');
+
+  const badPt = validPtBytes.slice();
+  badPt[50] ^= 0x01;
+  const ePt = makeRecordingEnv({ ptData: badPt });
+  const rPt = await ePt.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!rPt.ok && rPt.state === 'blocked_before_write' && ePt.stats.writeFlashCalls === 0, 'Partition table digest mismatch blocks write');
+
+  const { manifest: nvsMan, fw: nvsFw } = await signTestManifest({ target: { ...prodMan185c.target, appSlotOffset: '0x9000', appSlotSize: 0x6000 } });
+  const eNvs = makeRecordingEnv({ preId: { confirmed: true, layoutQualified: true, fresh: true, identitySource: 'live-serial-observed', boardId: 'waveshare-1.85c-rev2', revision: 'Rev 2', chip: 'esp32s3', layoutId: 'factory_3m_1slot', appSlotOffset: '0x9000', version: '1.0.0', rawKv: { mac: 'aa:bb:cc:dd:ee:01' } } });
+  const rNvs = await eNvs.adapter.flashAppSlot({ manifest: nvsMan, trustStore: prodTrustStore, artifactBytes: nvsFw, backupReview: goodBackup });
+  assert(!rNvs.ok && rNvs.state === 'blocked_before_write' && eNvs.stats.writeFlashCalls === 0, 'Non-app <0x10000 NVS offset blocked');
+}
+
+// B. Full happy path with recording loader call-order & write option verification
+{
+  const envOk = makeRecordingEnv();
+  const resOk = await envOk.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(resOk.ok && resOk.state === 'verified_complete' && !resOk.recoveryRequired && !resOk.canAutoRetryWrite, 'Full happy path succeeds cleanly');
+  assert(envOk.stats.writeFlashCalls === 1 && envOk.stats.eraseFlashCalls === 0 && envOk.stats.eraseRegionCalls === 0 && envOk.stats.afterCalls === 1, 'Bounded single app write only, zero full erase');
+  const wOpts = envOk.getLastWriteOpts();
+  assert(wOpts.eraseAll === false && wOpts.flashSize === 'keep' && wOpts.flashMode === 'keep' && wOpts.flashFreq === 'keep' && wOpts.compress === true && wOpts.fileArray.length === 1 && wOpts.fileArray[0].address === 0x10000, 'writeFlash options strictly bounded to app0');
+  const callNames = envOk.calls.map((c) => c[0]);
+  assert(callNames.indexOf('loader.getSecurityInfo') < callNames.indexOf('loader.writeFlash') && callNames.indexOf('loader.readFlash') < callNames.indexOf('loader.writeFlash') && callNames.indexOf('loader.writeFlash') < callNames.lastIndexOf('loader.readFlash') && callNames.lastIndexOf('loader.readFlash') < callNames.indexOf('loader.after'), 'Strict lifecycle ordering verified');
+}
+
+// C. Post-intent disconnect during write -> unknown/recovery state & NO auto-retry!
+{
+  const envDrop = makeRecordingEnv({ throwInWrite: new Error('USB cable disconnected mid-write') });
+  const resDrop = await envDrop.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!resDrop.ok && resDrop.state === 'failed_post_intent_unknown_recovery' && resDrop.recoveryRequired && !resDrop.canAutoRetryWrite && envDrop.stats.writeFlashCalls === 1, 'Post-intent write loss sets unknown/recovery');
+  const retryBlocked = await envDrop.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!retryBlocked.ok && retryBlocked.recoveryRequired && envDrop.stats.writeFlashCalls === 1, 'Auto-write retry after post-intent failure is refused');
+}
+
+// D. Exact byte readback mismatch -> recovery required, hard_reset skipped
+{
+  const envMismatch = makeRecordingEnv({
+    readbackTransform: (b) => { const c = new Uint8Array(b); c[b.length - 1] ^= 0x01; return c; },
+  });
+  const resMm = await envMismatch.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!resMm.ok && resMm.state === 'failed_post_intent_unknown_recovery' && resMm.recoveryRequired && !resMm.canAutoRetryWrite && envMismatch.stats.afterCalls === 0, 'Readback 1-byte mismatch enters recovery without reboot');
+}
+
+// E. Post-boot wrong version / wrong board / stale timestamp -> recovery required
+for (const badPost of [
+  { confirmed: true, fresh: true, observedAtMs: 5200, boardId: 'waveshare-1.85c-rev2', version: '1.0.0' },
+  { confirmed: true, fresh: true, observedAtMs: 5200, boardId: 'arduino-nesso-n1', version: '2.0.0' },
+  { confirmed: true, fresh: true, observedAtMs: 4999, boardId: 'waveshare-1.85c-rev2', version: '2.0.0' },
+]) {
+  const envBadBoot = makeRecordingEnv({ postId: badPost });
+  const resBadBoot = await envBadBoot.adapter.flashAppSlot({ manifest: prodMan185c, trustStore: prodTrustStore, artifactBytes: prodFw185c, backupReview: goodBackup });
+  assert(!resBadBoot.ok && resBadBoot.state === 'failed_post_intent_unknown_recovery' && resBadBoot.recoveryRequired && !resBadBoot.canAutoRetryWrite, 'Bad post-boot confirmation triggers unknown/recovery');
+}
+
 document.getElementById('out').textContent = 'PASS_ALL_BROWSER_MODULE_TESTS';
 </script>
 """
@@ -519,9 +803,13 @@ document.getElementById('out').textContent = 'PASS_ALL_BROWSER_MODULE_TESTS';
                         )
                         self.assertEqual(proc.returncode, 0, proc.stderr)
                         self.assertIn("Arduino Nesso N1", proc.stdout)
-                        self.assertIn("Browser Flashing Pending", proc.stdout)
-                        self.assertIn("readonly-preflight-only", proc.stdout)
+                        self.assertIn("esptool-js@0.7.1", proc.stdout)
+                        self.assertIn('id="chk-backup-reviewed"', proc.stdout)
+                        self.assertIn("adapter-ready-no-prod-release", proc.stdout)
                         self.assertNotIn("Origin: insecure", proc.stdout)
+                        btn_m = re.search(r'<button id="btn-usb-install"[^>]*>', proc.stdout)
+                        self.assertIsNotNone(btn_m)
+                        self.assertIn("disabled", btn_m.group(0))
 
                     proc_mod = subprocess.run(
                         [

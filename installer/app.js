@@ -30,6 +30,7 @@ const els = {
   btnIdentify: document.getElementById('btn-usb-identify'),
   btnInstall: document.getElementById('btn-usb-install'),
   btnDisconnect: document.getElementById('btn-usb-disconnect'),
+  chkBackupReviewed: document.getElementById('chk-backup-reviewed'),
   btnWifiSend: document.getElementById('btn-wifi-send'),
   usbStatus: document.getElementById('usb-status-msg'),
   stageList: document.getElementById('stage-list'),
@@ -122,15 +123,28 @@ function updateWifiAvailability() {
   }
 }
 
+function updateInstallAvailability() {
+  const board = selectedBoardObj();
+  const rel = els.selectRelease?.value || 'none';
+  const hasProdOffer = Boolean(board?.statusSummary?.publicProductionOffer === true && rel !== 'none' && rel !== 'ci-fixture');
+  const idOk = Boolean(state.transport?.connected && state.deviceIdentity?.confirmed && state.deviceIdentity?.layoutQualified);
+  const bkpOk = Boolean(els.chkBackupReviewed?.checked);
+  const canInstall = Boolean(hasProdOffer && idOk && bkpOk);
+  els.btnInstall.disabled = !canInstall;
+  els.btnInstall.textContent = hasProdOffer
+    ? 'Verify & Flash Bounded App Slot'
+    : 'Install App-Slot Update (No Qualified Release)';
+}
+
 function resetUsbSessionUi(statusMsg) {
   state.deviceIdentity = null;
   state.serialLines = [];
   els.serialLog.textContent = '(empty)';
   renderStages(state.transport?.connected ? { connected: true } : {});
   els.btnIdentify.disabled = !state.transport?.connected;
-  els.btnInstall.disabled = true;
   els.btnDisconnect.disabled = !state.transport?.connected;
   els.usbStatus.textContent = statusMsg;
+  updateInstallAvailability();
   updateWifiAvailability();
   renderBoardGuidance();
 }
@@ -349,8 +363,12 @@ async function init() {
 
   els.selectBoard.addEventListener('change', () => {
     state.selectedBoardId = els.selectBoard.value;
+    updateInstallAvailability();
     renderBoardGuidance();
   });
+
+  els.selectRelease.addEventListener('change', updateInstallAvailability);
+  els.chkBackupReviewed?.addEventListener('change', updateInstallAvailability);
 
   els.selectChannel.addEventListener('change', () => {
     const val = els.selectChannel.value;
@@ -418,17 +436,30 @@ async function init() {
   els.btnIdentify.addEventListener('click', async () => {
     if (!state.transport?.connected) return;
     state.deviceIdentity = null;
+    updateInstallAvailability();
     updateWifiAvailability();
     els.usbStatus.textContent = 'Querying fresh running firmware identity (?)…';
     const id = await state.transport.identify();
     state.deviceIdentity = id.confirmed ? id : null;
     renderStages({ connected: true, identified: Boolean(id.confirmed && id.layoutQualified) });
     renderBoardGuidance();
+    updateInstallAvailability();
     updateWifiAvailability();
     els.usbStatus.textContent = id.confirmed
-      ? `Observed live serial: board=${id.boardId}, version=${id.version}, rev=${id.revision || 'unreported'}, chip=${id.chip || 'unreported'}, layout=${id.layoutId || 'unreported'}, slot=${id.appSlotOffset || 'unreported'}. Browser flash remains pending.`
+      ? `Observed live serial: board=${id.boardId}, version=${id.version}, rev=${id.revision || 'unreported'}, chip=${id.chip || 'unreported'}, layout=${id.layoutId || 'unreported'}, slot=${id.appSlotOffset || 'unreported'}. No qualified production release published.`
       : (id.reason || 'No fresh firmware identity observed. Writes remain disabled.');
-    els.btnInstall.disabled = true;
+  });
+
+  els.btnInstall.addEventListener('click', async () => {
+    const board = selectedBoardObj();
+    const rel = els.selectRelease?.value || 'none';
+    if (!board?.statusSummary?.publicProductionOffer || rel === 'none' || rel === 'ci-fixture') {
+      els.usbStatus.textContent = 'Blocked: no qualified production release exists for this board (CI fixtures are blocked on hardware).';
+      updateInstallAvailability();
+      return;
+    }
+    els.usbStatus.textContent = 'Blocked: production binary manifest fetch not configured.';
+    updateInstallAvailability();
   });
 
   els.btnDisconnect.addEventListener('click', async () => {
