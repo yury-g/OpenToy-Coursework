@@ -159,6 +159,43 @@ def main():
         for p in sorted((mm_rev / 'cad/sim').glob('*.stl')):
             if p.is_file():
                 copy(p.relative_to(ROOT), Path('modmount/revisions/v0.2/cad/sim') / p.name)
+    sg90_root = ROOT / 'projects/3d-printed-designs/sg90-neck-fit'
+    sg90_viewer = sg90_root / 'viewer'
+    if (sg90_viewer / 'index.html').is_file():
+        sg_runtime_files = sorted(p for p in sg90_viewer.rglob('*')
+                                  if p.is_file() and p.suffix in {'.js', '.css'})
+        sg_digest = hashlib.sha256()
+        for p in sg_runtime_files:
+            sg_digest.update(str(p.relative_to(sg90_viewer)).encode())
+            sg_digest.update(p.read_bytes())
+        sg_bundle = sg_digest.hexdigest()[:20]
+        sg_runtime = Path('sg90-neck-fit/runtime') / sg_bundle
+        for p in sorted(sg90_viewer.rglob('*')):
+            if not p.is_file() or p.name.startswith('.'):
+                continue
+            rel_in_sg = p.relative_to(sg90_viewer)
+            if p.name == 'index.html':
+                shtml = p.read_text()
+                shtml = shtml.replace('src="./app.js"', f'src="./runtime/{sg_bundle}/app.js"')
+                shtml = shtml.replace('href="./styles.css"', f'href="./runtime/{sg_bundle}/styles.css"')
+                shtml = shtml.replace('data-asset-base=".."', 'data-asset-base="."')
+                shtml = re.sub(
+                    r'href="\.\./((?:README|PRINT-FIRST|RESULT)\.md)"',
+                    lambda m: f'href="{REPO}/blob/main/projects/3d-printed-designs/sg90-neck-fit/{m.group(1)}"',
+                    shtml,
+                )
+                shtml = shtml.replace('href="../print/', 'href="print/')
+                write(Path('sg90-neck-fit') / rel_in_sg, shtml)
+            elif p.suffix in {'.js', '.css'}:
+                copy(p.relative_to(ROOT), sg_runtime / rel_in_sg)
+            elif p.suffix in {'.stl', '.txt', '.md'}:
+                copy(p.relative_to(ROOT), Path('sg90-neck-fit/viewer') / rel_in_sg)
+        copy((sg90_viewer / 'vendor/THREE-LICENSE.txt').relative_to(ROOT), sg_runtime / 'vendor/THREE-LICENSE.txt')
+        write('sg90-neck-fit/runtime-bundle.json', json.dumps({'bundle': sg_bundle,
+              'module': 'runtime/' + sg_bundle + '/app.js'}, indent=2) + '\n')
+        for p in sorted((sg90_root / 'print').rglob('*')):
+            if p.is_file() and (p.suffix in {'.stl', '.3mf'} or p.name.endswith('.gcode.3mf')):
+                copy(p.relative_to(ROOT), Path('sg90-neck-fit/print') / p.relative_to(sg90_root / 'print'))
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

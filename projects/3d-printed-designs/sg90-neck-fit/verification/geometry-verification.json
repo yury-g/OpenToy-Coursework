@@ -1,0 +1,1068 @@
+{
+  "schema": "opentoy-sg90-neck-fit-geometry-v2",
+  "part_revision": "R2",
+  "date": "2026-12-11",
+  "functional_modules_vs_printed_pieces": {
+    "functional_modules": 3,
+    "structural_printed_pieces": 5,
+    "separate_removable_shims": 4,
+    "total_objects_on_full_plate": 9,
+    "print_in_place_captive_bodies_in_F1_R2": 3,
+    "reference_horns_on_print_plates": 0
+  },
+  "meshes": {
+    "fit_pockets": {
+      "file": "print/fit_pockets.stl",
+      "sha256": "d6af4d9fc1128f29b1b64e7386c7d1cc5f5b5274888d324d80bd5c3802a7e0bd",
+      "bytes": 145684,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 26811.14,
+      "mass_g_solid_pla": 33.25,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -52.0,
+        -25.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        52.0,
+        23.0,
+        22.8
+      ],
+      "extents_mm": [
+        104.0,
+        48.0,
+        22.8
+      ],
+      "center_of_mass_mm": [
+        0.467,
+        -2.242,
+        6.081
+      ],
+      "part_code": "PKT R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_shim_s1": {
+      "file": "print/shim_wedge_s1.stl",
+      "sha256": "b79b59daac540176f536bdcdb89be393821ab0e8d5d3411cb585cd58d0fe7ca4",
+      "bytes": 22984,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 356.75,
+      "mass_g_solid_pla": 0.44,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -6.5,
+        0.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        6.5,
+        20.1,
+        3.1
+      ],
+      "extents_mm": [
+        13.0,
+        20.1,
+        3.1
+      ],
+      "center_of_mass_mm": [
+        0.003,
+        12.992,
+        0.929
+      ],
+      "part_code": "S1 R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_shim_s2": {
+      "file": "print/shim_wedge_s2.stl",
+      "sha256": "dae171ce67fdc7b2a1a1f34cfb1cce11943c06bf8f213a9dd5b599f764ce9b7f",
+      "bytes": 23384,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 495.1,
+      "mass_g_solid_pla": 0.61,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -6.5,
+        0.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        6.5,
+        20.1,
+        3.7
+      ],
+      "extents_mm": [
+        13.0,
+        20.1,
+        3.7
+      ],
+      "center_of_mass_mm": [
+        0.0,
+        12.378,
+        1.152
+      ],
+      "part_code": "S2 R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_horns": {
+      "file": "print/fit_horns.stl",
+      "sha256": "70f6a417545e45ab146167078f7d5f1b73047587ff0bdfdb312d6d080bbfeb79",
+      "bytes": 125884,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 11916.47,
+      "mass_g_solid_pla": 14.78,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -27.0,
+        -23.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        27.0,
+        23.0,
+        6.0
+      ],
+      "extents_mm": [
+        54.0,
+        46.0,
+        6.0
+      ],
+      "center_of_mass_mm": [
+        -0.227,
+        0.003,
+        2.584
+      ],
+      "part_code": "HRN R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_pip_pivot": {
+      "file": "print/fit_pip_pivot.stl",
+      "sha256": "ef4880d42f849cf83643f2011e622e749281737fbee014a3343ba4c901e8ac50",
+      "bytes": 251384,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 13991.66,
+      "mass_g_solid_pla": 17.35,
+      "components": 3,
+      "positive_watertight_components": 3,
+      "bbox_min_mm": [
+        -33.5,
+        -17.5,
+        0.0
+      ],
+      "bbox_max_mm": [
+        33.5,
+        16.5,
+        11.0
+      ],
+      "extents_mm": [
+        67.0,
+        34.0,
+        11.0
+      ],
+      "center_of_mass_mm": [
+        0.223,
+        -1.255,
+        5.505
+      ],
+      "part_code": "PIP R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_duplo_base": {
+      "file": "print/fit_duplo_base.stl",
+      "sha256": "6f11f256c0fc06d0c6c15fe45ca5e726cdb1c91e9d8c9160bb406a3524d88d51",
+      "bytes": 413084,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 3716.35,
+      "mass_g_solid_pla": 4.61,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -15.9,
+        -15.9,
+        0.0
+      ],
+      "bbox_max_mm": [
+        15.9,
+        15.9,
+        7.1
+      ],
+      "extents_mm": [
+        31.8,
+        31.8,
+        7.1
+      ],
+      "center_of_mass_mm": [
+        0.002,
+        0.0,
+        2.495
+      ],
+      "part_code": "DB2 R2",
+      "category": "fit_plate_printable"
+    },
+    "fit_duplo_plate": {
+      "file": "print/fit_duplo_plate.stl",
+      "sha256": "3d48489abb4d8f0929dbcf95c210a124910f238c070c0f381282fe22af5159e5",
+      "bytes": 69284,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 3146.79,
+      "mass_g_solid_pla": 3.9,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -15.9,
+        -15.9,
+        0.0
+      ],
+      "bbox_max_mm": [
+        15.9,
+        15.9,
+        10.2
+      ],
+      "extents_mm": [
+        31.8,
+        31.8,
+        10.2
+      ],
+      "center_of_mass_mm": [
+        -0.001,
+        0.009,
+        5.912
+      ],
+      "part_code": "DP2 R2",
+      "category": "fit_plate_printable"
+    },
+    "m1a_base": {
+      "file": "print/m1a_base.stl",
+      "sha256": "7b491d4c08e3369e13b580d84a889f0cae4fa0371e3086fa9c7d98879cbe5d24",
+      "bytes": 86384,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 99252.31,
+      "mass_g_solid_pla": 123.07,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -51.0,
+        -46.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        51.0,
+        46.0,
+        32.2
+      ],
+      "extents_mm": [
+        102.0,
+        92.0,
+        32.2
+      ],
+      "center_of_mass_mm": [
+        -0.004,
+        0.847,
+        10.629
+      ],
+      "part_code": "B1 R2",
+      "category": "full_prototype_printable"
+    },
+    "m1b_yaw_turn": {
+      "file": "print/m1b_yaw_turn.stl",
+      "sha256": "cf08f6b0631c0fdb22d7bce2872d03755cdf108c76bac7765609c224b33330e6",
+      "bytes": 472484,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 22957.39,
+      "mass_g_solid_pla": 28.47,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -32.8,
+        -29.2,
+        -0.0
+      ],
+      "bbox_max_mm": [
+        32.8,
+        29.2,
+        18.1
+      ],
+      "extents_mm": [
+        65.6,
+        58.4,
+        18.1
+      ],
+      "center_of_mass_mm": [
+        0.0,
+        0.117,
+        8.817
+      ],
+      "part_code": "Y1 R2",
+      "category": "full_prototype_printable"
+    },
+    "m2a_neck_yoke": {
+      "file": "print/m2a_neck_yoke.stl",
+      "sha256": "d57e5597d732851e1490abf49a9ac46d267eaddccc8878133af930d4c3a0b158",
+      "bytes": 164284,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 56942.15,
+      "mass_g_solid_pla": 70.61,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -82.9,
+        -15.9,
+        0.0
+      ],
+      "bbox_max_mm": [
+        44.5,
+        15.9,
+        73.25
+      ],
+      "extents_mm": [
+        127.4,
+        31.8,
+        73.25
+      ],
+      "center_of_mass_mm": [
+        -21.172,
+        0.0,
+        25.225
+      ],
+      "part_code": "N1 R2",
+      "category": "full_prototype_printable"
+    },
+    "m2b_pitch_carrier": {
+      "file": "print/m2b_pitch_carrier.stl",
+      "sha256": "9e66aabffa2441fb199aed9cb28d8fed3a1d68bb47b4aeab73bacd5d2b1fae6a",
+      "bytes": 495584,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 13530.57,
+      "mass_g_solid_pla": 16.78,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -50.8,
+        -7.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        44.5,
+        34.9,
+        11.7
+      ],
+      "extents_mm": [
+        95.3,
+        41.9,
+        11.7
+      ],
+      "center_of_mass_mm": [
+        -3.151,
+        12.14,
+        4.173
+      ],
+      "part_code": "P1 R2",
+      "category": "full_prototype_printable"
+    },
+    "m3_face_brow_pip": {
+      "file": "print/m3_face_brow_pip.stl",
+      "sha256": "60e5e7f0b4f29ebecd1223795e4e245d452494a8073c850f8ee95c96e212fea3",
+      "bytes": 452784,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 40661.2,
+      "mass_g_solid_pla": 50.42,
+      "components": 3,
+      "positive_watertight_components": 3,
+      "bbox_min_mm": [
+        -36.0,
+        -37.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        36.0,
+        35.0,
+        36.0
+      ],
+      "extents_mm": [
+        72.0,
+        72.0,
+        36.0
+      ],
+      "center_of_mass_mm": [
+        -2.167,
+        1.375,
+        8.157
+      ],
+      "part_code": "F1 R2",
+      "category": "full_prototype_printable"
+    },
+    "asm_m1a_base": {
+      "file": "viewer/assets/asm_m1a_base.stl",
+      "sha256": "7b491d4c08e3369e13b580d84a889f0cae4fa0371e3086fa9c7d98879cbe5d24",
+      "bytes": 86384,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 99252.31,
+      "mass_g_solid_pla": 123.07,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -51.0,
+        -46.0,
+        0.0
+      ],
+      "bbox_max_mm": [
+        51.0,
+        46.0,
+        32.2
+      ],
+      "extents_mm": [
+        102.0,
+        92.0,
+        32.2
+      ],
+      "center_of_mass_mm": [
+        -0.004,
+        0.847,
+        10.629
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m1b_yaw_turn": {
+      "file": "viewer/assets/asm_m1b_yaw_turn.stl",
+      "sha256": "901c2937dbb6ee54e49abf5fa68c74ad81f0a77b6cee6584d17b146ee058dcb9",
+      "bytes": 472484,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 22957.39,
+      "mass_g_solid_pla": 28.47,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -32.8,
+        -29.2,
+        22.4
+      ],
+      "bbox_max_mm": [
+        32.8,
+        29.2,
+        40.5
+      ],
+      "extents_mm": [
+        65.6,
+        58.4,
+        18.1
+      ],
+      "center_of_mass_mm": [
+        0.0,
+        0.117,
+        31.217
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m2a_neck_yoke": {
+      "file": "viewer/assets/asm_m2a_neck_yoke.stl",
+      "sha256": "8a21764f9b9388303acf82023c4fa6fc592c31be65411f35ae86ad79c6ea3300",
+      "bytes": 164284,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 56942.15,
+      "mass_g_solid_pla": 70.61,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -82.9,
+        -15.9,
+        36.0
+      ],
+      "bbox_max_mm": [
+        44.5,
+        15.9,
+        109.25
+      ],
+      "extents_mm": [
+        127.4,
+        31.8,
+        73.25
+      ],
+      "center_of_mass_mm": [
+        -21.172,
+        0.0,
+        61.225
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m2b_pitch_carrier": {
+      "file": "viewer/assets/asm_m2b_pitch_carrier.stl",
+      "sha256": "9b82f00f2b07b8d982ec52c33e323f739569dadbf935b1764dd8494890aa2bb9",
+      "bytes": 495584,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 13530.57,
+      "mass_g_solid_pla": 16.78,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -50.8,
+        -5.2,
+        -34.9
+      ],
+      "bbox_max_mm": [
+        44.5,
+        6.5,
+        7.0
+      ],
+      "extents_mm": [
+        95.3,
+        11.7,
+        41.9
+      ],
+      "center_of_mass_mm": [
+        -3.151,
+        -1.027,
+        -12.14
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m3_face_body": {
+      "file": "viewer/assets/asm_m3_face_body.stl",
+      "sha256": "51300307777270e43d94e46b35db9ac52a9ae7bae706dfc449094c6d05991574",
+      "bytes": 278284,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 39001.16,
+      "mass_g_solid_pla": 48.36,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -36.0,
+        -20.5,
+        -37.0
+      ],
+      "bbox_max_mm": [
+        36.0,
+        15.5,
+        35.0
+      ],
+      "extents_mm": [
+        72.0,
+        36.0,
+        72.0
+      ],
+      "center_of_mass_mm": [
+        -2.206,
+        7.25,
+        0.67
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m3_brow_l": {
+      "file": "viewer/assets/asm_m3_brow_l.stl",
+      "sha256": "ac8d1444eac4268e49b11627ab9d67734c733ce4b9bff808559f9781ac1f9efc",
+      "bytes": 109684,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 928.32,
+      "mass_g_solid_pla": 1.15,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -11.7,
+        -2.1,
+        -5.5
+      ],
+      "bbox_max_mm": [
+        17.6,
+        15.5,
+        5.5
+      ],
+      "extents_mm": [
+        29.3,
+        17.6,
+        11.0
+      ],
+      "center_of_mass_mm": [
+        2.311,
+        7.395,
+        0.388
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_m3_brow_r": {
+      "file": "viewer/assets/asm_m3_brow_r.stl",
+      "sha256": "e01b422fb158aaae07c889abe0c7ccdc4d74edca2a5279e64b3cdeac8b02fef2",
+      "bytes": 64984,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 731.72,
+      "mass_g_solid_pla": 0.91,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -17.1,
+        5.1,
+        -4.6
+      ],
+      "bbox_max_mm": [
+        11.7,
+        15.5,
+        5.4
+      ],
+      "extents_mm": [
+        28.8,
+        10.4,
+        10.0
+      ],
+      "center_of_mass_mm": [
+        -1.639,
+        12.198,
+        0.493
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_servo_yaw": {
+      "file": "viewer/assets/asm_servo_yaw.stl",
+      "sha256": "50f40ca0d2bc5841b4fab1cf52c18bc24e7df153aa800512d6189ca70ad3298e",
+      "bytes": 32484,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 7562.11,
+      "mass_g_solid_pla": 9.38,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -6.25,
+        -21.75,
+        1.5
+      ],
+      "bbox_max_mm": [
+        6.25,
+        10.75,
+        32.5
+      ],
+      "extents_mm": [
+        12.5,
+        32.5,
+        31.0
+      ],
+      "center_of_mass_mm": [
+        0.0,
+        -5.317,
+        14.113
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_servo_pitch": {
+      "file": "viewer/assets/asm_servo_pitch.stl",
+      "sha256": "2b6bd4211f66044210efa95dfa87f1e36def608572cc472072bc998a7841a8ea",
+      "bytes": 32484,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 7562.11,
+      "mass_g_solid_pla": 9.38,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -80.5,
+        -6.25,
+        76.25
+      ],
+      "bbox_max_mm": [
+        -49.5,
+        6.25,
+        108.75
+      ],
+      "extents_mm": [
+        31.0,
+        12.5,
+        32.5
+      ],
+      "center_of_mass_mm": [
+        -67.887,
+        0.0,
+        92.683
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_servo_exp": {
+      "file": "viewer/assets/asm_servo_exp.stl",
+      "sha256": "aaccdf9616563dd0b670b0613a6fade5c360aba06be2d9d6f61014ab8c192211",
+      "bytes": 32484,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 7562.11,
+      "mass_g_solid_pla": 9.38,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -26.25,
+        -30.7,
+        11.25
+      ],
+      "bbox_max_mm": [
+        6.25,
+        0.3,
+        23.75
+      ],
+      "extents_mm": [
+        32.5,
+        31.0,
+        12.5
+      ],
+      "center_of_mass_mm": [
+        -10.183,
+        -18.087,
+        17.5
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_horn_yaw": {
+      "file": "viewer/assets/asm_horn_yaw.stl",
+      "sha256": "2cd3e6ae7bc4ee37623bbbbe28001b76a446d9a1e32dbd5f34ce268a1f95d2bb",
+      "bytes": 31584,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 257.21,
+      "mass_g_solid_pla": 0.32,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -3.7,
+        -17.5,
+        29.0
+      ],
+      "bbox_max_mm": [
+        3.7,
+        3.7,
+        32.8
+      ],
+      "extents_mm": [
+        7.4,
+        21.2,
+        3.8
+      ],
+      "center_of_mass_mm": [
+        -0.0,
+        -4.158,
+        31.322
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_horn_pitch": {
+      "file": "viewer/assets/asm_horn_pitch.stl",
+      "sha256": "335b506fc85412c3e8f271499a0ed1914b0c5cc29322f95c75d9b0ed4cf2a932",
+      "bytes": 31584,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 257.21,
+      "mass_g_solid_pla": 0.32,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -52.5,
+        -3.7,
+        -17.5
+      ],
+      "bbox_max_mm": [
+        -48.7,
+        3.7,
+        3.7
+      ],
+      "extents_mm": [
+        3.8,
+        7.4,
+        21.2
+      ],
+      "center_of_mass_mm": [
+        -50.178,
+        -0.0,
+        -4.158
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_horn_exp": {
+      "file": "viewer/assets/asm_horn_exp.stl",
+      "sha256": "54dd711102d6bd300abf732879bc68d27a5bcd1e6f41a74a2c96372b96150a7d",
+      "bytes": 31584,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 257.21,
+      "mass_g_solid_pla": 0.32,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -3.7,
+        -3.7,
+        -3.7
+      ],
+      "bbox_max_mm": [
+        17.5,
+        0.1,
+        3.7
+      ],
+      "extents_mm": [
+        21.2,
+        3.8,
+        7.4
+      ],
+      "center_of_mass_mm": [
+        4.158,
+        -1.378,
+        0.0
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_wire_yaw": {
+      "file": "viewer/assets/asm_wire_yaw.stl",
+      "sha256": "a6cc4159a2268bdde6fd86bd9126399eccbd6481ae8148bad6354a86f2b8dcc4",
+      "bytes": 684,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 366.08,
+      "mass_g_solid_pla": 0.45,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -2.2,
+        -46.5,
+        3.5
+      ],
+      "bbox_max_mm": [
+        2.2,
+        -20.5,
+        6.7
+      ],
+      "extents_mm": [
+        4.4,
+        26.0,
+        3.2
+      ],
+      "center_of_mass_mm": [
+        0.0,
+        -33.5,
+        5.1
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_wire_pitch": {
+      "file": "viewer/assets/asm_wire_pitch.stl",
+      "sha256": "79f83c0fbdbbb13eac0ef0faa599ba0356e2ec203aa998f2ce1adb1b70f2ff63",
+      "bytes": 684,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 281.6,
+      "mass_g_solid_pla": 0.35,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        -78.5,
+        -2.2,
+        57.5
+      ],
+      "bbox_max_mm": [
+        -75.3,
+        2.2,
+        77.5
+      ],
+      "extents_mm": [
+        3.2,
+        4.4,
+        20.0
+      ],
+      "center_of_mass_mm": [
+        -76.9,
+        0.0,
+        67.5
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    },
+    "asm_wire_exp": {
+      "file": "viewer/assets/asm_wire_exp.stl",
+      "sha256": "2bce0546a723bcd8bb6725c4aed3c1cd31e50bb6ee8a93ceb1b56e50d481e938",
+      "bytes": 684,
+      "watertight": true,
+      "is_volume": true,
+      "volume_mm3": 253.44,
+      "mass_g_solid_pla": 0.31,
+      "components": 1,
+      "positive_watertight_components": 1,
+      "bbox_min_mm": [
+        5.0,
+        -28.7,
+        15.3
+      ],
+      "bbox_max_mm": [
+        23.0,
+        -25.5,
+        19.7
+      ],
+      "extents_mm": [
+        18.0,
+        3.2,
+        4.4
+      ],
+      "center_of_mass_mm": [
+        14.0,
+        -27.1,
+        17.5
+      ],
+      "category": "assembled_reference_or_kinematic_body"
+    }
+  },
+  "scoped_mate_masks": {
+    "m1b_m2a_duplo_clutch_total_mm3": 0.0,
+    "m1b_m2a_outside_clutch_box_mm3": 0.0,
+    "m2b_m3_duplo_clutch_total_mm3": 0.0,
+    "m2b_m3_outside_clutch_box_mm3": 0.0,
+    "servo_yaw_vs_horn_outside_spline_mm3": 0.0,
+    "servo_pitch_vs_horn_outside_spline_mm3": 0.0,
+    "servo_exp_vs_horn_outside_spline_mm3": 0.0,
+    "all_outside_masks_zero": true
+  },
+  "sampled_kinematic_collision_sweep": {
+    "scope_note": "Sampled discrete pose grid (NOT continuous swept-volume proof).",
+    "yaw_angles_deg": [
+      -45.0,
+      -30.0,
+      -15.0,
+      0.0,
+      15.0,
+      30.0,
+      45.0
+    ],
+    "pitch_angles_deg": [
+      -25.0,
+      -12.5,
+      0.0,
+      12.5,
+      25.0
+    ],
+    "brow_angles_deg": [
+      -25.0,
+      -12.5,
+      0.0,
+      12.5,
+      25.0
+    ],
+    "total_sampled_pair_checks": 338,
+    "overlap_threshold_mm3": 0.05,
+    "unintended_collisions": [],
+    "pass": true
+  },
+  "dense_routes_and_servicing": {
+    "yaw_twist_lock_dense": {
+      "drop_90deg_steps": 29,
+      "drop_90deg_step_mm": 1.0,
+      "drop_90deg_hits": [],
+      "twist_90_to_neg48_steps": 47,
+      "twist_step_deg": 3.0,
+      "twist_hits": [],
+      "captive_lift_5p5mm_by_deg": {
+        "-60": 0.0,
+        "-55": 24.57,
+        "-50": 66.09,
+        "-45": 107.57,
+        "-40": 148.87,
+        "-35": 190.07,
+        "-30": 231.49,
+        "-25": 273.04,
+        "-20": 314.43,
+        "-15": 355.63,
+        "-10": 396.94,
+        "-5": 397.08,
+        "0": 397.17,
+        "5": 397.08,
+        "10": 396.94,
+        "15": 355.63,
+        "20": 314.43,
+        "25": 273.04,
+        "30": 231.49,
+        "35": 190.07,
+        "40": 148.87,
+        "45": 107.57,
+        "50": 66.09,
+        "55": 24.57,
+        "60": 0.0
+      },
+      "captive_across_operating_pm45": true,
+      "pass": true,
+      "note": "Intentional no fixed mechanical hard stop at +/-45 deg so +90 deg tool-free assembly stays open; bayonet ledges retain Y1 R2 axially through +/-55 deg."
+    },
+    "pitch_keyed_ccup_dense": {
+      "drop_90deg_steps": 27,
+      "drop_90deg_step_mm": 1.0,
+      "drop_90deg_hits": [],
+      "rotate_90_to_neg30_steps": 41,
+      "rotate_step_deg": 3.0,
+      "rotate_hits": [],
+      "captive_lift_3p0mm_by_deg": {
+        "-40": 31.49,
+        "-35": 32.56,
+        "-30": 32.52,
+        "-25": 31.36,
+        "-20": 32.35,
+        "-15": 34.09,
+        "-10": 35.75,
+        "-5": 39.87,
+        "0": 44.97,
+        "5": 49.75,
+        "10": 54.08,
+        "15": 57.19,
+        "20": 58.3,
+        "25": 57.51,
+        "30": 54.9,
+        "35": 50.52,
+        "40": 44.84
+      },
+      "captive_across_operating_pm25": true,
+      "pass": true,
+      "note": "Intentional no fixed mechanical hard stop at +/-25 deg so +90 deg drop-in assembly stays open; double-D C-cups retain P1 R2 axially through +/-40 deg."
+    },
+    "servo_plus_stock_horn_insertion_and_servicing": {
+      "yaw_s1_h1_bottom_up_steps": 25,
+      "yaw_s1_h1_hits_vs_B1_Y1": [],
+      "pitch_s2_h2_top_down_steps": 25,
+      "pitch_s2_h2_hits_vs_N1_P1_F1": [],
+      "exp_s3_h3_rear_forward_steps": 25,
+      "exp_s3_h3_hits_vs_F1_Brows_P1_N1": [],
+      "all_pass": true
+    },
+    "full_3pin_plug_8p2x3p0x14p5_routes": {
+      "yaw_rear_tunnel_hits": [],
+      "pitch_bottom_chute_hits": [],
+      "exp_rear_plus_x_slot_hits": [],
+      "all_pass": true
+    },
+    "screwdriver_access_with_neighbors": {
+      "yaw_probe_vs_B1_Y1_mm3": 0.0,
+      "yaw_service_note": "Unsnap N1 R2 at 2x2 DUPLO joint for straight-down vertical access to Yaw horn screw (or pre-screw H1 on bench before bottom-up insertion).",
+      "pitch_probe_vs_N1_P1_F1_Brows_mm3": 0.0,
+      "exp_probe_vs_F1_Brows_P1_N1_mm3": 0.0
+    },
+    "optional_fit_plate_ear_tab_strain": {
+      "beam_length_mm": 12.5,
+      "beam_thickness_mm": 1.25,
+      "bead_deflection_mm": 0.85,
+      "analytical_outer_fiber_strain_pct": 1.02,
+      "passes_1p5pct_screen": true
+    }
+  },
+  "negative_blocker_controls": {
+    "blocker_in_yaw_turntable_mm3": 52.121,
+    "blocker_in_pitch_carrier_mm3": 40.0,
+    "blocker_outside_duplo_mask_mm3": 64.0,
+    "blocker_in_servo3_insertion_mm3": 128.0,
+    "all_negative_controls_detected": true
+  }
+}

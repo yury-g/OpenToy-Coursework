@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-11",
+  "part_revision": "R2",
+  "disclaimer": "Geometry-derived moments of inertia (trimesh.moment_inertia + parallel-axis theorem) and assumed plain-bearing friction sensitivity (mu = 0.20..0.50). CAD CANNOT certify actual PLA friction, creep, surface seams, wire drag, or Beffkkip clone continuous operating torque. Stall-torque fractions (e.g. 25%) are planning heuristics, NOT continuous-duty ratings.",
+  "solid_pla_body_masses_g": {
+    "m1a_base": 123.07,
+    "m1b_yaw_turn": 28.47,
+    "m2a_neck_yoke": 70.61,
+    "m2b_pitch_carrier": 16.78,
+    "m3_face_body": 48.36,
+    "m3_brow_l": 1.15,
+    "m3_brow_r": 0.91
+  },
+  "u1_generic_pla_sliced_body_masses_g": {
+    "m1a_base": 55.01,
+    "m1b_yaw_turn": 14.9,
+    "m2a_neck_yoke": 35.87,
+    "m2b_pitch_carrier": 10.62,
+    "m3_face_body": 29.72,
+    "m3_brow_l": 0.71,
+    "m3_brow_r": 0.56
+  },
+  "sensitivity_cases": {
+    "conservative_solid_pla_12g_servo_wire_fwd": {
+      "case": "100%-solid PLA + 12g servo (B07MLR1498 table) + wire at +15mm fwd",
+      "servo_mass_g": 12.0,
+      "horn_mass_g": 1.5,
+      "wire_mass_per_stage_g": 4.0,
+      "wire_y_offset_mm": 15.0,
+      "stage_moving_masses_g": {
+        "yaw_stage": 201.28,
+        "pitch_stage": 86.2,
+        "brow_stage": 3.56
+      },
+      "pitch_cg_rel_axis_mm": [
+        -3.9,
+        2.25,
+        1.67
+      ],
+      "pitch_cg_radius_yz_mm": 2.8,
+      "geometry_derived_inertia_g_mm2": {
+        "yaw_Izz": 269867.5,
+        "pitch_Ixx": 43382.9,
+        "brow_Iyy": 184.9
+      },
+      "peak_gravity_torque_kgcm": [
+        0.0,
+        0.0236,
+        0.001
+      ],
+      "inertia_torque_at_3_rad_s2_kgcm": [
+        0.00826,
+        0.00133,
+        1e-05
+      ],
+      "friction_sensitivity_kgcm_by_assumed_mu": {
+        "0.2": [
+          0.1167,
+          0.0103,
+          0.0003
+        ],
+        "0.35": [
+          0.2043,
+          0.0181,
+          0.0005
+        ],
+        "0.5": [
+          0.2919,
+          0.0259,
+          0.0007
+        ]
+      },
+      "unmeasured_startup_reserve_kgcm": 0.08,
+      "total_planning_budget_mu_0_5_kgcm": [
+        0.3802,
+        0.1308,
+        0.0817
+      ]
+    },
+    "conservative_solid_pla_12g_servo_wire_rear": {
+      "case": "100%-solid PLA + 12g servo (B07MLR1498 table) + wire at -15mm rear",
+      "servo_mass_g": 12.0,
+      "horn_mass_g": 1.5,
+      "wire_mass_per_stage_g": 4.0,
+      "wire_y_offset_mm": -15.0,
+      "stage_moving_masses_g": {
+        "yaw_stage": 201.28,
+        "pitch_stage": 86.2,
+        "brow_stage": 3.56
+      },
+      "pitch_cg_rel_axis_mm": [
+        -3.9,
+        0.86,
+        1.67
+      ],
+      "pitch_cg_radius_yz_mm": 1.87,
+      "geometry_derived_inertia_g_mm2": {
+        "yaw_Izz": 269867.5,
+        "pitch_Ixx": 43382.9,
+        "brow_Iyy": 184.9
+      },
+      "peak_gravity_torque_kgcm": [
+        0.0,
+        0.0128,
+        0.001
+      ],
+      "inertia_torque_at_3_rad_s2_kgcm": [
+        0.00826,
+        0.00133,
+        1e-05
+      ],
+      "friction_sensitivity_kgcm_by_assumed_mu": {
+        "0.2": [
+          0.1167,
+          0.0103,
+          0.0003
+        ],
+        "0.35": [
+          0.2043,
+          0.0181,
+          0.0005
+        ],
+        "0.5": [
+          0.2919,
+          0.0259,
+          0.0007
+        ]
+      },
+      "unmeasured_startup_reserve_kgcm": 0.08,
+      "total_planning_budget_mu_0_5_kgcm": [
+        0.3802,
+        0.12,
+        0.0817
+      ]
+    },
+    "u1_generic_pla_sliced_12g_servo_wire_fwd": {
+      "case": "Saved U1 Generic PLA sliced mass + 12g servo + wire at +15mm fwd",
+      "servo_mass_g": 12.0,
+      "horn_mass_g": 1.5,
+      "wire_mass_per_stage_g": 4.0,
+      "wire_y_offset_mm": 15.0,
+      "stage_moving_masses_g": {
+        "yaw_stage": 127.38,
+        "pitch_stage": 60.61,
+        "brow_stage": 2.77
+      },
+      "pitch_cg_rel_axis_mm": [
+        -4.54,
+        0.95,
+        3.16
+      ],
+      "pitch_cg_radius_yz_mm": 3.3,
+      "geometry_derived_inertia_g_mm2": {
+        "yaw_Izz": 175326.4,
+        "pitch_Ixx": 30769.4,
+        "brow_Iyy": 144.2
+      },
+      "peak_gravity_torque_kgcm": [
+        0.0,
+        0.0133,
+        0.0009
+      ],
+      "inertia_torque_at_3_rad_s2_kgcm": [
+        0.00536,
+        0.00094,
+        0.0
+      ],
+      "friction_sensitivity_kgcm_by_assumed_mu": {
+        "0.2": [
+          0.0739,
+          0.0073,
+          0.0002
+        ],
+        "0.35": [
+          0.1293,
+          0.0127,
+          0.0004
+        ],
+        "0.5": [
+          0.1847,
+          0.0182,
+          0.0005
+        ]
+      },
+      "unmeasured_startup_reserve_kgcm": 0.08,
+      "total_planning_budget_mu_0_5_kgcm": [
+        0.2701,
+        0.1124,
+        0.0814
+      ]
+    },
+    "u1_generic_pla_sliced_9g_servo_nominal": {
+      "case": "Saved U1 Generic PLA sliced mass + 9g TowerPro ref + wire at -8mm",
+      "servo_mass_g": 9.0,
+      "horn_mass_g": 1.0,
+      "wire_mass_per_stage_g": 3.0,
+      "wire_y_offset_mm": -8.0,
+      "stage_moving_masses_g": {
+        "yaw_stage": 118.38,
+        "pitch_stage": 55.61,
+        "brow_stage": 2.27
+      },
+      "pitch_cg_rel_axis_mm": [
+        -4.02,
+        0.51,
+        2.17
+      ],
+      "pitch_cg_radius_yz_mm": 2.23,
+      "geometry_derived_inertia_g_mm2": {
+        "yaw_Izz": 157892.7,
+        "pitch_Ixx": 27635.8,
+        "brow_Iyy": 117.9
+      },
+      "peak_gravity_torque_kgcm": [
+        0.0,
+        0.0077,
+        0.0007
+      ],
+      "inertia_torque_at_3_rad_s2_kgcm": [
+        0.00483,
+        0.00085,
+        0.0
+      ],
+      "friction_sensitivity_kgcm_by_assumed_mu": {
+        "0.2": [
+          0.0687,
+          0.0067,
+          0.0002
+        ],
+        "0.35": [
+          0.1202,
+          0.0117,
+          0.0003
+        ],
+        "0.5": [
+          0.1717,
+          0.0167,
+          0.0004
+        ]
+      },
+      "unmeasured_startup_reserve_kgcm": 0.08,
+      "total_planning_budget_mu_0_5_kgcm": [
+        0.2565,
+        0.1052,
+        0.0811
+      ]
+    }
+  },
+  "torque_reference_context": {
+    "manuals_plus_b07mlr1498_table_stall_kgcm": [
+      1.2,
+      1.4
+    ],
+    "manuals_plus_b07mlr1498_table_weight_g": 12.0,
+    "towerpro_sg90_comparator_stall_4p8v_kgcm": 1.8,
+    "towerpro_sg90_comparator_weight_g": 9.0,
+    "note": "Stall torque is NOT a continuous safe operating rating. Verify freed joints by hand before powering."
+  }
+}

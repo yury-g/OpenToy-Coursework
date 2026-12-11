@@ -1,0 +1,11 @@
+# R2 independent review — December 11, 2026
+
+The first draft had blocked original-horn assembly routes, a collision hidden by a blanket connector-pair exclusion, incomplete mass/source qualifications, and transient-only slices. R2 uses pre-mounted **original single-arm horns**, straight insertion/removal routes, scoped mating regions and negative blocker controls. No printed replacement horn or spline is included.
+
+A separate verification reran the CAD checks: 28 positive-volume watertight meshes, zero overlaps in 338 sampled operating pairs, dense sampled assembly transitions, servo/horn and plug routes, neighboring-part screw access, and four detected synthetic blockers. These are sampled checks of assumed hardware envelopes, not continuous swept-volume proof or physical fit. Re-exported OpenSCAD meshes can differ in coplanar triangulation; their vertex positions and solid Boolean differences were checked before preserving the original sliced meshes.
+
+[Saved archive audit](independent-artifact-audit.json): U1 Generic PLA archives were independently read back for object placement, mesh geometry, profiles, embedded G-code checksum, support/brim absence and PIP gap/bridge layers. Both saved layer sheets were visually inspected. The horn panel overlays the actual channel layer at Z5.20 with raised labels at Z5.60; labels alone are not evidence of a channel. The fit plate contains seven objects; the full plate has five structural prints and four shims. Reference servos and original horns are excluded from print files.
+
+Real Chrome testing found and fixed a Retina/DPR canvas sizing defect and cropped fixed-camera views. Canvas CSS size now matches its host, camera framing uses actual mesh bounds, and explosion reframes the separated assembly. Tested assembled/fit modes, yaw/pitch/brow controls, presets, autoplay/pause, explosion, hardware visibility, printable-versus-hardware identification and an actual fit-file download. No JavaScript errors were observed in that test. This is browser simulation, not motor movement.
+
+Physical status remains **Not tested**: case/horn fit, PIP release, connector holding force, loaded motion, PLA friction, fatigue and creep. Follow [PRINT-FIRST](../PRINT-FIRST.md) before the full prototype. Hardware, USB/serial, firmware and printers were untouched.

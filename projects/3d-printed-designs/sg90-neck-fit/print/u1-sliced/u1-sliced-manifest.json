@@ -1,0 +1,160 @@
+{
+  "generated_at_utc": "2026-12-11T17:06:03Z",
+  "project": "sg90-neck-fit",
+  "part_revision": "R2",
+  "physical_status": "not_tested_unprinted",
+  "printer_actions": "NONE (local headless CLI slicing only; zero printer upload or job start)",
+  "slicer_cli": "Snapmaker_Orca-01.10.01.50",
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "nozzle_temperature_c": 220,
+    "textured_pei_plate_temp_c": 65,
+    "filament_max_volumetric_speed_mm3_s": 12.0,
+    "supports": false,
+    "brim": false,
+    "stock_advisory_note": "Stock Generic PLA @U1 0.4 nozzle profile used unmodified; any stock advisory (such as 1000C001 Textured PEI 65 C > 45 C PLA vitrification) is preserved transparently."
+  },
+  "profile_inheritance_chains": {
+    "machine": [
+      {
+        "name": "fdm_klipper",
+        "relative_profile_file": "machine/fdm_klipper.json",
+        "sha256": "16aca9ed7d36c23955156c57ca8ff464c672208e981889bfa6237c58f782c801"
+      },
+      {
+        "name": "fdm_toolchanger",
+        "relative_profile_file": "machine/fdm_toolchanger.json",
+        "sha256": "c2adacdbccbc716f58c217dbb5579023836a44c87195c8c0218e29b4699ce4f5"
+      },
+      {
+        "name": "fdm_U1",
+        "relative_profile_file": "machine/fdm_U1.json",
+        "sha256": "cb9a6a6b4ff649af28b9e62a7adef476aec8ea1324b0721b4891e90e86c65bda"
+      },
+      {
+        "name": "Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "machine/Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a"
+      }
+    ],
+    "process": [
+      {
+        "name": "fdm_process_U1",
+        "relative_profile_file": "process/fdm_process_U1.json",
+        "sha256": "5ffa2b9bf9e56a51340688524020c75794a121fdc8d64f7b11c123dba8db09ee"
+      },
+      {
+        "name": "fdm_process_U1_common",
+        "relative_profile_file": "process/fdm_process_U1_common.json",
+        "sha256": "7436e174799ed11fb28148e8fe0c68b1d2c4b1adb97545e4e93ed1182aa7a0d2"
+      },
+      {
+        "name": "fdm_process_U1_0.20",
+        "relative_profile_file": "process/fdm_process_U1_0.20.json",
+        "sha256": "72d16c3d73e9e083298ded50d7fee294e910f45f3ca78854beeacfff1d15db66"
+      },
+      {
+        "name": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "process/0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908"
+      }
+    ],
+    "filament": [
+      {
+        "name": "fdm_filament_common",
+        "relative_profile_file": "filament/fdm_filament_common.json",
+        "sha256": "64b1add41307ffdb91867ceb49e1fb01aabef76fe29ff3df31b2cec0436c6d4e"
+      },
+      {
+        "name": "fdm_filament_pla_category",
+        "relative_profile_file": "filament/fdm_filament_pla_category.json",
+        "sha256": "fd0f5682de6bd7e6c745c6e5899656e539bfc744b1768f993772155e73aac0ee"
+      },
+      {
+        "name": "Generic PLA @U1 base",
+        "relative_profile_file": "filament/Generic PLA @U1 base.json",
+        "sha256": "b2885cd12d5e638c4faeca430c6f6e09e32d259f54577b86ed5239c122f19162"
+      },
+      {
+        "name": "Generic PLA @U1 0.4 nozzle",
+        "relative_profile_file": "filament/Generic PLA @U1 0.4 nozzle.json",
+        "sha256": "fbb0a4db03135d964fdb31ecf4fafad139e6a68f7dbbc1e1d62a0a3cf64ac64e"
+      }
+    ]
+  },
+  "plates": {
+    "fit-plate-r2-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/fit-plate-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "f93af5a8716ae5ba2ac7277e8adc907e57da675b25f2add2ae536d3a4661ca35",
+      "bytes": 1703839,
+      "source_portable_geometry_3mf": "print/fit-plate-r2.3mf",
+      "source_portable_geometry_3mf_sha256": "323a41a85ecd7943aaf2f26678ee5750b2097e13ec00033a13bd5ab1d39920e4",
+      "placed_object_count": 7,
+      "placed_bbox_xy_mm": [
+        24.0,
+        23.0,
+        157.5,
+        164.9
+      ],
+      "layers": 114,
+      "max_z_mm": 22.8,
+      "estimated_filament_g": 52.81,
+      "estimated_filament_m": 17.71,
+      "estimated_print_time": "1h 49m 31s",
+      "prediction_seconds": 6571,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 18,
+        "gcode_md5": "9c32f1c6fb651e94381faec541e0ebf6",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "prototype-full-r2-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/prototype-full-r2-u1-generic-pla.gcode.3mf",
+      "sha256": "a0a19d76f53d4c2f9110593a59d0a865d35271b703c2e793a8ecdce0d7cf7653",
+      "bytes": 4208509,
+      "source_portable_geometry_3mf": "print/prototype-full-r2.3mf",
+      "source_portable_geometry_3mf_sha256": "b48389ffb9d87bb6cd6008e318dec442251ec27cc16f0249d14034e6c0ccf903",
+      "placed_object_count": 9,
+      "placed_bbox_xy_mm": [
+        31.0,
+        30.0,
+        242.0,
+        232.7
+      ],
+      "layers": 366,
+      "max_z_mm": 73.2,
+      "estimated_filament_g": 149.18,
+      "estimated_filament_m": 50.02,
+      "estimated_print_time": "4h 52m 14s",
+      "prediction_seconds": 17534,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 20,
+        "gcode_md5": "d46a71758be02f6781009362b806bc70",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    }
+  }
+}
