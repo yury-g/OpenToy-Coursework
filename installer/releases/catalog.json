@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "opentoy.catalog.v1",
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "repository": "https://github.com/yury-g/OpenToy-Coursework",
+  "allowedReleaseOrigins": [
+    "https://yury-g.github.io/OpenToy-Coursework/",
+    "https://github.com/yury-g/OpenToy-Coursework/"
+  ],
+  "boards": [
+    {
+      "boardId": "arduino-nesso-n1",
+      "displayName": "Arduino Nesso N1",
+      "revision": "TPX00227-rev1",
+      "chip": "esp32c6",
+      "usbRoute": "usb-serial-jtag",
+      "layoutId": "app3M_fat9M_16MB",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 3145728,
+      "dualSlotOta": true,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "NessoDelsarteLoop v2.3.0 (Delsarte Smooth-Gaze)",
+      "statusSummary": {
+        "usbBrowser": "source-host-tested",
+        "otaDevicePull": "target-compiled",
+        "benchHardware": "pending-reconnect",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "Verify ESP32-C6 chip identity and running serial STATUS (version/board=nesso_n1). Confirm 16 MB flash and app3M_fat9M_16MB layout before any write.",
+      "recoveryGuide": "docs/RECOVERY.md",
+      "projectGuide": "projects/nesso-n1/README.md"
+    },
+    {
+      "boardId": "waveshare-1.47b",
+      "displayName": "Waveshare ESP32-S3-LCD-1.47B",
+      "revision": "B-variant",
+      "chip": "esp32s3",
+      "usbRoute": "hwcdc",
+      "layoutId": "huge_app_3m_installed",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 3145728,
+      "dualSlotOta": false,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "Waveshare147b v0.1.0 (6-app suite)",
+      "statusSummary": {
+        "usbBrowser": "source-host-tested",
+        "otaDevicePull": "blocked-1slot-migration-required",
+        "benchHardware": "pending-reconnect",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "Verify B-variant ONLY (not non-B 1.47, Touch-LCD-1.47, or 1.69). Installed flash carries 1-slot huge_app (no app1); 2-slot OTA requires a documented USB table migration first.",
+      "recoveryGuide": "projects/waveshare-1.47b/RESULT.md",
+      "projectGuide": "projects/waveshare-1.47b/README.md"
+    },
+    {
+      "boardId": "waveshare-rlcd-4.2",
+      "displayName": "Waveshare ESP32-S3-RLCD-4.2",
+      "revision": "WROOM-1-N16R8",
+      "chip": "esp32s3",
+      "usbRoute": "hwcdc",
+      "layoutId": "rlcd_original_3m_dual_ota",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 3342336,
+      "dualSlotOta": true,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "RlcdSuite v0.2.9 (experimental)",
+      "statusSummary": {
+        "usbBrowser": "usb-installed-via-cli",
+        "otaDevicePull": "pending-owner-and-bootloader-check",
+        "benchHardware": "pending-owner",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "Coordinate with RLCD owner first. Preserve original 2-slot table (app0=0x10000/0x330000, app1=0x340000/0x330000); never overwrite with app3M_fat9M_16MB.",
+      "recoveryGuide": "projects/waveshare-rlcd-4.2/VERIFICATION.md",
+      "projectGuide": "projects/waveshare-rlcd-4.2/README.md"
+    },
+    {
+      "boardId": "waveshare-1.85c-rev2",
+      "displayName": "Waveshare ESP32-S3-Touch-LCD-1.85C-BOX-EN",
+      "revision": "Rev 2",
+      "chip": "esp32s3",
+      "usbRoute": "hwcdc",
+      "layoutId": "factory_3m_1slot",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 3145728,
+      "dualSlotOta": false,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "WaveshareDelsarteLoop v1.0.0 (Delsarte Smooth-Gaze)",
+      "statusSummary": {
+        "usbBrowser": "usb-installed-via-cli",
+        "otaDevicePull": "unsupported-1slot",
+        "benchHardware": "readonly-qualified-1slot",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "ST77916 case2 V2 hardware. Verified 1-slot factory table (no otadata/app1); app-only USB supported, 2-slot OTA refused without explicit enrollment migration.",
+      "recoveryGuide": "projects/waveshare-1.85c/README.md",
+      "projectGuide": "projects/waveshare-1.85c/delsarte-loop/README.md"
+    },
+    {
+      "boardId": "waveshare-1.69-v21",
+      "displayName": "Waveshare ESP32-S3-Touch-LCD-1.69",
+      "revision": "V2.1",
+      "chip": "esp32s3",
+      "usbRoute": "hwcdc",
+      "layoutId": "custom_140000_slot",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 1310720,
+      "dualSlotOta": false,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "Curious169 0.2.2-dev (core 2.0.17)",
+      "statusSummary": {
+        "usbBrowser": "usb-installed-via-cli",
+        "otaDevicePull": "unsupported",
+        "benchHardware": "disconnected",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "Pinned to Arduino-ESP32 2.0.17 with 1,310,720-byte app0 limit. Full OTA slots and rollback unverified.",
+      "recoveryGuide": "projects/waveshare-1.69/README.md",
+      "projectGuide": "projects/waveshare-1.69/README.md"
+    },
+    {
+      "boardId": "waveshare-7-v12",
+      "displayName": "Waveshare ESP32-S3-Touch-LCD-7",
+      "revision": "V1.2 (SKU 27078)",
+      "chip": "esp32s3",
+      "usbRoute": "ch343p-uart1",
+      "layoutId": "huge_app_3m_installed",
+      "appSlotOffset": "0x10000",
+      "appSlotSize": 3145728,
+      "dualSlotOta": false,
+      "bootloaderRollbackVerified": false,
+      "installedBaseline": "Waveshare7DelsarteLoop v1.0.1 (GT911 0x814F)",
+      "statusSummary": {
+        "usbBrowser": "usb-installed-via-cli",
+        "otaDevicePull": "unsupported-1slot",
+        "benchHardware": "parked-excluded",
+        "publicProductionOffer": false
+      },
+      "manualIdentification": "SKU 27078 V1.2 (800x480 ST7262, not 7B). Installed 1-slot huge_app (no app1); device currently parked.",
+      "recoveryGuide": "hardware/waveshare-7/README.md",
+      "projectGuide": "projects/waveshare-7/delsarte-loop/README.md"
+    }
+  ],
+  "releases": [
+    {
+      "label": "CI & Second-Computer Verification Fixture (Non-Bootable Dummy)",
+      "manifestPath": "./releases/ci-fixture/manifest.json",
+      "ciTestOnly": true
+    }
+  ]
+}

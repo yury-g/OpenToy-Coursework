@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "opentoy.release.v1",
+  "releaseId": "ci-fixture-nesso-0.0.1-test",
+  "channel": "classroom-pinned",
+  "version": "0.0.1-cifixture",
+  "publishedAt": "2026-12-11T00:00:00Z",
+  "target": {
+    "boardId": "arduino-nesso-n1",
+    "revision": "TPX00227-rev1",
+    "chip": "esp32c6",
+    "usbRoute": "usb-serial-jtag",
+    "layoutId": "app3M_fat9M_16MB",
+    "appSlotOffset": "0x10000",
+    "appSlotSize": 3145728,
+    "dualSlotOta": true,
+    "requiresBootloaderRollback": true,
+    "assetCompat": "ota-ci-fixture-v1"
+  },
+  "artifact": {
+    "url": "https://yury-g.github.io/OpenToy-Coursework/installer/releases/ci-fixture/opentoy-ci-fixture.bin",
+    "byteLength": 512,
+    "sha256": "3a9aa28efc38818e6dcc662b9b662b2cfb228354b364d2ff63d9b3ed7e51f70c",
+    "imageMagic": "0xe9",
+    "flashMode": "dio"
+  },
+  "provenance": {
+    "repository": "https://github.com/yury-g/OpenToy-Coursework",
+    "commit": "aa2256eb3c2ff529ea01def3b8a9bd4d430f43ee",
+    "fqbn": "esp32:esp32:arduino_nesso_n1:PartitionScheme=app3M_fat9M_16MB",
+    "sdkVersion": "arduino-esp32-3.3.10",
+    "sourcePaths": [
+      "shared/opentoy_ota/examples/OpenToyOtaAgent/OpenToyOtaAgent.ino"
+    ],
+    "verificationStage": "ci-fixture"
+  },
+  "security": {
+    "algorithm": "ecdsa-p256-sha256",
+    "keyId": "opentoy-ci-fixture-2026-12",
+    "trustTier": "ci-test"
+  },
+  "signature": "It7k4mAHjPSRyxsbwxaa0GJAVonY6AjOHfwXCga8cIWIdgx1gQZ8BOAnXM7ZFaxEDN9W+CzT6T06q5PLpZVtvg=="
+}

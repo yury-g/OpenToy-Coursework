@@ -1,0 +1,40 @@
+# OpenToy Student Browser USB Installer & Signed Device-Pull OTA Guide
+
+**Public Student URL:** https://yury-g.github.io/OpenToy-Coursework/installer/  
+**Related Guides:** [Interactive Viewers](INTERACTIVE-VIEWERS.md) · [OTA Readiness](OTA-READINESS.md) · [OTA Bench Record](OTA-BENCH-RECORD.md) · [Recovery](RECOVERY.md)
+
+---
+
+## 1. Security & Separation of Operations
+
+1. **USB Identification & Bounded App-Slot Flashing:** Top-level HTTPS Web Serial connects over USB, queries running firmware identity (`?`), and checks confirmed `boardId`, `revision`, `chip`, and `layoutId` against a signed `opentoy.release.v1` manifest before enabling writes. USB VID/PID alone never authorizes flashing. No automatic chip erase or partition/bootloader overwrite occurs.
+2. **Optional Transient Local Wi-Fi Setup:** Wi-Fi credentials are sent **only** over a connected local USB serial setup window (`OT_WIFI_OPEN` → `OT_WIFI_SET`). The GitHub Pages frontend never uploads credentials and clears form inputs immediately without writing Web Storage or logs.
+3. **Signed Device-Pull OTA (`shared/opentoy_ota`):** Qualified 2-slot boards pull signed HTTPS firmware directly into their **inactive** OTA slot (`esp_ota_get_next_update_partition`), verify strict TLS (no `setInsecure()`), verify ECDSA P-256 signature (`mbedtls_pk_verify`) + byte length + SHA-256 + target/layout compatibility, retry from byte zero across interrupted transfers (never activating partial images), and confirm boot only after display + required peripheral health settle (`esp_ota_mark_app_valid_cancel_rollback`). Unconfirmed candidates roll back via watchdog/bootloader rollback.
+4. **Trust Tier Separation:** Pre-production CI test keys (`trustTier: "ci-test"`) verify the same-origin WebCrypto pipeline in tests and second-computer checks, and are strictly **rejected** for production hardware flashing (`allowCiTestKeys: false`).
+
+---
+
+## 2. Exact Board Compatibility & Qualification Matrix
+
+| Board & Revision | USB / Browser Support | Device-Pull OTA Support | Verified Partition Layout | Recovery & Notes |
+| --- | --- | --- | --- | --- |
+| **Arduino Nesso N1** (`TPX00227-rev1`, `ESP32-C6`) | Source & host tested (`arduino_nesso_n1`, `3.3.10`) | `OpenToyOtaAgent` target-compiled (`app3M_fat9M_16MB`); live A→B→A pending reconnect | **`app3M_fat9M_16MB`** (verified 2-slot `app0`/`app1` 3 MiB each + `otadata`) | [Recovery](RECOVERY.md) / [Nesso Guide](../projects/nesso-n1/README.md) |
+| **Waveshare `ESP32-S3-LCD-1.47B`** (`B-variant`) | USB app-slot `0.1.0` installed (`BOOT` app exception) | `OpenToyOtaAgent` compiled for `app3M_fat9M_16MB`; **blocked on 1-slot installed table** | Verified `original-full.bin` is **1-slot `huge_app`** (`spiffs` at `0x310000`, no `app1`) | [1.47B Result](../projects/waveshare-1.47b/RESULT.md) (USB table migration required for OTA) |
+| **Waveshare `ESP32-S3-RLCD-4.2`** (`WROOM-1-N16R8`) | Installed `RlcdSuite v0.2.9` experimental | Pending RLCD owner & live bootloader rollback audit | Documented **2-slot** (`app0=0x10000/0x330000`, `app1=0x340000/0x330000`) | [RLCD Verification](../projects/waveshare-rlcd-4.2/VERIFICATION.md) (preserve original 2-slot table) |
+| **Waveshare `1.85C-BOX-EN` Rev 2** (`ESP32-S3`) | Installed `Delsarte v1.0.0`; read-only USB bench qualified | **Unsupported (1-slot `factory` layout)** — refused by gate | Verified **1-slot `factory`** (`0x10000/3 MiB`, no `otadata`/`app1`) | [1.85C Guide](../projects/waveshare-1.85c/README.md) |
+| **Waveshare `Touch-LCD-1.69` `V2.1`** (`ESP32-S3`) | Historical `0.2.2-dev` (core `2.0.17`, `0x140000` app0) | **Unsupported** (dual slots & rollback unverified) | `0x140000` app0 limit documented | [1.69 Guide](../projects/waveshare-1.69/README.md) |
+| **Waveshare `Touch-LCD-7` `V1.2`** (SKU `27078`) | Installed `Delsarte v1.0.1` (`CH343P UART1`, parked) | **Unsupported (1-slot `huge_app` layout)** — parked | Verified **1-slot `huge_app`** (`spiffs` at `0x310000`, no `app1`) | [7-inch Guide](../hardware/waveshare-7/README.md) |
+
+---
+
+## 3. Second-Computer Smoke Checklist (No Workspace Required)
+
+1. Open **https://yury-g.github.io/OpenToy-Coursework/installer/** directly in desktop Chrome or Edge (`1280×900` or mobile viewport).
+2. Confirm top badges show **`Origin: HTTPS verified`** and **`Web Serial: available`**.
+3. Click **Run Signed CI Fixture Self-Check** on Tab 1 and verify:
+   - Fetches same-origin `releases/trust-keys.json`, `releases/ci-fixture/manifest.json`, and `releases/ci-fixture/opentoy-ci-fixture.bin`.
+   - WebCrypto ECDSA P-256 signature + SHA-256 check passes with `allowCiTestKeys=true`.
+   - Production gate strictly **rejects** the `ci-test` key (`production_mode_rejected_ci_key=true`), keeping **Verify & Install Update** disabled for hardware.
+4. Open **Developer Dashboard** → click **Load Simulated OTA Telemetry** → verify purple `SIMULATED · DEMO ONLY` badge & banner clearly separate synthetic telemetry from live serial feeds.
+5. Open **Board Matrix & Recovery** → verify 1-slot boards (`1.47B` stock, `1.85C Rev 2`, `7-inch V1.2`) show `blocked` / `unsupported` for OTA while dual-slot requirements and recovery links are clearly shown.
+6. Confirm zero browser DevTools console errors and verify `https://yury-g.github.io/OpenToy-Coursework/source.json` matches the latest `main` commit SHA.

@@ -4,7 +4,7 @@
 
 OpenToy turns development boards into expressive toys. Poke a blinking eye, tilt a pool of particles, or make two faces react as you bring them together.
 
-**[Projects](#see-the-projects) · [Devices](#devices-and-capabilities) · [App support](#app-support-matrix) · [Controls](#one-control-language) · [Parts and sourcing](#main-device-family) · [CAD and schematics](hardware/README.md) · [Hardware-to-mockup guide](docs/HARDWARE-TO-MOCKUP.md)**
+**[Projects](#see-the-projects) · [Student USB Installer & OTA Dashboard](https://yury-g.github.io/OpenToy-Coursework/installer/) ([guide](docs/OTA-INSTALLER-GUIDE.md)) · [Devices](#devices-and-capabilities) · [App support](#app-support-matrix) · [Controls](#one-control-language) · [Parts and sourcing](#main-device-family) · [CAD and schematics](hardware/README.md) · [Hardware-to-mockup guide](docs/HARDWARE-TO-MOCKUP.md)**
 
 New here? [Choose a device](projects/README.md), check its supported apps below, then use the build instructions in its project guide. Each firmware image targets a particular board and display.
 
