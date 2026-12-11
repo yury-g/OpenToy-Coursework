@@ -1,7 +1,7 @@
 # OpenToy Student Browser USB Installer & Signed Device-Pull OTA Guide
 
 **Public Student URL:** https://yury-g.github.io/OpenToy-Coursework/installer/  
-**Related Guides:** [Interactive Viewers](INTERACTIVE-VIEWERS.md) · [OTA Readiness](OTA-READINESS.md) · [OTA Bench Record](OTA-BENCH-RECORD.md) · [Recovery](RECOVERY.md)
+**Related Guides:** [Interactive Viewers](INTERACTIVE-VIEWERS.md) · [OTA Readiness](OTA-READINESS.md) · [OTA Bench Record](OTA-BENCH-RECORD.md) · [Command Deck Readiness](COMMAND-DECK-READINESS.md) · [Recovery](RECOVERY.md)
 
 ---
 
@@ -28,7 +28,7 @@
 | **Waveshare `ESP32-S3-RLCD-4.2`** (`WROOM-1-N16R8`) | Read-only preflight only | Pending RLCD owner & live bootloader rollback audit | `RlcdSuite v0.2.9` | Documented **2-slot** (`app0=0x10000/0x330000`, `app1=0x340000/0x330000`) | [RLCD Verification](../projects/waveshare-rlcd-4.2/VERIFICATION.md) (preserve original 2-slot table) |
 | **Waveshare `1.85C-BOX-EN` Rev 2** (`ESP32-S3`) | Read-only preflight only; read-only USB bench qualified | **Unsupported (1-slot `factory` layout)** — refused by gate | `WaveshareDelsarteLoop v1.0.0` | Verified **1-slot `factory`** (`0x10000/3 MiB`, no `otadata`/`app1`) | [1.85C Guide](../projects/waveshare-1.85c/README.md) |
 | **Waveshare `Touch-LCD-1.69` `V2.1`** (`ESP32-S3`) | Read-only preflight only | **Unsupported** (dual slots & rollback unverified) | `Curious169 0.2.2-dev` (`2.0.17`) | `0x140000` app0 limit documented | [1.69 Guide](../projects/waveshare-1.69/README.md) |
-| **Waveshare `Touch-LCD-7` `V1.2`** (SKU `27078`) | Read-only preflight only (parked) | **Unsupported (1-slot `huge_app` layout)** — parked | `Waveshare7DelsarteLoop v1.0.1` | Verified **1-slot `huge_app`** (`spiffs` at `0x310000`, no `app1`) | [7-inch Guide](../hardware/waveshare-7/README.md) |
+| **Waveshare `Touch-LCD-7` `V1.2`** (SKU `27078`) | Read-only preflight only (write/OTA blocked) | `v1.1.0-ota-rc1` compile-only + offline `ws7_dual_ota_16mb` dry-run; **blocked on 1-slot table, `GPIO8/SDA=0`, & unresolved `H2`/cable** | `Waveshare7DelsarteLoop v1.0.1` | Read-only verified **1-slot `huge_app`** (`spiffs` at `0x310000`, blank `0x400000..0x700000`) | [7-inch Guide](../hardware/waveshare-7/README.md) · [Command Deck](COMMAND-DECK-READINESS.md) |
 
 ---
 

@@ -1,0 +1,10 @@
+# Waveshare ESP32-S3-Touch-LCD-7 V1.2 (SKU 27078) — Source-Backed 16 MiB Dual-OTA Migration Table
+# Preserves every existing partition (nvs, otadata, app0, spiffs, coredump) and 0x700000..0x1000000 upper data.
+# Adds 64 KiB-aligned 3 MiB app1 (ota_1) strictly inside verified erased 0x400000..0x700000.
+# Name,   Type, SubType,  Offset,    Size,      Flags
+nvs,      data, nvs,      0x9000,    0x5000,
+otadata,  data, ota,      0xe000,    0x2000,
+app0,     app,  ota_0,    0x10000,   0x300000,
+spiffs,   data, spiffs,   0x310000,  0xe0000,
+coredump, data, coredump, 0x3f0000,  0x10000,
+app1,     app,  ota_1,    0x400000,  0x300000,

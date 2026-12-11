@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace ws7_delsarte {
 
@@ -46,6 +47,12 @@ static constexpr float MIN_MOVE_REDRAW_PX = 0.25f;
 
 static constexpr uint32_t KNOB_ERROR_LIMIT = 10U;
 static constexpr uint32_t KNOB_REPROBE_MS = 2000U;
+static constexpr uint8_t KNOB_PRESS_CONFIRM_SAMPLES = 3U;
+static constexpr uint8_t KNOB_RELEASE_CONFIRM_SAMPLES = 3U;
+static constexpr size_t KNOB_DIAG_RING_CAP = 64U;
+static constexpr uint32_t KNOB_DIAG_WINDOW_MS = 60000U;
+static constexpr size_t KNOB_DIAG_TX_BUF_BYTES = 2048U;
+static constexpr size_t KNOB_DIAG_LINE_BUF_BYTES = 256U;
 
 static constexpr uint8_t MODULINO_KNOB_ADDR_PRIMARY = 0x3A;
 static constexpr uint8_t MODULINO_KNOB_ADDR_ALT = 0x3B;
@@ -212,6 +219,96 @@ inline bool modulinoPinstrapValid(uint8_t addr, uint8_t pinstrap) {
     return pinstrap == 0x74U || pinstrap == 0x76U || pinstrap == static_cast<uint8_t>(addr << 1);
 }
 
+enum class ModulinoPacketStatus : uint8_t {
+    Valid = 0,
+    ShortRead,
+    BadPinstrap,
+    InvalidButton
+};
+
+struct ModulinoPacket {
+    ModulinoPacketStatus status = ModulinoPacketStatus::ShortRead;
+    uint8_t addr = 0;
+    uint8_t raw[4] = {0, 0, 0, 0};
+    uint8_t rawLen = 0;
+    int16_t position = 0;
+    uint8_t rawButton = 0xFFU;
+    bool pressed = false;
+};
+
+/**
+ * Validate and decode an official Arduino Modulino Knob 4-byte I2C read packet:
+ *   [0] = pinstrap address byte (0x74 / 0x76, or addr << 1)
+ *   [1] = position low byte (int16_t little-endian)
+ *   [2] = position high byte (int16_t little-endian)
+ *   [3] = button field (strictly 0x00 released or 0x01 pressed)
+ */
+inline ModulinoPacket parseModulinoPacket(uint8_t addr, const uint8_t *raw4, size_t len) {
+    ModulinoPacket pkt{};
+    pkt.addr = addr;
+    const size_t copyLen = (raw4 == nullptr) ? 0U : ((len < 4U) ? len : 4U);
+    pkt.rawLen = static_cast<uint8_t>(copyLen);
+    for (size_t i = 0; i < copyLen; ++i) {
+        pkt.raw[i] = raw4[i];
+    }
+    if (raw4 == nullptr || len != 4U) {
+        pkt.status = ModulinoPacketStatus::ShortRead;
+        return pkt;
+    }
+    pkt.rawButton = raw4[3];
+    if (!modulinoPinstrapValid(addr, raw4[0])) {
+        pkt.status = ModulinoPacketStatus::BadPinstrap;
+        return pkt;
+    }
+    if (raw4[3] > 1U) {
+        pkt.status = ModulinoPacketStatus::InvalidButton;
+        return pkt;
+    }
+    pkt.position = static_cast<int16_t>(
+        static_cast<uint16_t>(raw4[1]) | (static_cast<uint16_t>(raw4[2]) << 8));
+    pkt.pressed = (raw4[3] == 1U);
+    pkt.status = ModulinoPacketStatus::Valid;
+    return pkt;
+}
+
+template <typename Read4Fn>
+inline ModulinoPacket pollModulinoReadOnly(uint8_t addr, Read4Fn &&read4) {
+    uint8_t raw[4] = {0, 0, 0, 0};
+    const size_t got = read4(addr, raw);
+    return parseModulinoPacket(addr, raw, got);
+}
+
+/**
+ * Read-only discovery across MODULINO_KNOB_ADDR_PRIMARY (0x3A) and ALT (0x3B).
+ * Performs zero I2C write-direction address probes to avoid overlapping CH422G WR-IO commands.
+ */
+template <typename Read4Fn>
+inline ModulinoPacket probeModulinoReadOnly(
+    Read4Fn &&read4,
+    ModulinoPacket *outAttempts = nullptr,
+    size_t *outAttemptCount = nullptr) {
+    static constexpr uint8_t kCandidates[2] = {
+        MODULINO_KNOB_ADDR_PRIMARY,
+        MODULINO_KNOB_ADDR_ALT
+    };
+    if (outAttemptCount != nullptr) {
+        *outAttemptCount = 0U;
+    }
+    ModulinoPacket lastAttempt{};
+    for (size_t i = 0; i < 2U; ++i) {
+        const ModulinoPacket pkt = pollModulinoReadOnly(kCandidates[i], read4);
+        lastAttempt = pkt;
+        if (outAttempts != nullptr && outAttemptCount != nullptr) {
+            outAttempts[*outAttemptCount] = pkt;
+            (*outAttemptCount)++;
+        }
+        if (pkt.status == ModulinoPacketStatus::Valid) {
+            return pkt;
+        }
+    }
+    return lastAttempt;
+}
+
 inline float easeInOutCubic(float t) {
     if (t <= 0.0f) return 0.0f;
     if (t >= 1.0f) return 1.0f;
@@ -354,6 +451,8 @@ inline void composeScleraDirtyRectGray(
 struct KnobEvent {
     int16_t delta = 0;
     bool pressEdge = false;
+    bool buttonGlitchFiltered = false;
+    bool connectedNow = false;
     bool reconnected = false;
     bool disconnected = false;
 };
@@ -365,9 +464,14 @@ public:
     uint8_t pinstrap() const { return lastPinstrap_; }
     int16_t lastPos() const { return lastPos_; }
     bool lastPressed() const { return lastPressed_; }
+    bool lastRawPressed() const { return lastRawPressed_; }
     uint32_t sampleCount() const { return sampleCount_; }
     uint32_t consecutiveErrors() const { return consecutiveErrors_; }
     uint32_t totalErrors() const { return totalErrors_; }
+    uint32_t shortReadErrors() const { return shortReadErrors_; }
+    uint32_t badPinstrapErrors() const { return badPinstrapErrors_; }
+    uint32_t invalidButtonErrors() const { return invalidButtonErrors_; }
+    uint32_t glitchesFiltered() const { return glitchesFiltered_; }
     uint32_t turnEvents() const { return turnEvents_; }
     uint32_t pressEvents() const { return pressEvents_; }
     uint32_t reconnects() const { return reconnects_; }
@@ -386,8 +490,12 @@ public:
         lastPinstrap_ = pinstrapByte;
         lastPos_ = initialPos;
         lastPressed_ = initialPressed;
+        lastRawPressed_ = initialPressed;
+        pressStreak_ = 0U;
+        releaseStreak_ = 0U;
         consecutiveErrors_ = 0;
         sampleCount_++;
+        ev.connectedNow = true;
         if (wasEverConnected) {
             reconnects_++;
             ev.reconnected = true;
@@ -395,7 +503,7 @@ public:
         return ev;
     }
 
-    KnobEvent onSampleSuccess(int16_t rawPos, bool pressed, uint8_t pinstrapByte = 0) {
+    KnobEvent onSampleSuccess(int16_t rawPos, bool rawPressed, uint8_t pinstrapByte = 0) {
         KnobEvent ev;
         consecutiveErrors_ = 0;
         sampleCount_++;
@@ -404,7 +512,10 @@ public:
             connected_ = true;
             initialized_ = true;
             lastPos_ = rawPos;
-            lastPressed_ = pressed;
+            lastPressed_ = rawPressed;
+            lastRawPressed_ = rawPressed;
+            pressStreak_ = 0U;
+            releaseStreak_ = 0U;
             return ev;
         }
         const int16_t d = static_cast<int16_t>(
@@ -414,27 +525,73 @@ public:
             turnEvents_++;
             ev.delta = d;
         }
-        if (pressed && !lastPressed_) {
-            pressEvents_++;
-            ev.pressEdge = true;
+        lastRawPressed_ = rawPressed;
+        if (!lastPressed_) {
+            if (rawPressed) {
+                pressStreak_++;
+                if (pressStreak_ >= KNOB_PRESS_CONFIRM_SAMPLES) {
+                    lastPressed_ = true;
+                    pressStreak_ = 0U;
+                    releaseStreak_ = 0U;
+                    pressEvents_++;
+                    ev.pressEdge = true;
+                }
+            } else if (pressStreak_ > 0U) {
+                glitchesFiltered_++;
+                ev.buttonGlitchFiltered = true;
+                pressStreak_ = 0U;
+            }
+        } else {
+            if (!rawPressed) {
+                releaseStreak_++;
+                if (releaseStreak_ >= KNOB_RELEASE_CONFIRM_SAMPLES) {
+                    lastPressed_ = false;
+                    pressStreak_ = 0U;
+                    releaseStreak_ = 0U;
+                }
+            } else if (releaseStreak_ > 0U) {
+                glitchesFiltered_++;
+                ev.buttonGlitchFiltered = true;
+                releaseStreak_ = 0U;
+            }
         }
-        lastPressed_ = pressed;
         return ev;
     }
 
-    KnobEvent onSampleFailure() {
+    KnobEvent onPacketFailure(ModulinoPacketStatus st) {
         KnobEvent ev;
         consecutiveErrors_++;
         totalErrors_++;
+        switch (st) {
+            case ModulinoPacketStatus::ShortRead:
+                shortReadErrors_++;
+                break;
+            case ModulinoPacketStatus::BadPinstrap:
+                badPinstrapErrors_++;
+                break;
+            case ModulinoPacketStatus::InvalidButton:
+                invalidButtonErrors_++;
+                break;
+            case ModulinoPacketStatus::Valid:
+                break;
+        }
+        // Reset button debounce streaks so invalid/corrupted packets never bridge a glitch into an edge.
+        pressStreak_ = 0U;
+        releaseStreak_ = 0U;
         if (connected_ && consecutiveErrors_ >= KNOB_ERROR_LIMIT) {
             connected_ = false;
             initialized_ = false;
             addr_ = 0;
             lastPinstrap_ = 0;
             lastPressed_ = false;
+            lastRawPressed_ = false;
             ev.disconnected = true;
         }
         return ev;
+    }
+
+    KnobEvent onSampleFailure() {
+        return onPacketFailure(ModulinoPacketStatus::ShortRead);
     }
 
 private:
@@ -445,9 +602,16 @@ private:
     uint8_t lastPinstrap_ = 0;
     int16_t lastPos_ = 0;
     bool lastPressed_ = false;
+    bool lastRawPressed_ = false;
+    uint8_t pressStreak_ = 0;
+    uint8_t releaseStreak_ = 0;
     uint32_t sampleCount_ = 0;
     uint32_t consecutiveErrors_ = 0;
     uint32_t totalErrors_ = 0;
+    uint32_t shortReadErrors_ = 0;
+    uint32_t badPinstrapErrors_ = 0;
+    uint32_t invalidButtonErrors_ = 0;
+    uint32_t glitchesFiltered_ = 0;
     uint32_t turnEvents_ = 0;
     uint32_t pressEvents_ = 0;
     uint32_t reconnects_ = 0;
@@ -607,12 +771,23 @@ public:
 
     bool onKnobDelta(int32_t delta, uint32_t nowMs) {
         if (delta == 0) return false;
-        if (mode_ == DisplayMode::Provenance) return false;
 
         if (touchActive_) {
             touchActive_ = false;
             suppressTouchUntilRelease_ = true;
             longPressEligible_ = false;
+        }
+
+        if (mode_ == DisplayMode::Provenance) {
+            closeProvenance_(nowMs);
+            const uint8_t next = wrapTimelineIndex(timelineIndex_, delta, TIMELINE_LENGTH);
+            if (next != timelineIndex_) {
+                retarget_(next, nowMs, MANUAL_TRANSITION_MS, MotionCurve::Saccade);
+            }
+            hasManualInput_ = true;
+            lastManualMs_ = nowMs;
+            lastAutoMs_ = nowMs;
+            return true;
         }
 
         const uint8_t next = wrapTimelineIndex(timelineIndex_, delta, TIMELINE_LENGTH);
@@ -771,5 +946,238 @@ private:
     bool hasDrawnOnce_;
     RenderRequest pendingRender_;
 };
+
+enum class KnobDiagAction : uint8_t {
+    None = 0,
+    ProbeFail,
+    Connected,
+    Reconnected,
+    SampleError,
+    Disconnected,
+    GlitchFiltered,
+    GazeStep,
+    ExitProvAndStep,
+    ToggleProvOpen,
+    ToggleProvClose,
+    TouchGaze,
+    TouchProvOpen,
+    TouchProvClose,
+    SynKnob,
+    SynTouch,
+    SynProv,
+    Snap
+};
+
+struct KnobDiagRecord {
+    uint32_t tsMs = 0;
+    bool isPhysical = true;
+    uint8_t addr = 0;
+    uint8_t raw[4] = {0, 0, 0, 0};
+    uint8_t rawLen = 0;
+    ModulinoPacketStatus pktStatus = ModulinoPacketStatus::Valid;
+    int16_t rawPos = 0;
+    int16_t delta = 0;
+    uint8_t rawBtn = 0xFFU;
+    uint8_t stableBtn = 0U;
+    uint8_t pressEdge = 0U;
+    uint8_t glitchFiltered = 0U;
+    DisplayMode modeBefore = DisplayMode::NineGaze;
+    DisplayMode modeAfter = DisplayMode::NineGaze;
+    uint8_t gazeBefore = 0U;
+    uint8_t gazeAfter = 0U;
+    KnobDiagAction action = KnobDiagAction::None;
+};
+
+class KnobDiagRing {
+public:
+    void clear() {
+        head_ = 0U;
+        count_ = 0U;
+        totalPushed_ = 0U;
+        streamReadSeq_ = 0U;
+        streamSkipped_ = 0U;
+    }
+
+    void push(const KnobDiagRecord &rec) {
+        buf_[head_] = rec;
+        head_ = (head_ + 1U) % KNOB_DIAG_RING_CAP;
+        if (count_ < KNOB_DIAG_RING_CAP) {
+            count_++;
+        }
+        totalPushed_++;
+        if (totalPushed_ > count_) {
+            const uint32_t oldestSeq = totalPushed_ - static_cast<uint32_t>(count_);
+            if (streamReadSeq_ < oldestSeq) {
+                streamSkipped_ += (oldestSeq - streamReadSeq_);
+                streamReadSeq_ = oldestSeq;
+            }
+        }
+    }
+
+    size_t size() const { return count_; }
+    uint32_t totalPushed() const { return totalPushed_; }
+    uint32_t streamSkipped() const { return streamSkipped_; }
+
+    const KnobDiagRecord &at(size_t logicalIdx) const {
+        const size_t oldest = (head_ + KNOB_DIAG_RING_CAP - count_) % KNOB_DIAG_RING_CAP;
+        const size_t slot = (oldest + (logicalIdx % count_)) % KNOB_DIAG_RING_CAP;
+        return buf_[slot];
+    }
+
+    bool peekStreamPending(KnobDiagRecord &out) const {
+        if (streamReadSeq_ >= totalPushed_ || count_ == 0U) {
+            return false;
+        }
+        const uint32_t oldestSeq = totalPushed_ - static_cast<uint32_t>(count_);
+        const uint32_t effectiveSeq = (streamReadSeq_ < oldestSeq) ? oldestSeq : streamReadSeq_;
+        const size_t logicalIdx = static_cast<size_t>(effectiveSeq - oldestSeq);
+        out = at(logicalIdx);
+        return true;
+    }
+
+    void consumeStreamPending() {
+        if (streamReadSeq_ < totalPushed_) {
+            const uint32_t oldestSeq = (totalPushed_ > count_)
+                                           ? (totalPushed_ - static_cast<uint32_t>(count_))
+                                           : 0U;
+            if (streamReadSeq_ < oldestSeq) {
+                streamReadSeq_ = oldestSeq;
+            }
+            streamReadSeq_++;
+        }
+    }
+
+    bool popStreamPending(KnobDiagRecord &out) {
+        if (!peekStreamPending(out)) {
+            return false;
+        }
+        consumeStreamPending();
+        return true;
+    }
+
+private:
+    KnobDiagRecord buf_[KNOB_DIAG_RING_CAP]{};
+    size_t head_ = 0U;
+    size_t count_ = 0U;
+    uint32_t totalPushed_ = 0U;
+    uint32_t streamReadSeq_ = 0U;
+    uint32_t streamSkipped_ = 0U;
+};
+
+inline const char *pktStatusName(ModulinoPacketStatus st) {
+    switch (st) {
+        case ModulinoPacketStatus::Valid:         return "ok";
+        case ModulinoPacketStatus::ShortRead:     return "short";
+        case ModulinoPacketStatus::BadPinstrap:   return "bad_pinstrap";
+        case ModulinoPacketStatus::InvalidButton: return "bad_btn";
+    }
+    return "unknown";
+}
+
+inline const char *diagActionName(KnobDiagAction act) {
+    switch (act) {
+        case KnobDiagAction::None:            return "none";
+        case KnobDiagAction::ProbeFail:       return "probe_fail";
+        case KnobDiagAction::Connected:       return "connected";
+        case KnobDiagAction::Reconnected:     return "reconnected";
+        case KnobDiagAction::SampleError:     return "sample_err";
+        case KnobDiagAction::Disconnected:    return "disconnected";
+        case KnobDiagAction::GlitchFiltered:  return "glitch_filtered";
+        case KnobDiagAction::GazeStep:        return "gaze_step";
+        case KnobDiagAction::ExitProvAndStep: return "exit_prov_step";
+        case KnobDiagAction::ToggleProvOpen:  return "toggle_prov_open";
+        case KnobDiagAction::ToggleProvClose: return "toggle_prov_close";
+        case KnobDiagAction::TouchGaze:       return "touch_gaze";
+        case KnobDiagAction::TouchProvOpen:   return "touch_prov_open";
+        case KnobDiagAction::TouchProvClose:  return "touch_prov_close";
+        case KnobDiagAction::SynKnob:         return "syn_knob";
+        case KnobDiagAction::SynTouch:        return "syn_touch";
+        case KnobDiagAction::SynProv:         return "syn_prov";
+        case KnobDiagAction::Snap:            return "snap";
+    }
+    return "unknown";
+}
+
+inline const char *modeName(DisplayMode m) {
+    return (m == DisplayMode::Provenance) ? "prov" : "eye";
+}
+
+inline size_t formatDiagRecordLine(
+    char *dst,
+    size_t dstCap,
+    const char *tag,
+    const KnobDiagRecord &r) {
+    if (dst == nullptr || dstCap < 2U) {
+        return 0U;
+    }
+    const char *safeTag = (tag != nullptr) ? tag : "WS7_DIAG";
+    const int n = std::snprintf(
+        dst,
+        dstCap,
+        "%s ts_ms=%lu src=%s action=%s addr=0x%02X raw=%02X,%02X,%02X,%02X/%u pkt=%s "
+        "pos=%d delta=%d raw_btn=%u stable_btn=%u edge=%u glitch=%u mode=%s->%s gaze=%u->%u\n",
+        safeTag,
+        static_cast<unsigned long>(r.tsMs),
+        r.isPhysical ? "hw" : "syn",
+        diagActionName(r.action),
+        static_cast<unsigned>(r.addr),
+        static_cast<unsigned>(r.raw[0]),
+        static_cast<unsigned>(r.raw[1]),
+        static_cast<unsigned>(r.raw[2]),
+        static_cast<unsigned>(r.raw[3]),
+        static_cast<unsigned>(r.rawLen),
+        pktStatusName(r.pktStatus),
+        static_cast<int>(r.rawPos),
+        static_cast<int>(r.delta),
+        static_cast<unsigned>(r.rawBtn),
+        static_cast<unsigned>(r.stableBtn),
+        static_cast<unsigned>(r.pressEdge),
+        static_cast<unsigned>(r.glitchFiltered),
+        modeName(r.modeBefore),
+        modeName(r.modeAfter),
+        static_cast<unsigned>(r.gazeBefore),
+        static_cast<unsigned>(r.gazeAfter));
+    if (n <= 0) {
+        dst[0] = '\0';
+        return 0U;
+    }
+    if (static_cast<size_t>(n) >= dstCap) {
+        dst[dstCap - 2U] = '\n';
+        dst[dstCap - 1U] = '\0';
+        return dstCap - 1U;
+    }
+    return static_cast<size_t>(n);
+}
+
+template <typename AvailFn, typename WriteFn>
+inline size_t drainDiagRingNonBlocking(
+    KnobDiagRing &ring,
+    const char *tag,
+    size_t maxLines,
+    AvailFn &&availFn,
+    WriteFn &&writeFn,
+    uint32_t &outDeferred) {
+    size_t emitted = 0U;
+    char line[KNOB_DIAG_LINE_BUF_BYTES]{};
+    while (emitted < maxLines) {
+        KnobDiagRecord rec{};
+        if (!ring.peekStreamPending(rec)) {
+            break;
+        }
+        const size_t len = formatDiagRecordLine(line, sizeof(line), tag, rec);
+        if (len == 0U) {
+            ring.consumeStreamPending();
+            continue;
+        }
+        if (availFn() < len) {
+            outDeferred++;
+            break;
+        }
+        writeFn(reinterpret_cast<const uint8_t *>(line), len);
+        ring.consumeStreamPending();
+        emitted++;
+    }
+    return emitted;
+}
 
 } // namespace ws7_delsarte

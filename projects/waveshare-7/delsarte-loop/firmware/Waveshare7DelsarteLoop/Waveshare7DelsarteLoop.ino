@@ -1,30 +1,37 @@
 /**
- * OpenToy — Waveshare ESP32-S3-Touch-LCD-7 Delsarte Smooth-Gaze Giant Eye (v1.0.0)
+ * OpenToy — Waveshare ESP32-S3-Touch-LCD-7 Delsarte Smooth-Gaze Giant Eye + OTA Bridge (v1.1.0-ota-rc1)
  *
  * Offline native 800x480 artwork interaction for the Waveshare ESP32-S3-Touch-LCD-7
- * (ST7262 16-bit RGB LCD + GT911 capacitive touch + CH422G I2C expander + optional
- * 3.3 V external I2C Arduino Modulino Knob ABX00107 on H1/H2 with signal-matched cable).
+ * (ST7262 16-bit RGB LCD + GT911 capacitive touch + CH422G I2C expander).
  *
- * Pinout & initialization grounded in Waveshare V1.2 schematic (ESP32-S3-Touch-LCD-7-Sch.pdf)
- * and official waveshareteam/ESP32-S3-Touch-LCD-7 (Apache-2.0 / CC0-1.0).
- *
- * Diagnostics over UART1 USB (CH343, 115200 baud, Serial) stay non-blocking; Wi-Fi, BLE,
- * CAN, RS485, SD, and Sensor ADC remain disabled.
+ * Security & Safety Rules:
+ * - Radio starts OFF (WiFi.mode(WIFI_OFF)) and only connects transiently when valid local
+ *   credentials are supplied during an explicit OT_WIFI_OPEN window and trust is enrolled.
+ * - Optional external H1/H2 Modulino Knob polling is FAIL-CLOSED DISABLED by default
+ *   (knob_policy=fail_closed_disabled) so zero external 0x3A/0x3B I2C traffic runs with
+ *   unresolved H2=3.3 V / crossover wiring. When enabled after electrical qualification,
+ *   discovery and polling use strictly read-only 4-byte I2C transactions (0 write probes).
+ * - Preserves ST7262 800x480 edge-to-edge Delsarte 9-anchor smooth gaze, GT911 0x814F
+ *   touch + 1.2 s long-press provenance modal, and non-blocking UART1 diagnostics.
  */
 
 #include <Arduino.h>
 #include <Wire.h>
+#include <WiFi.h>
 #include <esp_heap_caps.h>
+#include <esp_ota_ops.h>
+#include <cstring>
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_rgb.h"
 
 #include "Ws7DelsarteLogic.h"
+#include "Ws7OtaBridge.h"
 #include "ws7_delsarte_pack.h"
 
-static constexpr char FW_VERSION[] = "1.0.1";
+static constexpr char FW_VERSION[] = "1.1.0-ota-rc1";
 static constexpr char BUILD_TARGET[] = "waveshare-7-st7262-v12";
 
-// I2C0 (shared by CH422G, GT911, and optional H1 external I2C via M1 NDC7002N level shifter)
+// I2C0 (internal CH422G + GT911; H1 external bridge stays silent while knob is fail-closed disabled)
 static constexpr int PIN_I2C_SDA = 8;
 static constexpr int PIN_I2C_SCL = 9;
 static constexpr uint32_t I2C_HZ = 100000U;
@@ -61,6 +68,7 @@ static constexpr uint32_t KNOB_POLL_MS  = 10U;
 static esp_lcd_panel_handle_t s_panel = nullptr;
 static bool s_displayReady = false;
 static bool s_ch422gOk = false;
+static uint32_t s_fullFramesDrawn = 0;
 static uint32_t s_displayErrs = 0;
 
 static uint8_t s_gt911Addr = 0;
@@ -80,9 +88,20 @@ static int s_lastTouchY = -1;
 static int s_lastTouchCell = -1;
 static uint32_t s_lastTouchPollMs = 0;
 
+// Fail-closed knob policy: zero 0x3A/0x3B reads or writes by default until electrically qualified.
+static bool s_knobEnabled = false;
 static uint32_t s_lastKnobPollMs = 0;
 static uint32_t s_lastKnobProbeMs = 0;
 static uint32_t s_knobBadPinstrap = 0;
+static uint32_t s_knobBadBtn = 0;
+static uint32_t s_knobShortReads = 0;
+static uint32_t s_knobProbeShort = 0;
+static ws7_delsarte::ModulinoPacket s_lastKnobPkt{};
+
+static bool s_diagActive = false;
+static uint32_t s_diagStartMs = 0;
+static uint32_t s_diagDeferred = 0;
+static ws7_delsarte::KnobDiagRing s_diagRing;
 
 // PSRAM buffers unpacked once at boot
 static uint8_t *s_baseGray = nullptr;
@@ -96,6 +115,15 @@ static bool s_buffersOk = false;
 static ws7_delsarte::KnobTracker s_knob;
 static ws7_delsarte::Controller s_ctrl(ws7_pack::ANCHOR_X16, ws7_pack::ANCHOR_Y16, 0U);
 
+// Signed OTA / USB preflight state
+static opentoy_ota::Esp32SlotInfo s_slots{};
+static opentoy_ota::OtaSessionPolicy s_otaPolicy(
+    ws7_delsarte::makeWs7DeviceTargetSpec(ws7_delsarte::WS7_LAYOUT_1SLOT, 0x10000U, 0U, 0U, false));
+static opentoy_ota::WifiProvisionState s_wifi{};
+static opentoy_ota::TlsTrustConfig s_tlsTrust{};
+static ws7_delsarte::Ws7RuntimeHealthSnapshot s_healthSnap{};
+static opentoy_ota::BoardHealthAdapter s_healthAdapter = ws7_delsarte::makeWs7BoardHealthAdapter(&s_healthSnap);
+
 // Telemetry metrics
 static uint32_t s_lastTouchI2cUs = 0;
 static uint32_t s_maxTouchI2cUs = 0;
@@ -107,6 +135,41 @@ static uint32_t s_firstChangeTransferUs = 0;
 static uint32_t s_lastAnimSettleMs = 0;
 static bool s_trackingAnimLatency = false;
 static uint32_t s_animCmdStartUs = 0;
+
+static const char *activeLayoutId() {
+    return s_slots.dualSlotAvailable ? ws7_delsarte::WS7_LAYOUT_DUAL : ws7_delsarte::WS7_LAYOUT_1SLOT;
+}
+
+static const char *otaStageName(opentoy_ota::OtaStage st) {
+    switch (st) {
+        case opentoy_ota::OtaStage::Idle: return "Idle";
+        case opentoy_ota::OtaStage::ValidatingManifest: return "ValidatingManifest";
+        case opentoy_ota::OtaStage::DownloadingToInactiveSlot: return "DownloadingToInactiveSlot";
+        case opentoy_ota::OtaStage::RetryWaitFromZero: return "RetryWaitFromZero";
+        case opentoy_ota::OtaStage::VerifyingStagedImage: return "VerifyingStagedImage";
+        case opentoy_ota::OtaStage::ReadyToReboot: return "ReadyToReboot";
+        case opentoy_ota::OtaStage::PendingFirstBootHealth: return "PendingFirstBootHealth";
+        case opentoy_ota::OtaStage::Confirmed: return "Confirmed";
+        case opentoy_ota::OtaStage::RolledBack: return "RolledBack";
+        case opentoy_ota::OtaStage::Rejected: return "Rejected";
+    }
+    return "Unknown";
+}
+
+static void refreshHealthSnapshot() {
+    s_healthSnap.ch422gOk = s_ch422gOk;
+    s_healthSnap.displayReady = s_displayReady;
+    s_healthSnap.buffersOk = s_buffersOk;
+    s_healthSnap.fullFramesDrawn = s_fullFramesDrawn;
+    s_healthSnap.displayErrs = s_displayErrs;
+    s_healthSnap.gt911Addr = s_gt911Addr;
+    s_healthSnap.touchSamples = s_touchSamples;
+    s_healthSnap.touchErrs = s_touchErrs;
+    s_healthSnap.otaSubsystemReady = s_slots.dualSlotAvailable && ws7_delsarte::WS7_PRIVATE_ENROLLMENT_PRESENT;
+    s_healthSnap.knobEnabled = s_knobEnabled;
+    s_healthSnap.knobConnected = s_knob.connected();
+    s_healthSnap.knobErrors = s_knob.totalErrors();
+}
 
 static bool ch422gWrite(uint8_t addr, uint8_t val) {
     Wire.beginTransmission(addr);
@@ -145,31 +208,27 @@ static bool initCh422gAndGt911() {
     Wire.setClock(I2C_HZ);
     Wire.setTimeOut(20);
 
-    // Enable all CH422G IO push-pull outputs
     if (!ch422gWrite(CH422G_ADDR_MODE, 0x01U)) {
         return false;
     }
 
     const uint8_t baseOut = EXIO_LCD_VDD_EN | EXIO_SD_CS | EXIO_DISP_BL; // USB_SEL=0 (ESP_USB)
 
-    // 1. Reset LCD via EXIO3
     if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_TP_RST)) return false;
     delay(10);
     if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_LCD_RST | EXIO_TP_RST)) return false;
     delay(100);
 
-    // 2. Strap GT911 onto 0x5D (TP_INT held LOW across TP_RST rising edge)
     pinMode(PIN_TP_INT, OUTPUT);
     digitalWrite(PIN_TP_INT, LOW);
     delay(10);
-    if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_LCD_RST)) return false; // TP_RST LOW
+    if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_LCD_RST)) return false;
     delay(100);
-    if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_LCD_RST | EXIO_TP_RST)) return false; // TP_RST HIGH
+    if (!ch422gWrite(CH422G_ADDR_OUT, baseOut | EXIO_LCD_RST | EXIO_TP_RST)) return false;
     delay(200);
     pinMode(PIN_TP_INT, INPUT);
     s_ch422gOk = true;
 
-    // 3. Identify GT911 (0x5D primary, 0x14 fallback)
     const uint8_t addrs[2] = {GT911_ADDR_PRIMARY, GT911_ADDR_ALT};
     for (uint8_t a : addrs) {
         if (!i2cProbeAddr(a)) continue;
@@ -271,6 +330,7 @@ static void drawFullGrayFrame(const uint8_t *gray800x480) {
         }
     }
     s_lastFullDrawMs = millis() - t0;
+    s_fullFramesDrawn++;
 }
 
 static void drawDirtyScleraRect() {
@@ -354,6 +414,8 @@ static void pollTouch(uint32_t nowMs) {
     s_lastTouchI2cUs = dtUs;
     if (dtUs > s_maxTouchI2cUs) s_maxTouchI2cUs = dtUs;
 
+    const ws7_delsarte::DisplayMode modeBefore = s_ctrl.mode();
+    const uint8_t gazeBefore = s_ctrl.gazeIndex();
     s_touchSamples++;
     switch (frame.status) {
         case ws7_delsarte::Gt911DecodeStatus::NotReady:
@@ -377,6 +439,25 @@ static void pollTouch(uint32_t nowMs) {
                     s_trackingAnimLatency = true;
                 }
             }
+            if (s_diagActive && (s_ctrl.mode() != modeBefore || s_ctrl.gazeIndex() != gazeBefore)) {
+                ws7_delsarte::KnobDiagRecord rec{};
+                rec.tsMs = nowMs;
+                rec.isPhysical = true;
+                rec.addr = s_gt911Addr;
+                rec.pktStatus = ws7_delsarte::ModulinoPacketStatus::Valid;
+                rec.modeBefore = modeBefore;
+                rec.modeAfter = s_ctrl.mode();
+                rec.gazeBefore = gazeBefore;
+                rec.gazeAfter = s_ctrl.gazeIndex();
+                if (modeBefore != s_ctrl.mode()) {
+                    rec.action = s_ctrl.isProvenance()
+                                     ? ws7_delsarte::KnobDiagAction::TouchProvOpen
+                                     : ws7_delsarte::KnobDiagAction::TouchProvClose;
+                } else {
+                    rec.action = ws7_delsarte::KnobDiagAction::TouchGaze;
+                }
+                s_diagRing.push(rec);
+            }
             return;
         case ws7_delsarte::Gt911DecodeStatus::RejectedOutOfRange:
             s_touchReady++;
@@ -399,36 +480,111 @@ static void pollTouch(uint32_t nowMs) {
     }
 }
 
-static bool readModulinoPacket(uint8_t addr, uint8_t out4[4]) {
+static size_t readModulinoRaw4(uint8_t addr, uint8_t out4[4]) {
     const uint32_t t0 = micros();
     const size_t got = Wire.requestFrom(static_cast<int>(addr), 4, true);
-    s_lastKnobI2cUs = micros() - t0;
-    if (got != 4) return false;
-    for (int i = 0; i < 4; ++i) {
+    const size_t count = (got < 4U) ? got : 4U;
+    for (size_t i = 0; i < count; ++i) {
         out4[i] = static_cast<uint8_t>(Wire.read());
     }
-    return ws7_delsarte::modulinoPinstrapValid(addr, out4[0]);
+    while (Wire.available() > 0) {
+        static_cast<void>(Wire.read());
+    }
+    s_lastKnobI2cUs = micros() - t0;
+    return count;
+}
+
+static void pushKnobDiagFromPacket(
+    uint32_t nowMs,
+    const ws7_delsarte::ModulinoPacket &pkt,
+    int16_t delta,
+    uint8_t stableBtn,
+    uint8_t pressEdge,
+    uint8_t glitchFiltered,
+    ws7_delsarte::DisplayMode modeBefore,
+    uint8_t gazeBefore,
+    ws7_delsarte::KnobDiagAction act) {
+    ws7_delsarte::KnobDiagRecord rec{};
+    rec.tsMs = nowMs;
+    rec.isPhysical = true;
+    rec.addr = pkt.addr;
+    for (size_t i = 0; i < 4U; ++i) {
+        rec.raw[i] = pkt.raw[i];
+    }
+    rec.rawLen = pkt.rawLen;
+    rec.pktStatus = pkt.status;
+    rec.rawPos = pkt.position;
+    rec.delta = delta;
+    rec.rawBtn = pkt.rawButton;
+    rec.stableBtn = stableBtn;
+    rec.pressEdge = pressEdge;
+    rec.glitchFiltered = glitchFiltered;
+    rec.modeBefore = modeBefore;
+    rec.modeAfter = s_ctrl.mode();
+    rec.gazeBefore = gazeBefore;
+    rec.gazeAfter = s_ctrl.gazeIndex();
+    rec.action = act;
+    s_diagRing.push(rec);
 }
 
 static void pollOptionalKnob(uint32_t nowMs) {
-    if (!s_ch422gOk) return;
+    // Fail-closed safety gate: zero 0x3A/0x3B external transactions unless explicitly enabled after H2/cable qualification.
+    if (!s_knobEnabled || !s_ch422gOk) return;
     if (!s_knob.connected()) {
         if ((nowMs - s_lastKnobProbeMs) < ws7_delsarte::KNOB_REPROBE_MS) return;
         s_lastKnobProbeMs = nowMs;
-        const uint8_t candidates[2] = {
-            ws7_delsarte::MODULINO_KNOB_ADDR_PRIMARY,
-            ws7_delsarte::MODULINO_KNOB_ADDR_ALT
-        };
-        for (uint8_t addr : candidates) {
-            if (!i2cProbeAddr(addr)) continue;
-            uint8_t pkt[4] = {};
-            if (readModulinoPacket(addr, pkt)) {
-                const int16_t rawPos = static_cast<int16_t>(
-                    static_cast<uint16_t>(pkt[1]) | (static_cast<uint16_t>(pkt[2]) << 8));
-                s_knob.onProbeConnected(addr, rawPos, pkt[3] != 0U, pkt[0]);
-                break;
-            } else {
+        ws7_delsarte::ModulinoPacket attempts[2]{};
+        size_t attemptCount = 0U;
+        const ws7_delsarte::ModulinoPacket validPkt = ws7_delsarte::probeModulinoReadOnly(
+            [](uint8_t addr, uint8_t out4[4]) -> size_t {
+                return readModulinoRaw4(addr, out4);
+            },
+            attempts,
+            &attemptCount);
+        for (size_t i = 0; i < attemptCount; ++i) {
+            const ws7_delsarte::ModulinoPacket &ap = attempts[i];
+            s_lastKnobPkt = ap;
+            if (ap.status == ws7_delsarte::ModulinoPacketStatus::ShortRead) {
+                s_knobProbeShort++;
+                if (s_diagActive) {
+                    pushKnobDiagFromPacket(
+                        nowMs, ap, 0, 0U, 0U, 0U,
+                        s_ctrl.mode(), s_ctrl.gazeIndex(),
+                        ws7_delsarte::KnobDiagAction::ProbeFail);
+                }
+            } else if (ap.status == ws7_delsarte::ModulinoPacketStatus::BadPinstrap) {
                 s_knobBadPinstrap++;
+                if (s_diagActive) {
+                    pushKnobDiagFromPacket(
+                        nowMs, ap, 0, 0U, 0U, 0U,
+                        s_ctrl.mode(), s_ctrl.gazeIndex(),
+                        ws7_delsarte::KnobDiagAction::ProbeFail);
+                }
+            } else if (ap.status == ws7_delsarte::ModulinoPacketStatus::InvalidButton) {
+                s_knobBadBtn++;
+                if (s_diagActive) {
+                    pushKnobDiagFromPacket(
+                        nowMs, ap, 0, 0U, 0U, 0U,
+                        s_ctrl.mode(), s_ctrl.gazeIndex(),
+                        ws7_delsarte::KnobDiagAction::ProbeFail);
+                }
+            }
+        }
+        if (validPkt.status == ws7_delsarte::ModulinoPacketStatus::Valid) {
+            const ws7_delsarte::KnobEvent ev = s_knob.onProbeConnected(
+                validPkt.addr, validPkt.position, validPkt.pressed, validPkt.raw[0]);
+            if (s_diagActive) {
+                pushKnobDiagFromPacket(
+                    nowMs,
+                    validPkt,
+                    0,
+                    s_knob.lastPressed() ? 1U : 0U,
+                    0U,
+                    0U,
+                    s_ctrl.mode(),
+                    s_ctrl.gazeIndex(),
+                    ev.reconnected ? ws7_delsarte::KnobDiagAction::Reconnected
+                                   : ws7_delsarte::KnobDiagAction::Connected);
             }
         }
         return;
@@ -436,34 +592,153 @@ static void pollOptionalKnob(uint32_t nowMs) {
 
     if ((nowMs - s_lastKnobPollMs) < KNOB_POLL_MS) return;
     s_lastKnobPollMs = nowMs;
-    uint8_t pkt[4] = {};
-    if (!readModulinoPacket(s_knob.addr(), pkt)) {
-        s_knob.onSampleFailure();
+    const ws7_delsarte::ModulinoPacket pkt = ws7_delsarte::pollModulinoReadOnly(
+        s_knob.addr(),
+        [](uint8_t addr, uint8_t out4[4]) -> size_t {
+            return readModulinoRaw4(addr, out4);
+        });
+    s_lastKnobPkt = pkt;
+
+    if (pkt.status != ws7_delsarte::ModulinoPacketStatus::Valid) {
+        if (pkt.status == ws7_delsarte::ModulinoPacketStatus::ShortRead) {
+            s_knobShortReads++;
+        } else if (pkt.status == ws7_delsarte::ModulinoPacketStatus::BadPinstrap) {
+            s_knobBadPinstrap++;
+        } else if (pkt.status == ws7_delsarte::ModulinoPacketStatus::InvalidButton) {
+            s_knobBadBtn++;
+        }
+        const ws7_delsarte::KnobEvent ev = s_knob.onPacketFailure(pkt.status);
+        if (s_diagActive) {
+            const uint32_t ce = s_knob.consecutiveErrors();
+            if (ev.disconnected || ce <= 8U || (ce % 10U) == 0U) {
+                pushKnobDiagFromPacket(
+                    nowMs,
+                    pkt,
+                    0,
+                    s_knob.lastPressed() ? 1U : 0U,
+                    0U,
+                    0U,
+                    s_ctrl.mode(),
+                    s_ctrl.gazeIndex(),
+                    ev.disconnected ? ws7_delsarte::KnobDiagAction::Disconnected
+                                    : ws7_delsarte::KnobDiagAction::SampleError);
+            }
+        }
         return;
     }
-    const int16_t rawPos = static_cast<int16_t>(
-        static_cast<uint16_t>(pkt[1]) | (static_cast<uint16_t>(pkt[2]) << 8));
-    const ws7_delsarte::KnobEvent ev = s_knob.onSampleSuccess(rawPos, pkt[3] != 0U, pkt[0]);
+
+    const bool prevRawBtn = s_knob.lastRawPressed();
+    const bool prevStableBtn = s_knob.lastPressed();
+    const ws7_delsarte::DisplayMode modeBefore = s_ctrl.mode();
+    const uint8_t gazeBefore = s_ctrl.gazeIndex();
+    const ws7_delsarte::KnobEvent ev = s_knob.onSampleSuccess(pkt.position, pkt.pressed, pkt.raw[0]);
+
+    ws7_delsarte::KnobDiagAction act = ws7_delsarte::KnobDiagAction::None;
     if (ev.pressEdge) {
         s_ctrl.onToggleProvenance(nowMs);
+        act = s_ctrl.isProvenance()
+                  ? ws7_delsarte::KnobDiagAction::ToggleProvOpen
+                  : ws7_delsarte::KnobDiagAction::ToggleProvClose;
     } else if (ev.delta != 0) {
         if (s_ctrl.onKnobDelta(ev.delta, nowMs)) {
             s_animCmdStartUs = micros();
             s_firstChangeTransferUs = 0U;
             s_trackingAnimLatency = true;
+            act = (modeBefore == ws7_delsarte::DisplayMode::Provenance)
+                      ? ws7_delsarte::KnobDiagAction::ExitProvAndStep
+                      : ws7_delsarte::KnobDiagAction::GazeStep;
         }
+    } else if (ev.buttonGlitchFiltered) {
+        act = ws7_delsarte::KnobDiagAction::GlitchFiltered;
+    }
+
+    if (s_diagActive &&
+        (act != ws7_delsarte::KnobDiagAction::None ||
+         pkt.pressed != prevRawBtn ||
+         s_knob.lastPressed() != prevStableBtn)) {
+        pushKnobDiagFromPacket(
+            nowMs,
+            pkt,
+            ev.delta,
+            s_knob.lastPressed() ? 1U : 0U,
+            ev.pressEdge ? 1U : 0U,
+            ev.buttonGlitchFiltered ? 1U : 0U,
+            modeBefore,
+            gazeBefore,
+            act);
     }
 }
 
+static void printDiagRecord(const char *tag, const ws7_delsarte::KnobDiagRecord &r) {
+    char line[ws7_delsarte::KNOB_DIAG_LINE_BUF_BYTES]{};
+    const size_t len = ws7_delsarte::formatDiagRecordLine(line, sizeof(line), tag, r);
+    if (len > 0U) {
+        Serial.write(reinterpret_cast<const uint8_t *>(line), len);
+    }
+}
+
+static void drainDiagIfEnabled(uint32_t nowMs) {
+    if (!s_diagActive) return;
+    if (static_cast<uint32_t>(nowMs - s_diagStartMs) >= ws7_delsarte::KNOB_DIAG_WINDOW_MS) {
+        s_diagActive = false;
+        char msg[112]{};
+        const int n = snprintf(
+            msg, sizeof(msg),
+            "WS7_DIAG state=auto_off count=%u skipped=%lu deferred=%lu ts_ms=%lu\n",
+            static_cast<unsigned>(s_diagRing.size()),
+            static_cast<unsigned long>(s_diagRing.streamSkipped()),
+            static_cast<unsigned long>(s_diagDeferred),
+            static_cast<unsigned long>(nowMs));
+        if (n > 0 && static_cast<size_t>(n) < sizeof(msg) && Serial.availableForWrite() >= n) {
+            Serial.write(reinterpret_cast<const uint8_t *>(msg), static_cast<size_t>(n));
+        }
+        return;
+    }
+    ws7_delsarte::drainDiagRingNonBlocking(
+        s_diagRing,
+        "WS7_DIAG_EVT",
+        4U,
+        []() -> size_t {
+            const int a = Serial.availableForWrite();
+            return (a > 0) ? static_cast<size_t>(a) : 0U;
+        },
+        [](const uint8_t *buf, size_t len) {
+            Serial.write(buf, len);
+        },
+        s_diagDeferred);
+}
+
 static void printStatusLine() {
+    refreshHealthSnapshot();
+    const char *wifiSummary = s_wifi.optInWindowOpen ? "setup_window_open"
+                            : (s_wifi.credentialsLoaded ? "configured_hidden" : "unconfigured");
     Serial.printf(
-        "WS7_STATUS version=%s target=%s ready=%d ch422g=%d panel=%ux%u gt911_addr=0x%02X gt911_pid=%s gt911_max=%ux%u "
+        "WS7_STATUS version=%s board=%s rev=%s chip=%s layout=%s target=%s "
+        "slot=0x%lX inactive=0x%lX dual_ota=%d pending_verify=%d rollback_verified=%d "
+        "ota_stage=%s ota_trust=%s wifi_setup=1 wifi=%s knob_policy=%s "
+        "ready=%d ch422g=%d panel=%ux%u gt911_addr=0x%02X gt911_pid=%s gt911_max=%ux%u "
         "step=%u gaze=%u prov=%d anim=%d touch_samples=%lu touch_ready=%lu touch_contacts=%lu touch_decoded=%lu "
         "touch_rejected=%lu touch_errs=%lu touch_ack_errs=%lu touch_downs=%lu last_touch=%d,%d,%d "
         "touch_i2c_us=%lu/%lu dirty_us=%lu/%lu full_ms=%lu first_draw_us=%lu anim_ms=%lu "
-        "knob_conn=%d knob_addr=0x%02X knob_errs=%lu knob_bad_pinstrap=%lu disp_errs=%lu pack_sha=%s\n",
+        "knob_enabled=%d knob_conn=%d knob_addr=0x%02X knob_pinstrap=0x%02X knob_pos=%d knob_btn=%d/%d "
+        "knob_samples=%lu knob_turns=%lu knob_presses=%lu knob_reconn=%lu knob_errs=%lu "
+        "knob_short=%lu knob_probe_short=%lu knob_bad_pinstrap=%lu knob_bad_btn=%lu knob_glitches=%lu "
+        "knob_raw=%02X,%02X,%02X,%02X/%u diag=%d/%u/%lu/%lu disp_errs=%lu pack_sha=%s\n",
         FW_VERSION,
+        ws7_delsarte::WS7_BOARD_WIRE_ID,
+        ws7_delsarte::WS7_BOARD_REV,
+        ws7_delsarte::WS7_BOARD_CHIP,
+        activeLayoutId(),
         BUILD_TARGET,
+        static_cast<unsigned long>(s_slots.runningOffset),
+        static_cast<unsigned long>(s_slots.inactiveOffset),
+        s_slots.dualSlotAvailable ? 1 : 0,
+        s_slots.pendingVerify ? 1 : 0,
+        s_slots.bootloaderRollbackVerified ? 1 : 0,
+        otaStageName(s_otaPolicy.stage()),
+        ws7_delsarte::WS7_PRIVATE_ENROLLMENT_PRESENT ? "private_bench_enrolled" : "unprovisioned",
+        wifiSummary,
+        s_knobEnabled ? "read_only_enabled" : "fail_closed_disabled",
         s_displayReady ? 1 : 0,
         s_ch422gOk ? 1 : 0,
         ws7_pack::WIDTH,
@@ -494,10 +769,32 @@ static void printStatusLine() {
         static_cast<unsigned long>(s_lastFullDrawMs),
         static_cast<unsigned long>(s_firstChangeTransferUs),
         static_cast<unsigned long>(s_lastAnimSettleMs),
+        s_knobEnabled ? 1 : 0,
         s_knob.connected() ? 1 : 0,
         s_knob.addr(),
+        s_knob.pinstrap(),
+        static_cast<int>(s_knob.lastPos()),
+        s_knob.lastPressed() ? 1 : 0,
+        s_knob.lastRawPressed() ? 1 : 0,
+        static_cast<unsigned long>(s_knob.sampleCount()),
+        static_cast<unsigned long>(s_knob.turnEvents()),
+        static_cast<unsigned long>(s_knob.pressEvents()),
+        static_cast<unsigned long>(s_knob.reconnects()),
         static_cast<unsigned long>(s_knob.totalErrors()),
+        static_cast<unsigned long>(s_knobShortReads),
+        static_cast<unsigned long>(s_knobProbeShort),
         static_cast<unsigned long>(s_knobBadPinstrap),
+        static_cast<unsigned long>(s_knobBadBtn),
+        static_cast<unsigned long>(s_knob.glitchesFiltered()),
+        s_lastKnobPkt.raw[0],
+        s_lastKnobPkt.raw[1],
+        s_lastKnobPkt.raw[2],
+        s_lastKnobPkt.raw[3],
+        static_cast<unsigned>(s_lastKnobPkt.rawLen),
+        s_diagActive ? 1 : 0,
+        static_cast<unsigned>(s_diagRing.size()),
+        static_cast<unsigned long>(s_diagRing.streamSkipped()),
+        static_cast<unsigned long>(s_diagDeferred),
         static_cast<unsigned long>(s_displayErrs),
         ws7_pack::PACK_SHA256_PREFIX);
 }
@@ -513,14 +810,141 @@ static void handleSerialCommands(uint32_t nowMs) {
         printStatusLine();
         return;
     }
+    if (cmd == "OT_WIFI_OPEN") {
+        s_wifi.openSetupWindow(nowMs);
+        Serial.println(s_wifi.lastAck.c_str());
+        return;
+    }
+    if (opentoy_ota::WifiProvisionState::isWifiCommandLine(cmd.c_str())) {
+        s_wifi.applySerialProvisionLine(cmd.c_str(), nowMs);
+        Serial.println(s_wifi.lastAck.c_str());
+        return;
+    }
+    if (cmd.startsWith("OT_OTA_PULL ")) {
+        if (!ws7_delsarte::WS7_PRIVATE_ENROLLMENT_PRESENT) {
+            Serial.println("ERR OT_OTA_REJECTED reason=unprovisioned_trust_enrollment");
+            return;
+        }
+        if (!s_slots.dualSlotAvailable) {
+            Serial.println("ERR OT_OTA_REJECTED reason=no_inactive_slot");
+            return;
+        }
+        if (!s_slots.bootloaderRollbackVerified) {
+            Serial.println("ERR OT_OTA_REJECTED reason=bootloader_rollback_unverified");
+            return;
+        }
+        if (!s_wifi.credentialsLoaded) {
+            Serial.println("ERR OT_OTA_REJECTED reason=no_wifi_creds");
+            return;
+        }
+        const String url = cmd.substring(12);
+        const opentoy_ota::OtaRejectReason rc = opentoy_ota::pullSignedManifestAndFirmware(
+            s_otaPolicy,
+            url.c_str(),
+            ws7_delsarte::WS7_TRUSTED_KEYS,
+            ws7_delsarte::WS7_TRUST_KEY_COUNT,
+            s_wifi.ssid,
+            s_wifi.passphrase,
+            s_tlsTrust,
+            opentoy_ota::DownloadBudget{},
+            ws7_delsarte::WS7_ALLOWED_URL_PREFIX);
+        WiFi.mode(WIFI_OFF);
+        if (rc == opentoy_ota::OtaRejectReason::None) {
+            Serial.println("OK OT_OTA_STAGED_REBOOT_READY");
+            delay(50);
+            ESP.restart();
+        } else {
+            Serial.printf("ERR OT_OTA_REJECTED code=%u\n", static_cast<unsigned>(rc));
+        }
+        return;
+    }
+    if (cmd == "d on" || cmd == "d start") {
+        s_diagRing.clear();
+        s_diagDeferred = 0U;
+        s_diagStartMs = nowMs;
+        s_diagActive = true;
+        Serial.printf("WS7_DIAG state=on window_ms=%lu tx_buf=%u ts_ms=%lu\n",
+                      static_cast<unsigned long>(ws7_delsarte::KNOB_DIAG_WINDOW_MS),
+                      static_cast<unsigned>(ws7_delsarte::KNOB_DIAG_TX_BUF_BYTES),
+                      static_cast<unsigned long>(nowMs));
+        return;
+    }
+    if (cmd == "d off" || cmd == "d stop") {
+        s_diagActive = false;
+        Serial.printf("WS7_DIAG state=off count=%u skipped=%lu deferred=%lu ts_ms=%lu\n",
+                      static_cast<unsigned>(s_diagRing.size()),
+                      static_cast<unsigned long>(s_diagRing.streamSkipped()),
+                      static_cast<unsigned long>(s_diagDeferred),
+                      static_cast<unsigned long>(nowMs));
+        return;
+    }
+    if (cmd == "d dump") {
+        const size_t n = s_diagRing.size();
+        Serial.printf("WS7_DIAG_BEGIN count=%u total=%lu skipped=%lu deferred=%lu ts_ms=%lu\n",
+                      static_cast<unsigned>(n),
+                      static_cast<unsigned long>(s_diagRing.totalPushed()),
+                      static_cast<unsigned long>(s_diagRing.streamSkipped()),
+                      static_cast<unsigned long>(s_diagDeferred),
+                      static_cast<unsigned long>(nowMs));
+        for (size_t i = 0; i < n; ++i) {
+            printDiagRecord("WS7_DIAG_REC", s_diagRing.at(i));
+        }
+        Serial.println("WS7_DIAG_END");
+        return;
+    }
+    if (cmd == "d snap") {
+        ws7_delsarte::ModulinoPacket snap = s_lastKnobPkt;
+        if (s_knobEnabled && s_ch422gOk && s_knob.connected()) {
+            snap = ws7_delsarte::pollModulinoReadOnly(
+                s_knob.addr(),
+                [](uint8_t addr, uint8_t out4[4]) -> size_t {
+                    return readModulinoRaw4(addr, out4);
+                });
+        }
+        ws7_delsarte::KnobDiagRecord rec{};
+        rec.tsMs = nowMs;
+        rec.isPhysical = true;
+        rec.addr = snap.addr;
+        for (size_t i = 0; i < 4U; ++i) {
+            rec.raw[i] = snap.raw[i];
+        }
+        rec.rawLen = snap.rawLen;
+        rec.pktStatus = snap.status;
+        rec.rawPos = snap.position;
+        rec.rawBtn = snap.rawButton;
+        rec.stableBtn = s_knob.lastPressed() ? 1U : 0U;
+        rec.modeBefore = s_ctrl.mode();
+        rec.modeAfter = s_ctrl.mode();
+        rec.gazeBefore = s_ctrl.gazeIndex();
+        rec.gazeAfter = s_ctrl.gazeIndex();
+        rec.action = ws7_delsarte::KnobDiagAction::Snap;
+        printDiagRecord("WS7_DIAG_SNAP", rec);
+        return;
+    }
     if (cmd == "p") {
+        const ws7_delsarte::DisplayMode modeBefore = s_ctrl.mode();
+        const uint8_t gazeBefore = s_ctrl.gazeIndex();
         s_ctrl.onToggleProvenance(nowMs);
+        if (s_diagActive) {
+            ws7_delsarte::KnobDiagRecord rec{};
+            rec.tsMs = nowMs;
+            rec.isPhysical = false;
+            rec.pktStatus = ws7_delsarte::ModulinoPacketStatus::Valid;
+            rec.modeBefore = modeBefore;
+            rec.modeAfter = s_ctrl.mode();
+            rec.gazeBefore = gazeBefore;
+            rec.gazeAfter = s_ctrl.gazeIndex();
+            rec.action = ws7_delsarte::KnobDiagAction::SynProv;
+            s_diagRing.push(rec);
+        }
         Serial.printf("SYN_PROV prov=%d\n", s_ctrl.isProvenance() ? 1 : 0);
         return;
     }
     if (cmd.startsWith("t ")) {
         const int cell = cmd.substring(2).toInt();
         if (cell >= 0 && cell < ws7_pack::GAZE_COUNT) {
+            const ws7_delsarte::DisplayMode modeBefore = s_ctrl.mode();
+            const uint8_t gazeBefore = s_ctrl.gazeIndex();
             const int cx = (cell % 3) * 267 + 133;
             const int cy = (cell / 3) * 160 + 80;
             s_animCmdStartUs = micros();
@@ -530,6 +954,18 @@ static void handleSerialCommands(uint32_t nowMs) {
             s_ctrl.tick(nowMs + 16U);
             renderPendingIfNeeded(nowMs + 16U);
             s_ctrl.onTouch(false, -1, -1, nowMs + 20U);
+            if (s_diagActive) {
+                ws7_delsarte::KnobDiagRecord rec{};
+                rec.tsMs = nowMs;
+                rec.isPhysical = false;
+                rec.pktStatus = ws7_delsarte::ModulinoPacketStatus::Valid;
+                rec.modeBefore = modeBefore;
+                rec.modeAfter = s_ctrl.mode();
+                rec.gazeBefore = gazeBefore;
+                rec.gazeAfter = s_ctrl.gazeIndex();
+                rec.action = ws7_delsarte::KnobDiagAction::SynTouch;
+                s_diagRing.push(rec);
+            }
             Serial.printf("SYN_TOUCH cell=%d gaze=%u first_draw_us=%lu\n",
                           cell, s_ctrl.gazeIndex(), static_cast<unsigned long>(s_firstChangeTransferUs));
         }
@@ -538,12 +974,27 @@ static void handleSerialCommands(uint32_t nowMs) {
     if (cmd.startsWith("k ")) {
         const int delta = cmd.substring(2).toInt();
         if (delta != 0) {
+            const ws7_delsarte::DisplayMode modeBefore = s_ctrl.mode();
+            const uint8_t gazeBefore = s_ctrl.gazeIndex();
             s_animCmdStartUs = micros();
             s_firstChangeTransferUs = 0U;
             s_trackingAnimLatency = true;
             s_ctrl.onKnobDelta(delta, nowMs);
             s_ctrl.tick(nowMs + 16U);
             renderPendingIfNeeded(nowMs + 16U);
+            if (s_diagActive) {
+                ws7_delsarte::KnobDiagRecord rec{};
+                rec.tsMs = nowMs;
+                rec.isPhysical = false;
+                rec.pktStatus = ws7_delsarte::ModulinoPacketStatus::Valid;
+                rec.delta = static_cast<int16_t>(delta);
+                rec.modeBefore = modeBefore;
+                rec.modeAfter = s_ctrl.mode();
+                rec.gazeBefore = gazeBefore;
+                rec.gazeAfter = s_ctrl.gazeIndex();
+                rec.action = ws7_delsarte::KnobDiagAction::SynKnob;
+                s_diagRing.push(rec);
+            }
             Serial.printf("SYN_KNOB delta=%d step=%u gaze=%u first_draw_us=%lu\n",
                           delta, s_ctrl.timelineIndex(), s_ctrl.gazeIndex(),
                           static_cast<unsigned long>(s_firstChangeTransferUs));
@@ -553,8 +1004,26 @@ static void handleSerialCommands(uint32_t nowMs) {
 }
 
 void setup() {
+    Serial.setTxBufferSize(ws7_delsarte::KNOB_DIAG_TX_BUF_BYTES);
     Serial.begin(115200);
     delay(150);
+
+    // Keep radio OFF at boot and inspect running/inactive partition + pending-verify state BEFORE panel/I2C init.
+    WiFi.mode(WIFI_OFF);
+    s_slots = opentoy_ota::inspectEsp32Slots(ws7_delsarte::WS7_BOOTLOADER_ROLLBACK_ENROLLED);
+    s_tlsTrust.rootCaPem = ws7_delsarte::WS7_TLS_ROOT_CA_PEM;
+    s_tlsTrust.crtBundle = ws7_delsarte::WS7_TLS_CRT_BUNDLE;
+    s_tlsTrust.crtBundleSize = ws7_delsarte::WS7_TLS_CRT_BUNDLE_SIZE;
+    s_otaPolicy = opentoy_ota::OtaSessionPolicy(
+        ws7_delsarte::makeWs7DeviceTargetSpec(
+            activeLayoutId(),
+            s_slots.runningOffset,
+            s_slots.inactiveOffset,
+            s_slots.inactiveSize,
+            s_slots.bootloaderRollbackVerified));
+    if (s_slots.pendingVerify) {
+        s_otaPolicy.enterPendingBootVerification(millis());
+    }
 
     s_buffersOk = unpackArtworkToPsram();
     initCh422gAndGt911();
@@ -566,6 +1035,14 @@ void setup() {
         drawDirtyScleraRect();
     }
     printStatusLine();
+
+    if (ws7_delsarte::WS7_SKIP_FIRST_BOOT_CONFIRM && s_slots.pendingVerify) {
+        // Private bench rollback-proof mode only: leave slot PENDING_VERIFY and trigger warm reset
+        // to prove installed bootloader rollback on hardware. Never active in public builds.
+        Serial.println("WS7_BENCH_UNCONFIRMED_RESET triggering reset without confirming OTA slot");
+        delay(200);
+        ESP.restart();
+    }
 }
 
 void loop() {
@@ -573,7 +1050,37 @@ void loop() {
     handleSerialCommands(nowMs);
     pollOptionalKnob(nowMs);
     pollTouch(nowMs);
+    const ws7_delsarte::DisplayMode modeBeforeTick = s_ctrl.mode();
+    const uint8_t gazeBeforeTick = s_ctrl.gazeIndex();
     s_ctrl.tick(nowMs);
+    if (s_diagActive && modeBeforeTick != s_ctrl.mode() && s_ctrl.isProvenance()) {
+        ws7_delsarte::KnobDiagRecord rec{};
+        rec.tsMs = nowMs;
+        rec.isPhysical = true;
+        rec.addr = s_gt911Addr;
+        rec.pktStatus = ws7_delsarte::ModulinoPacketStatus::Valid;
+        rec.modeBefore = modeBeforeTick;
+        rec.modeAfter = s_ctrl.mode();
+        rec.gazeBefore = gazeBeforeTick;
+        rec.gazeAfter = s_ctrl.gazeIndex();
+        rec.action = ws7_delsarte::KnobDiagAction::TouchProvOpen;
+        s_diagRing.push(rec);
+    }
     renderPendingIfNeeded(nowMs);
+
+    if (s_otaPolicy.pendingBootVerify() && !ws7_delsarte::WS7_SKIP_FIRST_BOOT_CONFIRM) {
+        refreshHealthSnapshot();
+        const opentoy_ota::OtaStage st = s_otaPolicy.tickHealth(nowMs, opentoy_ota::sampleBoardHealth(s_healthAdapter));
+        if (st == opentoy_ota::OtaStage::Confirmed) {
+            if (opentoy_ota::confirmCandidateOrRollback(s_healthAdapter, false)) {
+                s_slots = opentoy_ota::inspectEsp32Slots(ws7_delsarte::WS7_BOOTLOADER_ROLLBACK_ENROLLED);
+                Serial.println("OK WS7_OTA_BOOT_CONFIRMED");
+            }
+        } else if (st == opentoy_ota::OtaStage::RolledBack) {
+            opentoy_ota::confirmCandidateOrRollback(s_healthAdapter, true);
+        }
+    }
+
+    drainDiagIfEnabled(nowMs);
     delay(2);
 }
