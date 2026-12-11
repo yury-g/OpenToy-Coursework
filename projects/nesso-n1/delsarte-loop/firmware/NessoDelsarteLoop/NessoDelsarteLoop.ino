@@ -1,5 +1,5 @@
 /**
- * OpenToy — Arduino Nesso N1 + Modulino Knob Delsarte Smooth-Gaze Giant Eye (v2.3.0)
+ * OpenToy — Arduino Nesso N1 + Modulino Knob Delsarte Smooth-Gaze Giant Eye (v2.4.0-ota-rc1 off-device OTA candidate)
  *
  * Target:  Arduino Nesso N1 (TPX00227, ESP32-C6, 16 MB flash, 240x135 RGB565 IPS TFT)
  * Board:   esp32:esp32:arduino_nesso_n1:PartitionScheme=app3M_fat9M_16MB
@@ -23,8 +23,6 @@
 #include <cstdio>
 #include <esp_ota_ops.h>
 
-#include "OtaPolicy.h"
-#include "Esp32HttpsOtaAdapter.h"
 #include "NessoDelsarteLogic.h"
 #include "NessoOtaBridge.h"
 #include "nesso_delsarte_pack.h"

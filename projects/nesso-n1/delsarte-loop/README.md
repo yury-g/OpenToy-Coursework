@@ -1,4 +1,7 @@
-# Arduino Nesso N1 + Modulino Knob — Delsarte Smooth-Gaze Giant Eye (`v2.3.0`)
+# Arduino Nesso N1 + Modulino Knob — Delsarte Smooth-Gaze Giant Eye
+
+> **Installed Hardware Baseline (`v2.3.0`) vs. Current Source (`v2.4.0-ota-rc1` OTA Candidate):**
+> The hardware unit on the bench remains on verified **`v2.3.0`** (`621,872 B` installed app flash readback from pre-OTA commit `38764d96`). Current `main` holds the off-device **`v2.4.0-ota-rc1` compile-only OTA integration candidate**, which fails closed (`NESSO_PRIVATE_ENROLLMENT_PRESENT = false`) without out-of-Git private enrollment credentials and has **not** been flashed to hardware.
 
 [← Delsarte Giant Eye family hub](../../delsarte-eye/README.md) · [All Nesso projects](../../nesso/README.md) · [Interactive Browser Simulator](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/nesso-simulator/) · [Offline Simulator HTML](simulator/index.html)
 
@@ -39,14 +42,41 @@ Offline native `240 × 135` (`rotation = 1`) artwork interaction for the **Ardui
 
 ## Bench Evidence & Reproducible Build
 
+All commands below run verbatim from the repository root. Both the staged OTA wrapper (recommended when supplying `--private-enrollment` outside Git) and direct `clang++` / `arduino-cli` invocations are supported (`NessoOtaBridge.h` resolves `OtaPolicy.h` and `Esp32HttpsOtaAdapter.h` via `-I shared/opentoy_ota` / staged copies first, falling back via `__has_include` to `../../../../../shared/opentoy_ota/`).
+
+### Current Source (`v2.4.0-ota-rc1` off-device OTA candidate)
+
 ```bash
+# 1. Regenerate the 189,785 B native art pack (hashes must stay unchanged)
 uv run --with pillow python3 projects/nesso-n1/delsarte-loop/tools/build_nesso_delsarte.py \
   --e1002-manifest projects/reterminal-e1002/delsarte-loop/manifest.json
-clang++ -std=c++17 -Wall -Wextra -Werror projects/nesso-n1/delsarte-loop/tests/test_nesso_delsarte.cpp -o /tmp/test_nesso
+
+# 2. Run host C++ regression tests (with explicit -I shared/opentoy_ota; bare clang++ without -I also passes)
+clang++ -std=c++17 -Wall -Wextra -Werror -I shared/opentoy_ota \
+  projects/nesso-n1/delsarte-loop/tests/test_nesso_delsarte.cpp -o /tmp/test_nesso
 /tmp/test_nesso
-arduino-cli compile --fqbn esp32:esp32:arduino_nesso_n1:PartitionScheme=app3M_fat9M_16MB --build-path /tmp/nesso-v23 projects/nesso-n1/delsarte-loop/firmware/NessoDelsarteLoop
+
+# 3. Compile-check the fail-closed OTA candidate (staged externally outside Git; never uploads)
+python3 projects/nesso-n1/delsarte-loop/tools/build_nesso_ota_candidate.py \
+  --output-dir /tmp/nesso-v24-ota
+
+# 4. Or compile directly in-tree with arduino-cli via the __has_include header fallback
+arduino-cli compile --fqbn esp32:esp32:arduino_nesso_n1:PartitionScheme=app3M_fat9M_16MB \
+  --build-path /tmp/nesso-v24-direct projects/nesso-n1/delsarte-loop/firmware/NessoDelsarteLoop
+```
+
+### Reproducing the Installed `v2.3.0` Baseline (Pre-OTA)
+
+To inspect or build the exact offline firmware revision installed on December 9, 2026 (`commit 38764d9603fbfe2155110d50ec235714911ea8c4`, before `shared/opentoy_ota` integration):
+
+```bash
+git worktree add --detach /tmp/opentoy-nesso-v23 38764d9603fbfe2155110d50ec235714911ea8c4
+arduino-cli compile --fqbn esp32:esp32:arduino_nesso_n1:PartitionScheme=app3M_fat9M_16MB \
+  --build-path /tmp/nesso-v23 /tmp/opentoy-nesso-v23/projects/nesso-n1/delsarte-loop/firmware/NessoDelsarteLoop
+git worktree remove /tmp/opentoy-nesso-v23
 ```
 
 **Verification summary:**
-- **Dated bench checks (December 9, 2026):** Host C++ test suite (`test_nesso_delsarte.cpp`) and `arduino_nesso_n1` compile passed; exact **`621,872 B` app flash readback** (`bce1123439772b1e...`) matched installed firmware (**`189,785 B`** embedded art pack, hash `855fef614f927c3f`). Bench raw encoder position changed across captures (`0x3A`, pinstrap `0x74`, `-13 → -31 → -38`), verifying I²C encoder sensing, while no physical end-to-end knob scrub was recorded during the bounded bench run. On-board timing telemetry (`knob_i2c_us=561–586 µs`, `touch_i2c_us=1532–1692 µs`, **`9.92–16.81 ms` first changed display transfer**, **`121–129 ms` full settle**, `480 ms` autoplay glide) was measured on the actual board using synthetically injected input events — not physical hand-turn or finger-tap timing.
+- **Dated `v2.3.0` bench checks (December 9, 2026):** Host C++ test suite (`test_nesso_delsarte.cpp`) and `arduino_nesso_n1` compile passed; exact **`621,872 B` app flash readback** (`bce1123439772b1e...`) matched installed firmware (**`189,785 B`** embedded art pack, hash `855fef614f927c3f`). Bench raw encoder position changed across captures (`0x3A`, pinstrap `0x74`, `-13 → -31 → -38`), verifying I²C encoder sensing, while no physical end-to-end knob scrub was recorded during the bounded bench run. On-board timing telemetry (`knob_i2c_us=561–586 µs`, `touch_i2c_us=1532–1692 µs`, **`9.92–16.81 ms` first changed display transfer**, **`121–129 ms` full settle**, `480 ms` autoplay glide) was measured on the actual board using synthetically injected input events — not physical hand-turn or finger-tap timing.
+- **Off-device `v2.4.0-ota-rc1` compile & host status (December 11, 2026):** Host suite (`8` test groups) and `app3M_fat9M_16MB` ESP32-C6 compile pass off-device with fail-closed default trust; live hardware OTA qualification remains pending reconnect & private enrollment.
 - **Owner hands-on feedback (December 10, 2026, America/New_York):** Owner reported generally that the installed trio works great; individual gestures or knob turns were not separately itemized in that general feedback. Source plate: *Chart VIII* (Stebbins 1886, [printed p. 142 PDF](https://www.actingarchives.it/catalogo_files/Delsarte%20System%20of%20Dramatic%20Expression%20-%201886.pdf#page=162) · [Internet Archive p. 142](https://archive.org/details/delsartesystemof00stebuoft/page/142/mode/2up)).
