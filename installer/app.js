@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { evaluateInstallGate, sha256Hex } from './lib/manifest_policy.js';
-import { checkWebSerialSupport, WebSerialTransport, FakeUsbTransport } from './lib/usb_transport.js';
+import { checkWebSerialSupport, WebSerialTransport, FakeUsbTransport, redactSerialLine } from './lib/usb_transport.js';
 import { TelemetryStore, BoundedDiagnosticRunner, parseTelemetryLine } from './lib/telemetry_contract.js';
 
 const REPO_BLOB_BASE = 'https://github.com/yury-g/OpenToy-Coursework/blob/main/';
@@ -30,6 +30,7 @@ const els = {
   btnIdentify: document.getElementById('btn-usb-identify'),
   btnInstall: document.getElementById('btn-usb-install'),
   btnDisconnect: document.getElementById('btn-usb-disconnect'),
+  btnWifiSend: document.getElementById('btn-wifi-send'),
   usbStatus: document.getElementById('usb-status-msg'),
   stageList: document.getElementById('stage-list'),
   btnSelfCheck: document.getElementById('btn-run-selfcheck'),
@@ -105,6 +106,35 @@ function renderStages(stages) {
   }
 }
 
+function updateWifiAvailability() {
+  const ready = Boolean(state.transport?.connected && state.deviceIdentity?.confirmed && state.deviceIdentity?.wifiSetupCapable === true);
+  if (els.btnWifiSend) {
+    els.btnWifiSend.disabled = !ready;
+  }
+  if (!ready) {
+    els.wifiSsid.value = '';
+    els.wifiPass.value = '';
+    els.wifiStatus.textContent = state.transport?.connected
+      ? 'Connected device has not confirmed OT_WIFI_OPEN/OT_WIFI_SET capability; Wi-Fi provisioning remains disabled.'
+      : 'Pending: connect and identify a qualified device advertising Wi-Fi setup capability on Tab 1 first.';
+  } else {
+    els.wifiStatus.textContent = `Ready for acknowledged local USB setup on ${state.deviceIdentity.boardId} (credentials cleared after send).`;
+  }
+}
+
+function resetUsbSessionUi(statusMsg) {
+  state.deviceIdentity = null;
+  state.serialLines = [];
+  els.serialLog.textContent = '(empty)';
+  renderStages(state.transport?.connected ? { connected: true } : {});
+  els.btnIdentify.disabled = !state.transport?.connected;
+  els.btnInstall.disabled = true;
+  els.btnDisconnect.disabled = !state.transport?.connected;
+  els.usbStatus.textContent = statusMsg;
+  updateWifiAvailability();
+  renderBoardGuidance();
+}
+
 function renderBoardGuidance() {
   const board = selectedBoardObj();
   if (!board) {
@@ -117,8 +147,18 @@ function renderBoardGuidance() {
 
   const p1 = document.createElement('p');
   p1.style.margin = '0 0 6px';
-  p1.innerHTML = `<strong>${board.displayName} (${board.revision})</strong> · Chip <code>${board.chip}</code> · Layout <code>${board.layoutId}</code> · 2-slot OTA: <strong>${board.dualSlotOta ? 'YES (bootloader check required)' : 'NO (1-slot USB only)'}</strong>`;
+  p1.innerHTML = `<strong>Historical Profile — ${board.displayName} (${board.revision})</strong> · Chip <code>${board.chip}</code> · Layout <code>${board.layoutId}</code> · 2-slot OTA: <strong>${board.dualSlotOta ? 'YES (bootloader rollback check required)' : 'NO (1-slot USB only)'}</strong>`;
   els.boardGuidance.appendChild(p1);
+
+  const pLive = document.createElement('p');
+  pLive.style.margin = '0 0 6px';
+  if (state.deviceIdentity?.confirmed) {
+    const id = state.deviceIdentity;
+    pLive.textContent = `Observed Live Serial Identity: board=${id.boardId}, version=${id.version}, rev=${id.revision || 'unreported'}, chip=${id.chip || 'unreported'}, layout=${id.layoutId || 'unreported'}, slot=${id.appSlotOffset || 'unreported'} (layoutQualified=${id.layoutQualified}).`;
+  } else {
+    pLive.textContent = 'Observed Live Serial Identity: none confirmed on current connection (not inferred from historical profile).';
+  }
+  els.boardGuidance.appendChild(pLive);
 
   const p2 = document.createElement('p');
   p2.style.margin = '0 0 6px';
@@ -127,11 +167,9 @@ function renderBoardGuidance() {
 
   const p3 = document.createElement('p');
   p3.style.margin = '0';
-  if (!hasProdOffer) {
-    p3.textContent = 'No production-signed firmware binary is published yet for this board/channel. Hardware writes are intentionally blocked until a signed production build completes USB & OTA bench qualification.';
-  } else {
-    p3.textContent = 'Qualified production release available; connect USB to verify device identity before writing.';
-  }
+  p3.textContent = hasProdOffer
+    ? 'Qualified production release available; confirm live identity before writing.'
+    : 'Browser USB write & production OTA binaries are pending (no production binary published). Read-only identity preflight and CI fixture self-check only.';
   els.boardGuidance.appendChild(p3);
 }
 
@@ -149,6 +187,7 @@ function renderMatrix() {
       <td>${b.dualSlotOta ? 'Dual-slot' : '1-slot (blocked)'}</td>
       <td>${b.statusSummary.usbBrowser}</td>
       <td>${b.statusSummary.otaDevicePull}</td>
+      <td>${b.priorCliBaseline || '—'}</td>
       <td><a href="${guideUrl}" target="_blank" rel="noopener">Guide</a> · <a href="${recoveryUrl}" target="_blank" rel="noopener">Recovery</a></td>
     `;
     els.matrixTbody.appendChild(tr);
@@ -205,9 +244,9 @@ async function runSignedCiFixtureSelfCheck() {
   els.selfCheckLog.textContent = 'Fetching same-origin trust-keys.json, ci-fixture/manifest.json, and binary…';
   try {
     const [trustResp, manResp, binResp] = await Promise.all([
-      fetch('./releases/trust-keys.json', { cache: 'no-store' }),
-      fetch('./releases/ci-fixture/manifest.json', { cache: 'no-store' }),
-      fetch('./releases/ci-fixture/opentoy-ci-fixture.bin', { cache: 'no-store' }),
+      fetch('./releases/trust-keys.json', { cache: 'no-store', redirect: 'error', credentials: 'omit' }),
+      fetch('./releases/ci-fixture/manifest.json', { cache: 'no-store', redirect: 'error', credentials: 'omit' }),
+      fetch('./releases/ci-fixture/opentoy-ci-fixture.bin', { cache: 'no-store', redirect: 'error', credentials: 'omit' }),
     ]);
     if (!trustResp.ok || !manResp.ok || !binResp.ok) {
       throw new Error(`HTTP error (${trustResp.status}/${manResp.status}/${binResp.status})`);
@@ -217,12 +256,15 @@ async function runSignedCiFixtureSelfCheck() {
     const binBytes = new Uint8Array(await binResp.arrayBuffer());
     const binSha = await sha256Hex(binBytes);
 
-    // 1. Positive verification with explicit CI key permission & matching device identity
+    // 1. Positive verification with explicit CI key permission & explicit observed identity
     const okGate = await evaluateInstallGate({
       manifest,
       trustStore,
       deviceIdentity: {
         confirmed: true,
+        layoutQualified: true,
+        fresh: true,
+        identitySource: 'live-serial-observed',
         boardId: 'arduino-nesso-n1',
         revision: 'TPX00227-rev1',
         chip: 'esp32c6',
@@ -240,6 +282,9 @@ async function runSignedCiFixtureSelfCheck() {
       trustStore,
       deviceIdentity: {
         confirmed: true,
+        layoutQualified: true,
+        fresh: true,
+        identitySource: 'live-serial-observed',
         boardId: 'arduino-nesso-n1',
         revision: 'TPX00227-rev1',
         chip: 'esp32c6',
@@ -283,8 +328,8 @@ async function init() {
   }, 1000);
 
   const [catResp, trustResp] = await Promise.all([
-    fetch('./releases/catalog.json', { cache: 'no-store' }),
-    fetch('./releases/trust-keys.json', { cache: 'no-store' }),
+    fetch('./releases/catalog.json', { cache: 'no-store', redirect: 'error', credentials: 'omit' }),
+    fetch('./releases/trust-keys.json', { cache: 'no-store', redirect: 'error', credentials: 'omit' }),
   ]);
   state.catalog = await catResp.json();
   state.trustStore = await trustResp.json();
@@ -335,55 +380,62 @@ async function init() {
       return;
     }
     try {
+      state.deviceIdentity = null;
+      state.serialLines = [];
+      els.serialLog.textContent = '(empty)';
+      updateWifiAvailability();
       state.transport = new WebSerialTransport({
         onLine: (line) => {
-          state.serialLines.push(line);
+          const safe = redactSerialLine(line, [els.wifiSsid.value, els.wifiPass.value]);
+          state.serialLines.push(safe);
           if (state.serialLines.length > 40) state.serialLines.shift();
           els.serialLog.textContent = state.serialLines.join('\n');
-          const parsed = parseTelemetryLine(line);
-          if (parsed) {
-            state.telemetry.applySample(parsed, { source: 'serial-live', nowMs: Date.now() });
+          if (safe !== '[REDACTED_WIFI_COMMAND]') {
+            const parsed = parseTelemetryLine(safe);
+            if (parsed) {
+              state.telemetry.applySample(parsed, { source: 'serial-live', nowMs: Date.now() });
+            }
           }
         },
         onDisconnect: () => {
-          els.usbStatus.textContent = 'USB device disconnected.';
-          els.btnIdentify.disabled = true;
-          els.btnInstall.disabled = true;
-          els.btnDisconnect.disabled = true;
+          state.transport = null;
           state.telemetry.markDisconnected(Date.now());
+          resetUsbSessionUi('USB device disconnected (session identity and logs cleared).');
         },
       });
       await state.transport.connect();
       renderStages({ connected: true });
       els.btnIdentify.disabled = false;
       els.btnDisconnect.disabled = false;
-      els.usbStatus.textContent = 'Connected. Click "Read Running Identity (?)" before enabling writes.';
+      els.usbStatus.textContent = 'Connected. Click "Read Running Identity (?)" to inspect live firmware identity.';
+      updateWifiAvailability();
     } catch (err) {
-      els.usbStatus.textContent = err?.message || String(err);
+      state.transport = null;
+      resetUsbSessionUi(err?.message || String(err));
     }
   });
 
   els.btnIdentify.addEventListener('click', async () => {
-    if (!state.transport) return;
-    els.usbStatus.textContent = 'Querying running firmware identity (?)…';
+    if (!state.transport?.connected) return;
+    state.deviceIdentity = null;
+    updateWifiAvailability();
+    els.usbStatus.textContent = 'Querying fresh running firmware identity (?)…';
     const id = await state.transport.identify();
-    state.deviceIdentity = id;
-    renderStages({ connected: true, identified: id.confirmed });
+    state.deviceIdentity = id.confirmed ? id : null;
+    renderStages({ connected: true, identified: Boolean(id.confirmed && id.layoutQualified) });
+    renderBoardGuidance();
+    updateWifiAvailability();
     els.usbStatus.textContent = id.confirmed
-      ? `Confirmed ${id.boardId} (${id.revision}, layout=${id.layoutId}, version=${id.version}). No production binary offered yet.`
-      : 'Firmware identity unconfirmed. See Board Matrix manual recovery instructions; writes remain blocked.';
+      ? `Observed live serial: board=${id.boardId}, version=${id.version}, rev=${id.revision || 'unreported'}, chip=${id.chip || 'unreported'}, layout=${id.layoutId || 'unreported'}, slot=${id.appSlotOffset || 'unreported'}. Browser flash remains pending.`
+      : (id.reason || 'No fresh firmware identity observed. Writes remain disabled.');
     els.btnInstall.disabled = true;
   });
 
   els.btnDisconnect.addEventListener('click', async () => {
     await state.transport?.disconnect();
     state.transport = null;
-    state.deviceIdentity = null;
-    renderStages({});
-    els.btnIdentify.disabled = true;
-    els.btnInstall.disabled = true;
-    els.btnDisconnect.disabled = true;
-    els.usbStatus.textContent = 'Disconnected.';
+    state.telemetry.markDisconnected(Date.now());
+    resetUsbSessionUi('Disconnected.');
   });
 
   els.wifiForm.addEventListener('submit', async (ev) => {
@@ -391,17 +443,19 @@ async function init() {
     const ssid = els.wifiSsid.value;
     const password = els.wifiPass.value;
     try {
-      if (!state.transport?.connected) {
-        throw new Error('No connected USB device. Connect on Tab 1 first.');
+      if (!state.transport?.connected || !state.deviceIdentity?.confirmed || state.deviceIdentity.wifiSetupCapable !== true) {
+        throw new Error('Pending: connect and identify a qualified device with OT_WIFI_OPEN/OT_WIFI_SET support first.');
       }
-      await state.transport.provisionWifi({ ssid, password });
-      els.wifiStatus.textContent = 'Wi-Fi credentials sent transiently over local USB serial (cleared from page memory, never stored or uploaded).';
+      const res = await state.transport.provisionWifi({ ssid, password });
+      els.wifiStatus.textContent = `Acknowledged transient local USB provisioning (req=${res.reqId}; credentials cleared from page memory, never stored or uploaded).`;
     } catch (err) {
       els.wifiStatus.textContent = err?.message || String(err);
     } finally {
+      els.wifiSsid.value = '';
       els.wifiPass.value = '';
     }
   });
+  updateWifiAvailability();
 
   els.btnSelfCheck.addEventListener('click', runSignedCiFixtureSelfCheck);
 
