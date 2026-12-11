@@ -97,11 +97,8 @@ export function parseIdentityFromSerialLine(line, { observedAtMs = Date.now(), s
   }
   const text = line.trim();
   const kv = {};
-  for (const token of text.split(/\s+/)) {
-    const eq = token.indexOf('=');
-    if (eq > 0) {
-      kv[token.slice(0, eq)] = token.slice(eq + 1);
-    }
+  for (const match of text.matchAll(/([A-Za-z0-9_]+)=(?:"([^"]*)"|(\S+))/g)) {
+    kv[match[1]] = match[2] !== undefined ? match[2] : match[3];
   }
 
   let boardId = null;
@@ -421,6 +418,7 @@ export class WebSerialTransport {
     onProgress = null,
     loaderFactory = null,
     transportFactory = null,
+    nowFn = null,
   } = {}) {
     if (!this.connected || !this.port) {
       return { ok: false, recoveryRequired: false, canAutoRetryWrite: false, reasons: ['Not connected to a USB serial port'] };
@@ -432,6 +430,7 @@ export class WebSerialTransport {
         targetProfile,
         loaderFactory,
         transportFactory,
+        ...(typeof nowFn === 'function' ? { nowFn } : {}),
       });
     } else if (targetProfile) {
       this._flashAdapter.targetProfile = targetProfile;
