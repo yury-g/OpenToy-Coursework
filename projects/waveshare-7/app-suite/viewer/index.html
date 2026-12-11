@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenToy · Waveshare 7" Touch App Suite Preview</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="badge">BROWSER SIMULATION PREVIEW · NOT ESP32-S3 HARDWARE TELEMETRY</div>
+        <h1>Waveshare ESP32-S3-Touch-LCD-7 VER1.2 — OpenToy App Suite</h1>
+        <p class="subtitle">Native <code>800×480</code> layout simulation: RoadChase playable first (<code>640×480</code> viewport + left/right touch rails), Eyes 1, Dither Gallery, Vibes, and Delsarte Giant Eye.</p>
+      </div>
+      <div class="meta-links">
+        <a href="../README.md">Project Guide</a>
+        <a href="../../../LICENSE">MIT License</a>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Quick Simulation Controls">
+      <button type="button" id="btn-apps" class="ctrl-btn">APPS PICKER</button>
+      <button type="button" id="btn-pause" class="ctrl-btn">PAUSE / PLAY</button>
+      <button type="button" id="btn-af" class="ctrl-btn" aria-pressed="true">AF ASSIST: ON</button>
+      <button type="button" id="btn-hud" class="ctrl-btn" aria-pressed="true">HUD OVERLAY: ON</button>
+      <button type="button" id="btn-reset" class="ctrl-btn">RESET SUITE</button>
+      <span class="state-pill" id="state-summary" data-testid="state-summary">APP: ROADCHASE · ST_PLAY · SIM 0/30 FPS</span>
+    </section>
+
+    <section class="device-frame" aria-label="Simulated 800 by 480 ST7262 Display">
+      <canvas id="ws7-canvas" width="800" height="480" tabindex="0"></canvas>
+    </section>
+
+    <section class="help-grid">
+      <div class="help-card">
+        <h2>Touch &amp; Mouse Zones (Matches Firmware)</h2>
+        <ul>
+          <li><strong>Left Rail (0..79 px):</strong> <code>APPS</code>, <code>PAUSE</code>, <code>SPD+/STEER/BRK-</code> analog pad, <code>&lt;&lt; LEFT</code>, <code>&gt;&gt; RIGHT</code>.</li>
+          <li><strong>Center (80..719 px):</strong> Drag directly to steer in RoadChase, aim eyes in Eyes 1, tap-to-pause in Dither/Vibes, or 3×3 gaze + 1.2s hold provenance in Delsarte.</li>
+          <li><strong>Right Rail (720..799 px):</strong> <code>HUD</code>, <code>MODE</code>, <code>AF</code>, <code>WPN</code>, <code>SPEC</code>, <code>FIRE MG</code> (or <code>PERS</code> / <code>NEXT SCENE</code> in sub-apps).</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <h2>Keyboard Shortcuts (Browser Only)</h2>
+        <ul>
+          <li><code>← / → / A / D</code>: Steer · <code>↑ / ↓ / W / S</code>: Speed / Brake</li>
+          <li><code>Space</code>: Fire MG · <code>X</code> / <code>E</code>: Special · <code>Q</code>: Cycle Weapon</li>
+          <li><code>P</code>: Pause/Resume · <code>H</code>: Toggle HUD · <code>M</code>: Open/Close Apps Picker</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
