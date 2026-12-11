@@ -1,0 +1,927 @@
+{
+  "schema": "opentoy-retro-command-deck-r2-slicer-v1",
+  "generated_at_utc": "2026-12-11T20:32:29Z",
+  "part_revision": "R2",
+  "coupons_only_run": false,
+  "slicer_banner": "Snapmaker_Orca-01.10.01.50",
+  "effective_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "supports": false,
+    "brim": false,
+    "raft": false,
+    "same_profile_as_r1_baseline": true
+  },
+  "network_or_printer_actions": "NONE",
+  "portable_geometry_only_3mf_plates": {
+    "r2-fit-coupons.3mf": {
+      "file": "print/r2-fit-coupons.3mf",
+      "sha256": "0cdc2cbce1de368538f649e30afb454df11edac1cf51aa37b7c592a1b8c266f8",
+      "bytes": 199031,
+      "object_count": 6,
+      "plate_3d_bounds_min_mm": [
+        28.8,
+        32.66,
+        0.0
+      ],
+      "plate_3d_bounds_max_mm": [
+        145.95,
+        151.25,
+        22.0
+      ],
+      "plate_first_layer_bounds_xy_mm": [
+        28.8,
+        32.66,
+        145.95,
+        151.25
+      ],
+      "objects": [
+        {
+          "object_id": 1,
+          "label": "H1 R2",
+          "source_stl": "print/coupon_hinge_025.stl",
+          "center_xy_mm": [
+            44.0,
+            52.0
+          ],
+          "placed_min_mm": [
+            28.803,
+            32.656,
+            0.0
+          ],
+          "placed_max_mm": [
+            59.197,
+            71.344,
+            22.0
+          ]
+        },
+        {
+          "object_id": 2,
+          "label": "H2 R2",
+          "source_stl": "print/coupon_hinge_035.stl",
+          "center_xy_mm": [
+            84.0,
+            52.0
+          ],
+          "placed_min_mm": [
+            68.803,
+            32.656,
+            0.0
+          ],
+          "placed_max_mm": [
+            99.197,
+            71.344,
+            22.0
+          ]
+        },
+        {
+          "object_id": 3,
+          "label": "H3 R2",
+          "source_stl": "print/coupon_hinge_045.stl",
+          "center_xy_mm": [
+            124.0,
+            52.0
+          ],
+          "placed_min_mm": [
+            108.803,
+            32.656,
+            0.0
+          ],
+          "placed_max_mm": [
+            139.197,
+            71.344,
+            22.0
+          ]
+        },
+        {
+          "object_id": 4,
+          "label": "LC1 R2",
+          "source_stl": "print/coupon_lip_corner.stl",
+          "center_xy_mm": [
+            64.0,
+            118.0
+          ],
+          "placed_min_mm": [
+            31.5,
+            84.75,
+            0.0
+          ],
+          "placed_max_mm": [
+            96.5,
+            151.25,
+            17.1
+          ]
+        },
+        {
+          "object_id": 5,
+          "label": "HS1 R2",
+          "source_stl": "print/coupon_hinge_socket.stl",
+          "center_xy_mm": [
+            124.0,
+            108.0
+          ],
+          "placed_min_mm": [
+            110.2,
+            89.6,
+            0.0
+          ],
+          "placed_max_mm": [
+            137.8,
+            126.4,
+            12.6
+          ]
+        },
+        {
+          "object_id": 6,
+          "label": "SB1L R2",
+          "source_stl": "print/retainer_strap_left.stl",
+          "center_xy_mm": [
+            124.0,
+            142.0
+          ],
+          "placed_min_mm": [
+            102.05,
+            135.2,
+            0.0
+          ],
+          "placed_max_mm": [
+            145.95,
+            148.8,
+            4.0
+          ]
+        }
+      ],
+      "solid_readback_check": {
+        "placed_objects": 6,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      }
+    },
+    "r2-u1-base-shell.3mf": {
+      "file": "print/r2-u1-base-shell.3mf",
+      "sha256": "675b6cf6f933b64ac46e1390f1720c96391078dcf45685f51d3f743a671496ac",
+      "bytes": 86871,
+      "object_count": 1,
+      "plate_3d_bounds_min_mm": [
+        12.5,
+        52.0,
+        0.0
+      ],
+      "plate_3d_bounds_max_mm": [
+        258.5,
+        220.0,
+        47.0
+      ],
+      "plate_first_layer_bounds_xy_mm": [
+        12.5,
+        52.0,
+        258.5,
+        220.0
+      ],
+      "objects": [
+        {
+          "object_id": 1,
+          "label": "TB1 R2",
+          "source_stl": "print/base_shell.stl",
+          "center_xy_mm": [
+            135.5,
+            136.0
+          ],
+          "placed_min_mm": [
+            12.5,
+            52.0,
+            0.0
+          ],
+          "placed_max_mm": [
+            258.5,
+            220.0,
+            47.0
+          ]
+        }
+      ],
+      "solid_readback_check": {
+        "placed_objects": 1,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      }
+    },
+    "r2-u1-lid-hinges-straps.3mf": {
+      "file": "print/r2-u1-lid-hinges-straps.3mf",
+      "sha256": "e66744b044ca25bae7b3f1de976b2cbb9e48b791494c2267d3f9f970148e6aa3",
+      "bytes": 184397,
+      "object_count": 7,
+      "plate_3d_bounds_min_mm": [
+        14.5,
+        42.25,
+        0.0
+      ],
+      "plate_3d_bounds_max_mm": [
+        256.5,
+        227.34,
+        23.1
+      ],
+      "plate_first_layer_bounds_xy_mm": [
+        15.92,
+        43.05,
+        255.08,
+        227.34
+      ],
+      "objects": [
+        {
+          "object_id": 1,
+          "label": "SL1 R2",
+          "source_stl": "print/lid_shell.stl",
+          "center_xy_mm": [
+            135.5,
+            106.0
+          ],
+          "placed_min_mm": [
+            14.5,
+            42.25,
+            0.0
+          ],
+          "placed_max_mm": [
+            256.5,
+            169.75,
+            23.1
+          ]
+        },
+        {
+          "object_id": 2,
+          "label": "H2 R2 #1 (Left)",
+          "source_stl": "print/coupon_hinge_035.stl",
+          "center_xy_mm": [
+            62.0,
+            208.0
+          ],
+          "placed_min_mm": [
+            46.803,
+            188.656,
+            0.0
+          ],
+          "placed_max_mm": [
+            77.197,
+            227.344,
+            22.0
+          ]
+        },
+        {
+          "object_id": 3,
+          "label": "H2 R2 #2 (Right)",
+          "source_stl": "print/coupon_hinge_035.stl",
+          "center_xy_mm": [
+            104.0,
+            208.0
+          ],
+          "placed_min_mm": [
+            88.803,
+            188.656,
+            0.0
+          ],
+          "placed_max_mm": [
+            119.197,
+            227.344,
+            22.0
+          ]
+        },
+        {
+          "object_id": 4,
+          "label": "SB1L R2 #1",
+          "source_stl": "print/retainer_strap_left.stl",
+          "center_xy_mm": [
+            158.0,
+            194.0
+          ],
+          "placed_min_mm": [
+            136.05,
+            187.2,
+            0.0
+          ],
+          "placed_max_mm": [
+            179.95,
+            200.8,
+            4.0
+          ]
+        },
+        {
+          "object_id": 5,
+          "label": "SB1L R2 #2",
+          "source_stl": "print/retainer_strap_left.stl",
+          "center_xy_mm": [
+            158.0,
+            214.0
+          ],
+          "placed_min_mm": [
+            136.05,
+            207.2,
+            0.0
+          ],
+          "placed_max_mm": [
+            179.95,
+            220.8,
+            4.0
+          ]
+        },
+        {
+          "object_id": 6,
+          "label": "SB1R R2 #1",
+          "source_stl": "print/retainer_strap_right.stl",
+          "center_xy_mm": [
+            210.0,
+            194.0
+          ],
+          "placed_min_mm": [
+            189.55,
+            187.2,
+            0.0
+          ],
+          "placed_max_mm": [
+            230.45,
+            200.8,
+            4.0
+          ]
+        },
+        {
+          "object_id": 7,
+          "label": "SB1R R2 #2",
+          "source_stl": "print/retainer_strap_right.stl",
+          "center_xy_mm": [
+            210.0,
+            214.0
+          ],
+          "placed_min_mm": [
+            189.55,
+            207.2,
+            0.0
+          ],
+          "placed_max_mm": [
+            230.45,
+            220.8,
+            4.0
+          ]
+        }
+      ],
+      "solid_readback_check": {
+        "placed_objects": 7,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      }
+    },
+    "r2-u1-carriers-clips.3mf": {
+      "file": "print/r2-u1-carriers-clips.3mf",
+      "sha256": "96db2070b13aca18d66cf578414bf8f60a1b0bd0e1322f82b30a55674829f515",
+      "bytes": 380636,
+      "object_count": 10,
+      "plate_3d_bounds_min_mm": [
+        29.12,
+        26.68,
+        0.0
+      ],
+      "plate_3d_bounds_max_mm": [
+        166.61,
+        144.5,
+        14.0
+      ],
+      "plate_first_layer_bounds_xy_mm": [
+        29.36,
+        26.68,
+        166.61,
+        144.26
+      ],
+      "objects": [
+        {
+          "object_id": 1,
+          "label": "KNC R1 #1",
+          "source_stl": "print/carrier_knob_abx00107.stl",
+          "center_xy_mm": [
+            44.0,
+            122.0
+          ],
+          "placed_min_mm": [
+            29.12,
+            99.5,
+            0.0
+          ],
+          "placed_max_mm": [
+            58.88,
+            144.5,
+            14.0
+          ]
+        },
+        {
+          "object_id": 2,
+          "label": "KNC R1 #2",
+          "source_stl": "print/carrier_knob_abx00107.stl",
+          "center_xy_mm": [
+            84.0,
+            122.0
+          ],
+          "placed_min_mm": [
+            69.12,
+            99.5,
+            0.0
+          ],
+          "placed_max_mm": [
+            98.88,
+            144.5,
+            14.0
+          ]
+        },
+        {
+          "object_id": 3,
+          "label": "KNC R1 #3",
+          "source_stl": "print/carrier_knob_abx00107.stl",
+          "center_xy_mm": [
+            124.0,
+            122.0
+          ],
+          "placed_min_mm": [
+            109.12,
+            99.5,
+            0.0
+          ],
+          "placed_max_mm": [
+            138.88,
+            144.5,
+            14.0
+          ]
+        },
+        {
+          "object_id": 4,
+          "label": "PAD R1",
+          "source_stl": "print/carrier_gamepad_5743.stl",
+          "center_xy_mm": [
+            58.0,
+            72.0
+          ],
+          "placed_min_mm": [
+            30.4,
+            58.37,
+            0.0
+          ],
+          "placed_max_mm": [
+            85.6,
+            85.63,
+            11.77
+          ]
+        },
+        {
+          "object_id": 5,
+          "label": "CLP R2 #1",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            112.0,
+            76.0
+          ],
+          "placed_min_mm": [
+            97.39,
+            64.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            126.61,
+            87.325,
+            2.5
+          ]
+        },
+        {
+          "object_id": 6,
+          "label": "CLP R2 #2",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            148.0,
+            76.0
+          ],
+          "placed_min_mm": [
+            133.39,
+            64.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            162.61,
+            87.325,
+            2.5
+          ]
+        },
+        {
+          "object_id": 7,
+          "label": "CLP R2 #3",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            44.0,
+            38.0
+          ],
+          "placed_min_mm": [
+            29.39,
+            26.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            58.61,
+            49.325,
+            2.5
+          ]
+        },
+        {
+          "object_id": 8,
+          "label": "CLP R2 #4",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            80.0,
+            38.0
+          ],
+          "placed_min_mm": [
+            65.39,
+            26.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            94.61,
+            49.325,
+            2.5
+          ]
+        },
+        {
+          "object_id": 9,
+          "label": "CLP R2 #5",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            116.0,
+            38.0
+          ],
+          "placed_min_mm": [
+            101.39,
+            26.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            130.61,
+            49.325,
+            2.5
+          ]
+        },
+        {
+          "object_id": 10,
+          "label": "CLP R2 #6",
+          "source_stl": "print/modmount_clip.stl",
+          "center_xy_mm": [
+            152.0,
+            38.0
+          ],
+          "placed_min_mm": [
+            137.39,
+            26.675,
+            0.0
+          ],
+          "placed_max_mm": [
+            166.61,
+            49.325,
+            2.5
+          ]
+        }
+      ],
+      "solid_readback_check": {
+        "placed_objects": 10,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      }
+    }
+  },
+  "saved_machine_specific_u1_plates": {
+    "r2-fit-coupons-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-fit-coupons-u1-generic-pla.gcode.3mf",
+      "is_coupon": true,
+      "stage": "Stage 1 Fit Coupons \u2014 Localized PIP Hinge Gap Study (H1/H2/H3 R2: 0.25/0.35/0.45 mm) + Broad Lip LC1 R2 + Strap SB1L R2 + Socket HS1 R2",
+      "sha256": "9a340188079d9d81cc2a06486d206752ac1d75796bbf3a26e355d52eaa9a93b5",
+      "bytes": 2244477,
+      "source_portable_geometry_3mf": "print/r2-fit-coupons.3mf",
+      "source_portable_geometry_3mf_sha256": "0cdc2cbce1de368538f649e30afb454df11edac1cf51aa37b7c592a1b8c266f8",
+      "solid_readback_check": {
+        "placed_objects": 6,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 6,
+      "first_layer_readback_xy_mm": [
+        28.8,
+        32.66,
+        145.95,
+        151.25
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        29.02,
+        32.87,
+        145.74,
+        151.04
+      ],
+      "gcode_3d_delta_mm": [
+        0.22,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 110,
+      "max_z_mm": 22.0,
+      "estimated_filament_g": 42.59,
+      "estimated_filament_m": 14.28,
+      "estimated_print_time": "1h 40m 33s",
+      "prediction_seconds": 6033,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "dfafb318efd147e77344bff046c0117f",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-base-shell-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-base-shell-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2A Full Console \u2014 Thin-Shell Open 6-Station Folding Base TB1 R2 (246 x 168 x 47 mm, Supports OFF)",
+      "sha256": "674b3d9ab7ebf9dc60186213bd238f1abbc8bc83e0011941d7097b2899facad5",
+      "bytes": 1199578,
+      "source_portable_geometry_3mf": "print/r2-u1-base-shell.3mf",
+      "source_portable_geometry_3mf_sha256": "675b6cf6f933b64ac46e1390f1720c96391078dcf45685f51d3f743a671496ac",
+      "solid_readback_check": {
+        "placed_objects": 1,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 1,
+      "first_layer_readback_xy_mm": [
+        12.5,
+        52.0,
+        258.5,
+        220.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        12.71,
+        52.21,
+        258.29,
+        219.79
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 235,
+      "max_z_mm": 47.0,
+      "estimated_filament_g": 139.22,
+      "estimated_filament_m": 46.678,
+      "estimated_print_time": "4h 13m 15s",
+      "prediction_seconds": 15195,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "772b21b37bca18b8a0563cf7bcba453b",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-lid-hinges-straps-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-lid-hinges-straps-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2B Full Console \u2014 Thin-Shell Screen Lid SL1 R2 + 2x H2 R2 PIP Hinges + 4x SB1L/SB1R R2 Straps on ONE Plate (Supports OFF)",
+      "sha256": "82b9002784bf992c69228f30d6f1ea07d75e375263b16157a49b8462ebe5839e",
+      "bytes": 2731719,
+      "source_portable_geometry_3mf": "print/r2-u1-lid-hinges-straps.3mf",
+      "source_portable_geometry_3mf_sha256": "e66744b044ca25bae7b3f1de976b2cbb9e48b791494c2267d3f9f970148e6aa3",
+      "solid_readback_check": {
+        "placed_objects": 7,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 7,
+      "first_layer_readback_xy_mm": [
+        16.31,
+        42.96,
+        254.69,
+        227.34
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        14.71,
+        42.46,
+        256.29,
+        227.13
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 116,
+      "max_z_mm": 23.2,
+      "estimated_filament_g": 72.86,
+      "estimated_filament_m": 24.427,
+      "estimated_print_time": "2h 36m 32s",
+      "prediction_seconds": 9392,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "b05e721f3ea119c4f2ff4403ee7db41e",
+        "private_path_leaks": 0
+      }
+    },
+    "r2-u1-carriers-clips-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r2-u1-carriers-clips-u1-generic-pla.gcode.3mf",
+      "is_coupon": false,
+      "stage": "Stage 2C Full Console \u2014 Reused Manifold Carriers (3x KNC R1, 1x PAD R1) & 6x Canonical CLP R2 Clips (Supports OFF)",
+      "sha256": "a47d04502de2deb6bb004513adfb5bbe21f4e75de3d9cf4b6289469292369da9",
+      "bytes": 2051677,
+      "source_portable_geometry_3mf": "print/r2-u1-carriers-clips.3mf",
+      "source_portable_geometry_3mf_sha256": "96db2070b13aca18d66cf578414bf8f60a1b0bd0e1322f82b30a55674829f515",
+      "solid_readback_check": {
+        "placed_objects": 10,
+        "manifold3d_symdiff_mm3": 0.0,
+        "pass": true
+      },
+      "placed_object_count": 10,
+      "first_layer_readback_xy_mm": [
+        29.36,
+        26.67,
+        166.61,
+        144.26
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        29.33,
+        26.89,
+        166.4,
+        144.29
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 30.54,
+      "estimated_filament_m": 10.238,
+      "estimated_print_time": "1h 38m 40s",
+      "prediction_seconds": 5920,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "md5_match": true,
+        "md5": "b19e583d0ff0d0da1d53625d1a9777d5",
+        "private_path_leaks": 0
+      }
+    }
+  },
+  "pip_hinge_gap_estimate_note": "est_printed_air_gap_mm is a modeled G-code estimate (minimum Euclidean centerline distance between Body A & Body B extrusion segments minus nominal 0.42 mm line width), NOT a physically measured printed clearance or breakaway proof.",
+  "pip_hinge_saved_gcode_layer_checks": {
+    "H1 R2 (0.25)": {
+      "layer_1_z0p20": {
+        "z_mm": 0.2,
+        "segments": 518,
+        "separate_printed_islands": 2,
+        "min_centerline_dist_mm": 2.334,
+        "est_printed_air_gap_mm": 1.914
+      },
+      "lower_trunnion_z6p40": {
+        "z_mm": 6.4,
+        "segments": 1131,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.413,
+        "est_printed_air_gap_mm": 0.993
+      },
+      "upper_socket_z18p00": {
+        "z_mm": 18.0,
+        "segments": 904,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 0.659,
+        "est_printed_air_gap_mm": 0.239
+      },
+      "top_layer_z22p00": {
+        "z_mm": 22.0,
+        "segments": 379,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.954,
+        "est_printed_air_gap_mm": 1.534
+      }
+    },
+    "H2 R2 (0.35)": {
+      "layer_1_z0p20": {
+        "z_mm": 0.2,
+        "segments": 517,
+        "separate_printed_islands": 2,
+        "min_centerline_dist_mm": 2.334,
+        "est_printed_air_gap_mm": 1.914
+      },
+      "lower_trunnion_z6p40": {
+        "z_mm": 6.4,
+        "segments": 1133,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.412,
+        "est_printed_air_gap_mm": 0.992
+      },
+      "upper_socket_z18p00": {
+        "z_mm": 18.0,
+        "segments": 916,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 0.76,
+        "est_printed_air_gap_mm": 0.34
+      },
+      "top_layer_z22p00": {
+        "z_mm": 22.0,
+        "segments": 382,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.954,
+        "est_printed_air_gap_mm": 1.534
+      }
+    },
+    "H3 R2 (0.45)": {
+      "layer_1_z0p20": {
+        "z_mm": 0.2,
+        "segments": 517,
+        "separate_printed_islands": 2,
+        "min_centerline_dist_mm": 2.334,
+        "est_printed_air_gap_mm": 1.914
+      },
+      "lower_trunnion_z6p40": {
+        "z_mm": 6.4,
+        "segments": 1130,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.412,
+        "est_printed_air_gap_mm": 0.992
+      },
+      "upper_socket_z18p00": {
+        "z_mm": 18.0,
+        "segments": 919,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 0.869,
+        "est_printed_air_gap_mm": 0.449
+      },
+      "top_layer_z22p00": {
+        "z_mm": 22.0,
+        "segments": 383,
+        "separate_printed_islands": 3,
+        "min_centerline_dist_mm": 1.954,
+        "est_printed_air_gap_mm": 1.534
+      }
+    }
+  },
+  "coupon_label_toolpaths": {
+    "H1_R2": 383,
+    "H2_R2": 376,
+    "H3_R2": 376,
+    "LC1_R2": 56,
+    "SB1L_R2": 76,
+    "HS1_R2": 172
+  },
+  "r1_vs_r2_same_profile_comparison": {
+    "comparison_basis": "Exact same Snapmaker U1 (0.4 nozzle) / 0.20mm Standard / Generic PLA profile (3 walls, 15% sparse infill, Supports OFF, Brim OFF); coupons excluded from both totals.",
+    "r1_full_3_plates_g": 488.26,
+    "r1_full_3_plates_time": "13h 24m 50s",
+    "r1_full_3_plates_seconds": 48290,
+    "r2_full_3_plates_g": 242.62,
+    "r2_full_3_plates_time": "8h 28m 27s",
+    "r2_full_3_plates_seconds": 30507,
+    "filament_saved_g": 245.64,
+    "filament_reduction_pct": 50.3,
+    "time_saved": "4h 56m 23s",
+    "time_reduction_pct": 36.8,
+    "r2_breakdown": {
+      "stage_2a_tb1_base_g": 139.22,
+      "stage_2b_sl1_lid_hinges_straps_g": 72.86,
+      "stage_2c_carriers_clips_g": 30.54,
+      "stage_1_coupons_separate_g": 42.59
+    }
+  },
+  "rendered_gcode_inspection_sheets": {
+    "u1-gcode-r2-coupons.png": {
+      "file": "verification/u1-gcode-r2-coupons.png",
+      "sha256": "95daeadfc22e5726a6d2635711db4d09b56f6831fa89c4d5a1b2dd53be5a61f1",
+      "bytes": 89478
+    },
+    "u1-gcode-r2-full-console.png": {
+      "file": "verification/u1-gcode-r2-full-console.png",
+      "sha256": "c356deaa83a937a286079f0ad2e84e42896ab95ba8c3e9eced41e48300a11fa2",
+      "bytes": 76598
+    }
+  }
+}

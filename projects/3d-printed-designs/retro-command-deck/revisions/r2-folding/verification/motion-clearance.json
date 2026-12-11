@@ -1,0 +1,409 @@
+{
+  "schema": "opentoy-retro-command-deck-r2-motion-v1",
+  "generated_at_utc": "2026-12-11T20:29:13Z",
+  "physical_status": "not_tested_unprinted",
+  "open_110deg_envelope_mm": {
+    "min": [
+      -123.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      123.0,
+      217.475,
+      191.012
+    ],
+    "size": [
+      246.0,
+      217.475,
+      191.012
+    ]
+  },
+  "folded_0deg_envelope_mm": {
+    "min": [
+      -123.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      123.0,
+      170.393,
+      72.424
+    ],
+    "size": [
+      246.0,
+      170.393,
+      72.424
+    ]
+  },
+  "closed_pose_clearances": {
+    "lid_bezel_folded_z_min_mm": 47.0,
+    "cover_glass_folded_z_min_mm": 48.2,
+    "tallest_illustrative_knob_cap_z_max_mm": 39.62,
+    "bezel_to_illustrative_knob_cap_clearance_mm": 7.38,
+    "glass_to_illustrative_knob_cap_clearance_mm": 8.58,
+    "gamepad_5743_z_max_mm": 24.89,
+    "bezel_to_gamepad_5743_clearance_mm": 22.11,
+    "future_com15168_32mm_env_z_max_mm": 45.42,
+    "bezel_to_future_com15168_clearance_mm": 1.58,
+    "glass_to_future_com15168_clearance_mm": 2.78,
+    "cap_height_uncertainty_note": "ABX00107 datasheet p.9 omits total shaft height and cap Z; +7.38 mm modeled bezel clearance (+8.58 mm to glass) exceeds the 4.0 mm target to absorb illustrative cap-height uncertainty.",
+    "future_com15168_folded_clearance_disclosure": "UNQUALIFIED FOR FOLDED FIT: Future reserved COM-15168 32 mm envelope has only +1.58 mm modeled bezel clearance (+2.78 mm to glass), tighter than both the 4.0 mm initial target and installed knobs. Shell intentionally kept compact for installed controls rather than enlarged for a hypothetical future cap."
+  },
+  "clamshell_0_to_110_deg_sweep": {
+    "method": "modeled_discrete_sampled (7 poses 0..110 deg w/ lid, straps, display envelope, controls, #5743 STL & future COM-15168)",
+    "steps": [
+      {
+        "angle_deg": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 15.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 35.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 60.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 85.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 100.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 110.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "closed_perimeter_stop_verification": {
+    "overclose_minus_1p5deg_stop_overlap_mm3": 26.1412,
+    "overclose_minus_1p5deg_knob_cap_overlap_mm3": 0.0,
+    "pass": true
+  },
+  "rear_display_insertion_route": {
+    "method": "modeled_discrete_sampled (6 poses 0..85 mm, dimension-based display envelope into SL1 R2)",
+    "steps": [
+      {
+        "pull_y_scr_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 5.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 15.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 35.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 65.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 85.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "rear_strap_installation_route": {
+    "method": "modeled_discrete_sampled (5 poses 0..50 mm, SB1L/SB1R onto SL1+display)",
+    "steps": [
+      {
+        "pull_y_scr_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 5.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 15.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 35.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_y_scr_mm": 50.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "plug_and_sd1_trajectories": {
+    "dual_usbc_open_110deg_minus_x": [
+      {
+        "pull_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 15.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 35.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "dual_usbc_folded_0deg_bench_minus_x": [
+      {
+        "pull_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 15.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 35.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "hy20_h1_open_110deg_plus_y": [
+      {
+        "pull_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 10.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 22.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "microsd_sd1_open_110deg_card_and_finger_minus_z": [
+      {
+        "pull_mm": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 8.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pull_mm": 18.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "staged_hinge_installation_removal_and_drivers": {
+    "sequence_requirement": "Both H2 R2 modules share a paired coaxial axis and constrained pockets: tilt SL1 R2 to 0 deg (folded) or ~75 deg (upright, clear of 110 deg hard-stop shoulder), remove 2x Lid Foot M3x8 screws, slide SL1 R2 off BOTH Lid Feet together along -Y_scr at ~75 deg, then pivot hinge leaves back to 110 deg, remove 2x Base Flange M3x8 screws vertically, and lift either/both hinges straight up (+Z_deck) out of TB1 R2. Never pry or pull a single hinge sideways while SL1 R2 is attached.",
+    "stage_1_drop_both_hinges_into_tb1_z": {
+      "method": "modeled_discrete_sampled (5 poses 0..45 mm +Z_deck)",
+      "steps": [
+        {
+          "lift_z_mm": 0.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "lift_z_mm": 4.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "lift_z_mm": 12.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "lift_z_mm": 28.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "lift_z_mm": 45.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    "stage_1_base_screw_drivers_7x80mm": {
+      "overlap_mm3": 0.0,
+      "pass": true
+    },
+    "stage_2_paired_axis_lid_slide_minus_y_scr": {
+      "method": "modeled_discrete_sampled (5 poses 0..40 mm along -Y_scr at 75 deg upright)",
+      "steps": [
+        {
+          "slide_minus_y_scr_mm": 0.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "slide_minus_y_scr_mm": 4.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "slide_minus_y_scr_mm": 10.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "slide_minus_y_scr_mm": 22.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "slide_minus_y_scr_mm": 40.0,
+          "overlap_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    "stage_2_lid_screw_drivers_7x80mm": {
+      "upright_75deg_overlap_mm3": 0.0,
+      "folded_0deg_overlap_mm3": 0.0,
+      "note": "At full 110 deg open, Body A's broad hard-stop shoulder sits behind the Lid Foot screw; tilt to <=75 deg or 0 deg for unobstructed \u00d87x80 mm tool access.",
+      "pass": true
+    },
+    "hinge_route_negative_blocker_mm3": 362.9332,
+    "pass": true
+  },
+  "internal_cable_keepout_corridor_sweep": {
+    "method": "modeled_discrete_sampled (5 poses 0..110 deg through 154 mm open central inter-hinge corridor; parameterized geometric keepout ONLY \u2014 real wire stiffness, bend radius & pinch fatigue NOT tested)",
+    "steps": [
+      {
+        "angle_deg": 0.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 30.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 60.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 90.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "angle_deg": 110.0,
+        "overlap_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "pip_hinge_gap_study_audit": {
+    "H1 R2": {
+      "radial_clearance_mm": 0.25,
+      "diametral_clearance_mm": 0.5,
+      "cone_normal_clearance_mm": 0.177,
+      "flat_cheek_axial_gap_mm": 0.4,
+      "sweep_0_to_110_deg": {
+        "poses_checked": 13,
+        "max_overlap_mm3": 0.0,
+        "pass": true
+      },
+      "open_stop_engagement_115deg_mm3": 158.1632,
+      "geometric_capture_2mm_shift_mm3": {
+        "+x": 73.3122,
+        "-x": 237.663,
+        "+y": 61.8666,
+        "-y": 191.4727,
+        "+z": 284.7836,
+        "-z": 284.7835
+      },
+      "pass": true
+    },
+    "H2 R2": {
+      "radial_clearance_mm": 0.35,
+      "diametral_clearance_mm": 0.7,
+      "cone_normal_clearance_mm": 0.247,
+      "flat_cheek_axial_gap_mm": 0.5,
+      "sweep_0_to_110_deg": {
+        "poses_checked": 13,
+        "max_overlap_mm3": 0.0,
+        "pass": true
+      },
+      "open_stop_engagement_115deg_mm3": 157.965,
+      "geometric_capture_2mm_shift_mm3": {
+        "+x": 65.9726,
+        "-x": 228.114,
+        "+y": 54.7651,
+        "-y": 181.1075,
+        "+z": 267.5803,
+        "-z": 267.5803
+      },
+      "pass": true
+    },
+    "H3 R2": {
+      "radial_clearance_mm": 0.45,
+      "diametral_clearance_mm": 0.9,
+      "cone_normal_clearance_mm": 0.318,
+      "flat_cheek_axial_gap_mm": 0.6,
+      "sweep_0_to_110_deg": {
+        "poses_checked": 13,
+        "max_overlap_mm3": 0.0,
+        "pass": true
+      },
+      "open_stop_engagement_115deg_mm3": 157.7668,
+      "geometric_capture_2mm_shift_mm3": {
+        "+x": 59.196,
+        "-x": 219.1026,
+        "+y": 48.2012,
+        "-y": 171.3615,
+        "+z": 250.3344,
+        "-z": 250.3345
+      },
+      "pass": true
+    }
+  }
+}
