@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../firmware/NessoDelsarteLoop/NessoDelsarteLogic.h"
+#include "../firmware/NessoDelsarteLoop/NessoOtaBridge.h"
 #include "../firmware/NessoDelsarteLoop/nesso_delsarte_pack.h"
 
 namespace {
@@ -341,6 +342,81 @@ void testTouchOrientationAndKnobRollover() {
     assert(rec.reconnected && rec.delta == 0 && !rec.pressEdge);
 }
 
+void testNessoOtaBridgeHealthAndFailClosedEnrollment() {
+    // 1. Public build keeps private trust enrollment & rollback flag disabled (fail-closed)
+    assert(!NESSO_PRIVATE_ENROLLMENT_PRESENT);
+    assert(!NESSO_BOOTLOADER_ROLLBACK_ENROLLED);
+    assert(NESSO_TLS_ROOT_CA_PEM == nullptr && NESSO_TLS_CRT_BUNDLE == nullptr && NESSO_TLS_CRT_BUNDLE_SIZE == 0U);
+    assert(NESSO_TRUSTED_KEYS[0].spkiPem == nullptr);
+
+    // 2. Exact Nesso identity & layout spec wiring
+    const opentoy_ota::DeviceTargetSpec unverifiedSpec =
+        makeNessoDeviceTargetSpec(0x10000U, 0x310000U, 0x300000U, NESSO_BOOTLOADER_ROLLBACK_ENROLLED);
+    assert(std::strcmp(unverifiedSpec.boardId, "arduino-nesso-n1") == 0);
+    assert(std::strcmp(unverifiedSpec.revision, "TPX00227-rev1") == 0);
+    assert(std::strcmp(unverifiedSpec.chip, "esp32c6") == 0);
+    assert(std::strcmp(unverifiedSpec.layoutId, "app3M_fat9M_16MB") == 0);
+    assert(!unverifiedSpec.bootloaderRollbackVerified);
+
+    // 3. Real display/peripheral health probes: missing Modulino Knob MUST NOT fail candidate confirmation!
+    {
+        const opentoy_ota::DeviceTargetSpec verifiedSpec =
+            makeNessoDeviceTargetSpec(0x310000U, 0x10000U, 0x300000U, true);
+        opentoy_ota::OtaSessionPolicy pol(verifiedSpec);
+        pol.enterPendingBootVerification(1000U);
+
+        NessoRuntimeHealthSnapshot snap{};
+        snap.boardDetected = true;
+        snap.displayGeometryOk = true;
+        snap.spriteAllocated = true;
+        snap.fullFramesDrawn = 1U;
+        snap.touchInitialized = true;
+        snap.touchSamples = 10U;
+        snap.touchErrors = 0U;
+        snap.otaSubsystemReady = true;
+        snap.knobConnected = false; // Optional knob absent!
+        snap.knobErrors = 0U;
+
+        const opentoy_ota::BoardHealthAdapter adapter = makeNessoBoardHealthAdapter(&snap);
+        const opentoy_ota::HealthSignals sig = opentoy_ota::sampleBoardHealth(adapter);
+        assert(sig.displayReady && sig.requiredPeripheralsReady && sig.otaInterfaceReady);
+        assert(sig.optionalAccessoryError); // Recorded cleanly without failing core health
+        assert(pol.tickHealth(2500U, sig) == opentoy_ota::OtaStage::PendingFirstBootHealth);
+        assert(pol.tickHealth(5499U, sig) == opentoy_ota::OtaStage::PendingFirstBootHealth);
+        assert(pol.tickHealth(5600U, sig) == opentoy_ota::OtaStage::Confirmed);
+        assert(!pol.pendingBootVerify());
+    }
+
+    // 4. Failed display/frame draw or uninitialized/failing touch MUST fail health and roll back via watchdog
+    {
+        const opentoy_ota::DeviceTargetSpec verifiedSpec =
+            makeNessoDeviceTargetSpec(0x310000U, 0x10000U, 0x300000U, true);
+        opentoy_ota::OtaSessionPolicy polBadDisp(verifiedSpec);
+        polBadDisp.enterPendingBootVerification(1000U);
+
+        NessoRuntimeHealthSnapshot badDisp{};
+        badDisp.boardDetected = true;
+        badDisp.displayGeometryOk = true;
+        badDisp.spriteAllocated = true;
+        badDisp.fullFramesDrawn = 0U; // First eye frame never pushed!
+        badDisp.touchInitialized = true;
+        badDisp.otaSubsystemReady = true;
+        const auto sigBadDisp = opentoy_ota::sampleBoardHealth(makeNessoBoardHealthAdapter(&badDisp));
+        assert(!sigBadDisp.displayReady);
+        assert(polBadDisp.tickHealth(11500U, sigBadDisp) == opentoy_ota::OtaStage::RolledBack);
+
+        opentoy_ota::OtaSessionPolicy polBadTouch(verifiedSpec);
+        polBadTouch.enterPendingBootVerification(1000U);
+        NessoRuntimeHealthSnapshot badTouch = badDisp;
+        badTouch.fullFramesDrawn = 1U;
+        badTouch.touchSamples = 5U;
+        badTouch.touchErrors = 5U;
+        const auto sigBadTouch = opentoy_ota::sampleBoardHealth(makeNessoBoardHealthAdapter(&badTouch));
+        assert(sigBadTouch.displayReady && !sigBadTouch.requiredPeripheralsReady);
+        assert(polBadTouch.tickHealth(11500U, sigBadTouch) == opentoy_ota::OtaStage::RolledBack);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -351,9 +427,10 @@ int main() {
     testClockIntervalIndependenceProvenanceAndAutoplayResume();
     testCompositorZeroOutsideMaskAndExactAnchorCrops();
     testTouchOrientationAndKnobRollover();
+    testNessoOtaBridgeHealthAndFailClosedEnrollment();
     std::printf(
-        "PASS: all 7 Nesso v2.3.0 responsive smooth-gaze host tests passed (9 anchor crops, 10-step CW timeline, "
-        "120 ms saccadic manual / 480 ms calm auto, immediate knob takeover, 0 outside-mask diffs, pack=%u B, sha256=%.16s)\n",
+        "PASS: all 8 Nesso v2.4.0-ota-rc1 responsive smooth-gaze + OTA bridge host tests passed (9 anchor crops, "
+        "10-step CW timeline, 120 ms saccadic manual / 480 ms calm auto, immediate knob takeover, 0 outside-mask diffs, pack=%u B, sha256=%.16s)\n",
         static_cast<unsigned>(NESSO_PACK_TOTAL_BYTES),
         NESSO_PACK_SHA256);
     return 0;

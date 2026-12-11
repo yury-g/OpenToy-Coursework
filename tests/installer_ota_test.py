@@ -362,8 +362,8 @@ assert(partialId.revision === null && partialId.chip === null && partialId.layou
 const gPartial = await evaluateInstallGate({ manifest, trustStore, deviceIdentity: partialId, allowCiTestKeys: true, allowSimulatedWrite: true, artifactBytes: binBytes });
 assert(!gPartial.allowed, 'partial inferred identity must fail install gate');
 
-const fullLineId = parseIdentityFromSerialLine('STATUS version=0.2.0-ref board=nesso_n1 rev=TPX00227-rev1 chip=esp32c6 layout=app3M_fat9M_16MB slot=0x10000 wifi_setup=1');
-assert(fullLineId.confirmed && fullLineId.layoutQualified && fullLineId.wifiSetupCapable, 'explicit wire identity qualifies');
+const fullLineId = parseIdentityFromSerialLine('STATUS version=2.4.0-ota-rc1 board=nesso_n1 rev=TPX00227-rev1 chip=esp32c6 layout=app3M_fat9M_16MB slot=0x10000 inactive=0x310000 dual_ota=1 pending_verify=0 rollback_verified=0 ota_stage=0 ota_trust=unprovisioned wifi_setup=1 wifi_opt_in=0 wifi_creds=none');
+assert(fullLineId.confirmed && fullLineId.layoutQualified && fullLineId.wifiSetupCapable && fullLineId.dualSlotOta === true && fullLineId.boardId === 'arduino-nesso-n1', 'explicit Nesso v2.4.0 OTA wire identity qualifies');
 
 // 4. WebSerialTransport: read-only capability, stale identity clearing, fresh status requirement, ACKed Base64 Wi-Fi + echo redaction
 const makeMockSerialPort = (responder) => {
@@ -1253,6 +1253,29 @@ console.log('PASS_NODE_WEBCRYPTO_MODULES');
             )
             p_node = subprocess.run([node, str(node_script)], cwd=str(out), capture_output=True, text=True, check=True)
             self.assertIn("PASS_NODE_WEBCRYPTO_MODULES", p_node.stdout)
+
+    def test_07_nesso_delsarte_ota_candidate_host_suite(self):
+        # Refuse any tracked or leftover private enrollment header inside the Git checkout.
+        self.assertEqual(list(ROOT.rglob("NessoOtaPrivateEnrollment.h")), [], "Private Nesso enrollment header must never enter Git")
+
+        cxx, env = _find_cxx()
+        with tempfile.TemporaryDirectory(prefix="nesso-ota-host-") as td:
+            bin_path = Path(td) / "test_nesso_delsarte"
+            cmd = [
+                cxx,
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-I",
+                str(ROOT / "shared/opentoy_ota"),
+                str(ROOT / "projects/nesso-n1/delsarte-loop/tests/test_nesso_delsarte.cpp"),
+                "-o",
+                str(bin_path),
+            ]
+            subprocess.run(cmd, env=env, check=True)
+            res = subprocess.run([str(bin_path)], capture_output=True, text=True, check=True)
+            self.assertIn("PASS: all 8 Nesso v2.4.0-ota-rc1", res.stdout)
 
 
 if __name__ == "__main__":
