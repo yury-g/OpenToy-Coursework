@@ -13,6 +13,7 @@ The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the 
 | SG90 neck & linked-eyebrow prototype (`R2`) | [3D assembly, motion & fit-plate viewer](https://yury-g.github.io/OpenToy-Coursework/sg90-neck-fit/) ([print-first guide](../projects/3d-printed-designs/sg90-neck-fit/PRINT-FIRST.md) · [project guide](../projects/3d-printed-designs/sg90-neck-fit/README.md)) |
 | The Vibes Are People | [Live technique library & 400×300 WASM app](https://yury-g.github.io/OpenToy-Coursework/vibes/) ([app guide](../projects/vibes/README.md) · [catalog](../library/visual-techniques/README.md)) |
 | Delsarte Giant Eye | [10-step timeline viewer & editor](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/) · [Nesso N1 + Modulino simulator](https://yury-g.github.io/OpenToy-Coursework/delsarte-eye/nesso-simulator/) ([four-device family guide](../projects/delsarte-eye/README.md)) |
+| Waveshare 7" App Suite | [800×480 RoadChase & 5-app touch simulator](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/) ([project guide](../projects/waveshare-7/app-suite/README.md)) |
 | Student USB Installer & OTA Dashboard | [Installer & Developer Dashboard](https://yury-g.github.io/OpenToy-Coursework/installer/) ([guide & matrix](OTA-INSTALLER-GUIDE.md)) |
 
 These are browser simulations and CAD views. Physical test results remain in each project guide. The original HTML files still work offline.

@@ -109,6 +109,22 @@ def main():
                 write(Path('vibes') / rel_in_vibes, vhtml)
             else:
                 copy(p.relative_to(ROOT), Path('vibes') / rel_in_vibes)
+    ws7_suite_viewer = ROOT / 'projects/waveshare-7/app-suite/viewer'
+    if (ws7_suite_viewer / 'index.html').is_file():
+        for p in sorted(ws7_suite_viewer.rglob('*')):
+            if not p.is_file() or p.name.startswith('.') or p.suffix not in runtime_extensions:
+                continue
+            rel_in_ws7 = p.relative_to(ws7_suite_viewer)
+            if p.name == 'index.html':
+                whtml = p.read_text()
+                whtml = whtml.replace(
+                    'href="../README.md"',
+                    f'href="{REPO}/blob/main/projects/waveshare-7/app-suite/README.md"',
+                )
+                whtml = whtml.replace('href="../../../LICENSE"', 'href="../LICENSE.txt"')
+                write(Path('waveshare-7-suite') / rel_in_ws7, whtml)
+            else:
+                copy(p.relative_to(ROOT), Path('waveshare-7-suite') / rel_in_ws7)
     modmount_root = ROOT / 'projects/3d-printed-designs/modular-accessory-mounts'
     modmount_viewer = modmount_root / 'viewer'
     if (modmount_viewer / 'index.html').is_file():
