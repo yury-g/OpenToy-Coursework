@@ -26,10 +26,58 @@ ALGORITHM = "ecdsa-p256-sha256"
 CHANNELS = {"classroom-pinned", "stable", "experimental"}
 TRUST_TIERS = {"ci-test", "production"}
 DEFAULT_ALLOWED_ORIGINS = {
-    "https://yury-g.github.io/OpenToy-Coursework/",
-    "https://github.com/yury-g/OpenToy-Coursework/",
+    "https://yury-g.github.io/OpenToy-Coursework/installer/releases/",
+    "https://yury-g.github.io/OpenToy-Coursework/releases/",
+    "https://github.com/yury-g/OpenToy-Coursework/releases/",
 }
 REPO_URL = "https://github.com/yury-g/OpenToy-Coursework"
+_BAD_PCT_RE = re.compile(r"%(?:2e|2f|5c|00)", re.IGNORECASE)
+
+
+def is_url_in_allowlist(url: str, allowed_origins: set[str] | list[str] | tuple[str, ...] | None = None) -> bool:
+    """Strictly validate canonical HTTPS release URL against host + path prefix rules."""
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return False
+    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in url):
+        return False
+    if "\\" in url or "?" in url or "#" in url or _BAD_PCT_RE.search(url):
+        return False
+    rest = url[len("https://") :]
+    slash_idx = rest.find("/")
+    if slash_idx <= 0:
+        return False
+    raw_authority = rest[:slash_idx]
+    if "@" in raw_authority or ":" in raw_authority:
+        return False
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    if parsed.scheme.lower() != "https" or parsed.username or parsed.password or parsed.port is not None:
+        return False
+    if not parsed.hostname or parsed.query or parsed.fragment or parsed.params:
+        return False
+    host = parsed.hostname.lower()
+    path = parsed.path or ""
+    if not path.startswith("/") or "//" in path:
+        return False
+    segments = path.split("/")[1:]
+    if not segments or segments[-1] == "" or any(seg in {"", ".", ".."} for seg in segments):
+        return False
+
+    rules = allowed_origins if allowed_origins is not None else DEFAULT_ALLOWED_ORIGINS
+    for prefix in rules:
+        if not isinstance(prefix, str) or not prefix.startswith("https://"):
+            continue
+        p = urlparse(prefix)
+        if p.scheme.lower() != "https" or not p.hostname or p.port is not None or p.username or p.password:
+            continue
+        rule_path = p.path or "/"
+        if not rule_path.endswith("/"):
+            rule_path += "/"
+        if host == p.hostname.lower() and path.startswith(rule_path) and len(path) > len(rule_path):
+            return True
+    return False
 
 
 def canonicalize_manifest(manifest: dict[str, Any]) -> bytes:
@@ -259,14 +307,11 @@ def verify_manifest(
         if not verify_ecdsa_p256_signature(canonicalize_manifest(manifest), sig, key_entry):
             reasons.append("ECDSA P-256 signature verification failed")
 
-    # Release URL origin allowlist check (exact origin/path prefix over HTTPS only)
+    # Release URL origin + constrained path allowlist check (HTTPS canonical URL only)
     url = str(artifact.get("url", ""))
-    parsed = urlparse(url)
     origins = allowed_origins if allowed_origins is not None else DEFAULT_ALLOWED_ORIGINS
-    if parsed.scheme != "https":
-        reasons.append(f"Artifact URL must use HTTPS: {url!r}")
-    elif not any(url.startswith(prefix) for prefix in origins):
-        reasons.append(f"Artifact URL outside release origin allowlist: {url!r}")
+    if not is_url_in_allowlist(url, origins):
+        reasons.append(f"Artifact URL outside canonical HTTPS release allowlist: {url!r}")
 
     # Size & slot bounds check
     byte_len = artifact.get("byteLength")

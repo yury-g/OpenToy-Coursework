@@ -29,10 +29,13 @@
 
   <main class="container">
     <section id="panel-student" class="panel" role="tabpanel" aria-labelledby="tab-btn-student">
+      <div class="callout callout-warn">
+        <strong>Read-Only Identity Preflight &amp; Signed Fixture Demo — Browser Flashing Pending:</strong> Web Serial here performs <strong>read-only identity inspection</strong> plus same-origin WebCrypto ECDSA P-256 fixture checks. Browser flash writes, readback verification, and production firmware binaries remain disabled until transport &amp; device qualification finish. Signed CI fixtures, compile-only builds, simulations, and prior CLI installs do not count as browser flash or end-to-end OTA.
+      </div>
       <div class="grid-2">
         <article class="card">
           <h2>Board Identification &amp; Channel</h2>
-          <p class="muted">Select your physical board and exact revision. A USB VID/PID alone never identifies a board revision or partition layout; confirmed serial firmware identity is required before enabling writes.</p>
+          <p class="muted">Select your physical board and exact revision. A USB VID/PID or board name alone never identifies revision, chip, or partition layout; fresh explicitly observed serial telemetry is required before any write gate can pass.</p>
 
           <label class="field">
             <span>Exact Board &amp; Revision</span>
@@ -58,7 +61,7 @@
           <div class="button-row">
             <button id="btn-usb-connect" type="button" class="btn btn-primary">Connect USB Board</button>
             <button id="btn-usb-identify" type="button" class="btn" disabled>Read Running Identity (?)</button>
-            <button id="btn-usb-install" type="button" class="btn btn-warn" disabled>Verify &amp; Install Update</button>
+            <button id="btn-usb-install" type="button" class="btn btn-warn" disabled>Browser Write Pending (Read-Only Preflight)</button>
             <button id="btn-usb-disconnect" type="button" class="btn" disabled>Disconnect</button>
           </div>
           <p id="usb-status-msg" class="status-line" role="status" aria-live="polite">No USB device connected.</p>
@@ -90,9 +93,9 @@
 
     <section id="panel-wifi" class="panel" role="tabpanel" aria-labelledby="tab-btn-wifi" hidden>
       <article class="card narrow">
-        <h2>Local USB Wi-Fi Setup for Optional Device-Pull OTA</h2>
+        <h2>Local USB Wi-Fi Setup — Pending Qualified OTA Firmware</h2>
         <div class="callout callout-warn">
-          <strong>Privacy &amp; Security Boundary:</strong> Credentials typed here are sent <strong>only</strong> over your local USB serial connection during an explicit device setup session. This static GitHub Pages app never uploads Wi-Fi credentials, and clears inputs without writing browser storage or telemetry logs.
+          <strong>Status &amp; Privacy Boundary:</strong> Browser-triggered Wi-Fi provisioning is <strong>pending</strong> until an attached device runs qualified firmware advertising <code>OT_WIFI_OPEN</code>/<code>OT_WIFI_SET</code> capability and returns a matching request acknowledgement. Credentials are never submitted to arbitrary serial ports, never uploaded, never retained when unavailable, and cleared from inputs and serial logs even if echoed.
         </div>
         <form id="wifi-form" autocomplete="off">
           <label class="field">
@@ -104,10 +107,10 @@
             <input id="wifi-pass" type="password" autocomplete="new-password" maxlength="63">
           </label>
           <div class="button-row">
-            <button id="btn-wifi-send" type="submit" class="btn btn-primary">Send Provisioning Over Connected USB</button>
+            <button id="btn-wifi-send" type="submit" class="btn btn-primary" disabled>Send Provisioning (Pending Qualified Device)</button>
           </div>
         </form>
-        <p id="wifi-status-msg" class="status-line" role="status" aria-live="polite">Connect a qualified dual-slot device over USB on Tab 1 first.</p>
+        <p id="wifi-status-msg" class="status-line" role="status" aria-live="polite">Pending: connect and identify a qualified device advertising Wi-Fi setup capability on Tab 1 first.</p>
       </article>
     </section>
 
@@ -155,8 +158,9 @@
                 <th>Chip / USB Route</th>
                 <th>Installed Layout</th>
                 <th>2-Slot OTA</th>
-                <th>USB Status</th>
-                <th>OTA Status</th>
+                <th>Browser USB</th>
+                <th>Device-Pull OTA</th>
+                <th>Prior CLI Baseline</th>
                 <th>Recovery &amp; Guide</th>
               </tr>
             </thead>

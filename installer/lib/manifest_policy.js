@@ -7,9 +7,11 @@
 export const SCHEMA_VERSION = 'opentoy.release.v1';
 export const ALGORITHM = 'ecdsa-p256-sha256';
 export const DEFAULT_ALLOWED_ORIGINS = Object.freeze([
-  'https://yury-g.github.io/OpenToy-Coursework/',
-  'https://github.com/yury-g/OpenToy-Coursework/',
+  'https://yury-g.github.io/OpenToy-Coursework/installer/releases/',
+  'https://yury-g.github.io/OpenToy-Coursework/releases/',
+  'https://github.com/yury-g/OpenToy-Coursework/releases/',
 ]);
+const BAD_URL_PCT_RE = /%(?:2e|2f|5c|00)/i;
 
 function sortValue(value) {
   if (Array.isArray(value)) {
@@ -131,7 +133,52 @@ export function isUrlInAllowlist(urlStr, allowedOrigins = DEFAULT_ALLOWED_ORIGIN
   if (typeof urlStr !== 'string' || !urlStr.startsWith('https://')) {
     return false;
   }
-  return allowedOrigins.some((prefix) => urlStr.startsWith(prefix));
+  if (/[\s\\?#\u0000-\u001f\u007f]/.test(urlStr) || BAD_URL_PCT_RE.test(urlStr)) {
+    return false;
+  }
+  const rest = urlStr.slice('https://'.length);
+  const slashIdx = rest.indexOf('/');
+  if (slashIdx <= 0) {
+    return false;
+  }
+  const rawAuthority = rest.slice(0, slashIdx);
+  if (rawAuthority.includes('@') || rawAuthority.includes(':')) {
+    return false;
+  }
+  let parsed;
+  try {
+    parsed = new URL(urlStr);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port || parsed.search || parsed.hash) {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname || '';
+  if (!path.startsWith('/') || path.includes('//')) {
+    return false;
+  }
+  const segments = path.slice(1).split('/');
+  if (segments.length === 0 || segments[segments.length - 1] === '' || segments.some((s) => s === '' || s === '.' || s === '..')) {
+    return false;
+  }
+  const rules = Array.isArray(allowedOrigins) ? allowedOrigins : DEFAULT_ALLOWED_ORIGINS;
+  return rules.some((prefix) => {
+    if (typeof prefix !== 'string' || !prefix.startsWith('https://')) {
+      return false;
+    }
+    try {
+      const p = new URL(prefix);
+      if (p.protocol !== 'https:' || !p.hostname || p.port || p.username || p.password) {
+        return false;
+      }
+      const rulePath = p.pathname.endsWith('/') ? p.pathname : `${p.pathname}/`;
+      return host === p.hostname.toLowerCase() && path.startsWith(rulePath) && path.length > rulePath.length;
+    } catch {
+      return false;
+    }
+  });
 }
 
 export async function evaluateInstallGate({
@@ -198,9 +245,19 @@ export async function evaluateInstallGate({
     reasons.push('CI verification fixture is not bootable device firmware; hardware flashing is blocked');
   }
 
-  // USB VID/PID alone NEVER suffices: require confirmed firmware/board identity + revision + layout.
-  if (!deviceIdentity || !deviceIdentity.confirmed || !deviceIdentity.boardId || !deviceIdentity.revision || !deviceIdentity.layoutId) {
-    reasons.push('Confirmed board firmware identity, revision, and partition layout are required before enabling writes');
+  // USB VID/PID or board name inference NEVER suffices: require fresh explicitly observed identity, revision, chip, and layout/slot.
+  const hasExplicitIdentity = Boolean(
+    deviceIdentity &&
+    deviceIdentity.confirmed === true &&
+    deviceIdentity.layoutQualified === true &&
+    deviceIdentity.boardId &&
+    deviceIdentity.revision &&
+    deviceIdentity.chip &&
+    deviceIdentity.layoutId &&
+    deviceIdentity.appSlotOffset,
+  );
+  if (!hasExplicitIdentity || deviceIdentity.identitySource === 'inferred-from-board-name' || deviceIdentity.fresh === false) {
+    reasons.push('Fresh explicitly observed board firmware identity, revision, chip, and partition layout/slot are required before enabling writes');
   } else {
     if (deviceIdentity.boardId !== target.boardId) {
       reasons.push(`Board mismatch: device=${deviceIdentity.boardId}, manifest=${target.boardId}`);
@@ -208,7 +265,7 @@ export async function evaluateInstallGate({
     if (deviceIdentity.revision !== target.revision) {
       reasons.push(`Revision mismatch: device=${deviceIdentity.revision}, manifest=${target.revision}`);
     }
-    if (deviceIdentity.chip && target.chip && deviceIdentity.chip !== target.chip) {
+    if (deviceIdentity.chip !== target.chip) {
       reasons.push(`Chip mismatch: device=${deviceIdentity.chip}, manifest=${target.chip}`);
     }
     if (deviceIdentity.layoutId !== target.layoutId || deviceIdentity.appSlotOffset !== target.appSlotOffset) {
@@ -246,14 +303,26 @@ export async function evaluateInstallGate({
   };
 }
 
-export function evaluatePostBootVersion({ expectedVersion, expectedBoardId, observedTelemetry }) {
+export function evaluatePostBootVersion({ expectedVersion, expectedBoardId, observedTelemetry, rebootIssuedAtMs = null }) {
   if (!observedTelemetry || typeof observedTelemetry !== 'object') {
     return { confirmed: false, reason: 'No post-reboot serial telemetry observed' };
+  }
+  if (!expectedBoardId) {
+    return { confirmed: false, reason: 'Missing expectedBoardId for post-boot verification' };
+  }
+  if (!observedTelemetry.boardId) {
+    return { confirmed: false, reason: 'Post-boot telemetry missing observed boardId (version-only sample rejected)' };
   }
   if (!observedTelemetry.version) {
     return { confirmed: false, reason: 'Device telemetry missing running version' };
   }
-  if (observedTelemetry.boardId && expectedBoardId && observedTelemetry.boardId !== expectedBoardId) {
+  if (observedTelemetry.freshPostBoot !== true) {
+    return { confirmed: false, reason: 'Post-boot telemetry lacks fresh post-reboot event confirmation' };
+  }
+  if (rebootIssuedAtMs !== null && (!Number.isFinite(observedTelemetry.observedAtMs) || observedTelemetry.observedAtMs <= rebootIssuedAtMs)) {
+    return { confirmed: false, reason: 'Observed telemetry predates or equals reboot request timestamp (stale sample rejected)' };
+  }
+  if (observedTelemetry.boardId !== expectedBoardId) {
     return {
       confirmed: false,
       reason: `Post-boot board mismatch: observed ${observedTelemetry.boardId}, expected ${expectedBoardId}`,
@@ -265,5 +334,5 @@ export function evaluatePostBootVersion({ expectedVersion, expectedBoardId, obse
       reason: `Post-boot version mismatch: observed ${observedTelemetry.version}, expected ${expectedVersion}`,
     };
   }
-  return { confirmed: true, reason: `Observed running ${observedTelemetry.version} on ${observedTelemetry.boardId || expectedBoardId}` };
+  return { confirmed: true, reason: `Observed fresh post-boot running ${observedTelemetry.version} on ${observedTelemetry.boardId}` };
 }
