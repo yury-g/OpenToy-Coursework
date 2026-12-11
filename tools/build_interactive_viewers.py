@@ -52,6 +52,18 @@ def main():
     copy('companions/nearby-buddy/main/enclosure/viewer/index.html', 'nearby-buddy/index.html')
     copy('projects/reterminal-e1002/delsarte-loop/viewer/index.html', 'delsarte-eye/index.html')
     copy('projects/nesso-n1/delsarte-loop/simulator/index.html', 'delsarte-eye/nesso-simulator/index.html')
+    installer_root = ROOT / 'installer'
+    if (installer_root / 'index.html').is_file():
+        installer_exts = {'.html', '.js', '.css', '.json', '.bin', '.svg', '.txt'}
+        for p in sorted(installer_root.rglob('*')):
+            if not p.is_file() or p.name.startswith('.') or p.suffix not in installer_exts:
+                continue
+            rel = p.relative_to(ROOT)
+            if p.name == 'index.html':
+                ihtml = p.read_text().replace('href="../LICENSE"', 'href="../LICENSE.txt"')
+                write(rel, ihtml)
+            else:
+                copy(rel, rel)
     face=(ROOT/'docs/simulations/face-v2-fragment.html').read_text()
     write('face-v2/index.html', '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenToy · Doodle face</title><style>body{margin:0 auto;padding:28px;max-width:960px;background:#0b1017;color:#eef4f7;font:16px/1.5 system-ui}button{font:inherit;padding:8px 14px;margin:3px;border:1px solid #465563;border-radius:6px;background:#1c2835;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#bcebd5;color:#122821}.viz-row{margin:12px 0}label{display:block}input[type=range]{width:100%;accent-color:#bcebd5}legend{font-weight:bold}select{font:inherit}a{color:#bcebd5}</style><a href="'''+REPO+'''/tree/main/projects/animatronic-eyes">Animatronic Eyes guide</a>'''+face+'</html>')
     devices_root = ROOT / 'devices'

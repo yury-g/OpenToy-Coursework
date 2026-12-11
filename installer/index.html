@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenToy Student Installer &amp; OTA Dashboard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <p class="eyebrow">OpenToy Courseware · Top-Level HTTPS Web Serial &amp; Signed OTA</p>
+        <h1>OpenToy Student USB Installer &amp; OTA Dashboard</h1>
+      </div>
+      <div class="pill-row" aria-label="Environment readiness">
+        <span id="badge-https" class="pill pill-neutral">Origin: checking…</span>
+        <span id="badge-webserial" class="pill pill-neutral">Web Serial: checking…</span>
+        <span id="badge-fixture" class="pill pill-neutral">Signed Fixture: not run</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Installer sections">
+      <button id="tab-btn-student" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-student">1. Student USB Installer</button>
+      <button id="tab-btn-wifi" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-wifi" tabindex="-1">2. Local Wi-Fi Setup</button>
+      <button id="tab-btn-dev" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-dev" tabindex="-1">3. Developer Dashboard</button>
+      <button id="tab-btn-matrix" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-matrix" tabindex="-1">4. Board Matrix &amp; Recovery</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="panel-student" class="panel" role="tabpanel" aria-labelledby="tab-btn-student">
+      <div class="grid-2">
+        <article class="card">
+          <h2>Board Identification &amp; Channel</h2>
+          <p class="muted">Select your physical board and exact revision. A USB VID/PID alone never identifies a board revision or partition layout; confirmed serial firmware identity is required before enabling writes.</p>
+
+          <label class="field">
+            <span>Exact Board &amp; Revision</span>
+            <select id="select-board"></select>
+          </label>
+
+          <label class="field">
+            <span>Release Channel</span>
+            <select id="select-channel">
+              <option value="classroom-pinned">Classroom-Pinned (recommended)</option>
+              <option value="stable">Stable</option>
+              <option value="experimental">Experimental (explicit opt-in)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Available Release Offer</span>
+            <select id="select-release"></select>
+          </label>
+
+          <div id="board-guidance" class="callout callout-info" aria-live="polite"></div>
+
+          <div class="button-row">
+            <button id="btn-usb-connect" type="button" class="btn btn-primary">Connect USB Board</button>
+            <button id="btn-usb-identify" type="button" class="btn" disabled>Read Running Identity (?)</button>
+            <button id="btn-usb-install" type="button" class="btn btn-warn" disabled>Verify &amp; Install Update</button>
+            <button id="btn-usb-disconnect" type="button" class="btn" disabled>Disconnect</button>
+          </div>
+          <p id="usb-status-msg" class="status-line" role="status" aria-live="polite">No USB device connected.</p>
+        </article>
+
+        <article class="card">
+          <h2>Verification Gate &amp; Transfer Stages</h2>
+          <p class="muted">Each stage reports independently. Disconnecting or failing verification never marks an update complete.</p>
+          <ol id="stage-list" class="stage-list">
+            <li data-stage="connected"><span class="stage-dot"></span><strong>USB Port Connected</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="identified"><span class="stage-dot"></span><strong>Confirmed Firmware Identity &amp; Layout</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="signatureVerified"><span class="stage-dot"></span><strong>ECDSA P-256 Signature &amp; SHA-256 Gate</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="transferComplete"><span class="stage-dot"></span><strong>App-Slot Transfer</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="readbackVerified"><span class="stage-dot"></span><strong>Readback Integrity</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="rebooted"><span class="stage-dot"></span><strong>Reboot</strong> <span class="stage-val">Pending</span></li>
+            <li data-stage="runningVersionConfirmed"><span class="stage-dot"></span><strong>Observed Running Version</strong> <span class="stage-val">Pending</span></li>
+          </ol>
+
+          <hr class="sep">
+          <h3>Second-Computer &amp; Same-Origin Self-Check</h3>
+          <p class="muted">Fetches the same-origin signed CI fixture manifest and binary over HTTPS, verifies the ECDSA P-256 signature with browser WebCrypto, verifies SHA-256, and verifies that CI keys stay rejected in production mode.</p>
+          <div class="button-row">
+            <button id="btn-run-selfcheck" type="button" class="btn btn-secondary">Run Signed CI Fixture Self-Check</button>
+          </div>
+          <pre id="selfcheck-log" class="codebox" aria-live="polite">Ready.</pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-wifi" class="panel" role="tabpanel" aria-labelledby="tab-btn-wifi" hidden>
+      <article class="card narrow">
+        <h2>Local USB Wi-Fi Setup for Optional Device-Pull OTA</h2>
+        <div class="callout callout-warn">
+          <strong>Privacy &amp; Security Boundary:</strong> Credentials typed here are sent <strong>only</strong> over your local USB serial connection during an explicit device setup session. This static GitHub Pages app never uploads Wi-Fi credentials, and clears inputs without writing browser storage or telemetry logs.
+        </div>
+        <form id="wifi-form" autocomplete="off">
+          <label class="field">
+            <span>Wi-Fi Network Name (SSID)</span>
+            <input id="wifi-ssid" type="text" autocomplete="off" spellcheck="false" maxlength="32" required>
+          </label>
+          <label class="field">
+            <span>Wi-Fi Passphrase (optional for open lab SSID)</span>
+            <input id="wifi-pass" type="password" autocomplete="new-password" maxlength="63">
+          </label>
+          <div class="button-row">
+            <button id="btn-wifi-send" type="submit" class="btn btn-primary">Send Provisioning Over Connected USB</button>
+          </div>
+        </form>
+        <p id="wifi-status-msg" class="status-line" role="status" aria-live="polite">Connect a qualified dual-slot device over USB on Tab 1 first.</p>
+      </article>
+    </section>
+
+    <section id="panel-dev" class="panel" role="tabpanel" aria-labelledby="tab-btn-dev" hidden>
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <h2>Developer Fleet &amp; Telemetry View</h2>
+            <span id="dash-source-badge" class="pill pill-neutral">Source: none (disconnected)</span>
+          </div>
+          <div id="dash-sim-banner" class="callout callout-warn" hidden>
+            <strong>SIMULATED FEED:</strong> Displaying synthetic demo telemetry for UI/pipeline validation only — not physical hardware data.
+          </div>
+          <div class="callout callout-info">
+            <strong>Remote Fleet Telemetry:</strong> Unavailable (no authenticated remote relay enrolled; displaying local USB serial telemetry or explicit simulation only; remote flash controls disabled).
+          </div>
+          <div class="button-row">
+            <button id="btn-sim-telemetry" type="button" class="btn btn-secondary">Load Simulated OTA Telemetry</button>
+            <button id="btn-clear-telemetry" type="button" class="btn">Clear / Disconnect View</button>
+            <button id="btn-bounded-diag" type="button" class="btn">Run Bounded Serial Diagnostic (≤5s / ≤4KB)</button>
+          </div>
+          <dl id="dash-metrics" class="kv-grid"></dl>
+        </article>
+
+        <article class="card">
+          <h2>OTA Stage &amp; Diagnostic Log</h2>
+          <dl id="dash-ota-metrics" class="kv-grid"></dl>
+          <h3>Bounded Diagnostic Result</h3>
+          <pre id="diag-log" class="codebox" aria-live="polite">No bounded throughput/latency diagnostic run yet.</pre>
+          <h3>Sanitized Serial Feed (Tail)</h3>
+          <pre id="serial-log" class="codebox" aria-live="polite">(empty)</pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-matrix" class="panel" role="tabpanel" aria-labelledby="tab-btn-matrix" hidden>
+      <article class="card">
+        <h2>Exact Board Compatibility &amp; Provenance Matrix</h2>
+        <p class="muted">Every board &amp; revision is assessed individually. One-slot installed tables (`1.47B`, `1.85C Rev 2`, `7-inch V1.2`) allow bounded USB app-slot writes only and refuse dual-slot device-pull OTA until a verified USB table enrollment.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Board &amp; Revision</th>
+                <th>Chip / USB Route</th>
+                <th>Installed Layout</th>
+                <th>2-Slot OTA</th>
+                <th>USB Status</th>
+                <th>OTA Status</th>
+                <th>Recovery &amp; Guide</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="dialog-experimental" aria-labelledby="exp-title">
+    <h2 id="exp-title">Enable Experimental Channel?</h2>
+    <p>Experimental releases may change layouts or features and are intended only for recoverable bench units with verified private backups. All signature, hash, board/revision, and slot checks remain strictly enforced.</p>
+    <div class="button-row">
+      <button id="btn-exp-confirm" type="button" class="btn btn-warn">Accept Experimental Channel</button>
+      <button id="btn-exp-cancel" type="button" class="btn">Cancel (Return to Classroom-Pinned)</button>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <p>OpenToy Public Installer · <a href="https://github.com/yury-g/OpenToy-Coursework" rel="noopener">yury-g/OpenToy-Coursework</a> · <a href="../LICENSE">MIT License</a> · No credentials or private backups stored.</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

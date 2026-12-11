@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "opentoy.trust-keys.v1",
+  "note": "Public verifying keys only. Private signing keys never enter Git.",
+  "keys": [
+    {
+      "keyId": "opentoy-ci-fixture-2026-12",
+      "algorithm": "ecdsa-p256-sha256",
+      "trustTier": "ci-test",
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "boJGJpa0QeZais9u2t6scJqKzRamtNjJ4DIfwjSjkm4",
+        "y": "CHaux_IPhLz-rCfFtpRkNS6lSTD4Uabr7InEnx-lNPk",
+        "ext": true,
+        "key_ops": [
+          "verify"
+        ]
+      },
+      "spkiPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEboJGJpa0QeZais9u2t6scJqKzRam\ntNjJ4DIfwjSjkm4Idq7H8g+EvP6sJ8W2lGQ1LqVJMPhRpuvsicSfH6U0+Q==\n-----END PUBLIC KEY-----"
+    }
+  ]
+}
