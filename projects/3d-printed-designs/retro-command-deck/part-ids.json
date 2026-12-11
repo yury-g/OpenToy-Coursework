@@ -1,0 +1,149 @@
+{
+  "revision": "R1",
+  "generated_at_utc": "2026-12-11T18:33:17Z",
+  "parts": [
+    {
+      "physical_id": "MM1 R1",
+      "stl": "print/coupon_modmount_station.stl",
+      "part_key": "coupon_modmount_station",
+      "size_mm": [
+        36.0,
+        36.0,
+        6.85
+      ],
+      "volume_cm3": 3.2016,
+      "sha256": "95fd855c1e425961637014144b0b14be64c06a2d05390344bebdc886f069b7a8",
+      "description": "Stage 1A first-fit coupon: canonical 3x3 opentoy-modmount-v0.1 locking bay station"
+    },
+    {
+      "physical_id": "CLP R2",
+      "stl": "print/modmount_clip.stl",
+      "part_key": "modmount_clip",
+      "size_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "volume_cm3": 0.4317,
+      "sha256": "4b1f73e77a84858b006dde174dfd338d8218765c4695569ecee142287f3bb599",
+      "description": "Canonical flat-printed replaceable ModMount v0.1 pinch-release clip (0.000 mm3 symdiff vs modmount_v02)"
+    },
+    {
+      "physical_id": "KNC R1",
+      "stl": "print/carrier_knob_abx00107.stl",
+      "part_key": "carrier_knob",
+      "size_mm": [
+        29.76,
+        45.0,
+        14.0
+      ],
+      "volume_cm3": 7.4808,
+      "sha256": "7e951ef3637afb93a2d5232f340ce84b35c961b9c47998da91e50536e47cfde8",
+      "description": "Stage 1A & reusable supportless portrait ModMount carrier for Arduino Modulino Knob ABX00107 (4x M3x6 blind bosses)"
+    },
+    {
+      "physical_id": "PAD R1",
+      "stl": "print/carrier_gamepad_5743.stl",
+      "part_key": "carrier_gamepad",
+      "size_mm": [
+        55.2,
+        27.26,
+        11.77
+      ],
+      "volume_cm3": 5.4555,
+      "sha256": "c16089cf13b0fb5c57a2803d1d289e0375bb9b496a93285d23478a5426a5b29e",
+      "description": "Stage 1A & reusable supportless ModMount carrier for Adafruit #5743 Mini I2C Gamepad QT (4x M2.5x6 blind bosses)"
+    },
+    {
+      "physical_id": "SC1 R1",
+      "stl": "print/coupon_screen_corner_m3.stl",
+      "part_key": "coupon_screen_corner_m3",
+      "size_mm": [
+        40.0,
+        112.0,
+        20.8
+      ],
+      "volume_cm3": 21.7247,
+      "sha256": "467c6d2ded05d0e4be0e49d24450169c1c89ce0b047afe3fd7c248f2c5516f40",
+      "description": "Stage 1B first-fit coupon: top-left R7.89 glass corner, 3 mm front lip, dual USB-C portal, indexed SP2L R1 ledges & M3 pilots"
+    },
+    {
+      "physical_id": "SP2L R1",
+      "stl": "print/retainer_bar_left.stl",
+      "part_key": "retainer_bar_left",
+      "size_mm": [
+        49.6,
+        15.6,
+        5.6
+      ],
+      "volume_cm3": 3.7496,
+      "sha256": "66385b78e35b53688cf7cc6002bb5f0bf20d8549078140f1a4f9f64db1dd977a",
+      "description": "Stage 1B & production left rear M3 structural retention clamp bar (qty 2; M3x12 outer wall + M3x8 Waveshare standoff)"
+    },
+    {
+      "physical_id": "SP2R R1",
+      "stl": "print/retainer_bar_right.stl",
+      "part_key": "retainer_bar_right",
+      "size_mm": [
+        46.6,
+        15.6,
+        5.6
+      ],
+      "volume_cm3": 3.5175,
+      "sha256": "1c6ebf59fb38644e6f9491c015ce3a6f5af737e2217fb14b550eb063828b04d5",
+      "description": "Production right rear M3 structural retention clamp bar (qty 2; M3x12 outer wall + M3x8 Waveshare standoff)"
+    },
+    {
+      "physical_id": "SD1 R1",
+      "stl": "print/coupon_saddle_cheek.stl",
+      "part_key": "coupon_saddle_cheek",
+      "size_mm": [
+        58.0,
+        60.0,
+        54.6
+      ],
+      "volume_cm3": 118.8137,
+      "sha256": "7116d2a9d8cb32d38ca1978c95fbb559df2856c8f890eeaec2f84ccb70288d13",
+      "description": "Stage 1B first-fit coupon: right rear tray saddle cheek, 32 deg tongue pocket, M3 cheek lock counterbore"
+    },
+    {
+      "physical_id": "ST1 R1",
+      "stl": "print/coupon_saddle_tongue.stl",
+      "part_key": "coupon_saddle_tongue",
+      "size_mm": [
+        38.0,
+        45.5,
+        38.2
+      ],
+      "volume_cm3": 28.4198,
+      "sha256": "feb6d143f9a5a5ca1988df77a76591b758ade627b8b8ed44fad9f43172f60fce",
+      "description": "Stage 1B first-fit coupon: lower-right screen pod locating tongue + drop-in captive M3 hex nut pocket"
+    },
+    {
+      "physical_id": "TR1 R1",
+      "stl": "print/control_tray.stl",
+      "part_key": "control_tray",
+      "size_mm": [
+        260.0,
+        240.0,
+        54.0
+      ],
+      "volume_cm3": 839.1104,
+      "sha256": "a421cc9d4e2194e59fa2d4f7ef21d8aa6b60a3dcb2566f9f71f92a4edd1a1ede",
+      "description": "Stage 2A U1 full console base: 260 x 240 x 54 mm open 6-station ModMount bay, 22 mm trough, rear 132x44x39 bus bay (Supports OFF)"
+    },
+    {
+      "physical_id": "SP1 R1",
+      "stl": "print/screen_pod.stl",
+      "part_key": "screen_pod",
+      "size_mm": [
+        216.0,
+        145.5,
+        38.8
+      ],
+      "volume_cm3": 187.8429,
+      "sha256": "395a8c7cde77b793c4bb9615352eb6f404c6135655055a3f8c38d37b9bd3b7c2",
+      "description": "Stage 2B U1 removable rear-loading 7-inch screen pod shell: 216 x 134 bezel (145.5 w/ tongues) x 38.8 mm, R14 corners (Supports OFF)"
+    }
+  ]
+}

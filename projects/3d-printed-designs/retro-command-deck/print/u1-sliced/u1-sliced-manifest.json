@@ -1,0 +1,351 @@
+{
+  "generated_at_utc": "2026-12-11T18:34:30Z",
+  "project": "retro-command-deck",
+  "part_revision": "R1",
+  "physical_status": "not_tested_unprinted",
+  "printer_actions": "NONE (local headless CLI slicing only; zero printer upload or job start)",
+  "slicer_cli": "Snapmaker_Orca-01.10.01.50",
+  "effective_slice_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "filament_setting_id": "GFSL991",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "nozzle_temperature_c": 220,
+    "textured_pei_plate_temp_c": 65,
+    "supports": false,
+    "brim": false,
+    "raft": false,
+    "stock_advisory_note": "Stock Generic PLA @U1 0.4 nozzle profile used unmodified; stock advisories preserved transparently."
+  },
+  "profile_inheritance_chains": {
+    "machine": [
+      {
+        "name": "fdm_klipper",
+        "relative_profile_file": "machine/fdm_klipper.json",
+        "sha256": "16aca9ed7d36c23955156c57ca8ff464c672208e981889bfa6237c58f782c801"
+      },
+      {
+        "name": "fdm_toolchanger",
+        "relative_profile_file": "machine/fdm_toolchanger.json",
+        "sha256": "c2adacdbccbc716f58c217dbb5579023836a44c87195c8c0218e29b4699ce4f5"
+      },
+      {
+        "name": "fdm_U1",
+        "relative_profile_file": "machine/fdm_U1.json",
+        "sha256": "cb9a6a6b4ff649af28b9e62a7adef476aec8ea1324b0721b4891e90e86c65bda"
+      },
+      {
+        "name": "Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "machine/Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "d0616cae34f8efb35dc1958b10e86a43ff46b09176da7e2797ab5702ef7e5f7a"
+      }
+    ],
+    "process": [
+      {
+        "name": "fdm_process_U1",
+        "relative_profile_file": "process/fdm_process_U1.json",
+        "sha256": "5ffa2b9bf9e56a51340688524020c75794a121fdc8d64f7b11c123dba8db09ee"
+      },
+      {
+        "name": "fdm_process_U1_common",
+        "relative_profile_file": "process/fdm_process_U1_common.json",
+        "sha256": "7436e174799ed11fb28148e8fe0c68b1d2c4b1adb97545e4e93ed1182aa7a0d2"
+      },
+      {
+        "name": "fdm_process_U1_0.20",
+        "relative_profile_file": "process/fdm_process_U1_0.20.json",
+        "sha256": "72d16c3d73e9e083298ded50d7fee294e910f45f3ca78854beeacfff1d15db66"
+      },
+      {
+        "name": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+        "relative_profile_file": "process/0.20mm Standard @Snapmaker U1 (0.4 nozzle).json",
+        "sha256": "06aa72d1328c87010b9d1853f9c9b87a7dc16839fba761ddf42c9e8021457908"
+      }
+    ],
+    "filament": [
+      {
+        "name": "fdm_filament_common",
+        "relative_profile_file": "filament/fdm_filament_common.json",
+        "sha256": "64b1add41307ffdb91867ceb49e1fb01aabef76fe29ff3df31b2cec0436c6d4e"
+      },
+      {
+        "name": "fdm_filament_pla_category",
+        "relative_profile_file": "filament/fdm_filament_pla_category.json",
+        "sha256": "fd0f5682de6bd7e6c745c6e5899656e539bfc744b1768f993772155e73aac0ee"
+      },
+      {
+        "name": "Generic PLA @U1 base",
+        "relative_profile_file": "filament/Generic PLA @U1 base.json",
+        "sha256": "b2885cd12d5e638c4faeca430c6f6e09e32d259f54577b86ed5239c122f19162"
+      },
+      {
+        "name": "Generic PLA @U1 0.4 nozzle",
+        "relative_profile_file": "filament/Generic PLA @U1 0.4 nozzle.json",
+        "sha256": "fbb0a4db03135d964fdb31ecf4fafad139e6a68f7dbbc1e1d62a0a3cf64ac64e"
+      }
+    ]
+  },
+  "plates": {
+    "fit-carriers-r1-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/fit-carriers-r1-u1-generic-pla.gcode.3mf",
+      "stage": "Stage 1A \u2014 Quick ModMount & Board Carriers First-Fit (~22 g; fits <=180 mm)",
+      "sha256": "b7128dbca3039e699dfa353025e594e8eb6f556cbd6315b08bcb5fc54b079655",
+      "bytes": 1129741,
+      "source_portable_geometry_3mf": "print/fit-carriers-r1.3mf",
+      "source_portable_geometry_3mf_sha256": "1e666d7816fc71d8f139ff8f71e8bdce8adff806fab121a8244ce9500f151940",
+      "placed_object_count": 5,
+      "first_layer_readback_xy_mm": [
+        28.0,
+        32.55,
+        148.64,
+        121.11
+      ],
+      "first_layer_delta_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.04
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        28.21,
+        32.76,
+        148.67,
+        121.42
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 17.43,
+      "estimated_filament_m": 5.84,
+      "estimated_print_time": "55m 3s",
+      "prediction_seconds": 3303,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 16,
+        "gcode_md5": "bce285d7f9725dadbfc1519e88805215",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "fit-screen-saddle-r1-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/fit-screen-saddle-r1-u1-generic-pla.gcode.3mf",
+      "stage": "Stage 1B \u2014 Screen Rear-Load Corner, SP2L M3 Bars & Saddle Lock First-Fit (~78 g; fits <=180 mm)",
+      "sha256": "20fe5302c6e39d373789272224730ec880635fbcf37ba85aa6274742d05426be",
+      "bytes": 1100911,
+      "source_portable_geometry_3mf": "print/fit-screen-saddle-r1.3mf",
+      "source_portable_geometry_3mf_sha256": "3033c35a0173e3324dc57bb58bf8d46a4e6e6fd564f8ac5f387d90ab661be919",
+      "placed_object_count": 5,
+      "first_layer_readback_xy_mm": [
+        27.11,
+        39.11,
+        181.89,
+        150.0
+      ],
+      "first_layer_delta_mm": [
+        0.09,
+        0.09,
+        0.09,
+        0.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        26.21,
+        38.21,
+        182.79,
+        149.79
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 273,
+      "max_z_mm": 54.6,
+      "estimated_filament_g": 80.28,
+      "estimated_filament_m": 26.92,
+      "estimated_print_time": "2h 16m 1s",
+      "prediction_seconds": 8161,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 16,
+        "gcode_md5": "b81e130999a26386674312b09923e657",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "u1-control-tray-r1-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/u1-control-tray-r1-u1-generic-pla.gcode.3mf",
+      "stage": "Stage 2A \u2014 Full U1 Open Control Tray TR1 R1 (260 x 240 x 54 mm, unsplit)",
+      "sha256": "43770ba494000614b7cfbf8dec739d0220117a1fc09079024dab9608aa1f6a04",
+      "bytes": 2796527,
+      "source_portable_geometry_3mf": "print/u1-control-tray-r1.3mf",
+      "source_portable_geometry_3mf_sha256": "b1f6485c626c2a25ccee17b21bcfc6b28debcd4674ef5b692f7da4ed9d8870e5",
+      "placed_object_count": 1,
+      "first_layer_readback_xy_mm": [
+        5.5,
+        16.0,
+        265.5,
+        256.0
+      ],
+      "first_layer_delta_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        5.71,
+        16.21,
+        265.29,
+        255.79
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 270,
+      "max_z_mm": 54.0,
+      "estimated_filament_g": 344.98,
+      "estimated_filament_m": 115.67,
+      "estimated_print_time": "8h 25m 43s",
+      "prediction_seconds": 30343,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 12,
+        "gcode_md5": "96768ca46ce4bdda99dea4348544fe5e",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "u1-screen-pod-r1-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/u1-screen-pod-r1-u1-generic-pla.gcode.3mf",
+      "stage": "Stage 2B \u2014 Full U1 Removable Screen Pod SP1 R1 + All 4 Rear M3 Clamp Bars (SP2L/SP2R) on One Plate",
+      "sha256": "f7171a073d0cae564f5d6371ef162ee165788b220999f82a5ed7fb46872c5430",
+      "bytes": 1554929,
+      "source_portable_geometry_3mf": "print/u1-screen-pod-r1.3mf",
+      "source_portable_geometry_3mf_sha256": "6aa5017a48609c32c365853deafec0159c624663cfdad84deaa41b5bfea1bab4",
+      "placed_object_count": 5,
+      "first_layer_readback_xy_mm": [
+        28.61,
+        38.36,
+        242.39,
+        235.8
+      ],
+      "first_layer_delta_mm": [
+        0.09,
+        0.09,
+        0.09,
+        0.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        27.71,
+        37.46,
+        243.29,
+        235.59
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 194,
+      "max_z_mm": 38.8,
+      "estimated_filament_g": 112.74,
+      "estimated_filament_m": 37.8,
+      "estimated_print_time": "3h 20m 27s",
+      "prediction_seconds": 12027,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 16,
+        "gcode_md5": "fefa6f7eccf07e72de380c57119a3700",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    },
+    "u1-carriers-clips-r1-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/u1-carriers-clips-r1-u1-generic-pla.gcode.3mf",
+      "stage": "Stage 2C \u2014 Complete Installed Control Carriers (3x KNC R1, 1x PAD R1) & 6x CLP R2 Clips (fits <=180 mm)",
+      "sha256": "b317a1f97ba084b820d3907e16a832d2346c182ba1537fb20b3db9eee2eb03d4",
+      "bytes": 2054551,
+      "source_portable_geometry_3mf": "print/u1-carriers-clips-r1.3mf",
+      "source_portable_geometry_3mf_sha256": "d54861262cd71ada724a2b31f0295bab69b6576de4ab3357f5cbc5b73885c077",
+      "placed_object_count": 10,
+      "first_layer_readback_xy_mm": [
+        29.36,
+        26.55,
+        166.61,
+        144.26
+      ],
+      "first_layer_delta_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gcode_3d_extrusion_xy_mm": [
+        29.33,
+        26.76,
+        166.4,
+        144.29
+      ],
+      "gcode_3d_delta_mm": [
+        0.21,
+        0.21,
+        0.21,
+        0.21
+      ],
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "estimated_filament_g": 30.54,
+      "estimated_filament_m": 10.24,
+      "estimated_print_time": "1h 38m 40s",
+      "prediction_seconds": 5920,
+      "supports_used": false,
+      "brim_used": false,
+      "stock_orca_warnings": [
+        "bed_temperature_too_high_than_filament"
+      ],
+      "privacy_audit": {
+        "entries_count": 21,
+        "gcode_md5": "b9e4f3ee5444018f145c4d0159bad483",
+        "gcode_md5_verified": true,
+        "private_path_leaks": 0,
+        "pass": true
+      }
+    }
+  }
+}

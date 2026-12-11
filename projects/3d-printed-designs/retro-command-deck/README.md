@@ -1,60 +1,94 @@
-# Retro Command Deck — Parametric CAD Proposal (`v0.1` Preview Milestone)
+# Retro Command Deck (`R1`) — Checked First-Fit CAD & Snapmaker U1 Deliverable
 
-[← 3D Printed Designs](../README.md) · [Waveshare 7-inch Hardware Reference](../../../hardware/waveshare-7/README.md) · [OpenToy ModMount v0.1 Interface](../modular-accessory-mounts/SPEC.md) · [Hardware-to-Mockup Workflow](../../../docs/HARDWARE-TO-MOCKUP.md)
+[← 3D Printed Designs](../README.md) · [Print First & Acceptance](PRINT-FIRST.md) · [**Interactive 3D Assembly & Service Viewer**](https://yury-g.github.io/OpenToy-Coursework/retro-command-deck/) ([offline source](viewer/index.html)) · [Part-ID Manifest](part-ids.json) · [Independent review](verification/INDEPENDENT-REVIEW.md) · [Waveshare 7" Hardware Guide](../../../hardware/waveshare-7/README.md) · [ModMount v0.1 Spec](../modular-accessory-mounts/SPEC.md) · [Development Log](../DEVELOPMENT.md)
 
-> [!WARNING]
-> **Preview milestone only — physical fit NOT TESTED:** These editable parametric OpenSCAD sources and Blender CAD renders show an initial shallow desk console proposal (`32°` screen tilt, open `ModMount v0.1` control tray). Dimensions and angles are reversible CAD proposals, not frozen owner dimensions. Print meshes, tolerance coupons, U1/A1 mini slicing, layer inspection, and interactive browser viewer are pending the next milestone. Screen artwork is explicitly simulated neutral reference art (no new firmware). No servo motors or motor power are routed inside the deck.
+> [!IMPORTANT]
+> **Verification & Release Boundary (`2026-12-11` · Revision `R1`):**
+> - **Offline CAD, raw watertight STL manifold topology (`0` degenerate/zero-area triangles across all 11 print STLs), fail-closed CSG runner regressions, canonical ModMount Boolean equivalence, discrete-sampled display rear-insertion routes, plug/SD1/multi-station checks, negative blocker controls, and saved Snapmaker U1 `Generic PLA` CLI slices:** **PASS** ([`verification/geometry-verification.json`](verification/geometry-verification.json), [`verification/slicer-verification.json`](verification/slicer-verification.json), [`print/u1-sliced/u1-sliced-manifest.json`](print/u1-sliced/u1-sliced-manifest.json)).
+> - **100% Supports OFF, Brim OFF across ALL 5 Snapmaker U1 plates:** Stage 1A Carriers/Clips (`17.43 g`), Stage 1B Screen/Saddle (`80.28 g`), Stage 2A Control Tray (`344.98 g`), Stage 2B 5-Piece Screen Pod + 4 Rear Clamp Bars (`112.74 g`), Stage 2C Full Carriers/Clips (`30.54 g`).
+> - **Physical fit & electrical integration: `Not tested` (unprinted).** Zero hardware, USB/port, firmware, servo, or printer actions were performed. Screen display artwork is explicitly neutral CAD simulation (no new firmware). Earlier `v0.1` preview renders & source are preserved in [`revisions/v0.1-preview/`](revisions/v0.1-preview/).
 
-| Perspective Preview (Assembled Proposal) | Top Control Layout & Service Corridors (Orthographic) |
+| Perspective Preview (`R1` Assembled) | Top Control Layout & 6 Designed Lock Stations |
 | --- | --- |
-| ![Retro Command Deck perspective CAD proposal](images/01-deck-perspective-preview.png) | ![Retro Command Deck top control layout CAD proposal](images/02-deck-top-control-layout.png) |
+| [![Retro Command Deck R1 perspective CAD render](images/01-deck-perspective-preview.png)](images/01-deck-perspective-preview.png) | [![Retro Command Deck R1 top control layout CAD render](images/02-deck-top-control-layout.png)](images/02-deck-top-control-layout.png) |
+| **Rear Serviceability & Designed Standoff Retention** | **Illustrative Exploded Rear-Load & Extraction View** |
+| [![Retro Command Deck R1 rear serviceability CAD render](images/03-deck-rear-service-view.png)](images/03-deck-rear-service-view.png) | [![Retro Command Deck R1 exploded rear-load and extraction CAD render](images/04-deck-exploded-assembly.png)](images/04-deck-exploded-assembly.png) |
 
-*Blender `5.1.1` studio renders (`1 BU = 1 m`, STL `× 0.001 mm`) of actual parametric OpenSCAD shells/carriers (`cad/retro_command_deck.scad`) plus official Adafruit `#5743` STL (`hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl`) and dimension-based reference envelopes.*
+*Blender `5.1.1` studio renders (`1 BU = 1 m`, STL `× 0.001 mm`) of exact exported `R1` STLs + official Adafruit `#5743` STL + dimension-based reference envelopes — not photographs of printed parts or live hardware.*
 
 ---
 
-## 1. Envelope, Parts & Printer Bed Implications
+## 1. Architecture, Envelopes & Printer Bed Assessment
 
-No hardware component is shrunk to fit a printer bed.
+No hardware component is shrunk to fit a printer bed. The `32°` screen tilt and shallow console footprint are a reversible CAD proposal (`cad/parameters.json` is the single authoritative parameter source).
 
-| Assembly / Part | Nominal Extents (`W × D × H mm`) | Snapmaker U1 (`270 × 270 mm`) | Bambu Lab A1 mini (`180 × 180 mm`) |
+| Assembly / Part (`R1` / `R2` ID) | Actual Exported Bounds (`W × D × H mm`) | Snapmaker U1 (`270 × 270 mm`, primary) | Bambu Lab A1 mini (`180 × 180 mm`, **dimension assessment only — no A1 slices**) |
 | --- | --- | --- | --- |
-| **Assembled Console** (`control_tray` + `screen_pod`) | **`260.00 × 250.08 × 146.37`** | Prints as two separate main parts | Requires mechanical splits |
-| **Control Tray & Rear Saddle** (`control_tray`) | **`260.00 × 224.00 × 54.00`** | **Fits UNSPLIT on one plate** (`10 mm` X, `46 mm` Y margin) | **Requires planned split** (`260 > 180`, `224 > 180`) |
-| **Removable 7" Screen Pod** (`screen_pod`) | **`216.00 × 145.50 × 38.20`** *(incl. saddle tongues; bezel `216 × 134 × 38.2`)* | **Fits UNSPLIT on one plate** (`54 mm` X margin) | **Requires planned 2-piece split** (`192.96 mm` glass `> 180 mm`) |
-| **Open Reconfigurable Control Bay** | **`240.0 × 112.0 mm`** (`8 mm` ModMount grid, no fixed faceplate) | Integrated in `control_tray` | Split along planned seam in next round |
-| **Reserved Rear Accessory Bus / 3.3 V Bay** | **`140.0 × 58.0 × 46.0 mm`** (`X∈[-70,70], Y∈[156,214], Z∈[6,52]`) | Integrated under/behind screen | Split along planned seam in next round |
+| **Assembled Console** (`TR1` + `SP1` + `4× SP2`) | **`260.00 × 250.45 × 146.90`** | Prints across 3 supportless U1 plates | Exceeds `180 mm` unsplit; split design pending |
+| **Control Tray** (`TR1 R1`, [`control_tray.stl`](print/control_tray.stl)) | **`260.00 × 240.00 × 54.00`** | **Fits UNSPLIT** (`X[5.5..265.5]`, `Y[16..256]`) · `Supports OFF` | **Exceeds `180 mm`** (split pending; no A1 slice) |
+| **5-Piece Screen Pod Shell** (`SP1 R1`, [`screen_pod.stl`](print/screen_pod.stl)) | **`216.00 × 145.50 × 38.80`** *(incl. tongues & ID; `216 × 134` bezel body)* | **Fits UNSPLIT** w/ all 4 `SP2L/R` bars on one plate · `Supports OFF` | **Exceeds `180 mm`** (`192.96 mm` glass; split pending; no A1 slice) |
+| **Rear M3 Clamp Bars** (`2× SP2L R1` + `2× SP2R R1`) | **`49.6 × 15.6 × 5.6`** / **`46.6 × 15.6 × 5.6`** | Prints flat on Stage 2B & Stage 1B · `Supports OFF` | Dimension `≤ 180 × 180 mm` (no A1 slice) |
+| **Control Carriers & Clips** (`KNC R1`, `PAD R1`, `CLP R2`) | `29.8×45.0×14.0` / `55.2×27.3×11.8` / `29.2×22.7×2.5` | Prints flat on Stage 1A & Stage 2C · `Supports OFF` | Dimension `≤ 180 × 180 mm` (no A1 slice) |
+
+### Key Mechanical Load & Serviceability Paths (Modeled in CAD; Physical Fit Pending)
+1. **5-Piece Rear-Loading Screen Pod (`1× SP1 R1` + `2× SP2L R1` + `2× SP2R R1`) & Designed Metal-Standoff Load Path:** `SP1 R1` has an unobstructed full-size `193.96 × 111.76 mm` (`R8.39`) rear cavity (`+0.50 mm/side` modeled clearance around the `192.96 × 110.76 mm` touch cover glass) backed by a `3.0 mm` front protective lip (`186.96 × 104.76 mm` opening; `16.0 mm` L/R, `8.0 mm` T, `10.0 mm` B clear of the `154.88 × 86.72 mm` active area). Using the dimension-based cover-glass + rear-PCB envelope, modeled discrete-sampled rear insertion along `-Y_scr` reports `0.000 mm³` overlap across `6` poses (`0..85 mm`); separately, an axis-aligned bounding-box (AABB) check confirms all `843` placed vendor STEP leaves fall inside the open rear cavity (`18.4 mm` rear plenum margin). After seating the display, `2× SP2L R1` + `2× SP2R R1` drop into indexed rear perimeter ledges (`0.000 mm³` modeled across `5` poses `0..50 mm`), establishing a designed metal-standoff-to-perimeter load path (`4× M3 × 8 mm` into factory bracket standoffs; `4× M3 × 12 mm` into `SP1 R1` `11 mm` outer walls). **Actual cover-glass stress, factory standoff thread depth/engagement, and physical fit remain pending — stop physical testing immediately if cover glass is stressed or screws bottom out.**
+2. **Independently Removable Screen Pod Lock:** Flat-printed bottom tongues (`X = ±86 mm`) engage `TR1 R1`'s `32°` saddle pockets (`+0.40 mm/side` slip), positively locked against pull-out by `2× M3 × 16 mm` side cheek bolts threading coaxially (`0.000 mm` offset) into `2×` drop-in captive `M3` hex nuts in `SP1 R1`'s side walls (`X_scr = ±101.5 mm`, no heat-set tool required). Modeled discrete-sampled rigid pod extraction along `+Z_scr` clears `TR1 R1` + all controls, knob caps, `#5743` STL, and Qwiic plugs (`0.000 mm³` across `7` poses `0..140 mm`).
+3. **Truthful 6-Station `opentoy-modmount-v0.1` Reconfiguration:** `TR1 R1` directly reuses canonical `modmount_v02.scad` geometry (`0.000 mm³` solid-Boolean difference on `CLP R2` clip, `MM1 R1` `3×3` bay features, and `KNC R1` / `PAD R1` central mating feet). Positive V-detent clip locking is designed at **6 designed lock stations** (physical PLA retention/qualification pending): `Station J` (`-88, 56`, reserved for future `COM-15168`), `K1` (`-24, 88`), `K2` (`+32, 88`), `K3` (`+88, 88`), `Station SP` (`-24, 32`, spare designed lock station fitting `≤ 32 mm` wide carriers when `PAD R1` occupies `GP`), and `Station GP` (`+32, 32`). Interstitial `8.0 mm` North-keyed bosses provide alignment/indexing only and do not lock a carrier without V-keeper lugs.
+4. **Full Serviceability & Electrical Boundaries (Electrical design PENDING):**
+   - **Modeled discrete-sampled plug/card clearances (`0.000 mm³`, not continuous collision or physical cable proof):** Dual USB-C (`Type_C1` UART1 + `Type_C2` native USB, conservative assumed `41 × 12.4 × 6.8 mm` plug + strain relief along `-X`, `0..45 mm`); `H1` `HY2.0-4P` rear plug (`10.5 × 6.5 × 20 mm` along `+Y`, `0..22 mm`); `SD1` microSD card (`11.5 × 1.4 × 15 mm`) + `16 × 9 × 20 mm` finger pinch block along `-Z` (`0..18 mm`); top-rear `K1 RESET / K2 BOOT / SW1` slot; and all 4 `+Y` `JST-SH` Qwiic plugs (`6.2 × 8.0 × 3.8 mm`, `0..15 mm`) behind `K1..K3` and `#5743` `CONN3`.
+   - **Reserved Rear Accessory Bus / `3.3 V` Distribution Bay (`132 × 44 × 39 mm` behind pod + `132 × 48 × 7 mm` under-pod cable plenum):** Three same-address `ABX00107` knobs require isolation (`TCA9548A` does **not** isolate upstream `CH422G` `0x38–0x3B` writes); `H1` `HY2.0` (`1=VCC, 2=GND, 3=SDA, 4=SCL`) vs Qwiic `JST-SH` (`1=GND, 2=3V3, 3=SDA, 4=SCL`) power-pair crossover requires a verified adapter with `H2 = 3.3 V`. **No servo motors inside deck; no motor power through Qwiic/display rails.**
 
 ---
 
-## 2. Provenance, Verified Dimensions & Explicit Assumptions
+## 2. Saved U1 G-Code Layer Inspection & Verification
 
-| Component | Source & License Status | Verified Measured Dimensions (`mm`) | Explicit Assumptions / Unresolved Gaps |
+| Stage 1A & 1B Saved U1 G-Code Audit (`Supports OFF`) | Stage 2 Full Console Saved U1 G-Code Audit (`Supports OFF`) |
+| --- | --- |
+| [![Saved U1 G-code nozzle-centerline audit for Stage 1A and Stage 1B fit plates](verification/u1-gcode-fit-plates.png)](verification/u1-gcode-fit-plates.png) | [![Saved U1 G-code nozzle-centerline audit for Stage 2 full U1 TR1 and SP1+SP2 plates](verification/u1-gcode-prototype-plates.png)](verification/u1-gcode-prototype-plates.png) |
+
+All five `.gcode.3mf` archives in [`print/u1-sliced/`](print/u1-sliced/) were sliced with `Snapmaker Orca` (`Snapmaker U1 (0.4 nozzle)` · `0.20mm Standard @Snapmaker U1 (0.4 nozzle)` · `Generic PLA @U1 0.4 nozzle`), audited for MD5 integrity, zero private path leaks, and raw STL triangle/solid manifoldness, verified via `--info`, and read back directly from disk (`d3D = 0.21 mm` exact half-nozzle match to 3D STL bounds, `0.0 mm` support & brim extrusion, embossed `R1`/`R2` label toolpaths verified on every plate). See [`verification/slicer-verification.json`](verification/slicer-verification.json).
+
+---
+
+## 3. Provenance, Manufacturer-Sourced Dimensions & Assumptions
+
+| Component | Source, Revision & License | Manufacturer-Sourced Dimensions (`mm`) | Explicit Assumptions / Unresolved Physical Gaps |
 | --- | --- | --- | --- |
-| **Waveshare `ESP32-S3-Touch-LCD-7` VER1.2 (SKU `27078`)** *(NOT 7B/7C, NOT bare non-touch LCD)* | [`hardware/waveshare-7/sources.json`](../../../hardware/waveshare-7/sources.json) · Touch mechanical ZIP (`SHA-256 d0d947c6...`) is **linked-only** (no embedded license; kept outside Git). Public repo uses clean dimension-based envelope cross-checked against all `843` placed STEP leaves. | Cover lens **`192.96 × 110.76`** (`4 × R7.89`); viewing area **`154.88 × 86.72`** (insets `19.04 L/R`, `11.00 T`, `13.04 B`); bracket **`165.40 × 97.60`**; rear PCB **`106.02 × 73.02 × 1.60`**; **real assembled STEP depth `18.40 mm`** (NOT the incomplete `8.50 mm` PDF note); 4× asymmetric outer M3 standoffs at `(-61.61/+64.59, +32.78/-32.87)` (`126.20 × 65.65` span). | Physical glass edge tolerance, real V1.2 board silkscreen vs STEP connector exact heights, rear USB-C/HY2.0 plug overmolds, and M3 thread engagement remain **untested physically**. |
-| **3× Arduino Modulino Knob (`ABX00107`)** *(installed in proposal)* | Official [ABX00107 datasheet p.9](https://docs.arduino.cc/resources/datasheets/ABX00107-datasheet.pdf) (`SHA-256 9482a5c4...`, linked-only). No official STEP mirrored; simplified dimension-based envelope used. | PCB **`41.00 × 25.36 × 1.60 (±0.2)`**, 4× `Ø3.2` holes on **`32.0 × 16.0`** centers, shaft center `(20.50, 12.68)`, shaft **`Ø6.00`**, D-flat **`4.50`**, flat tip **`5.00`**, PCB-to-shoulder **`4.50`**, dual JST-SH Qwiic headers on `±41 mm` ends. Placed portrait on `56.0 mm` center pitch (`34.0 mm` cap-to-cap gap). | Datasheet p.9 does **not** dimension total shaft height or knob cap. Encoder body height (`6.5 mm`), shaft height (`18.0 mm`), and `Ø22 × 13.5 mm` caps are **explicitly illustrative** pending physical measurement. |
-| **Adafruit Mini I2C Gamepad QT (`#5743`)** *(installed in proposal)* | Mirrored official [`5743-mini-gamepad-qt.step`](../../../hardware/qwiic-oled/source/5743-mini-gamepad-qt.step), `.stl`, and `.brd` in `hardware/qwiic-oled/source/`. | Full PCB **`50.80 × 22.86 × 1.57`** (STEP assembled height **`13.07 mm`**, nominal **`14.5 mm`**), 4× `Ø2.5` holes on `45.72 × 17.78` centers, thumbstick at `(11.43, 11.43)`, 4 buttons around `(39.94, 11.43)`, `CONN3` Qwiic exits `+Y` into `24.1 mm` rear corridor. | Physical underside solder pin clearance (`3.0 mm` carrier standoffs) and plug strain relief remain **untested physically**. |
-| **Future SparkFun Qwiic Joystick (`COM-15168`)** *(RESERVED ONLY — NOT installed)* | Official EAGLE [`Qwiic_Joystick.brd`](../retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd) ([upstream blob `192ada42...`](https://github.com/sparkfun/Qwiic_Joystick/blob/master/Hardware/Qwiic%20Joystick_Eagle/Qwiic%20Joystick.brd)). | Full elongated PCB **`25.40 × 50.80 × 1.60`** (NOT an approximate square board), **6× `Ø3.302` holes** at `x=2.54/22.86`, `y=2.54/27.94/48.26`, joystick `S1` at `(12.70, 12.70)`, dual Qwiic `J1/J4` at `y=38.10` exiting `±X`. | Shown strictly in translucent orange as a future reservation (`Ø25` cap, `Ø46` tilt sweep, `Ø54` finger halo, `±14 mm` side Qwiic corridors); no carrier or installed hardware claimed. |
-| **Modular Mount Interface** | Canonical [`opentoy-modmount-v0.1`](../modular-accessory-mounts/SPEC.md) (`8.0 mm` minor / `16.0 mm` major grid). | Directional `45°` North-keyed bosses (`H=1.80 mm`) + `±X` V-detent rails + replaceable flat-printed `LockClip` (`c_per_side = 0.20 mm` default). | Designed engagement only; PLA clutch force, wear, and carrier screw fit remain **unproven on physical prints**. |
+| **Waveshare `ESP32-S3-Touch-LCD-7` VER1.2 (SKU `27078`)** *(NOT 7B/7C, NOT bare LCD)* | [`hardware/waveshare-7/sources.json`](../../../hardware/waveshare-7/sources.json) · Touch ZIP (`SHA-256 d0d947c6...`) is **linked-only** (no embedded license; kept outside Git). Public repo uses dimension-based envelopes; optional local STEP leaf AABB check verified all `843` leaves. | Cover lens `192.96 × 110.76` (`4× R7.89`); active `154.88 × 86.72`; bracket `165.40 × 97.60`; rear PCB `106.02 × 73.02 × 1.60`; **STEP-placed total depth `18.40 mm`** (not `8.50 mm` PDF note); 4× asymmetric outer M3 standoffs `(-61.61/+64.59, +32.78/-32.87)`. | Vendor touch STEP lacks embedded PCB revision string vs physical `VER1.2`; glass tolerance, real connector overmolds, and factory M3 standoff thread depth remain **untested physically**. |
+| **3× Arduino Modulino Knob (`ABX00107`)** | Official [ABX00107 datasheet p.9](https://docs.arduino.cc/resources/datasheets/ABX00107-datasheet.pdf) (`SHA-256 9482a5c4...`, linked-only). | PCB `41.00 × 25.36 × 1.60 (±0.2)`, `4× Ø3.2` holes (`32 × 16` centers), shaft center `(20.50, 12.68)`, `Ø6.00`, D-flat `4.50`, tip `5.00`, PCB-to-shoulder `4.50`, dual `±41 mm` JST-SH ports. | Datasheet p.9 omits total shaft height and cap size; encoder body (`6.5 mm`), shaft (`18.0 mm`), and `Ø22 × 13.5 mm` caps are **explicitly illustrative** pending physical measurement. |
+| **Adafruit Mini I2C Gamepad QT (`#5743`)** | Mirrored official [`5743-mini-gamepad-qt.step`](../../../hardware/qwiic-oled/source/5743-mini-gamepad-qt.step), `.stl`, `.brd`. | PCB `50.80 × 22.86 × 1.57`, STEP height `13.07` (nominal `14.5`), `4× Ø2.5` holes (`45.72 × 17.78`), `+Y` `CONN3` JST-SH. | Underside pin clearance (`3.6 mm` standoffs) & front-lower clip pinch feel remain **untested physically**. |
+| **Future SparkFun `COM-15168`** *(RESERVED ONLY)* | Official EAGLE [`Qwiic_Joystick.brd`](../retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd) (`blob 192ada42...`). | Full elongated PCB `25.40 × 50.80 × 1.60`, `6× Ø3.302` holes (`x=2.54/22.86`, `y=2.54/27.94/48.26`), joystick `(12.70, 12.70)`, `±X` Qwiic `J1/J4` at `y=38.10`. | Translucent reservation ONLY (`Ø25` cap, `Ø46` sweep, `Ø54` halo, `±14 mm` side plugs); not installed hardware. |
+| **ModMount Interface (`opentoy-modmount-v0.1`)** | Canonical [`modmount_v02.scad`](../modular-accessory-mounts/revisions/v0.2/cad/modmount_v02.scad) (MIT). | `8.0 / 16.0 mm` grid, `0.000 mm³` solid-Boolean equivalence on `CLP R2`, `MM1 R1` bay, and `KNC`/`PAD` feet. | Physical PLA clutch force, wear, and cycling fatigue remain **Not tested**. |
 
 ---
 
-## 3. Serviceability & Electrical Architecture Boundaries
+## 4. Portable Reproduction Pipeline & Prerequisites (From Repository Root)
 
-- **Waveshare 7" service access:** Left `-X` portal clears both `Type_C1` (`UART1` CH343P) and `Type_C2` (native `USB`/CAN) for straight-in plug extraction; top-rear `+Z` slot exposes `K1 RESET`, `K2 BOOT`, and `SW1` (`UART1/UART2`); open rear cavity (`18.4 mm` behind deepest `Y = 17.60 mm` headers) exposes `H1` (`HY2.0` I2C), `H2` (`3V3/5V` jumper — must verify `3.3 V`), `J3/J6/J7/J8`, and downward `SD1` microSD ejection.
-- **Accessory bus & power boundaries (electrical design PENDING):**
-  - Three same-address `ABX00107` knobs require isolation; a `TCA9548A` multiplexes knob channels but **does NOT isolate upstream `CH422G` `0x38–0x3B` writes** from a selected knob. No hub or secondary controller is frozen yet; the `140 × 58 × 46 mm` rear bay reserves space for an isolatable branch / separate accessory bus + `3.3 V` distribution.
-  - **`H1` vs Qwiic crossover:** `H1` (`HY2.0-4P`) is `1=VCC, 2=GND, 3=SDA, 4=SCL`, whereas `JST-SH` Qwiic is `1=GND, 2=3V3, 3=SDA, 4=SCL` (power pair swapped; `H2` must be `3.3 V`).
-  - **No servo motors inside deck** and **no motor current through Qwiic/display rails**.
-
----
-
-## 4. Automated Preview Checks & Regeneration
-
-From repository root:
+### Verified Tool & Python Prerequisites
+- **Python `3.11+`** with `numpy` (`1.26+`) and `Pillow` (`10+`) — e.g. `python3 -m pip install numpy pillow` (or via `uv run --with numpy --with pillow ...`).
+- **OpenSCAD `2026.03.16`** (or compatible `2024+` Manifold-enabled CLI) on `PATH` (`openscad`).
+- **Snapmaker Orca `2.2.4` (`Snapmaker_Orca` CLI)** installed with stock `Snapmaker U1 (0.4 nozzle)` and `Generic PLA @U1 0.4 nozzle` profiles (for `slice_verify.py`).
+- **Blender `5.1.1`** (or compatible `4.x/5.x` headless CLI) on `PATH` (`blender`, for `render_views.py`).
+- **Optional independent container manifold check:** `trimesh`, `manifold3d`, `scipy` (e.g. `uv run --with trimesh --with manifold3d --with scipy ...`).
+- **Optional local Waveshare STEP AABB check (`--waveshare-json`):** The raw vendor `ESP32-S3-touch-lcd-7.stp` carries no embedded license and is kept outside Git. Running `build_and_verify.py` without `--waveshare-json` executes all public CAD, mesh, ModMount, display-envelope route, plug/card, station, and fail-closed CSG regression checks cleanly; passing `--waveshare-json <local-placed-leaves.json>` additionally runs the `843`-leaf STEP AABB bounds check against `SP1 R1`'s open rear cavity.
 
 ```sh
-python3 projects/3d-printed-designs/retro-command-deck/source/build_preview.py
-```
+# 1. Sync authoritative parameters.json -> parameters_gen.scad, export all 11 print STLs + 21 sim STLs,
+#    and run full P1/P2 topology, fail-closed CSG, ModMount Boolean equivalence, display-envelope & plug checks
+python3 projects/3d-printed-designs/retro-command-deck/source/build_and_verify.py
+# Optional (if you extracted a local waveshare_7_placed.json from the vendor STEP outside Git):
+# python3 projects/3d-printed-designs/retro-command-deck/source/build_and_verify.py --waveshare-json /path/to/waveshare_7_placed.json
 
-Preview-milestone host checks (`8 / 8` OpenSCAD 3D CSG interference checks `PASS` with `0` overlap: tray vs screen pod, screen pod vs glass, screen pod vs rear module, tray vs carriers, carriers vs knob PCBs, screen pod vs knob caps, future COM-15168 reservation vs knobs & tray walls; `843 / 843` placed Waveshare STEP leaves verified inside `screen_pod` rear plenum with `18.4 mm` depth margin and `0` violations).
+# 2. Build neutral .3mf plates, slice & save Snapmaker U1 Generic PLA .gcode.3mf plates,
+#    read back & audit saved G-code layers, and render G-code inspection sheets
+python3 projects/3d-printed-designs/retro-command-deck/source/slice_verify.py
+
+# 3. Render all 4 annotated Blender 5.1.1 studio views
+python3 projects/3d-printed-designs/retro-command-deck/source/render_views.py
+
+# 4. Build offline GitHub Pages viewer bundle and inspect locally on loopback (127.0.0.1)
+VIEWERS_DIR=$(mktemp -d)
+python3 tools/build_interactive_viewers.py --output "$VIEWERS_DIR"
+python3 -m http.server 8768 --bind 127.0.0.1 --directory "$VIEWERS_DIR"
+# Open http://127.0.0.1:8768/retro-command-deck/
+```

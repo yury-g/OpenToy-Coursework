@@ -1,0 +1,342 @@
+[
+  {
+    "file": "print/fit-carriers-r1.3mf",
+    "sha256": "1e666d7816fc71d8f139ff8f71e8bdce8adff806fab121a8244ce9500f151940",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.75765728448849e-06,
+    "bounds": [
+      [
+        28.0,
+        32.55,
+        0.0
+      ],
+      [
+        148.88,
+        121.63,
+        14.0
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/fit-carriers-r1-u1-generic-pla.gcode.3mf",
+    "sha256": "b7128dbca3039e699dfa353025e594e8eb6f556cbd6315b08bcb5fc54b079655",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.866941245470766e-06,
+    "bounds": [
+      [
+        28.0,
+        32.5500002,
+        0.0
+      ],
+      [
+        148.8800001,
+        121.6300001,
+        14.0
+      ]
+    ],
+    "saved_metrics": {
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "filament_g": 17.43,
+      "filament_m": 5.84,
+      "estimated_time": "55m 3s",
+      "gcode_3d_extrusion_xy_mm": [
+        28.21,
+        32.76,
+        148.67,
+        121.42
+      ],
+      "support_extrusion_e_mm": 0.0,
+      "brim_raft_extrusion_e_mm": 0.0,
+      "bridge_extrusion_e_mm": 140.59,
+      "overhang_wall_extrusion_e_mm": 37.41,
+      "outer_wall_extrusion_e_mm": 2598.45,
+      "inner_wall_extrusion_e_mm": 2474.88
+    },
+    "audit": {
+      "entries_count": 16,
+      "gcode_md5": "bce285d7f9725dadbfc1519e88805215",
+      "gcode_md5_verified": true,
+      "private_path_leaks": 0,
+      "pass": true
+    }
+  },
+  {
+    "file": "print/fit-screen-saddle-r1.3mf",
+    "sha256": "3033c35a0173e3324dc57bb58bf8d46a4e6e6fd564f8ac5f387d90ab661be919",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 8.135886077505713e-06,
+    "bounds": [
+      [
+        26.0,
+        38.0,
+        0.0
+      ],
+      [
+        183.0,
+        150.0,
+        54.6
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/fit-screen-saddle-r1-u1-generic-pla.gcode.3mf",
+    "sha256": "20fe5302c6e39d373789272224730ec880635fbcf37ba85aa6274742d05426be",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 8.279766522870843e-06,
+    "bounds": [
+      [
+        26.0,
+        38.0,
+        0.0
+      ],
+      [
+        183.0,
+        150.0,
+        54.5999984
+      ]
+    ],
+    "saved_metrics": {
+      "layers": 273,
+      "max_z_mm": 54.6,
+      "filament_g": 80.28,
+      "filament_m": 26.92,
+      "estimated_time": "2h 16m 1s",
+      "gcode_3d_extrusion_xy_mm": [
+        26.21,
+        38.21,
+        182.79,
+        149.79
+      ],
+      "support_extrusion_e_mm": 0.0,
+      "brim_raft_extrusion_e_mm": 0.0,
+      "bridge_extrusion_e_mm": 4.59,
+      "overhang_wall_extrusion_e_mm": 6.81,
+      "outer_wall_extrusion_e_mm": 5790.57,
+      "inner_wall_extrusion_e_mm": 8802.5
+    },
+    "audit": {
+      "entries_count": 16,
+      "gcode_md5": "b81e130999a26386674312b09923e657",
+      "gcode_md5_verified": true,
+      "private_path_leaks": 0,
+      "pass": true
+    }
+  },
+  {
+    "file": "print/u1-control-tray-r1.3mf",
+    "sha256": "b1f6485c626c2a25ccee17b21bcfc6b28debcd4674ef5b692f7da4ed9d8870e5",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.432934226819611e-06,
+    "bounds": [
+      [
+        5.5,
+        16.0,
+        0.0
+      ],
+      [
+        265.5,
+        256.0,
+        54.0
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/u1-control-tray-r1-u1-generic-pla.gcode.3mf",
+    "sha256": "43770ba494000614b7cfbf8dec739d0220117a1fc09079024dab9608aa1f6a04",
+    "objects": 1,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0004612309858202934,
+    "max_vertex_error_mm": 1.18676881340837e-05,
+    "bounds": [
+      [
+        5.5,
+        16.0,
+        0.0
+      ],
+      [
+        265.5,
+        256.0,
+        54.0
+      ]
+    ],
+    "saved_metrics": {
+      "layers": 270,
+      "max_z_mm": 54.0,
+      "filament_g": 344.98,
+      "filament_m": 115.67,
+      "estimated_time": "8h 25m 43s",
+      "gcode_3d_extrusion_xy_mm": [
+        5.71,
+        16.21,
+        265.29,
+        255.79
+      ],
+      "support_extrusion_e_mm": 0.0,
+      "brim_raft_extrusion_e_mm": 0.0,
+      "bridge_extrusion_e_mm": 7.4,
+      "overhang_wall_extrusion_e_mm": 6.19,
+      "outer_wall_extrusion_e_mm": 14937.91,
+      "inner_wall_extrusion_e_mm": 20486.02
+    },
+    "audit": {
+      "entries_count": 12,
+      "gcode_md5": "96768ca46ce4bdda99dea4348544fe5e",
+      "gcode_md5_verified": true,
+      "private_path_leaks": 0,
+      "pass": true
+    }
+  },
+  {
+    "file": "print/u1-screen-pod-r1.3mf",
+    "sha256": "6aa5017a48609c32c365853deafec0159c624663cfdad84deaa41b5bfea1bab4",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 6.870554993809464e-06,
+    "bounds": [
+      [
+        27.5,
+        37.25,
+        0.0
+      ],
+      [
+        243.5,
+        235.8,
+        38.8
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/u1-screen-pod-r1-u1-generic-pla.gcode.3mf",
+    "sha256": "f7171a073d0cae564f5d6371ef162ee165788b220999f82a5ed7fb46872c5430",
+    "objects": 5,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": false,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 1.1069403054882784e-05,
+    "bounds": [
+      [
+        27.5,
+        37.25,
+        0.0
+      ],
+      [
+        243.5,
+        235.80000019,
+        38.7999992
+      ]
+    ],
+    "saved_metrics": {
+      "layers": 194,
+      "max_z_mm": 38.8,
+      "filament_g": 112.74,
+      "filament_m": 37.8,
+      "estimated_time": "3h 20m 27s",
+      "gcode_3d_extrusion_xy_mm": [
+        27.71,
+        37.46,
+        243.29,
+        235.59
+      ],
+      "support_extrusion_e_mm": 0.0,
+      "brim_raft_extrusion_e_mm": 0.0,
+      "bridge_extrusion_e_mm": 3.01,
+      "overhang_wall_extrusion_e_mm": 2.31,
+      "outer_wall_extrusion_e_mm": 8629.57,
+      "inner_wall_extrusion_e_mm": 14903.26
+    },
+    "audit": {
+      "entries_count": 16,
+      "gcode_md5": "fefa6f7eccf07e72de380c57119a3700",
+      "gcode_md5_verified": true,
+      "private_path_leaks": 0,
+      "pass": true
+    }
+  },
+  {
+    "file": "print/u1-carriers-clips-r1.3mf",
+    "sha256": "d54861262cd71ada724a2b31f0295bab69b6576de4ab3357f5cbc5b73885c077",
+    "objects": 10,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.75765728448849e-06,
+    "bounds": [
+      [
+        29.119999999999997,
+        26.55,
+        0.0
+      ],
+      [
+        166.61,
+        144.5,
+        14.0
+      ]
+    ]
+  },
+  {
+    "file": "print/u1-sliced/u1-carriers-clips-r1-u1-generic-pla.gcode.3mf",
+    "sha256": "b317a1f97ba084b820d3907e16a832d2346c182ba1537fb20b3db9eee2eb03d4",
+    "objects": 10,
+    "mesh_matches_placed_stls": true,
+    "identical_triangle_indices": true,
+    "symmetric_difference_mm3": 0.0,
+    "max_vertex_error_mm": 7.866941245470766e-06,
+    "bounds": [
+      [
+        29.1199999,
+        26.5500002,
+        0.0
+      ],
+      [
+        166.6099997,
+        144.5,
+        14.0
+      ]
+    ],
+    "saved_metrics": {
+      "layers": 70,
+      "max_z_mm": 14.0,
+      "filament_g": 30.54,
+      "filament_m": 10.24,
+      "estimated_time": "1h 38m 40s",
+      "gcode_3d_extrusion_xy_mm": [
+        29.33,
+        26.76,
+        166.4,
+        144.29
+      ],
+      "support_extrusion_e_mm": 0.0,
+      "brim_raft_extrusion_e_mm": 0.0,
+      "bridge_extrusion_e_mm": 247.17,
+      "overhang_wall_extrusion_e_mm": 66.72,
+      "outer_wall_extrusion_e_mm": 4791.26,
+      "inner_wall_extrusion_e_mm": 4703.71
+    },
+    "audit": {
+      "entries_count": 21,
+      "gcode_md5": "b9e4f3ee5444018f145c4d0159bad483",
+      "gcode_md5_verified": true,
+      "private_path_leaks": 0,
+      "pass": true
+    }
+  }
+]

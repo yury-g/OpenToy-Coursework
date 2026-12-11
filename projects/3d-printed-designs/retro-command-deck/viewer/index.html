@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-asset-base=".." data-gamepad-stl="../../../hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retro Command Deck (R1) · 3D Assembly, Rear-Load &amp; Service Viewer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Retro Command Deck (<code>R1</code>) · 3D Assembly &amp; Service Viewer</h1>
+      <p class="subtitle">
+        Exact CAD STLs · Waveshare 7&quot; Touch VER1.2 (SKU 27078) 5-piece rear-loading pod + Open 6-Station ModMount v0.1 tray · CAD simulation only (physical fit NOT TESTED)
+      </p>
+    </div>
+    <nav class="nav-links" aria-label="Project files">
+      <a href="../README.md">README</a>
+      <a href="../PRINT-FIRST.md">PRINT-FIRST</a>
+      <a class="dl-btn" href="../print/u1-sliced/fit-carriers-r1-u1-generic-pla.gcode.3mf" download>Stage 1A U1 (.gcode.3mf)</a>
+      <a class="dl-btn" href="../print/u1-sliced/fit-screen-saddle-r1-u1-generic-pla.gcode.3mf" download>Stage 1B U1 (.gcode.3mf)</a>
+      <a class="dl-btn secondary" href="../print/u1-control-tray-r1.3mf" download>Tray (.3mf)</a>
+      <a class="dl-btn secondary" href="../print/u1-screen-pod-r1.3mf" download>Pod+Bars (.3mf)</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport-wrap" aria-label="Interactive 3D CAD canvas">
+      <div id="canvas-host" class="canvas-host"></div>
+      <div class="viewport-hud">
+        <div class="mode-pills" role="group" aria-label="Scene mode">
+          <button type="button" id="mode-assembled" class="pill active" aria-pressed="true">Assembled Deck</button>
+          <button type="button" id="mode-fit1a" class="pill" aria-pressed="false">Stage 1A Fit (17.4 g)</button>
+          <button type="button" id="mode-fit1b" class="pill" aria-pressed="false">Stage 1B Fit (80.3 g)</button>
+        </div>
+        <div class="hud-right">
+          <button type="button" id="btn-reset-cam" class="pill">Reset View</button>
+          <span id="load-status" class="status-pill" role="status" aria-live="polite">Loading CAD STLs…</span>
+        </div>
+      </div>
+      <div id="part-callout" class="part-callout" aria-live="polite">
+        <strong>Click any part</strong> in 3D or the part list to inspect its <code>R1</code>/<code>R2</code> ID, printable PLA vs. non-printed reference role, and Snapmaker U1 Generic PLA status (100% Supports OFF).
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Controls, Part Identification, and Assembly Guide">
+      <section class="panel" id="motion-panel">
+        <h2>Sequenced Physical Service Routes</h2>
+        <p id="seq-status" class="seq-status" aria-live="polite">Seated assembly · Unlock fasteners/clips in sequence before lifting parts.</p>
+
+        <div class="slider-row">
+          <label for="sl-cheek">1. Unlock Side M3×16 Cheek Bolts (±X) <output id="val-cheek">0 mm</output></label>
+          <input id="sl-cheek" type="range" min="0" max="18" step="1" value="0">
+        </div>
+        <div class="slider-row" id="row-pod">
+          <label for="sl-pod">2. Lift Screen Pod (+Z_scr) <output id="val-pod">0 mm (locked)</output></label>
+          <input id="sl-pod" type="range" min="0" max="140" step="1" value="0" disabled>
+        </div>
+        <div class="slider-row">
+          <label for="sl-rscrew">3. Remove 8× Rear Bar M3 Screws (+Y_scr) <output id="val-rscrew">0 mm</output></label>
+          <input id="sl-rscrew" type="range" min="0" max="24" step="1" value="0">
+        </div>
+        <div class="slider-row" id="row-ret">
+          <label for="sl-ret">4. Pull 4× SP2L/SP2R Clamp Bars (+Y_scr) <output id="val-ret">0 mm (locked)</output></label>
+          <input id="sl-ret" type="range" min="0" max="60" step="1" value="0" disabled>
+        </div>
+        <div class="slider-row" id="row-disp">
+          <label for="sl-disp">5. Pull Rear Waveshare Display (+Y_scr) <output id="val-disp">0 mm (locked)</output></label>
+          <input id="sl-disp" type="range" min="0" max="85" step="1" value="0" disabled>
+        </div>
+        <label class="toggle-line pinch-line">
+          <input type="checkbox" id="chk-pinch">
+          6. Pinch canonical <code>CLP R2</code> clips (1.40 mm/side release)
+        </label>
+        <div class="slider-row" id="row-car">
+          <label for="sl-car">7. Lift ModMount Carriers (+Z) <output id="val-car">0 mm (pinch first)</output></label>
+          <input id="sl-car" type="range" min="0" max="45" step="1" value="0" disabled>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-autoplay" class="btn primary" aria-pressed="false">Animate Service</button>
+          <button type="button" id="btn-seated" class="btn">Seated</button>
+          <button type="button" id="btn-rear-load" class="btn">Rear-Load Screen</button>
+          <button type="button" id="btn-explode" class="btn">Illustrative Explode</button>
+        </div>
+        <p class="hint">Discrete-sampled CSG checks verified each sequential route individually; arbitrary simultaneous slider states or Explode view are illustrative inspection poses, not continuous collision proof.</p>
+
+        <label class="toggle-line">
+          <input type="checkbox" id="chk-hardware" checked>
+          Show non-printed boards, simulated display &amp; fasteners
+        </label>
+        <label class="toggle-line">
+          <input type="checkbox" id="chk-future" checked>
+          Show future COM-15168 reservation (NOT installed)
+        </label>
+        <label class="toggle-line">
+          <input type="checkbox" id="chk-corridors" checked>
+          Show USB-C / SD1 / H1 / Qwiic &amp; rear bus keepouts
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>Part Identification (<code>R1</code> / <code>R2</code>)</h2>
+        <p class="hint">All 5 Snapmaker U1 plates print <strong>100% Supports OFF, Brim OFF</strong> in Generic PLA. Non-printed references and future reservations are explicitly tagged.</p>
+        <ul id="part-list" class="part-list"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>First-Fit Test &amp; Assembly Sequence</h2>
+        <details open>
+          <summary>1. Print Stage 1A First (17.4 g · 55 min · Supports OFF)</summary>
+          <p>Print <code>fit-carriers-r1-u1-generic-pla.gcode.3mf</code> (<code>MM1 R1</code>, 2× <code>CLP R2</code>, reusable <code>KNC R1</code> &amp; <code>PAD R1</code>). Dry-test ModMount snap/pinch feel, ABX00107 M3×6 screw fit, Adafruit #5743 M2.5×6 screw fit, and JST-SH plug clearance.</p>
+        </details>
+        <details>
+          <summary>2. Print Stage 1B Second (80.3 g · 2h 16m · Supports OFF)</summary>
+          <p>Print <code>fit-screen-saddle-r1-u1-generic-pla.gcode.3mf</code> (<code>SC1 R1</code>, 2× reusable <code>SP2L R1</code>, <code>SD1 R1</code>, <code>ST1 R1</code>). Verify Waveshare 7&quot; corner glass seat, rear-load clearance, M3 standoff alignment, dual USB-C plug entry, and drop-in captive M3 hex nut + M3×16 lock. <strong>Stop immediately if cover glass is stressed or screws bottom out.</strong></p>
+        </details>
+        <details>
+          <summary>3. Rear-Load Display into 5-Piece Pod &amp; Lock into TR1 R1</summary>
+          <p>Slide Waveshare 7&quot; display straight forward into <code>SP1 R1</code>'s open 193.96 × 111.76 mm rear cavity. Seat 2× <code>SP2L R1</code> &amp; 2× <code>SP2R R1</code> into the indexed rear ledges; fasten with 4× M3×8 (metal standoffs; verify thread depth without bottoming) + 4× M3×12 (outer wall). Drop 2× M3 hex nuts into <code>SP1 R1</code> rear slots, seat pod onto <code>TR1 R1</code> saddle, and secure with 2× M3×16 side bolts.</p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

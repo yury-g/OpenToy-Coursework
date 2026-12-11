@@ -1,0 +1,899 @@
+{
+  "schema": "opentoy-retro-command-deck-geometry-v2",
+  "generated_at_utc": "2026-12-11T18:33:17Z",
+  "part_revision": "R1",
+  "openscad_version": "OpenSCAD version 2026.03.16",
+  "physical_status": "not_tested_unprinted",
+  "parameter_parity_verified": true,
+  "assembled_envelope_mm": {
+    "min": [
+      -130.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      130.0,
+      250.451,
+      146.897
+    ],
+    "size": [
+      260.0,
+      250.451,
+      146.897
+    ]
+  },
+  "print_parts": {
+    "coupon_modmount_station.stl": {
+      "part_key": "coupon_modmount_station",
+      "physical_id": "MM1 R1",
+      "description": "Stage 1A first-fit coupon: canonical 3x3 opentoy-modmount-v0.1 locking bay station",
+      "sha256": "95fd855c1e425961637014144b0b14be64c06a2d05390344bebdc886f069b7a8",
+      "bytes": 43084,
+      "empty": false,
+      "facets": 860,
+      "unique_vertices": 432,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -18.0,
+        -18.0,
+        0.0
+      ],
+      "max_mm": [
+        18.0,
+        18.0,
+        6.85
+      ],
+      "size_mm": [
+        36.0,
+        36.0,
+        6.85
+      ],
+      "volume_mm3": 3201.5908,
+      "volume_cm3": 3.2016,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "modmount_clip.stl": {
+      "part_key": "modmount_clip",
+      "physical_id": "CLP R2",
+      "description": "Canonical flat-printed replaceable ModMount v0.1 pinch-release clip (0.000 mm3 symdiff vs modmount_v02)",
+      "sha256": "4b1f73e77a84858b006dde174dfd338d8218765c4695569ecee142287f3bb599",
+      "bytes": 88384,
+      "empty": false,
+      "facets": 1766,
+      "unique_vertices": 885,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -14.61,
+        -11.45,
+        0.0
+      ],
+      "max_mm": [
+        14.61,
+        11.2,
+        2.5
+      ],
+      "size_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "volume_mm3": 431.6867,
+      "volume_cm3": 0.4317,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "carrier_knob_abx00107.stl": {
+      "part_key": "carrier_knob",
+      "physical_id": "KNC R1",
+      "description": "Stage 1A & reusable supportless portrait ModMount carrier for Arduino Modulino Knob ABX00107 (4x M3x6 blind bosses)",
+      "sha256": "7e951ef3637afb93a2d5232f340ce84b35c961b9c47998da91e50536e47cfde8",
+      "bytes": 372184,
+      "empty": false,
+      "facets": 7442,
+      "unique_vertices": 3707,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -14.88,
+        -22.5,
+        0.0
+      ],
+      "max_mm": [
+        14.88,
+        22.5,
+        14.0
+      ],
+      "size_mm": [
+        29.76,
+        45.0,
+        14.0
+      ],
+      "volume_mm3": 7480.8218,
+      "volume_cm3": 7.4808,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "carrier_gamepad_5743.stl": {
+      "part_key": "carrier_gamepad",
+      "physical_id": "PAD R1",
+      "description": "Stage 1A & reusable supportless ModMount carrier for Adafruit #5743 Mini I2C Gamepad QT (4x M2.5x6 blind bosses)",
+      "sha256": "c16089cf13b0fb5c57a2803d1d289e0375bb9b496a93285d23478a5426a5b29e",
+      "bytes": 382984,
+      "empty": false,
+      "facets": 7658,
+      "unique_vertices": 3815,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -27.6,
+        -13.63,
+        0.0
+      ],
+      "max_mm": [
+        27.6,
+        13.63,
+        11.77
+      ],
+      "size_mm": [
+        55.2,
+        27.26,
+        11.77
+      ],
+      "volume_mm3": 5455.5494,
+      "volume_cm3": 5.4555,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "coupon_screen_corner_m3.stl": {
+      "part_key": "coupon_screen_corner_m3",
+      "physical_id": "SC1 R1",
+      "description": "Stage 1B first-fit coupon: top-left R7.89 glass corner, 3 mm front lip, dual USB-C portal, indexed SP2L R1 ledges & M3 pilots",
+      "sha256": "467c6d2ded05d0e4be0e49d24450169c1c89ce0b047afe3fd7c248f2c5516f40",
+      "bytes": 53184,
+      "empty": false,
+      "facets": 1062,
+      "unique_vertices": 533,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -20.0,
+        -56.0,
+        0.0
+      ],
+      "max_mm": [
+        20.0,
+        56.0,
+        20.8
+      ],
+      "size_mm": [
+        40.0,
+        112.0,
+        20.8
+      ],
+      "volume_mm3": 21724.6866,
+      "volume_cm3": 21.7247,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "retainer_bar_left.stl": {
+      "part_key": "retainer_bar_left",
+      "physical_id": "SP2L R1",
+      "description": "Stage 1B & production left rear M3 structural retention clamp bar (qty 2; M3x12 outer wall + M3x8 Waveshare standoff)",
+      "sha256": "66385b78e35b53688cf7cc6002bb5f0bf20d8549078140f1a4f9f64db1dd977a",
+      "bytes": 58884,
+      "empty": false,
+      "facets": 1176,
+      "unique_vertices": 586,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -24.8,
+        -7.8,
+        0.0
+      ],
+      "max_mm": [
+        24.8,
+        7.8,
+        5.6
+      ],
+      "size_mm": [
+        49.6,
+        15.6,
+        5.6
+      ],
+      "volume_mm3": 3749.5956,
+      "volume_cm3": 3.7496,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "retainer_bar_right.stl": {
+      "part_key": "retainer_bar_right",
+      "physical_id": "SP2R R1",
+      "description": "Production right rear M3 structural retention clamp bar (qty 2; M3x12 outer wall + M3x8 Waveshare standoff)",
+      "sha256": "1c6ebf59fb38644e6f9491c015ce3a6f5af737e2217fb14b550eb063828b04d5",
+      "bytes": 60584,
+      "empty": false,
+      "facets": 1210,
+      "unique_vertices": 603,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -23.3,
+        -7.8,
+        0.0
+      ],
+      "max_mm": [
+        23.3,
+        7.8,
+        5.6
+      ],
+      "size_mm": [
+        46.6,
+        15.6,
+        5.6
+      ],
+      "volume_mm3": 3517.4854,
+      "volume_cm3": 3.5175,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "coupon_saddle_cheek.stl": {
+      "part_key": "coupon_saddle_cheek",
+      "physical_id": "SD1 R1",
+      "description": "Stage 1B first-fit coupon: right rear tray saddle cheek, 32 deg tongue pocket, M3 cheek lock counterbore",
+      "sha256": "7116d2a9d8cb32d38ca1978c95fbb559df2856c8f890eeaec2f84ccb70288d13",
+      "bytes": 48484,
+      "empty": false,
+      "facets": 968,
+      "unique_vertices": 484,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -29.0,
+        -30.0,
+        0.0
+      ],
+      "max_mm": [
+        29.0,
+        30.0,
+        54.6
+      ],
+      "size_mm": [
+        58.0,
+        60.0,
+        54.6
+      ],
+      "volume_mm3": 118813.6599,
+      "volume_cm3": 118.8137,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "coupon_saddle_tongue.stl": {
+      "part_key": "coupon_saddle_tongue",
+      "physical_id": "ST1 R1",
+      "description": "Stage 1B first-fit coupon: lower-right screen pod locating tongue + drop-in captive M3 hex nut pocket",
+      "sha256": "feb6d143f9a5a5ca1988df77a76591b758ade627b8b8ed44fad9f43172f60fce",
+      "bytes": 74084,
+      "empty": false,
+      "facets": 1480,
+      "unique_vertices": 740,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -19.0,
+        -23.0,
+        0.0
+      ],
+      "max_mm": [
+        19.0,
+        22.5,
+        38.2
+      ],
+      "size_mm": [
+        38.0,
+        45.5,
+        38.2
+      ],
+      "volume_mm3": 28419.7539,
+      "volume_cm3": 28.4198,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "control_tray.stl": {
+      "part_key": "control_tray",
+      "physical_id": "TR1 R1",
+      "description": "Stage 2A U1 full console base: 260 x 240 x 54 mm open 6-station ModMount bay, 22 mm trough, rear 132x44x39 bus bay (Supports OFF)",
+      "sha256": "a421cc9d4e2194e59fa2d4f7ef21d8aa6b60a3dcb2566f9f71f92a4edd1a1ede",
+      "bytes": 422884,
+      "empty": false,
+      "facets": 8456,
+      "unique_vertices": 4226,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -130.0,
+        -120.0,
+        0.0
+      ],
+      "max_mm": [
+        130.0,
+        120.0,
+        54.0
+      ],
+      "size_mm": [
+        260.0,
+        240.0,
+        54.0
+      ],
+      "volume_mm3": 839110.4302,
+      "volume_cm3": 839.1104,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    },
+    "screen_pod.stl": {
+      "part_key": "screen_pod",
+      "physical_id": "SP1 R1",
+      "description": "Stage 2B U1 removable rear-loading 7-inch screen pod shell: 216 x 134 bezel (145.5 w/ tongues) x 38.8 mm, R14 corners (Supports OFF)",
+      "sha256": "395a8c7cde77b793c4bb9615352eb6f404c6135655055a3f8c38d37b9bd3b7c2",
+      "bytes": 225884,
+      "empty": false,
+      "facets": 4516,
+      "unique_vertices": 2254,
+      "degenerate_triangles": 0,
+      "min_mm": [
+        -108.0,
+        -72.75,
+        0.0
+      ],
+      "max_mm": [
+        108.0,
+        72.75,
+        38.8
+      ],
+      "size_mm": [
+        216.0,
+        145.5,
+        38.8
+      ],
+      "volume_mm3": 187842.889,
+      "volume_cm3": 187.8429,
+      "open_boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "watertight": true
+    }
+  },
+  "sim_parts_count": 21,
+  "canonical_modmount_equivalence": {
+    "clip_clp_r2": {
+      "symdiff_ab_mm3": 0.0,
+      "symdiff_ba_mm3": 0.0,
+      "pass": true
+    },
+    "bay_3x3_features_mm1_r1": {
+      "symdiff_ab_mm3": 0.0,
+      "symdiff_ba_mm3": 0.0,
+      "pass": true
+    },
+    "carrier_knob_foot_knc_r1": {
+      "symdiff_ab_mm3": 0.0,
+      "symdiff_ba_mm3": 0.0,
+      "pass": true
+    },
+    "carrier_gamepad_foot_pad_r1": {
+      "symdiff_ab_mm3": 0.0,
+      "symdiff_ba_mm3": 0.0,
+      "pass": true
+    },
+    "pass": true
+  },
+  "csg_runner_regression_tests": {
+    "invalid_syntax_raises_runtime_error": true,
+    "failed_assert_raises_runtime_error": true,
+    "unknown_module_raises_runtime_error": true,
+    "missing_include_raises_runtime_error": true,
+    "true_empty_intersection_passes": true,
+    "pass": true
+  },
+  "p1_display_rear_insertion_route": {
+    "method": "modeled_discrete_sampled (6 poses 0..85 mm straight -Y_scr using dimension-based glass+bracket+PCB envelope into SP1 R1; not continuous collision or physical fit proof)",
+    "steps": [
+      {
+        "display_pull_y_scr_mm": 0.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "display_pull_y_scr_mm": 4.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "display_pull_y_scr_mm": 12.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "display_pull_y_scr_mm": 26.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "display_pull_y_scr_mm": 50.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "display_pull_y_scr_mm": 85.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "p1_retainer_bar_installation_route": {
+    "method": "modeled_discrete_sampled (5 poses 0..50 mm straight -Y_scr, SP2L/SP2R onto seated SP1+display envelope)",
+    "steps": [
+      {
+        "retainer_pull_y_scr_mm": 0.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "retainer_pull_y_scr_mm": 4.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "retainer_pull_y_scr_mm": 12.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "retainer_pull_y_scr_mm": 26.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "retainer_pull_y_scr_mm": 50.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "static_clearance_checks": {
+    "tray_vs_screen_pod_and_retainers": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "tray_vs_carriers_all_4_seated": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "carriers_vs_knobs_pcb_and_underside": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "carrier_gamepad_vs_real_5743_stl": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "screen_pod_vs_knobs_caps": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "future_com15168_vs_installed_controls": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "future_com15168_vs_tray_walls": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "service_corridors_vs_screen_pod_and_retainers": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "service_corridors_vs_control_tray": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    },
+    "service_corridors_vs_carriers": {
+      "pass": true,
+      "empty": true,
+      "facets": 0,
+      "volume_mm3": 0.0
+    }
+  },
+  "p2_plug_and_card_trajectories": {
+    "dual_usbc_extraction_minus_x": {
+      "envelope_mm": [
+        41.0,
+        12.4,
+        6.8
+      ],
+      "method": "4 sampled poses 0..45 mm",
+      "steps": [
+        {
+          "pull_x_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_x_mm": 12.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_x_mm": 28.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_x_mm": 45.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    "hy20_h1_rear_extraction_plus_y": {
+      "envelope_mm": [
+        10.5,
+        6.5,
+        20.0
+      ],
+      "method": "3 sampled poses 0..22 mm",
+      "steps": [
+        {
+          "pull_y_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_y_mm": 10.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_y_mm": 22.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    "microsd_sd1_card_and_finger_minus_z": {
+      "card_mm": [
+        11.5,
+        1.4,
+        15.0
+      ],
+      "finger_block_mm": [
+        16.0,
+        9.0,
+        20.0
+      ],
+      "against_sp1_sp2_pod": [
+        {
+          "pull_z_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_z_mm": 8.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_z_mm": 18.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "against_tr1_when_pod_seated": [
+        {
+          "pull_z_mm": 0.0,
+          "tray_overlap_mm3": 0.0,
+          "clear_while_seated": true
+        },
+        {
+          "pull_z_mm": 8.0,
+          "tray_overlap_mm3": 0.0,
+          "clear_while_seated": true
+        },
+        {
+          "pull_z_mm": 18.0,
+          "tray_overlap_mm3": 0.0,
+          "clear_while_seated": true
+        }
+      ],
+      "service_note": "Card + 20 mm finger block clears SP1/SP2 bottom arch at all poses; check tray_overlap_mm3 for seated vs pod-lifted service access.",
+      "pass": true
+    },
+    "all_4_jst_sh_qwiic_plus_y": {
+      "plug_mm": [
+        6.2,
+        8.0,
+        3.8
+      ],
+      "method": "4 sampled poses 0..15 mm across K1, K2, K3 & GP",
+      "steps": [
+        {
+          "pull_y_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_y_mm": 5.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_y_mm": 10.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "pull_y_mm": 15.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pass": true
+    }
+  },
+  "p2_occupied_stations_and_carriers": {
+    "K1": {
+      "rest_mm3": 0.0,
+      "unpinched_0p8mm_detent_mm3": 0.9973,
+      "pinched_1p40mm_extraction": [
+        {
+          "dz_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 2.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 6.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 16.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 24.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pinch_finger_clear_mm3": 0.0,
+      "pinch_finger_note": "Wide lateral finger pinch envelope at paddle height Z_bay=2.10..16.10 mm (10.0 x 11.0 x 14.0 mm/side outside +/-15.3 mm)",
+      "pass": true
+    },
+    "K2": {
+      "rest_mm3": 0.0,
+      "unpinched_0p8mm_detent_mm3": 0.9973,
+      "pinched_1p40mm_extraction": [
+        {
+          "dz_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 2.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 6.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 16.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 24.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pinch_finger_clear_mm3": 0.0,
+      "pinch_finger_note": "Wide lateral finger pinch envelope at paddle height Z_bay=2.10..16.10 mm (10.0 x 11.0 x 14.0 mm/side outside +/-15.3 mm)",
+      "pass": true
+    },
+    "K3": {
+      "rest_mm3": 0.0,
+      "unpinched_0p8mm_detent_mm3": 0.9973,
+      "pinched_1p40mm_extraction": [
+        {
+          "dz_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 2.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 6.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 16.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 24.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pinch_finger_clear_mm3": 0.0,
+      "pinch_finger_note": "Wide lateral finger pinch envelope at paddle height Z_bay=2.10..16.10 mm (10.0 x 11.0 x 14.0 mm/side outside +/-15.3 mm)",
+      "pass": true
+    },
+    "GP": {
+      "rest_mm3": 0.0,
+      "unpinched_0p8mm_detent_mm3": 0.9973,
+      "pinched_1p40mm_extraction": [
+        {
+          "dz_mm": 0.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 2.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 6.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 16.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        },
+        {
+          "dz_mm": 24.0,
+          "volume_mm3": 0.0,
+          "pass": true
+        }
+      ],
+      "pinch_finger_clear_mm3": 0.0,
+      "pinch_finger_note": "Front-lower finger pocket at paddle height Z_bay=2.10..4.85 mm (5.6 x 7.0 mm/side between +/-14.7 paddle and +/-21.0 outer pillar; open straight forward -Y)",
+      "pass": true
+    }
+  },
+  "p2_captive_tongue_detent_scoped": {
+    "KNC R1": {
+      "in_zone_mm3": 0.3585,
+      "outside_zone_mm3": 0.0,
+      "pass": true
+    },
+    "PAD R1": {
+      "in_zone_mm3": 0.3585,
+      "outside_zone_mm3": 0.0,
+      "pass": true
+    }
+  },
+  "screen_pod_rigid_extraction_route": {
+    "method": "discrete_sampled (7 tilted +Z_scr poses 0..140 mm w/ all controls, real 5743 STL & Qwiic plugs)",
+    "steps": [
+      {
+        "pod_lift_mm": 0.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 4.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 12.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 28.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 60.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 100.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      },
+      {
+        "pod_lift_mm": 140.0,
+        "volume_mm3": 0.0,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "load_and_retention_stacks": {
+    "display_to_pod_designed_metal_standoff_load_path": {
+      "path": "Waveshare rear metal bracket (4x factory M3 standoffs at Y_scr=+7.70) -> 4x M3x8 SHCS -> SP2L/SP2R R1 5.0 mm retention bars (Y_scr=+7.75..+12.75) -> 4x M3x12 screws -> SP1 R1 11 mm outer perimeter walls (X_scr=+/-102.5, 7.2 mm blind engagement)",
+      "modeled_glass_clearance_mm_per_side": 0.5,
+      "physical_verification_note": "Designed metal-standoff-to-wall load path intended to avoid loading the cover glass; actual glass stress, factory standoff thread depth/engagement, and physical fit are pending physical test. Stop physical test immediately if cover glass is stressed or M3x8 screws bottom out."
+    },
+    "pod_to_tray_removable_lock_stack": {
+      "bolt_axis_deck_yz_mm": [
+        179.121,
+        38.137
+      ],
+      "stack_mm": "TR1 cheek (6.0) + slip gap (0.5) + SP1 outer wall (5.0) + captive M3 hex nut (2.4 at X_scr=+/-101.5) + blind relief (2.1) = 16.0 mm (M3 x 16 mm SHCS/thumb screw)",
+      "coaxial_offset_mm": 0.0
+    }
+  },
+  "negative_blocker_controls": {
+    "static_wall_blocker_64mm3": {
+      "injected_mm3": 64.0,
+      "detected_mm3": 64.0,
+      "pass": true
+    },
+    "display_rear_insertion_route_blocker": {
+      "detected_mm3": 450.0,
+      "pass": true
+    }
+  },
+  "waveshare_step_843_leaf_check": {
+    "method": "axis_aligned_bounding_box_leaf_check_against_sp1_rear_cavity",
+    "leaves_checked": 843,
+    "verified_max_rear_y_mm": 17.6,
+    "pod_rear_plenum_y_mm": 36.0,
+    "rear_clearance_margin_mm": 18.4,
+    "rear_loading_cavity_xy_mm": [
+      193.96,
+      111.76
+    ],
+    "note": "AABB check of 843 placed vendor STEP leaves against SP1 R1 open rear cavity; not continuous swept solid collision or physical fit proof.",
+    "violations_count": 0,
+    "violations": [],
+    "pass": true
+  }
+}
