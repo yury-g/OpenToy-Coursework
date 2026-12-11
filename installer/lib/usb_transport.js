@@ -5,6 +5,7 @@
  */
 
 import { evaluateInstallGate, evaluatePostBootVersion } from './manifest_policy.js';
+import { EsptoolAppSlotAdapter } from './esptool_adapter.js';
 
 const WIFI_REQ_BYTES = 4;
 
@@ -164,19 +165,24 @@ export class WebSerialTransport {
     this.onLine = onLine;
     this.onDisconnect = onDisconnect;
     this.capabilities = Object.freeze({
-      flashWrite: false,
-      readback: false,
-      reboot: false,
-      readOnlyPreflight: true,
+      flashWrite: true,
+      readback: true,
+      reboot: true,
+      appSlotOnly: true,
+      fullEraseForbidden: true,
+      engine: 'esptool-js@0.7.1',
     });
     this.port = null;
     this.reader = null;
     this.connected = false;
     this.deviceIdentity = null;
     this._readLoopActive = false;
+    this._suspendedForRom = false;
+    this._readerDonePromise = Promise.resolve();
     this._rxSeq = 0;
     this._activeSensitive = [];
     this._lineWaiters = new Set();
+    this._flashAdapter = null;
   }
 
   _resetSessionState(reasonMsg = 'Serial connection closed or reset') {
@@ -258,7 +264,9 @@ export class WebSerialTransport {
       throw new Error(`Port selection failed: ${err?.message || String(err)}`);
     }
     await this.port.open({ baudRate });
+    this._suspendedForRom = false;
     this.connected = true;
+    this._flashAdapter = null;
     this._startReader();
     const info = typeof this.port.getInfo === 'function' ? this.port.getInfo() : {};
     return { portInfo: info, connected: true };
@@ -271,40 +279,87 @@ export class WebSerialTransport {
     this._readLoopActive = true;
     const decoder = new TextDecoder();
     let buffer = '';
-    try {
-      this.reader = this.port.readable.getReader();
-      while (this._readLoopActive) {
-        const { value, done } = await this.reader.read();
-        if (done) {
-          break;
-        }
-        if (value) {
-          buffer += decoder.decode(value, { stream: true });
-          const parts = buffer.split(/\r?\n/);
-          buffer = parts.pop() || '';
-          for (const line of parts) {
-            if (line.trim()) {
-              this._ingestSerialLine(line);
+    this._readerDonePromise = (async () => {
+      try {
+        this.reader = this.port.readable.getReader();
+        while (this._readLoopActive) {
+          const { value, done } = await this.reader.read();
+          if (done) {
+            break;
+          }
+          if (value) {
+            buffer += decoder.decode(value, { stream: true });
+            const parts = buffer.split(/\r?\n/);
+            buffer = parts.pop() || '';
+            for (const line of parts) {
+              if (line.trim()) {
+                this._ingestSerialLine(line);
+              }
             }
           }
         }
-      }
-    } catch {
-      // Disconnected or stream read failed.
-    } finally {
-      this._readLoopActive = false;
-      this.connected = false;
-      this._resetSessionState('USB serial disconnected or read stream closed');
-      try {
-        this.reader?.releaseLock();
       } catch {
-        // ignore
+        // Disconnected or stream read failed.
+      } finally {
+        this._readLoopActive = false;
+        try {
+          this.reader?.releaseLock();
+        } catch {
+          // ignore
+        }
+        this.reader = null;
+        if (!this._suspendedForRom) {
+          this.connected = false;
+          this._resetSessionState('USB serial disconnected or read stream closed');
+          if (this.onDisconnect) {
+            this.onDisconnect();
+          }
+        }
       }
-      this.reader = null;
-      if (this.onDisconnect) {
-        this.onDisconnect();
+    })();
+  }
+
+  async suspendForRom() {
+    if (!this.port) {
+      throw new Error('No open Web Serial port to suspend for ROM transition');
+    }
+    this._suspendedForRom = true;
+    this._readLoopActive = false;
+    this.deviceIdentity = null;
+    try {
+      await this.reader?.cancel();
+    } catch {
+      // ignore
+    }
+    await this._readerDonePromise;
+    try {
+      await this.port.close();
+    } catch {
+      // port may already be closed
+    }
+  }
+
+  async resumeAfterRom({ baudRate = 115200, expectedPortInfo = null } = {}) {
+    if (!this.port) {
+      throw new Error('No Web Serial port handle retained after ROM reset');
+    }
+    const curInfo = typeof this.port.getInfo === 'function' ? this.port.getInfo() : {};
+    if (expectedPortInfo) {
+      if (
+        (expectedPortInfo.usbVendorId !== undefined && curInfo.usbVendorId !== expectedPortInfo.usbVendorId) ||
+        (expectedPortInfo.usbProductId !== undefined && curInfo.usbProductId !== expectedPortInfo.usbProductId)
+      ) {
+        throw new Error('Port USB VID/PID changed after ROM reboot');
       }
     }
+    if (!this.port.readable) {
+      await this.port.open({ baudRate });
+    }
+    this._suspendedForRom = false;
+    this.connected = true;
+    this._rxSeq = 0;
+    this.deviceIdentity = null;
+    this._startReader();
   }
 
   async sendCommand(cmd) {
@@ -353,11 +408,45 @@ export class WebSerialTransport {
     }
   }
 
-  async runGatedInstall() {
-    return {
-      ok: false,
-      reasons: ['Browser USB flash write transport is not implemented yet (read-only identity preflight only)'],
-    };
+  async runGatedInstall({
+    manifest,
+    trustStore,
+    artifactBytes,
+    targetProfile = null,
+    backupReview = null,
+    selectedBoard = null,
+    selectedChannel = null,
+    pinnedReleaseId = null,
+    allowExperimental = false,
+    onProgress = null,
+    loaderFactory = null,
+    transportFactory = null,
+  } = {}) {
+    if (!this.connected || !this.port) {
+      return { ok: false, recoveryRequired: false, canAutoRetryWrite: false, reasons: ['Not connected to a USB serial port'] };
+    }
+    if (!this._flashAdapter) {
+      this._flashAdapter = new EsptoolAppSlotAdapter({
+        port: this.port,
+        serialDriver: this,
+        targetProfile,
+        loaderFactory,
+        transportFactory,
+      });
+    } else if (targetProfile) {
+      this._flashAdapter.targetProfile = targetProfile;
+    }
+    return this._flashAdapter.flashAppSlot({
+      manifest,
+      trustStore,
+      artifactBytes,
+      backupReview,
+      selectedBoard,
+      selectedChannel,
+      pinnedReleaseId,
+      allowExperimental,
+      onProgress,
+    });
   }
 
   async provisionWifi({ ssid, password = '', openWindow = true, ackTimeoutMs = 3000 } = {}) {

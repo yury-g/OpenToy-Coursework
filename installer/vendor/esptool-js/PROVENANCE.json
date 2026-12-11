@@ -1,0 +1,21 @@
+{
+  "package": "esptool-js",
+  "version": "0.7.1",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/espressif/esptool-js#readme",
+  "docsUrl": "https://espressif.github.io/esptool-js/docs/classes/ESPLoader.html",
+  "tarballUrl": "https://registry.npmjs.org/esptool-js/-/esptool-js-0.7.1.tgz",
+  "tarballSha256": "2fec38259eaeb65aacfac87806625c2da6d2296da59c6dfaee7debba9f63f6b9",
+  "integrity": "sha512-vw1isT5ROHgpRmMG3y6B81dceeZ7O1WhF1x05qFbAlH8N0N/pOQqODzJLA+36lCbOXCw06iA4CWctyrQQ7VeSA==",
+  "attestationUrl": "https://registry.npmjs.org/-/npm/v1/attestations/esptool-js@0.7.1",
+  "files": {
+    "bundle.js": {
+      "sha256": "d6a4b0b7c9b747a7370cfa976164a962f56332d5faa7c3b45cdb95a2a8b1d456",
+      "bytes": 315949
+    },
+    "LICENSE.txt": {
+      "sha256": "1c25f29242785d63e9adb0be7fdc137551dfbbc0756b622fcd26d9cd7de3a4f3",
+      "bytes": 11365
+    }
+  }
+}

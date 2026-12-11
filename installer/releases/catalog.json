@@ -2,7 +2,14 @@
   "schemaVersion": "opentoy.catalog.v1",
   "generatedAt": "2026-12-11T00:00:00Z",
   "repository": "https://github.com/yury-g/OpenToy-Coursework",
-  "browserWriteTransportStatus": "pending-readonly-preflight-only",
+  "browserWriteTransportStatus": "adapter-implemented-production-release-pending",
+  "browserTransportEngine": {
+    "package": "esptool-js",
+    "version": "0.7.1",
+    "license": "Apache-2.0",
+    "bundlePath": "./vendor/esptool-js/bundle.js",
+    "bundleSha256": "d6a4b0b7c9b747a7370cfa976164a962f56332d5faa7c3b45cdb95a2a8b1d456"
+  },
   "allowedReleaseOrigins": [
     "https://yury-g.github.io/OpenToy-Coursework/installer/releases/",
     "https://yury-g.github.io/OpenToy-Coursework/releases/",
@@ -88,10 +95,23 @@
       "bootloaderRollbackVerified": false,
       "priorCliBaseline": "WaveshareDelsarteLoop v1.0.0 (Delsarte Smooth-Gaze)",
       "statusSummary": {
-        "usbBrowser": "readonly-preflight-only",
+        "usbBrowser": "adapter-ready-no-prod-release",
         "otaDevicePull": "unsupported-1slot",
         "benchHardware": "readonly-qualified-1slot",
         "publicProductionOffer": false
+      },
+      "browserTransportProfile": {
+        "engine": "esptool-js@0.7.1",
+        "resetMode": "usb_reset",
+        "usbVendorId": "0x303a",
+        "usbProductId": "0x1001",
+        "expectedPartitionTableOffset": "0x8000",
+        "expectedPartitionTableSize": 4096,
+        "expectedPartitionTableSha256": "290d1cd80e9e1e4f00f0f82f893f7ec675db596c03f2af0da0ac0e43cc796c63",
+        "expectedAppPartitionLabel": "factory",
+        "expectedAppOffset": "0x10000",
+        "expectedAppSize": 3145728,
+        "driverNotes": "Native USB-Serial/JTAG (303A:1001) uses UsbJtagSerialReset; macOS hard_reset may re-enumerate port and installed v1.0.0 firmware lacks full serial layout tokens and production release."
       },
       "manualIdentification": "Historical profile only: ST77916 case2 V2 hardware. Verified 1-slot factory table (no otadata/app1); 2-slot OTA refused without separate USB table enrollment.",
       "recoveryGuide": "projects/waveshare-1.85c/README.md",
