@@ -7,7 +7,31 @@
 
 #include <cstdint>
 
+#if defined(__has_include)
+#if __has_include("OtaPolicy.h")
 #include "OtaPolicy.h"
+#elif __has_include("../../../../../shared/opentoy_ota/OtaPolicy.h")
+#include "../../../../../shared/opentoy_ota/OtaPolicy.h"
+#else
+#include "OtaPolicy.h"
+#endif
+#else
+#include "OtaPolicy.h"
+#endif
+
+#if defined(ARDUINO)
+#if defined(__has_include)
+#if __has_include("Esp32HttpsOtaAdapter.h")
+#include "Esp32HttpsOtaAdapter.h"
+#elif __has_include("../../../../../shared/opentoy_ota/Esp32HttpsOtaAdapter.h")
+#include "../../../../../shared/opentoy_ota/Esp32HttpsOtaAdapter.h"
+#else
+#include "Esp32HttpsOtaAdapter.h"
+#endif
+#else
+#include "Esp32HttpsOtaAdapter.h"
+#endif
+#endif
 
 #if defined(__has_include)
 #if __has_include("NessoOtaPrivateEnrollment.h")
