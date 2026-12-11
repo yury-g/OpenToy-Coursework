@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-11",
+  "method": "Hands-on Chrome through CUA; native app actual WebGL rendering",
+  "checks": {
+    "loaded_meshes": 30,
+    "initial_pod_and_carrier_lift_disabled": true,
+    "pinch_enables_carrier_24mm_lift": true,
+    "sequential_side_bolts_pod_rear_screws_bars_display_controls": true,
+    "seated_stops_animation_and_relocks": true,
+    "stage1a_stage1b_part_views": true,
+    "part_id_selection": true,
+    "console_errors_or_warnings": [],
+    "actual_stage1a_download_sha256_matches_saved_archive": true
+  },
+  "runtime_sha256": {
+    "index.html": "91d341ec90f01cca1049232381dc1857f3c189f498c4866a597b1f52ee72e754",
+    "app.js": "d6665a95b1ef9f3177eb049f8c7a0d5a59e689dd002f2a2133d3d936bdb75a7d",
+    "styles.css": "854845d5c17b6fe0a53bdcf91ce6dd4edea43b12ff00349ab70c67f41aef1661"
+  },
+  "physical_fit": "NOT TESTED"
+}

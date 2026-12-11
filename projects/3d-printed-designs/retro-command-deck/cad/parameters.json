@@ -1,0 +1,182 @@
+{
+  "schema_version": "0.2.1-first-fit-r1",
+  "project": "retro-command-deck",
+  "part_revision": "R1",
+  "status": "Checked first-fit CAD & U1 slice deliverable — physical fit NOT TESTED; zero hardware or printer actions",
+  "units": "mm",
+  "coordinate_frame": {
+    "X": "Left (-X) to Right (+X), centered at 0",
+    "Y": "Front desk edge closest to user (Y=0) to Rear (+Y)",
+    "Z": "Desk surface (Z=0) upward (+Z)"
+  },
+  "overall_proposal": {
+    "console_width_mm": 260.0,
+    "console_depth_mm": 240.0,
+    "console_outer_corner_r_mm": 14.0,
+    "front_rim_height_mm": 18.0,
+    "bay_floor_z_mm": 6.0,
+    "bay_inner_x_half_mm": 120.0,
+    "bay_y_min_mm": 12.0,
+    "bay_y_max_mm": 124.0,
+    "bay_corner_r_mm": 8.0,
+    "trough_y_min_mm": 124.0,
+    "trough_y_max_mm": 146.0,
+    "rear_body_y_min_mm": 146.0,
+    "rear_body_y_max_mm": 240.0,
+    "rear_cheek_top_z_mm": 54.0,
+    "screen_tilt_from_vertical_deg": 32.0,
+    "screen_pivot_y_mm": 148.0,
+    "screen_pivot_z_mm": 34.0,
+    "screen_pod_width_mm": 216.0,
+    "screen_pod_bezel_height_mm": 134.0,
+    "screen_pod_tongue_ext_mm": 11.5,
+    "screen_pod_full_height_with_tongues_mm": 145.5,
+    "screen_pod_y_front_mm": -2.2,
+    "screen_pod_y_back_mm": 36.0,
+    "screen_pod_depth_mm": 38.2,
+    "screen_pod_z_center_mm": -1.0,
+    "screen_pod_corner_r_mm": 14.0,
+    "screen_pod_front_lip_overlap_mm": 3.0,
+    "screen_pod_saddle_slip_mm": 0.5,
+    "screen_pod_tongue_x_mm": 86.0,
+    "screen_pod_lock_bolt_y_scr_mm": 22.0,
+    "screen_pod_lock_bolt_z_scr_mm": -48.0,
+    "screen_pod_lock_nut_x_scr_mm": 101.5,
+    "screen_retainer_thick_mm": 5.0,
+    "screen_retainer_outer_screw_x_mm": 102.5,
+    "note": "Reversible initial shallow desk console proposal (32 deg tilt, open 6-station ModMount tray, 5-piece supportless rear-loading screen pod assembly: 1x SP1 R1 shell + 2x SP2L R1 + 2x SP2R R1 clamp bars). Physical fit NOT TESTED."
+  },
+  "modmount_interface": {
+    "compatibility_spec": "opentoy-modmount-v0.1",
+    "canonical_source_scad": "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/modmount_v02.scad",
+    "clip_part_id": "CLP R2",
+    "minor_pitch_mm": 8.0,
+    "major_pitch_mm": 16.0,
+    "boss_height_mm": 1.8,
+    "carrier_deck_z_mm": 6.2,
+    "c_per_side_default_mm": 0.20,
+    "qualified_locking_stations_xy": [
+      [-88.0, 56.0],
+      [-24.0, 88.0],
+      [32.0, 88.0],
+      [88.0, 88.0],
+      [-24.0, 32.0],
+      [32.0, 32.0]
+    ],
+    "station_names": [
+      "Station J (Future COM-15168 Reservation)",
+      "Station K1 (ABX00107 Knob 1)",
+      "Station K2 (ABX00107 Knob 2)",
+      "Station K3 (ABX00107 Knob 3)",
+      "Station SP (Spare Locked Station — <=32 mm wide carrier when PAD R1 occupies GP)",
+      "Station GP (Adafruit #5743 Gamepad)"
+    ],
+    "reconfiguration_truth_note": "Positive V-detent LockClip retention is designed ONLY at the 6 designed V-keeper lock stations above (physical retention/qualification pending). Interstitial 8.0 mm North-keyed bosses provide repeatable indexing/alignment only and do NOT lock a carrier without V-keeper lugs. When PAD R1 (55.2 mm wide) occupies GP (32, 32), Station SP (-24, 32) supports narrow (<=32 mm wide) ModMount carriers (e.g. KNC R1 or 4x4 sensor) with >=16 mm clearance; a second 55.2 mm PAD R1 would not simultaneously fit SP without relocating GP. Physical PLA clutch force and cycling wear remain NOT TESTED."
+  },
+  "controls_layout_mm": {
+    "abx00107_knobs": {
+      "count": 3,
+      "orientation": "portrait (25.36 W x 41.00 D) so rear JST-SH Qwiic port exits +Y into rear cable trough for isolated home-runs",
+      "centers_xy": [[-24.0, 88.0], [32.0, 88.0], [88.0, 88.0]],
+      "center_to_center_x_mm": 56.0,
+      "carrier_standoff_h_mm": 4.2,
+      "carrier_pilot_d_mm": 2.75,
+      "pcb_manufacturer_sourced_mm": [41.00, 25.36, 1.60],
+      "mounting_holes_manufacturer_sourced": "4x dia 3.2 mm on 32.0 x 16.0 mm centers",
+      "shaft_manufacturer_sourced_mm": {
+        "center_pcb": [20.50, 12.68],
+        "diameter": 6.00,
+        "flat": 4.50,
+        "tip_flat_len": 5.00,
+        "pcb_to_shoulder": 4.50
+      },
+      "illustrative_unqualified_z_mm": {
+        "encoder_body_above_pcb": 6.5,
+        "total_shaft_above_pcb": 18.0,
+        "knob_cap_diameter": 22.0,
+        "knob_cap_height": 13.5
+      },
+      "source_url": "https://docs.arduino.cc/resources/datasheets/ABX00107-datasheet.pdf",
+      "source_sha256": "9482a5c4cd17613b48581fc43454f7102dff9c8e39b067ea1f7765f893a12007",
+      "assumption_note": "Arduino ABX00107 datasheet p.9 does NOT dimension full shaft height or knob cap; Z heights above the 4.50 mm shoulder and Ø22 x 13.5 mm cap geometry are explicitly illustrative pending physical measurement."
+    },
+    "adafruit_5743_gamepad": {
+      "count": 1,
+      "center_xy": [32.0, 32.0],
+      "carrier_standoff_h_mm": 3.6,
+      "carrier_pilot_d_mm": 2.20,
+      "pcb_step_sourced_mm": [50.80, 22.86, 1.57],
+      "assembled_step_height_mm": 13.07,
+      "nominal_datasheet_height_mm": 14.50,
+      "hole_span_mm": [45.72, 17.78],
+      "qwiic_exit": "+Y at local (25.40, 22.29) mm",
+      "source_mesh": "hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl"
+    },
+    "future_com15168_reservation": {
+      "status": "RESERVED FUTURE BAY ONLY — NOT INSTALLED HARDWARE",
+      "center_xy": [-88.0, 56.0],
+      "pcb_eagle_sourced_mm": [25.40, 50.80, 1.60],
+      "mounting_holes_eagle_sourced": "6x dia 3.302 mm at x=2.54/22.86, y=2.54/27.94/48.26",
+      "joystick_center_local_mm": [12.70, 12.70],
+      "joystick_center_deck_xy": [-88.0, 43.3],
+      "qwiic_ports_local_mm": {"J1_left_exit": [5.08, 38.10], "J4_right_exit": [20.32, 38.10]},
+      "reserved_cap_diameter_mm": 25.0,
+      "reserved_sweep_halo_diameter_mm": 46.0,
+      "reserved_finger_halo_diameter_mm": 54.0,
+      "reserved_height_above_pcb_mm": 32.0,
+      "reserved_side_plug_corridor_mm": 14.0,
+      "source_file": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
+      "source_blob_sha": "192ada4285d81558d03dc56e868513e83b40377f"
+    }
+  },
+  "conservative_assumed_plug_envelopes_mm": {
+    "note": "Physical third-party cable overmolds vary; these conservative envelopes are explicitly assumed for trajectory verification, not physical cable certification.",
+    "usbc_overmold_l_w_h": [26.0, 12.4, 6.8],
+    "usbc_strain_relief_tail_mm": 15.0,
+    "hy20_4p_plug_w_h_l": [10.5, 6.5, 12.0],
+    "jst_sh_qwiic_plug_w_l_h": [6.2, 8.0, 3.8],
+    "microsd_card_w_t_l": [11.5, 1.4, 15.0],
+    "microsd_finger_pinch_w_t_l": [16.0, 9.0, 20.0],
+    "modmount_pinch_finger_w_d_h": [10.0, 12.0, 14.0]
+  },
+  "waveshare_7_touch_sourced": {
+    "model": "Waveshare ESP32-S3-Touch-LCD-7 VER1.2 SKU 27078",
+    "zip_sha256": "d0d947c6a53e482f01c55cd367e17f9a35405f245d3c59180b533ccc915fc16c",
+    "license_status": "linked-only (no embedded license inside vendor touch ZIP; raw STEP kept outside Git; public repo uses clean dimension-based envelope)",
+    "cover_lens_od_mm": [192.96, 110.76],
+    "cover_lens_corner_r_mm": 7.89,
+    "cover_lens_z_range_mm": [-56.40, 54.36],
+    "cover_lens_y_range_mm": [-0.80, 0.20],
+    "viewing_area_mm": [154.88, 86.72],
+    "viewing_insets_mm": {"left": 19.04, "right": 19.04, "top": 11.00, "bottom": 13.04},
+    "metal_bracket_mm": [165.40, 97.60],
+    "rear_pcb_mm": [106.02, 73.02, 1.60],
+    "step_placed_total_depth_mm": 18.40,
+    "pdf_incomplete_depth_note_mm": 8.50,
+    "outer_m3_standoffs_screen_local_xz": [[-61.61, 32.78], [64.59, 32.78], [-61.61, -32.87], [64.59, -32.87]],
+    "revision_risk_note": "Vendor touch STEP lacks an embedded PCB revision string and may differ slightly from physical VER1.2 connector heights or silkscreen placements; full rear-loading 193.96 x 111.76 mm cavity, 36.0 mm rear plenum (18.4 mm past deepest STEP header), and wide service portals preserve conservative clearance pending physical fit."
+  },
+  "hardware_bom": [
+    {"item": "M3 x 8 mm SHCS or pan-head machine screw", "qty": 4, "use": "Clamps SP2L/SP2R R1 rear retention bars to Waveshare 7-inch rear metal bracket factory M3 standoffs (5.0 mm bar w/ 1.4 mm counterbore = 3.6 mm seat -> 4.4 mm designed standoff engagement; actual thread depth and fit pending physical test — stop if glass is stressed or screws bottom)"},
+    {"item": "M3 x 12 mm pan-head or SHCS screw", "qty": 4, "use": "Fastens SP2L/SP2R R1 outer ends (5.0 mm) into SP1 R1 perimeter wall Ø2.75 mm blind bosses (7.0 mm designed engagement inside 11 mm wall; designed metal-standoff-to-wall load path, physical stress/fit pending)"},
+    {"item": "M3 x 16 mm SHCS or thumb screw", "qty": 2, "use": "Removable side cheek lock bolts through TR1 R1 rear cheeks (6.0 mm) + 0.5 mm slip + SP1 R1 wall (5.0 mm) + M3 nut (2.4 mm) + 2.1 mm blind relief = 16.0 mm"},
+    {"item": "M3 standard hex nut (5.5 mm AF x 2.4 mm thick)", "qty": 2, "use": "Drop-in captive nuts in SP1 R1 left/right side wall pockets (X_scr = ±101.5 mm, outside full-width rear glass cavity; zero heat-set tool required)"},
+    {"item": "M3 x 6 mm pan-head screw", "qty": 12, "use": "4 per ABX00107 Modulino Knob into KNC R1 Ø2.75 mm blind PLA thread-forming bosses (min 2 diagonal)"},
+    {"item": "M2.5 x 6 mm pan-head screw", "qty": 4, "use": "Secures Adafruit #5743 Gamepad QT into PAD R1 Ø2.20 mm blind PLA thread-forming bosses"},
+    {"item": "Printed CLP R2 canonical ModMount clips", "qty": 4, "use": "Installed in 3x KNC R1 + 1x PAD R1 carriers (+2 spares printed on U1-C)"}
+  ],
+  "reserved_accessory_bus_bay_mm": {
+    "x_range": [-66.0, 66.0],
+    "y_range": [194.0, 238.0],
+    "z_range": [7.0, 46.0],
+    "clear_volume_mm": [132.0, 44.0, 39.0],
+    "under_pod_cable_plenum_mm": {"x_range": [-66.0, 66.0], "y_range": [146.0, 194.0], "z_range": [7.0, 14.0]},
+    "electrical_note": "Reserved space for future separate accessory bus/controller or isolatable branches + 3.3 V distribution. Three same-address ABX00107 knobs need isolation; TCA9548A does NOT isolate upstream CH422G 0x38-0x3B writes. H1 HY2.0 (VCC/GND/SDA/SCL) vs Qwiic JST-SH (GND/3V3/SDA/SCL) crossover; H2 must be 3.3 V. No motor power through Qwiic; zero servo motors inside deck."
+  },
+  "printer_bed_assessment": {
+    "snapmaker_u1_printable_area_mm": {"x": [0.5, 270.5], "y": [1.0, 271.0], "z_max": 270.05},
+    "bambu_a1_mini_bed_mm": [180.0, 180.0, 180.0],
+    "u1_implication": "Primary first-fit printer. ALL 5 plates print 100% SUPPORTS OFF & BRIM OFF on Snapmaker U1: Stage 1A Carriers/Clip Fit (~18 g), Stage 1B Screen/Saddle Fit (~80 g), Stage 2A Control Tray TR1 R1 (260 x 240 mm), Stage 2B 5-piece Screen Pod SP1 R1 + 2x SP2L R1 + 2x SP2R R1 together on one plate, Stage 2C Full Carriers/Clips.",
+    "a1_mini_implication": "DIMENSION ASSESSMENT ONLY (no A1 mini slices generated). EXCEEDS 180 x 180 mm unsplit for full TR1 R1 (260 x 240 mm) and SP1 R1 (216 x 145.5 mm; 192.96 mm cover glass is NOT shrunk). Split-joint geometry for A1 mini is explicitly deferred/pending; do NOT claim A1 mini ready for full console without tested split geometry. Note: Stage 1A, Stage 1B, and Stage 2C footprints are <= 180 x 180 mm by dimension only (untested on A1 mini)."
+  }
+}

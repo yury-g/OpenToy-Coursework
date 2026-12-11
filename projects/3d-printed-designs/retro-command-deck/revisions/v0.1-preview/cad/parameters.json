@@ -1,0 +1,105 @@
+{
+  "schema_version": "0.1.0-preview",
+  "project": "retro-command-deck",
+  "status": "CAD proposal — preview milestone only; physical fit NOT TESTED; not sliced or print-released",
+  "units": "mm",
+  "coordinate_frame": {
+    "X": "Left (-X) to Right (+X), centered at 0",
+    "Y": "Front desk edge closest to user (Y=0) to Rear (+Y)",
+    "Z": "Desk surface (Z=0) upward (+Z)"
+  },
+  "overall_proposal": {
+    "console_width_mm": 260.0,
+    "console_depth_mm": 224.0,
+    "console_outer_corner_r_mm": 14.0,
+    "front_rim_height_mm": 18.0,
+    "bay_floor_z_mm": 6.0,
+    "bay_inner_x_half_mm": 120.0,
+    "bay_y_min_mm": 12.0,
+    "bay_y_max_mm": 124.0,
+    "cable_trough_y_min_mm": 124.0,
+    "cable_trough_y_max_mm": 146.0,
+    "rear_body_y_min_mm": 146.0,
+    "rear_body_y_max_mm": 224.0,
+    "rear_cheek_top_z_mm": 54.0,
+    "screen_tilt_from_vertical_deg": 32.0,
+    "screen_pod_width_mm": 216.0,
+    "screen_pod_height_mm": 134.0,
+    "screen_pod_depth_mm": 38.2,
+    "screen_pod_corner_r_mm": 14.0,
+    "screen_pivot_y_mm": 146.0,
+    "screen_pivot_z_mm": 34.0,
+    "note": "Initial shallow desk console with 32 deg tilted screen and open ModMount tray is a reversible CAD proposal, not frozen owner dimensions."
+  },
+  "printer_bed_assessment": {
+    "snapmaker_u1_mm": [270.0, 270.0, 270.0],
+    "bambu_a1_mini_mm": [180.0, 180.0, 180.0],
+    "u1_implication": "Control tray (260 x 224 x 54 mm) and removable screen pod (216 x 134 x 38.2 mm) each fit unsplit on separate 270 x 270 mm U1 plates without shrinking hardware (pending full slicing & clearance audit in next round).",
+    "a1_mini_implication": "Exceeds 180 x 180 mm in both X and Y because the 192.96 mm cover glass and generously spaced 260 mm control deck are not shrunk; requires planned mechanical split joints (2-piece screen pod + 2- or 4-piece control base) in next round."
+  },
+  "modmount_interface": {
+    "spec": "opentoy-modmount-v0.1",
+    "minor_pitch_mm": 8.0,
+    "major_pitch_mm": 16.0,
+    "boss_height_mm": 1.8,
+    "carrier_deck_z_mm": 6.2,
+    "c_per_side_default_mm": 0.20,
+    "qualification": "Designed engagement reusing canonical OpenToy ModMount v0.1 geometry; physical PLA fit/retention NOT TESTED."
+  },
+  "controls_layout_mm": {
+    "abx00107_knobs": {
+      "count": 3,
+      "orientation": "portrait (25.36 W x 41.00 D) so rear JST-SH Qwiic port exits +Y into rear cable trough for isolated home-runs",
+      "centers_xy": [[-24.0, 88.0], [32.0, 88.0], [88.0, 88.0]],
+      "center_to_center_x_mm": 56.0,
+      "pcb_measured_mm": [41.00, 25.36, 1.60],
+      "mounting_holes_measured": "4x dia 3.2 mm on 32.0 x 16.0 mm centers",
+      "shaft_measured_mm": {"center_pcb": [20.50, 12.68], "diameter": 6.00, "flat": 4.50, "tip_flat_len": 5.00, "pcb_to_shoulder": 4.50},
+      "assumed_illustrative_z_mm": {"encoder_body_above_pcb": 6.5, "total_shaft_above_pcb": 18.0, "knob_cap_diameter": 22.0, "knob_cap_height": 14.0},
+      "assumption_note": "ABX00107 datasheet page 9 does NOT dimension full shaft height or knob cap; Z heights above 4.50 mm shoulder and cap geometry are explicitly illustrative pending physical measurement."
+    },
+    "adafruit_5743_gamepad": {
+      "count": 1,
+      "center_xy": [32.0, 32.0],
+      "pcb_step_mm": [50.80, 22.86, 1.57],
+      "assembled_step_height_mm": 13.07,
+      "nominal_datasheet_height_mm": 14.50,
+      "qwiic_exit": "+Y at local (25.40, 22.29) mm",
+      "source_mesh": "hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl"
+    },
+    "future_com15168_reservation": {
+      "status": "RESERVED FUTURE BAY ONLY — NOT INSTALLED HARDWARE",
+      "center_xy": [-88.0, 56.0],
+      "pcb_eagle_mm": [25.40, 50.80, 1.60],
+      "mounting_holes_eagle_mm": "6x dia 3.302 mm at x=2.54/22.86, y=2.54/27.94/48.26",
+      "joystick_center_local_mm": [12.70, 12.70],
+      "joystick_center_deck_xy": [-88.0, 43.3],
+      "qwiic_ports_local_mm": {"J1_left_exit": [5.08, 38.10], "J4_right_exit": [20.32, 38.10]},
+      "reserved_cap_diameter_mm": 25.0,
+      "reserved_sweep_halo_diameter_mm": 46.0,
+      "reserved_finger_halo_diameter_mm": 54.0,
+      "reserved_height_above_pcb_mm": 32.0,
+      "reserved_side_plug_corridor_mm": 14.0
+    }
+  },
+  "waveshare_7_touch_verified": {
+    "model": "Waveshare ESP32-S3-Touch-LCD-7 VER1.2 SKU 27078",
+    "cover_lens_od_mm": [192.96, 110.76],
+    "cover_lens_corner_r_mm": 7.89,
+    "viewing_area_mm": [154.88, 86.72],
+    "viewing_insets_mm": {"left": 19.04, "right": 19.04, "top": 11.00, "bottom": 13.04},
+    "metal_bracket_mm": [165.40, 97.60],
+    "rear_pcb_mm": [106.02, 73.02, 1.60],
+    "step_verified_total_depth_mm": 18.40,
+    "pdf_incomplete_depth_note_mm": 8.50,
+    "outer_m3_standoffs_screen_local_xz": [[-61.61, 32.78], [64.59, 32.78], [-61.61, -32.87], [64.59, -32.87]],
+    "rear_connector_service_notes": "Both USB-C (Type_C1 UART1, Type_C2 USB) exit -X; SD1 microSD ejects -Z; K1 RESET, K2 BOOT, SW1 exit +Z; H1 I2C, H2 jumper, J3/J6/J7/J8 face +Y rear."
+  },
+  "reserved_accessory_bus_bay_mm": {
+    "x_range": [-70.0, 70.0],
+    "y_range": [156.0, 214.0],
+    "z_range": [6.0, 52.0],
+    "volume_mm": [140.0, 58.0, 46.0],
+    "electrical_note": "Reserved space for future separate accessory bus/controller or isolatable branches + 3.3 V distribution. Three same-address ABX00107 knobs need isolation; TCA9548A does NOT isolate upstream CH422G 0x38-0x3B writes. H1 HY2.0 (VCC/GND/SDA/SCL) vs Qwiic JST-SH (GND/3V3/SDA/SCL) crossover; H2 must be 3.3 V. No motor power through Qwiic; no servo motors inside deck."
+  }
+}

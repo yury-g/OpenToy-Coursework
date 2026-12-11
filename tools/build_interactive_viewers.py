@@ -196,6 +196,51 @@ def main():
         for p in sorted((sg90_root / 'print').rglob('*')):
             if p.is_file() and (p.suffix in {'.stl', '.3mf'} or p.name.endswith('.gcode.3mf')):
                 copy(p.relative_to(ROOT), Path('sg90-neck-fit/print') / p.relative_to(sg90_root / 'print'))
+    rcd_root = ROOT / 'projects/3d-printed-designs/retro-command-deck'
+    rcd_viewer = rcd_root / 'viewer'
+    if (rcd_viewer / 'index.html').is_file():
+        rcd_runtime_files = sorted(p for p in rcd_viewer.rglob('*')
+                                   if p.is_file() and p.suffix in {'.js', '.css'})
+        rcd_digest = hashlib.sha256()
+        for p in rcd_runtime_files:
+            rcd_digest.update(str(p.relative_to(rcd_viewer)).encode())
+            rcd_digest.update(p.read_bytes())
+        rcd_bundle = rcd_digest.hexdigest()[:20]
+        rcd_runtime = Path('retro-command-deck/runtime') / rcd_bundle
+        for p in sorted(rcd_viewer.rglob('*')):
+            if not p.is_file() or p.name.startswith('.'):
+                continue
+            rel_in_rcd = p.relative_to(rcd_viewer)
+            if p.name == 'index.html':
+                rhtml = p.read_text()
+                rhtml = rhtml.replace('src="./app.js"', f'src="./runtime/{rcd_bundle}/app.js"')
+                rhtml = rhtml.replace('href="./styles.css"', f'href="./runtime/{rcd_bundle}/styles.css"')
+                rhtml = rhtml.replace('data-asset-base=".."', 'data-asset-base="."')
+                rhtml = rhtml.replace(
+                    'data-gamepad-stl="../../../hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl"',
+                    'data-gamepad-stl="cad/sim/ref_adafruit_5743.stl"',
+                )
+                rhtml = re.sub(
+                    r'href="\.\./((?:README|PRINT-FIRST)\.md)"',
+                    lambda m: f'href="{REPO}/blob/main/projects/3d-printed-designs/retro-command-deck/{m.group(1)}"',
+                    rhtml,
+                )
+                rhtml = rhtml.replace('href="../print/', 'href="print/')
+                write(Path('retro-command-deck') / rel_in_rcd, rhtml)
+            elif p.suffix in {'.js', '.css'}:
+                copy(p.relative_to(ROOT), rcd_runtime / rel_in_rcd)
+            elif p.suffix in {'.stl', '.txt', '.md'}:
+                copy(p.relative_to(ROOT), Path('retro-command-deck/viewer') / rel_in_rcd)
+        copy((rcd_viewer / 'vendor/THREE-LICENSE.txt').relative_to(ROOT), rcd_runtime / 'vendor/THREE-LICENSE.txt')
+        write('retro-command-deck/runtime-bundle.json', json.dumps({'bundle': rcd_bundle,
+              'module': 'runtime/' + rcd_bundle + '/app.js'}, indent=2) + '\n')
+        for p in sorted((rcd_root / 'print').rglob('*')):
+            if p.is_file() and (p.suffix in {'.stl', '.3mf'} or p.name.endswith('.gcode.3mf')):
+                copy(p.relative_to(ROOT), Path('retro-command-deck/print') / p.relative_to(rcd_root / 'print'))
+        for p in sorted((rcd_root / 'cad/sim').glob('*.stl')):
+            if p.is_file():
+                copy(p.relative_to(ROOT), Path('retro-command-deck/cad/sim') / p.name)
+        copy('hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl', 'retro-command-deck/cad/sim/ref_adafruit_5743.stl')
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
