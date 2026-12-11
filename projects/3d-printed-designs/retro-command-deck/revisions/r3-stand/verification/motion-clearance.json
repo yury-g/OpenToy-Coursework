@@ -1,0 +1,147 @@
+{
+  "schema": "opentoy-retro-command-deck-r3-motion-v1",
+  "generated_at_utc": "2026-12-11T22:41:19Z",
+  "physical_status": "NOT_TESTED_UNPRINTED",
+  "assembled_116deg_envelope_mm": [
+    246.0,
+    224.909,
+    123.108
+  ],
+  "sh1_top_loading_insertion_mm3": {
+    "z_plus_0mm": 0.0,
+    "z_plus_20mm": 0.0,
+    "z_plus_45mm": 0.0,
+    "z_plus_70mm": 0.0,
+    "z_plus_95mm": 0.0,
+    "z_plus_120mm": 0.0
+  },
+  "sh1_display_negative_blocker_mm3": 239.5137,
+  "sh1_m3_standoff_4x_driver_clearance_mm3": 0.0,
+  "sh1_m3_driver_negative_blocker_mm3": 157.6248,
+  "sh1_standalone_service_routes_mm3": {
+    "dual_usbc_41mm_assumed": {
+      "pull_0mm": 0.0,
+      "pull_20mm": 0.0,
+      "pull_45mm": 0.0
+    },
+    "h1_hy20_rear": {
+      "pull_0mm": 0.0,
+      "pull_10mm": 0.0,
+      "pull_22mm": 0.0
+    },
+    "sd1_microsd_card_and_finger": {
+      "pull_0mm": 0.0,
+      "pull_10mm": 0.0,
+      "pull_20mm": 0.0
+    }
+  },
+  "three_angle_stand_checks": {
+    "angle_108deg": {
+      "seated_interference_mm3": 0.0,
+      "backrest_stop_engagement_plus1p5deg_mm3": 26.9012,
+      "front_toe_lip_engagement_minus2mm_mm3": 71.9471,
+      "seated_usbc_41mm_interference_mm3": 0.0,
+      "seated_h1_hy20_interference_mm3": 0.0
+    },
+    "angle_116deg": {
+      "seated_interference_mm3": 0.0,
+      "backrest_stop_engagement_plus1p5deg_mm3": 25.3856,
+      "front_toe_lip_engagement_minus2mm_mm3": 67.0634,
+      "seated_usbc_41mm_interference_mm3": 0.0,
+      "seated_h1_hy20_interference_mm3": 0.0
+    },
+    "angle_124deg": {
+      "seated_interference_mm3": 0.0,
+      "backrest_stop_engagement_plus1p5deg_mm3": 22.8353,
+      "front_toe_lip_engagement_minus2mm_mm3": 58.752,
+      "seated_usbc_41mm_interference_mm3": 0.0,
+      "seated_h1_hy20_interference_mm3": 0.0
+    }
+  },
+  "sh1_lift_out_from_116deg_mm3": {
+    "lift_z_0mm": 0.0,
+    "lift_z_15mm": 0.0,
+    "lift_z_40mm": 0.0,
+    "lift_z_80mm": 0.0
+  },
+  "controls_and_com15168_vs_base_mm3": 0.0,
+  "statics_and_cg_stability_screening": {
+    "standalone_sh1_r3": {
+      "foot_y_span_mm": [
+        -3.0,
+        21.4
+      ],
+      "foot_depth_mm": 24.4,
+      "assumed_cg_y_s_mm": 6.0,
+      "front_tip_margin_mm": 9.0,
+      "rear_tip_margin_mm": 15.4,
+      "stands_upright_alone": true,
+      "note": "Modeled CG estimate (Waveshare 7 + SH1 R3); physical desk touch-tap stability requires printed test."
+    },
+    "seated_in_bs1_r3": {
+      "seat_0_108deg": {
+        "angle_deg": 108.0,
+        "tilt_back_from_vertical_deg": 18.0,
+        "toe_yz_mm": [
+          155.85,
+          10.5
+        ],
+        "heel_yz_mm": [
+          179.06,
+          2.96
+        ],
+        "heel_floor_clearance_mm": 1.36,
+        "backrest_contact_height_on_sh1_mm": 48.4,
+        "projected_cg_y_mm": 182.49,
+        "cg_behind_toe_mm": 26.64,
+        "cg_margin_inside_base_rear_mm": 19.51,
+        "gravity_leans_onto_backrest": true,
+        "cg_strictly_inside_base_footprint": true
+      },
+      "seat_1_116deg": {
+        "angle_deg": 116.0,
+        "tilt_back_from_vertical_deg": 26.0,
+        "toe_yz_mm": [
+          151.47,
+          17.5
+        ],
+        "heel_yz_mm": [
+          173.4,
+          6.8
+        ],
+        "heel_floor_clearance_mm": 5.2,
+        "backrest_contact_height_on_sh1_mm": 47.4,
+        "projected_cg_y_mm": 185.2,
+        "cg_behind_toe_mm": 33.73,
+        "cg_margin_inside_base_rear_mm": 16.8,
+        "gravity_leans_onto_backrest": true,
+        "cg_strictly_inside_base_footprint": true
+      },
+      "seat_2_124deg": {
+        "angle_deg": 124.0,
+        "tilt_back_from_vertical_deg": 34.0,
+        "toe_yz_mm": [
+          148.93,
+          26.0
+        ],
+        "heel_yz_mm": [
+          169.16,
+          12.36
+        ],
+        "heel_floor_clearance_mm": 10.76,
+        "backrest_contact_height_on_sh1_mm": 45.1,
+        "projected_cg_y_mm": 189.1,
+        "cg_behind_toe_mm": 40.17,
+        "cg_margin_inside_base_rear_mm": 12.9,
+        "gravity_leans_onto_backrest": true,
+        "cg_strictly_inside_base_footprint": true
+      }
+    }
+  },
+  "honest_limits": [
+    "All insertion, driver, and plug routes are discrete-sampled rigid CAD checks using dimension-based envelopes (plus 843-leaf/157,789-vertex STEP verification on SH1 R3); physical PLA fit, surface friction, glass stress, and Waveshare factory standoff thread depth are NOT TESTED.",
+    "Stop physical test immediately if cover glass feels pressure/bending or any M3 x 8 mm screw bottoms out in the factory standoff.",
+    "ABX00107 total shaft/cap Z height and 41 mm USB-C plug boot remain illustrative/unmeasured.",
+    "Stand tip stability under touchscreen tap forces and desk friction require physical testing after printing."
+  ]
+}

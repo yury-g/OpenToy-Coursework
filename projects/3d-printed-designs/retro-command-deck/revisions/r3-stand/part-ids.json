@@ -1,0 +1,76 @@
+{
+  "revision": "R3",
+  "generated_at_utc": "2026-12-11T22:41:19Z",
+  "parts": [
+    {
+      "physical_id": "SH1 R3",
+      "stl": "print/screen_holder.stl",
+      "part_key": "screen_holder",
+      "connected_bodies": 1,
+      "size_mm": [
+        204.0,
+        24.4,
+        117.5
+      ],
+      "volume_cm3": 70.5358,
+      "sha256": "eab6e65b43a9f52800418e562882db57aaf95202933a1ec68ee73515c61305ac",
+      "description": "One-piece standalone top-loading 7-inch screen holder (204 x 24.4 x 117.5 mm; 4 integral rear M3 bosses; zero loose straps; Supports OFF)"
+    },
+    {
+      "physical_id": "BS1 R3",
+      "stl": "print/base_stand.stl",
+      "part_key": "base_stand",
+      "connected_bodies": 1,
+      "size_mm": [
+        246.0,
+        202.0,
+        51.0
+      ],
+      "volume_cm3": 142.8084,
+      "sha256": "b7045cb4a8dab6866666e204a77ec369218ea24d1226d4ba2d9f291aa2abe2da",
+      "description": "Thin-shell open control base (246 x 202 x 51 mm; 6 designed ModMount v0.1 stations; 3 stepped laptop seats 108/116/124 deg; 128 mm open rear bus bay)"
+    },
+    {
+      "physical_id": "KNC R1",
+      "stl": "print/carrier_knob_abx00107.stl",
+      "part_key": "carrier_knob",
+      "connected_bodies": 1,
+      "size_mm": [
+        29.76,
+        45.0,
+        14.0
+      ],
+      "volume_cm3": 7.4808,
+      "sha256": "7ab8d8cf9eb8f4f8cace9ad62490cb296912b7cfc52e878f751987de08cd968b",
+      "description": "Reused ModMount v0.1 portrait carrier for Arduino ABX00107 Modulino Knob"
+    },
+    {
+      "physical_id": "PAD R1",
+      "stl": "print/carrier_gamepad_5743.stl",
+      "part_key": "carrier_gamepad",
+      "connected_bodies": 1,
+      "size_mm": [
+        55.2,
+        27.26,
+        11.77
+      ],
+      "volume_cm3": 5.4555,
+      "sha256": "d4e222cdf7111f80a0d7072df2ed398fc759024d1e90f28b73aa1bcdd1e014e8",
+      "description": "Reused ModMount v0.1 carrier for Adafruit #5743 Mini I2C Gamepad QT"
+    },
+    {
+      "physical_id": "CLP R2",
+      "stl": "print/modmount_clip.stl",
+      "part_key": "modmount_clip",
+      "connected_bodies": 1,
+      "size_mm": [
+        29.22,
+        22.65,
+        2.5
+      ],
+      "volume_cm3": 0.4317,
+      "sha256": "6e9aef7e418b9412cc2bc4a79d06e2cd2f7baa8d6e165a86c5fa243af03c4fdb",
+      "description": "Reused canonical ModMount v0.1 replaceable pinch-release V-detent lock clip"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "schema_version": "0.4.0-stand-r3",
+  "project": "retro-command-deck",
+  "revision": "r3-stand",
+  "part_revision": "R3",
+  "status": "Owner-authorized simple stand-style R3 (complete standalone SH1 R3 screen holder first print + BS1 R3 open control base) — physical fit NOT TESTED; R1 & R2 preserved intact",
+  "units": "mm",
+  "coordinate_frame": {
+    "X": "Left (-X) to Right (+X), centered at 0",
+    "Y": "Front desk edge closest to user (Y=0) to Rear (+Y)",
+    "Z": "Desk surface (Z=0) upward (+Z)"
+  },
+  "design_architecture": {
+    "mechanism": "Simple two-part stand-style desk console: ONE-PIECE standalone thin-shell screen holder (SH1 R3) resting freely inside open rear stand seats of the thin-shell open control base (BS1 R3) at three selectable laptop-like angles (108 deg upright, 116 deg nominal laptop, 124 deg reclined touch). NO hinges, NO pins, NO axles, NO trunnions, NO latches, NO loose printed straps, NO coupons.",
+    "first_print_priority": "Plate 1 prints ONE complete independently useful primary part: the entire SH1 R3 screen holder upright on its flat 204 x 24.4 mm bottom stand foot (enable_support=0, Brim OFF). Companion Plate 2 prints BS1 R3 open control base; Plate 3 prints reused control carriers and clips.",
+    "screen_retention": "Top-loading straight-down insertion (-Z_scr) past four integral 3.4 mm rear M3 mounting bosses (Y_s = +7.90..+11.30 mm), fastened directly to the Waveshare 7-inch factory metal bracket M3 standoffs with 4x M3 x 8 mm screws (zero loose printed straps, zero screws into plastic on SH1 R3). Front 3.0 mm broad retaining lip sits +0.20 mm clear of cover glass face; glass cavity gives +0.50 mm/side radial clearance.",
+    "rest_angles_deg": [108.0, 116.0, 124.0],
+    "default_rest_angle_deg": 116.0,
+    "shell_wall_nominal_mm": 1.8,
+    "base_wall_nominal_mm": 1.6,
+    "base_floor_nominal_mm": 1.6,
+    "modmount_pad_floor_mm": 2.0
+  },
+  "screen_holder_mm": {
+    "part_id": "SH1 R3",
+    "width": 204.0,
+    "y_front": -3.0,
+    "y_back": 21.4,
+    "depth": 24.4,
+    "z_bottom": -61.5,
+    "z_top": 56.0,
+    "height": 117.5,
+    "front_bezel_t": 2.0,
+    "front_glass_gap": 0.20,
+    "front_lip_overlap": 3.0,
+    "glass_clearance_per_side": 0.50,
+    "outer_xy_corner_r": 4.5,
+    "bottom_xz_chamfer": 5.0,
+    "m3_boss_y_front": 7.90,
+    "m3_boss_y_back": 11.30,
+    "m3_boss_thick": 3.40,
+    "m3_bore_d": 3.40,
+    "driver_port_d": 8.20,
+    "left_spine_y_front": 17.60,
+    "left_spine_y_back": 21.40,
+    "usbc_portal_z_range": [-18.5, 19.5],
+    "sd1_notch_x_range": [-48.0, -24.5],
+    "sd1_notch_y_front": 5.50
+  },
+  "base_stand_mm": {
+    "part_id": "BS1 R3",
+    "width": 246.0,
+    "depth": 202.0,
+    "front_rim_height": 12.0,
+    "side_wall_height": 14.0,
+    "backrest_height": 51.0,
+    "backrest_cyl_y": 197.0,
+    "backrest_cyl_z": 48.0,
+    "backrest_cyl_r": 3.0,
+    "backrest_clearance_mm": 0.15,
+    "outer_corner_r": 12.0,
+    "wall_t": 1.6,
+    "floor_t": 1.6,
+    "bay_floor_z": 2.0,
+    "bay_inner_x_half": 117.0,
+    "bay_y_min": 6.0,
+    "bay_y_max": 118.0,
+    "stand_cradle_x_inner": 64.0,
+    "stand_cradle_x_outer": 106.0,
+    "stand_toe_seats_yz": [
+      [155.85, 10.50],
+      [151.47, 17.50],
+      [148.93, 26.00]
+    ],
+    "stand_lip_height_mm": 3.5,
+    "rear_bus_bay_clear_mm": [128.0, 74.0, 32.0]
+  },
+  "modmount_interface": {
+    "compatibility_spec": "opentoy-modmount-v0.1",
+    "interface_changed": false,
+    "canonical_source_scad": "projects/3d-printed-designs/modular-accessory-mounts/revisions/v0.2/cad/modmount_v02.scad",
+    "clip_part_id": "CLP R2",
+    "minor_pitch_mm": 8.0,
+    "boss_height_mm": 1.8,
+    "carrier_deck_z_mm": 6.2,
+    "c_per_side_default_mm": 0.20,
+    "designed_lock_stations_xy": [
+      [-88.0, 50.0],
+      [-24.0, 82.0],
+      [32.0, 82.0],
+      [88.0, 82.0],
+      [-24.0, 26.0],
+      [32.0, 26.0]
+    ],
+    "station_names": [
+      "Station J (Future COM-15168 Reservation)",
+      "Station K1 (ABX00107 Knob 1)",
+      "Station K2 (ABX00107 Knob 2)",
+      "Station K3 (ABX00107 Knob 3)",
+      "Station SP (Spare Designed Lock Station — <=32 mm carrier)",
+      "Station GP (Adafruit #5743 Gamepad)"
+    ]
+  },
+  "controls_layout_mm": {
+    "abx00107_knobs": {
+      "count": 3,
+      "centers_xy": [[-24.0, 82.0], [32.0, 82.0], [88.0, 82.0]],
+      "center_to_center_x_mm": 56.0,
+      "carrier_standoff_h_mm": 4.2,
+      "carrier_pilot_d_mm": 2.75,
+      "pcb_manufacturer_sourced_mm": [41.00, 25.36, 1.60],
+      "shaft_manufacturer_sourced_mm": {
+        "diameter": 6.00,
+        "flat": 4.50,
+        "tip_flat_len": 5.00,
+        "pcb_to_shoulder": 4.50
+      },
+      "illustrative_unqualified_z_mm": {
+        "encoder_body_above_pcb": 6.5,
+        "total_shaft_above_pcb": 18.0,
+        "knob_cap_diameter": 22.0,
+        "knob_cap_height": 13.5
+      },
+      "source_url": "https://docs.arduino.cc/resources/datasheets/ABX00107-datasheet.pdf",
+      "source_sha256": "9482a5c4cd17613b48581fc43454f7102dff9c8e39b067ea1f7765f893a12007"
+    },
+    "adafruit_5743_gamepad": {
+      "count": 1,
+      "center_xy": [32.0, 26.0],
+      "carrier_standoff_h_mm": 3.6,
+      "carrier_pilot_d_mm": 2.20,
+      "pcb_step_sourced_mm": [50.80, 22.86, 1.57],
+      "assembled_step_height_mm": 13.07,
+      "hole_span_mm": [45.72, 17.78],
+      "source_mesh": "hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl"
+    },
+    "future_com15168_reservation": {
+      "status": "RESERVED FUTURE BAY ONLY — NOT INSTALLED HARDWARE",
+      "center_xy": [-88.0, 50.0],
+      "pcb_eagle_sourced_mm": [25.40, 50.80, 1.60],
+      "joystick_center_local_mm": [12.70, 12.70],
+      "reserved_sweep_halo_diameter_mm": 46.0,
+      "reserved_finger_halo_diameter_mm": 54.0,
+      "reserved_height_above_pcb_mm": 32.0,
+      "source_file": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
+      "source_blob_sha": "192ada4285d81558d03dc56e868513e83b40377f"
+    }
+  },
+  "waveshare_7_touch_sourced": {
+    "model": "Waveshare ESP32-S3-Touch-LCD-7 VER1.2 SKU 27078",
+    "zip_sha256": "d0d947c6a53e482f01c55cd367e17f9a35405f245d3c59180b533ccc915fc16c",
+    "license_status": "linked-only (unlicensed raw STEP kept outside Git; public repo uses dimension-based envelopes)",
+    "cover_lens_od_mm": [192.96, 110.76],
+    "cover_lens_corner_r_mm": 7.89,
+    "cover_lens_z_range_mm": [-56.40, 54.36],
+    "cover_lens_y_range_mm": [-0.80, 0.20],
+    "viewing_area_mm": [154.88, 86.72],
+    "step_placed_total_depth_mm": 18.40,
+    "outer_m3_standoffs_screen_local_xz": [[-61.61, 32.78], [64.59, 32.78], [-61.61, -32.87], [64.59, -32.87]],
+    "standoff_rear_face_y_scr_mm": 7.70,
+    "outer_margin_behind_glass_max_y_scr_mm": 7.70
+  },
+  "baseline_comparison_reference": {
+    "r1_full_3_plates_filament_g": 488.26,
+    "r1_full_3_plates_time": "13h 24m 50s",
+    "r2_full_3_plates_filament_g": 242.62,
+    "r2_full_3_plates_time": "8h 28m 27s",
+    "u1_profile": "Snapmaker U1 (0.4 nozzle) / 0.20mm Standard @Snapmaker U1 (0.4 nozzle) / Generic PLA @U1 0.4 nozzle (3 walls, 15% sparse infill, enable_support=0, Brim OFF)"
+  }
+}

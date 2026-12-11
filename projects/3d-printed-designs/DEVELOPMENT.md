@@ -100,6 +100,16 @@ Following the owner's December 11 lightweight folding revision direction ([`DESI
 
 [R2 Guide](retro-command-deck/revisions/r2-folding/README.md) · [R2 Print First](retro-command-deck/revisions/r2-folding/PRINT-FIRST.md) · [Stage 1 Coupons U1 `.gcode.3mf`](retro-command-deck/revisions/r2-folding/print/u1-sliced/r2-fit-coupons-u1-generic-pla.gcode.3mf) · [R1 vs R2 Comparison](retro-command-deck/revisions/r2-folding/MATERIAL-COMPARISON.md) · [Editable OpenSCAD](retro-command-deck/revisions/r2-folding/cad/folding_deck.scad) · [Verification & G-code Evidence](retro-command-deck/revisions/r2-folding/verification/)
 
+## December 11 (Owner replacement → `R3`) — Simple Stand-Style Command Deck (`SH1 R3` + `BS1 R3`, zero hinges, full primary part first)
+
+| Assembled stand (`116°` nominal) | Plate 1 first print: standalone `SH1 R3` (`59.03 g`) |
+| --- | --- |
+| [![Stand-Style Command Deck R3 assembled 116 deg perspective CAD render](retro-command-deck/revisions/r3-stand/images/01-r3-stand-assembled-perspective.png)](retro-command-deck/revisions/r3-stand/README.md) | [![Plate 1 first print SH1 R3 one-piece standalone 7-inch screen holder front and back CAD render](retro-command-deck/revisions/r3-stand/images/02-r3-sh1-front-and-back-standalone.png)](retro-command-deck/revisions/r3-stand/README.md) |
+
+Per the owner's explicit replacement direction favoring a simple two-part stand and a **useful complete primary part as the very first print** (no hinges, pins, axles, trunnions, loose straps, or coupon-first detour; `R1` and `R2` preserved intact), [`revisions/r3-stand/`](retro-command-deck/revisions/r3-stand/README.md) pairs ONE-PIECE standalone top-loading screen holder **`SH1 R3`** (`204 × 24.4 × 117.5 mm`, **`59.03 g` / `2h 20m 38s`**, `enable_support = 0`, `4× M3 × 8 mm` into factory metal standoffs via four integral rear bosses) with thin-shell open control base **`BS1 R3`** (`246 × 202 × 51 mm`, **`157.48 g` / `4h 41m 16s`**, `6` designed `opentoy-modmount-v0.1` stations, `128 × 74 mm` open central rear bus bay, and 3 stepped laptop-like rest seats at `108° / 116° / 124°`). Full 3-plate total (`247.05 g` / `8h 40m 36s`, zero coupons) cuts **`-49.4%` PLA** vs `R1` (`488.26 g`) on the identical stock Snapmaker U1 `Generic PLA` profile (`3` walls, `15%` infill, `0.2/0.2` layers, `Textured PEI Plate`). **`R3` is unprinted; physical fit, glass stress, factory standoff thread depth, and touch-tap stability remain Not tested.**
+
+[R3 Guide & Acceptance](retro-command-deck/revisions/r3-stand/README.md) · [Plate 1 `SH1 R3` U1 `.gcode.3mf`](retro-command-deck/revisions/r3-stand/print/u1-sliced/r3-plate1-sh1-screen-holder-u1-generic-pla.gcode.3mf) · [Plate 2 `BS1 R3` U1 `.gcode.3mf`](retro-command-deck/revisions/r3-stand/print/u1-sliced/r3-plate2-bs1-base-stand-u1-generic-pla.gcode.3mf) · [Editable OpenSCAD](retro-command-deck/revisions/r3-stand/cad/stand_deck.scad) · [Verification & G-code Evidence](retro-command-deck/revisions/r3-stand/verification/)
+
 ## Other designs to explore
 
 | Preview | Evolution and files |
