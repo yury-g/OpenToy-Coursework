@@ -1,6 +1,6 @@
 # Waveshare 7″ Grand Tour bench record
 
-[Play](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/tour.html) · [Controls and route](README.md)
+[Play](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/tour.html) · [Controls and route](README.md) · [Machine-readable results](bench-0.4.0.json)
 
 December 12, 2026 · OpenToy App Suite 0.4.0 · Waveshare ESP32-S3-Touch-LCD-7 V1.2, SKU 27078 · ST7262 800 × 480 · GT911
 
@@ -40,10 +40,31 @@ Each setting starts on the coastal highway with the same seed. After at least 0.
 
 For comparison, earlier on-device trials recorded 11.48 changes/s at the first uncapped 0.2.0 reading, about 8.2 in 0.3.0 and 9.76 in 0.3.1. On 0.3.2, the single-core test preserved the expected 39 callbacks/s, while the split-core test sometimes dropped to 13 callbacks/s. The latter is a reason to avoid that mode regardless of its shorter composition time. The final default keeps painting on the LCD core and polls the optional dial between strips of terrain. The renderer uses aligned paired pixel writes and overlaps composition with buffer handoff. An earlier, lighter 0.3.3 prototype reached 13.96 changed frames/s on the highway. It predates the new bodywork, equipment, cockpit and era choices.
 
-## Opening highway sweep
+## Real-time self-play
 
-| Cap | Handoffs/s | RGB boundaries/s | p95 gap (ms) |
-|---|---|---|---|
+**Victory on the board** after 30 minutes of active play, 90,000 fixed steps and 1800.6 seconds between the start command and observed victory. One uninterrupted run, 119 readings, steering and speed assist on, DIAL and diagnostic overlay off. No commands to skip chapters, inject movement or award points were used in this run.
+
+| Measure | Result |
+| --- | --- |
+| Changed frame handoffs | 19,018 over 1800.36 s, **10.56/s** |
+| Individual sample intervals | 8.00–12.98 changes/s, median 11.75 |
+| RGB scan boundaries | 39.02/s |
+| Stages and terrain | 24/24, three laps, nine terrain types, six boat legs |
+| Traffic | All eight encounter classes seen, seven moving traffic classes passed cleanly, all four rival classes hit |
+| Route | 69.74 km, 753 clean passes, 5 ordinary bumps |
+| Action | 382 items fired or dropped, 373 rival clears including side contacts, 13 ordinary vehicles cleared |
+| Gear | All five items used, 25 rear hits, 18 spike contacts, 3 faster bumper shoves |
+| Ramps | 12 transitions, 12 center bonuses |
+| Score | 308,653 |
+| Errors | Zero logged display errors, swap timeouts, framebuffer failures or touch bus errors |
+| Minimum sampled free memory | 241,992 bytes heap, 1,865,760 bytes PSRAM |
+
+## Frame cap comparison
+
+For the full tour I left the rate uncapped. The first uncapped result matched the fastest capped result to two decimals on the opening highway. Across different stages, observed chase rates ranged from 8.13–12.93 and cockpit rates from 8.13–8.54 changes/s. The scenes differ as well as the cameras, so this comparison cannot isolate camera cost.
+
+| Cap | Changes/s | RGB boundaries/s | p95 gap (ms) |
+| --- | ---: | ---: | ---: |
 | Open | 12.16 | 39.09 | 84 |
 | 10 | 9.94 | 39.02 | 102 |
 | 12 | 11.89 | 39.00 | 86 |
@@ -55,4 +76,41 @@ For comparison, earlier on-device trials recorded 11.48 changes/s at the first u
 | 36 | 12.15 | 39.07 | 84 |
 | Open | 12.15 | 39.07 | 84 |
 
-The physical 30-minute run is in progress. The host simulation reached victory with 90,000 ticks. Final unit results are pending.
+## Stages observed
+
+The era column lists the scenery first and then the player vehicle. The [JSON](bench-0.4.0.json) includes sample counts and stage timestamps.
+
+| Stage | Terrain | Vehicle | Camera | Era | Changes/s |
+| ---: | --- | --- | --- | --- | ---: |
+| 01 | highway | car | chase | 2020s / 2020s | 12.07 |
+| 02 | river_bridge | car | chase | 2020s / 2020s | 12.91 |
+| 03 | lake | boat | chase | 1980s / 1980s | 12.90 |
+| 04 | canyon | car | cab | 1980s / 2000s | 8.54 |
+| 05 | downtown | car | chase | 1990s / 1990s | 8.22 |
+| 06 | snow | car | chase | 1990s / 1990s | 12.44 |
+| 07 | harbor_channel | boat | cab | 2000s / 2000s | 8.16 |
+| 08 | highway | car | chase | 2000s / 2000s | 12.02 |
+| 09 | desert | car | cab | 2020s / 1990s | 8.29 |
+| 10 | river_bridge | car | chase | 2020s / 2020s | 12.76 |
+| 11 | lake | boat | chase | 2000s / 2000s | 12.57 |
+| 12 | snow | car | cab | 2000s / 2000s | 8.49 |
+| 13 | downtown | car | chase | 1990s / 1990s | 8.20 |
+| 14 | forest | car | cab | 1990s / 2020s | 8.37 |
+| 15 | harbor_channel | boat | chase | 1980s / 1980s | 12.76 |
+| 16 | river_bridge | car | chase | 1980s / 1980s | 12.93 |
+| 17 | highway | car | cab | 2020s / 2020s | 8.24 |
+| 18 | lake | boat | chase | 2020s / 2020s | 12.37 |
+| 19 | canyon | car | chase | 2000s / 1980s | 12.59 |
+| 20 | river_bridge | car | cab | 2000s / 2000s | 8.39 |
+| 21 | snow | car | chase | 1990s / 1990s | 12.35 |
+| 22 | downtown | car | chase | 1990s / 1990s | 8.13 |
+| 23 | harbor_channel | boat | cab | 1980s / 1980s | 8.13 |
+| 24 | highway | car | chase | 1980s / 2000s | 11.94 |
+
+## Repeating the test
+
+With the exact suite already running on the enrolled board, use one UART console at 115200 baud. Keep the screen untouched. Start with DIAL off and select RoadChase. The following commands keep the test local.
+
+1. Send `?`, `tour`, `controls` and `perf` to check the firmware, app, inputs and errors. Use `worker 0` for the shipping single-core paint path.
+2. For each cap in the table, issue `tour restart` followed by `cap N` (0 means Open). Wait 0.8 s, then compare two `perf` samples 8 s apart.
+3. For endurance use `cap 0` then `tour restart`. Poll `tour`, `perf` and `ride` approximately every 15 s through victory. Check 90,000 ticks, 1,800,000 ms, chapter 24, worlds 511, seen 255, clean 127, rivals 60, boats 6, tools 31 and ramps 12. The public checkout contains source, browser builds and measurements. Unit identity and raw backups stay private.
