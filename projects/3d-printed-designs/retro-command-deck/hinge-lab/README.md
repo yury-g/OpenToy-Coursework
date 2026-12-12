@@ -4,11 +4,13 @@
 
 [![Both folding decks with the same seven-inch artwork, three knobs and a gamepad](images/comparison.png)](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/)
 
+**[Inspect Saddle with eight connected leads](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/ports.html)** · [Port dimensions, test method and fit limits](CABLES.md). The modeled plugs clear the shell, but the rear spine crowds both USB-C grips and UART2. Check real cables before committing to this holder.
+
 **Start with Saddle plate 1 if you have a usable SH1 R3.** This prints the full control base and both working-size joints in one job. The old screen holder drops into the two wide cups. Bicone is the alternative if you want to swap control boards without screws. The snap arms are the main fit risk.
 
 Both designs use **two separate short hinge modules**. Each module prints with two captive moving bodies and mounts to the shell afterwards. Neither needs an inserted axle. Each complete console has four printed pieces including its two hinges. The preview colors distinguish parts. The supplied jobs use one material.
 
-In the viewer, drag either deck or unlink its camera. Try **Hinge** and drag the slider, then **As printed** for an actual upright joint STL on a 5 mm grid. **Remove all** and **Install all** animate the modeled installation paths. Toggle one board for a closer look. The drawings omit fasteners, cables and elastic deformation. The joystick switch shows reserved space. The fold stops give a travel pose and a laptop pose. Intermediate angles are inspection views.
+In the viewer, drag either deck or unlink its camera. Try **Hinge** and drag the slider, then **As printed** for an actual upright joint STL on a 5 mm grid. **Remove all** and **Install all** animate the modeled installation paths. Toggle one board for a closer look. The folding comparison omits fasteners, cables and elastic deformation. The separate cable viewer checks the open position. The joystick switch shows reserved space. The fold stops give a travel pose and a laptop pose. Intermediate angles are inspection views.
 
 ## One brief, two builds
 
@@ -72,6 +74,7 @@ deck_python codex/build.py
 deck_python hydrogen/source/build_and_verify.py
 deck_python verify.py
 deck_python service.py
+deck_python ports.py
 deck_python slice.py
 deck_python layers.py
 ```
