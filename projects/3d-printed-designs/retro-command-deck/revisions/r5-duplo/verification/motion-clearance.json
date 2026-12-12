@@ -1,0 +1,201 @@
+{
+  "schema": "opentoy-retro-command-deck-r5-duplo-motion-v1",
+  "generated_at_utc": "2026-12-12T14:41:57Z",
+  "physical_status": "NOT_TESTED_UNPRINTED",
+  "envelopes_mm": {
+    "folded_0deg": [
+      238.0,
+      172.0,
+      74.424
+    ],
+    "open_110deg": [
+      238.0,
+      218.202,
+      197.079
+    ]
+  },
+  "folded_0deg_clearances_mm": {
+    "folded_sh1_bezel_z_min_mm": 46.8,
+    "folded_cover_glass_z_min_mm": 49.0,
+    "illustrative_knob_cap_z_max_mm": 37.8,
+    "bezel_to_knob_cap_clearance_mm": 9.0,
+    "glass_to_knob_cap_clearance_mm": 11.2,
+    "gamepad_5743_z_max_mm": 25.27,
+    "bezel_to_gamepad_clearance_mm": 21.53,
+    "future_com15168_32mm_env_z_max_mm": 45.8,
+    "bezel_to_future_com15168_clearance_mm": 1.0,
+    "glass_to_future_com15168_clearance_mm": 3.2
+  },
+  "duplo_clutch_checks": {
+    "DK1_R5_at_K1": {
+      "seated_nominal_clash_mm3": 0.0,
+      "lateral_0p25mm_clutch_engagement_mm3": {
+        "+X_0.25mm": 4.37,
+        "-X_0.25mm": 4.37,
+        "+Y_0.25mm": 3.47,
+        "-Y_0.25mm": 3.47
+      },
+      "vertical_lift_4p6mm_clear_mm3": 0.0,
+      "vertical_drop_minus0p5mm_seat_stop_mm3": 125.32
+    },
+    "DP1_R5_at_GP": {
+      "seated_nominal_clash_mm3": 0.0,
+      "lateral_0p25mm_clutch_engagement_mm3": {
+        "+X_0.25mm": 4.32,
+        "-X_0.25mm": 4.32,
+        "+Y_0.25mm": 6.1,
+        "-Y_0.25mm": 6.1
+      },
+      "vertical_lift_4p6mm_clear_mm3": 0.0,
+      "vertical_drop_minus0p5mm_seat_stop_mm3": 183.12
+    }
+  },
+  "duplo_station_relocation_checks": {
+    "DK1_front_left_col0_1": {
+      "xy_mm": [
+        -80.0,
+        52.0
+      ],
+      "vs_base_mm3": 0.0,
+      "vs_folded_sh1_mm3": 0.0
+    },
+    "DK1_extreme_right_col10_11": {
+      "xy_mm": [
+        80.0,
+        84.0
+      ],
+      "vs_base_mm3": 0.0,
+      "vs_folded_sh1_mm3": 0.0
+    },
+    "DK1_front_center_col3_4": {
+      "xy_mm": [
+        -32.0,
+        52.0
+      ],
+      "vs_base_mm3": 0.0,
+      "vs_folded_sh1_mm3": 0.0
+    },
+    "DP1_left_shifted_col1_4": {
+      "xy_mm": [
+        -48.0,
+        28.0
+      ],
+      "vs_base_mm3": 0.0,
+      "vs_folded_sh1_mm3": 0.0
+    },
+    "DP1_rear_center_col5_8": {
+      "xy_mm": [
+        16.0,
+        92.0
+      ],
+      "vs_base_mm3": 0.0,
+      "vs_folded_sh1_mm3": 0.0
+    }
+  },
+  "fold_sweep_56_poses_0_to_110deg_overlaps": 0,
+  "overtravel_113deg_stop_control": [
+    [
+      "scene/L0.stl",
+      "scene/L1.stl",
+      89.40635
+    ],
+    [
+      "scene/R0.stl",
+      "scene/R1.stl",
+      89.40635
+    ]
+  ],
+  "overclose_minus2deg_stop_control": [
+    [
+      "scene/tray.stl",
+      "scene/frame.stl",
+      184.12614
+    ],
+    [
+      "scene/frame.stl",
+      "scene/future.stl",
+      95.82857
+    ]
+  ],
+  "insertion_routes_110deg": {
+    "screen": {
+      "samples": 61,
+      "overlaps": 0
+    },
+    "knob1": {
+      "samples": 61,
+      "overlaps": 0
+    },
+    "knob2": {
+      "samples": 61,
+      "overlaps": 0
+    },
+    "knob3": {
+      "samples": 61,
+      "overlaps": 0
+    },
+    "pad": {
+      "samples": 61,
+      "overlaps": 0
+    }
+  },
+  "hinge_6axis_capture": {
+    "left.stl": {
+      "first_blocked_mm_posXYZ_negXYZ": [
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "right.stl": {
+      "first_blocked_mm_posXYZ_negXYZ": [
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "hinge_51step_drop_and_7mm_driver_mm3": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "sh1_46step_lift_out_overlaps": 0,
+  "open_110deg_port_and_qwiic_checks": {
+    "usbc_native_54mm_pull": {
+      "max_clash_mm3": 0.0
+    },
+    "usbc_uart1_54mm_pull": {
+      "max_clash_mm3": 0.0
+    },
+    "h1_i2c_25mm_pull": {
+      "max_clash_mm3": 0.0
+    },
+    "sd1_card_20mm_pull": {
+      "max_clash_mm3": 0.0
+    },
+    "qwiic_jst_sh_3knobs_and_5743": {
+      "max_clash_mm3": 0.0
+    },
+    "negative_control_oversized_usbc_mm3": 332.86
+  },
+  "inherited_sh1_port_caveat": "Reused printed SH1 R3 passes slim plug straight-stroke clearance, but per hinge-lab/CABLES.md its rear spine crowds simultaneous 6-10 mm finger grips on both USB-C leads and H3 UART2; unplug external cables before folding and check real cable boots on the bench.",
+  "honest_limits": [
+    "All checks are discrete-sampled rigid CAD checks; stock-LEGO/DUPLO physical clutch force, print shrinkage, PLA breakaway torque, hinge wear, screw retention, and cable flex are NOT TESTED.",
+    "Owner's positive report on printed SH1 R3 does NOT qualify the new R5 DUPLO stud/spline/tube clutch or R5 hinges.",
+    "ABX00107 cap Z height and future COM-15168 32 mm envelope remain illustrative/unmeasured."
+  ]
+}
