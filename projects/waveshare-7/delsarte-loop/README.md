@@ -1,7 +1,8 @@
 # Delsarte Smooth-Gaze Giant Eye — Waveshare 7" Touch LCD
 
-> **Installed Hardware (`v1.0.1`, 1-Slot `huge_app`) vs. Live Read-Only Check (Dec 11) vs. Current Source (`v1.1.0-ota-rc1`, Compile-Only):**
-> The hardware unit on the bench remains untouched on installed **`v1.0.1`** (`949,168 B`) and the factory 5-entry `huge_app` table (`c798c117...`). December 11 read-only ROM qualification verified `8/8` flash digests on silicon (including `3 MiB` `0xFF` at `0x400000..0x700000` and upper `9 MiB`), while observing `GPIO8/SDA=0` with `H2`/cable still unresolved (`0` flash writes, no legacy `v1.0.1` boot). Current `main` holds the off-device **`v1.1.0-ota-rc1`** signed OTA + USB preflight integration (`knob_policy=fail_closed_disabled`, compile-only, fail-closed without out-of-Git private enrollment, not flashed).
+> **December 12, 2026.** The seven-inch bench unit now runs the [five-app suite](../app-suite/README.md) on its existing single-slot layout. Tap **APPS → Delsarte** for the eye. The standalone 1.0.1 recovery is preserved privately. This directory's 1.1.0-ota-rc1 remains a compile-only candidate.
+>
+> **Earlier checkpoint, December 11.** Standalone 1.0.1 occupied 949,168 bytes. Eight flash regions matched on the factory table. A low SDA sample in ROM warranted further investigation. The [follow-up check](../app-suite/BENCH.md) found the input buffer disabled and verified both lines high with the external cable removed.
 
 [← Waveshare 7" track](../README.md) · [Four-device Delsarte family](../../delsarte-eye/README.md) · [Hardware reference & schematic](../../../hardware/waveshare-7/README.md) · [Artwork attribution](SOURCES.md)
 

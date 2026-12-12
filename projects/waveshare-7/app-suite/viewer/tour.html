@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121c21">
+<title>RoadChase • Grand Tour | OpenToy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101a1e'/%3E%3Cpath d='M10 50 24 14M24 50 38 14M38 50 52 14' stroke='%23b1ef82' stroke-width='9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./tour.css">
+<main>
+  <header>
+    <a class="brand" href="https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/waveshare-7/app-suite"><i></i>OpenToy</a>
+    <span>Waveshare 7″ <b>/</b> Browser edition</span>
+  </header>
+  <div class="title">
+    <h1>RoadChase <em>Grand Tour</em></h1>
+    <span id="status" role="status">Loading the game…</span>
+  </div>
+  <div class="rack">
+    <section aria-label="Player">
+      <div class="bezel">
+        <canvas width="800" height="480" tabindex="0" aria-label="Touch or click the display to play. Use arrow keys for steering and speed."></canvas>
+      </div>
+      <nav aria-label="Suite apps">
+        <button>RoadChase</button><button>Eyes 1</button><button>Dither</button><button>Vibes</button><button>Delsarte</button>
+      </nav>
+      <p id="hint"></p>
+    </section>
+    <aside>
+      <div class="sidehead"><h2>Itinerary</h2><span id="clock">00:00 / 30:00</span></div>
+      <div id="laps" role="group" aria-label="Show lap"><button>Lap 1</button><button>Lap 2</button><button>Lap 3</button></div>
+      <div id="route"></div>
+      <p>Pick a stage to start a practice run. Earlier stages play through at high speed in the browser.</p>
+      <button id="restart">↻ &nbsp; New 30-minute tour</button>
+    </aside>
+  </div>
+  <footer>800 × 480 &nbsp;•&nbsp; Same C++ game and artwork as the display. Timing and scores are local to this tab. <a href="./index.html">Earlier layout demo ↗</a></footer>
+</main>
+<script type="module" src="./tour.js"></script>
+</html>

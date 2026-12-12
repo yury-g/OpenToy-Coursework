@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "Ws7GrandTourEngine.h"
+#include "Ws7GrandTourTypes.h"
 #include "Ws7MultiTouch.h"
 #include "Ws7SuiteMetadata.h"
 
@@ -76,6 +78,7 @@ class Ws7SuiteRouter {
  public:
   void reset(uint32_t nowMs, uint32_t seed = 0x70570101u) {
     activeApp_ = WS7_APP_ROADCHASE;
+    rcEngineMode_ = RoadChaseEngineMode::GrandTour;
     pickerOpen_ = false;
     overlayVisible_ = false;
     autoFireAssist_ = true;
@@ -84,10 +87,12 @@ class Ws7SuiteRouter {
     synSteerVy_ = 0.0f;
     synFireHold_ = false;
 
+    tourSeed_ = seed;
+    classicEntered_ = false;
+    grandTour_.reset(nowMs, seed);
     roadChase_.reset(nowMs, seed);
-    // Start RoadChase immediately in playable CREATIVE mode for instant touch-first action.
+    // Keep classic RoadChase initialized in playable CREATIVE state for explicit Classic switch.
     roadChase_.game().newGame(road_chase::MODE_CREATIVE);
-    roadChase_.enter(nowMs, false);
 
     eyes_.reset(nowMs, seed ^ 0x51A7u);
     dither_.reset(nowMs, seed ^ 0xD174u);
@@ -96,10 +101,13 @@ class Ws7SuiteRouter {
 
     touchState_.clear();
     railHighlight_ = Ws7RailHighlight{};
+    tourUiHighlight_ = GrandTourUiHighlight{};
+    tourUiHighlight_.dialState = dialState_;
     lastTouchDown_ = false;
     prevTouchX_ = -1;
     prevTouchY_ = -1;
     prevRailActionBits_ = 0U;
+    prevTourActionBits_ = 0U;
     eyesDragActive_ = false;
     eyesDownX_ = -1;
     eyesDownY_ = -1;
@@ -122,7 +130,11 @@ class Ws7SuiteRouter {
     if (activeApp_ == nextApp && !pickerOpen_) return;
 
     if (activeApp_ == WS7_APP_ROADCHASE && nextApp != WS7_APP_ROADCHASE) {
-      roadChase_.suspend(nowMs);
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        grandTour_.suspend(nowMs);
+      } else {
+        roadChase_.suspend(nowMs);
+      }
     } else if (activeApp_ == WS7_APP_EYES1) {
       eyes_.suspend(nowMs);
     } else if (activeApp_ == WS7_APP_DITHER) {
@@ -135,7 +147,11 @@ class Ws7SuiteRouter {
     pickerOpen_ = false;
 
     if (activeApp_ == WS7_APP_ROADCHASE) {
-      roadChase_.enter(nowMs, false);
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        grandTour_.resume(nowMs);
+      } else {
+        roadChase_.enter(nowMs, false);
+      }
     } else if (activeApp_ == WS7_APP_EYES1) {
       eyes_.enter(nowMs);
     } else if (activeApp_ == WS7_APP_DITHER) {
@@ -165,7 +181,11 @@ class Ws7SuiteRouter {
   void openPicker(uint32_t nowMs) {
     if (!pickerOpen_) {
       if (activeApp_ == WS7_APP_ROADCHASE) {
-        roadChase_.suspend(nowMs);
+        if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+          grandTour_.suspend(nowMs);
+        } else {
+          roadChase_.suspend(nowMs);
+        }
       } else if (activeApp_ == WS7_APP_EYES1) {
         eyes_.suspend(nowMs);
       } else if (activeApp_ == WS7_APP_DITHER) {
@@ -182,7 +202,11 @@ class Ws7SuiteRouter {
     if (!pickerOpen_) return;
     pickerOpen_ = false;
     if (activeApp_ == WS7_APP_ROADCHASE) {
-      roadChase_.enter(nowMs, false);
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        grandTour_.resume(nowMs);
+      } else {
+        roadChase_.enter(nowMs, false);
+      }
     } else if (activeApp_ == WS7_APP_EYES1) {
       eyes_.enter(nowMs);
     } else if (activeApp_ == WS7_APP_DITHER) {
@@ -190,6 +214,89 @@ class Ws7SuiteRouter {
     } else if (activeApp_ == WS7_APP_VIBES) {
       vibes_.enter(nowMs, false);
     }
+    invalidateFrameHashes();
+  }
+
+  void setRoadChaseEngineMode(RoadChaseEngineMode mode, uint32_t nowMs) {
+    if (rcEngineMode_ == mode) return;
+    if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+      grandTour_.suspend(nowMs);
+    } else {
+      roadChase_.suspend(nowMs);
+    }
+    rcEngineMode_ = mode;
+    railHighlight_ = Ws7RailHighlight{};
+    tourUiHighlight_ = GrandTourUiHighlight{};
+    tourUiHighlight_.dialState = dialState_;
+    prevRailActionBits_ = 0U;
+    prevTourActionBits_ = 0U;
+    if (activeApp_ == WS7_APP_ROADCHASE && !pickerOpen_) {
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        grandTour_.resume(nowMs);
+      } else {
+        if (!classicEntered_) {
+          roadChase_.reset(nowMs, tourSeed_);
+          roadChase_.game().newGame(road_chase::MODE_CREATIVE);
+          classicEntered_ = true;
+        }
+        roadChase_.enter(nowMs, false);
+      }
+    }
+    invalidateFrameHashes();
+  }
+
+  void setRoadChaseClassicMode(uint32_t nowMs) {
+    setRoadChaseEngineMode(RoadChaseEngineMode::Classic, nowMs);
+  }
+
+  void setRoadChaseGrandTourMode(uint32_t nowMs) {
+    setRoadChaseEngineMode(RoadChaseEngineMode::GrandTour, nowMs);
+  }
+
+  void restartGrandTour(uint32_t nowMs, uint32_t seed = 0x70570101u) {
+    grandTour_.reset(nowMs, seed);
+    if (activeApp_ != WS7_APP_ROADCHASE || pickerOpen_ || rcEngineMode_ != RoadChaseEngineMode::GrandTour) {
+      grandTour_.suspend(nowMs);
+    }
+    invalidateFrameHashes();
+  }
+
+  // The hardware board owns discovery. Tests and browser use this same route.
+  bool dialEnabled() const { return dialState_ != 0; }
+  void setDialConnected(bool ok) {
+    if (!dialState_) return;
+    dialState_ = ok ? 2 : 1;
+    tourUiHighlight_.dialState = dialState_;
+    markDirty();
+  }
+  void onDial(int delta, bool click) {
+    if (!isGrandTourActive() || grandTour_.state()!=TOUR_STATE_PLAY) return;
+    if (delta) grandTour_.turnDial(delta);
+    if (click) grandTour_.shoot();
+  }
+
+  void toggleGrandTourAutoPilot() {
+    grandTour_.toggleAutoPilot();
+    invalidateFrameHashes();
+  }
+
+  void setGrandTourAutoPilot(bool enabled) {
+    grandTour_.setAutoPilot(enabled);
+    invalidateFrameHashes();
+  }
+
+  void toggleGrandTourAutoSpeed() {
+    grandTour_.toggleAutoSpeed();
+    invalidateFrameHashes();
+  }
+
+  void setGrandTourAutoSpeed(bool enabled) {
+    grandTour_.setAutoSpeed(enabled);
+    invalidateFrameHashes();
+  }
+
+  void adjustGrandTourSpeed(int deltaKmh) {
+    grandTour_.adjustManualSpeed(deltaKmh);
     invalidateFrameHashes();
   }
 
@@ -204,15 +311,22 @@ class Ws7SuiteRouter {
   }
 
   void cycleRoadChaseMode(uint32_t nowMs) {
+    if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+      setRoadChaseEngineMode(RoadChaseEngineMode::Classic, nowMs);
+      return;
+    }
     auto& g = roadChase_.game();
     if (g.mode == road_chase::MODE_CREATIVE) {
       g.newGame(road_chase::MODE_NORMAL);
+      roadChase_.enter(nowMs, false);
     } else if (g.mode == road_chase::MODE_NORMAL) {
       g.newGame(road_chase::MODE_AUTO);
+      roadChase_.enter(nowMs, false);
     } else {
       g.newGame(road_chase::MODE_CREATIVE);
+      setRoadChaseEngineMode(RoadChaseEngineMode::GrandTour, nowMs);
+      return;
     }
-    roadChase_.enter(nowMs, false);
     invalidateFrameHashes();
   }
 
@@ -220,6 +334,11 @@ class Ws7SuiteRouter {
     if (activeApp_ != WS7_APP_ROADCHASE) return;
     if (pickerOpen_) {
       closePicker(nowMs);
+      return;
+    }
+    if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+      grandTour_.togglePause(nowMs);
+      invalidateFrameHashes();
       return;
     }
     road_chase::StickSample st{};
@@ -276,7 +395,11 @@ class Ws7SuiteRouter {
     }
 
     if (activeApp_ == WS7_APP_ROADCHASE) {
-      stepRoadChaseTouch(nowMs, anyDown, newTap);
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        stepGrandTourTouch(nowMs, anyDown, newTap);
+      } else {
+        stepRoadChaseTouch(nowMs, anyDown, newTap);
+      }
     } else if (activeApp_ == WS7_APP_DELSARTE) {
       stepDelsarteTouch(nowMs, anyDown, newTap, p0x, p0y);
     } else {
@@ -305,6 +428,29 @@ class Ws7SuiteRouter {
       return true;
     }
     if (activeApp_ == WS7_APP_ROADCHASE) {
+      if (rcEngineMode_ == RoadChaseEngineMode::GrandTour) {
+        // Bypass legacy 400x300 mono renderer completely while native 800x480 Grand Tour is active.
+        GrandTourManualInput emptyInput{};
+        if (hasSynSteer_) {
+          if (std::fabs(synSteerVx_) > 0.01f) {
+            emptyInput.manualSteerActive = true;
+            emptyInput.manualSteerCmd = synSteerVx_;
+          }
+          if (std::fabs(synSteerVy_) > 0.01f) {
+            emptyInput.syntheticSpeedCmd = synSteerVy_;
+          }
+        }
+        grandTour_.advance(nowMs, emptyInput);
+        uint32_t h = (grandTour_.revision() * 2654435761u) ^
+                     (overlayVisible_ ? 0xA5A55A5Au : 0x13572468u) ^
+                     hashTourHighlight(tourUiHighlight_);
+        if (h == 0U) h = 1U;
+        const bool srcChanged = !hasSourceHash_ || (h != lastSourceHash_);
+        lastSourceHash_ = h;
+        hasSourceHash_ = true;
+        if (outSourceHash) *outSourceHash = h;
+        return srcChanged || forceCompose;
+      }
       road_chase::RoadChaseSnapshot snap{};
       roadChase_.takeSnapshot(nowMs, snap);
       snap.overlayVisible = false; // Full 640x480 playfield without RLCD mini-bar clutter.
@@ -402,7 +548,7 @@ class Ws7SuiteRouter {
       telemetry_.fbUpdateFps = (fpsWindowCompleted_ * 1000U + elapsed / 2U) / elapsed;
     }
 
-    if (activeApp_ == WS7_APP_ROADCHASE && !pickerOpen_) {
+    if (activeApp_ == WS7_APP_ROADCHASE && !pickerOpen_ && rcEngineMode_ == RoadChaseEngineMode::Classic) {
       road_chase::RoadChaseSnapshot snap{};
       roadChase_.takeSnapshot(doneMs, snap);
       roadChase_.completeDisplayFrame(doneMs, (composeUs + drawBitmapUs) / 1000U,
@@ -411,6 +557,17 @@ class Ws7SuiteRouter {
   }
 
   Ws7AppId activeApp() const { return activeApp_; }
+  RoadChaseEngineMode roadChaseEngineMode() const { return rcEngineMode_; }
+  bool isGrandTourModeSelected() const { return rcEngineMode_ == RoadChaseEngineMode::GrandTour; }
+  bool isGrandTourActive() const {
+    return activeApp_ == WS7_APP_ROADCHASE && !pickerOpen_ && rcEngineMode_ == RoadChaseEngineMode::GrandTour;
+  }
+  bool grandTourAutoPilot() const { return grandTour_.autoPilot(); }
+  bool grandTourAutoSpeed() const { return grandTour_.autoSpeed(); }
+  const GrandTourTelemetry& grandTourTelemetry() const { return grandTour_.telemetry(); }
+  const GrandTourEngine& grandTour() const { return grandTour_; }
+  GrandTourEngine& grandTour() { return grandTour_; }
+  const GrandTourUiHighlight& tourUiHighlight() const { return tourUiHighlight_; }
   bool pickerOpen() const { return pickerOpen_; }
   bool overlayVisible() const { return overlayVisible_; }
   bool autoFireAssist() const { return autoFireAssist_; }
@@ -447,6 +604,173 @@ class Ws7SuiteRouter {
         return;
       }
     }
+  }
+
+  void stepGrandTourTouch(uint32_t nowMs, bool anyDown, bool newTap) {
+    (void)anyDown;
+    (void)newTap;
+    GrandTourUiHighlight hl{};
+    GrandTourManualInput manualInput{};
+
+    bool appsHit = false;
+    bool pauseHit = false;
+    bool classicHit = false;
+    bool hudHit = false;
+    bool pilotHit = false;
+    bool autoSpdHit = false;
+    bool spdDownHit = false;
+    bool spdUpHit = false;
+    bool newTourHit = false;
+
+    const bool inVictory = (grandTour_.state() == TOUR_STATE_VICTORY);
+    for (uint8_t i = 0; i < touchState_.count && i < GT911_MAX_POINTS; ++i) {
+      const int x = touchState_.points[i].x;
+      const int y = touchState_.points[i].y;
+
+      if (tour_ui::kBtnApps.contains(x, y)) {
+        hl.apps = true;
+        appsHit = true;
+      } else if (tour_ui::kBtnPause.contains(x, y)) {
+        hl.pause = true;
+        pauseHit = true;
+      } else if (tour_ui::kBtnClassic.contains(x, y)) {
+        hl.classic = true;
+        classicHit = true;
+      } else if (tour_ui::kBtnHud.contains(x, y)) {
+        hl.hud = true;
+        hudHit = true;
+      } else if (inVictory && tour_ui::kBtnNewTour.contains(x, y)) {
+        hl.newTour = true;
+        newTourHit = true;
+      } else if (!inVictory && tour_ui::kBtnDial.contains(x,y)) {
+        hl.dial = true;
+      } else if (!inVictory && tour_ui::kBtnView.contains(x,y)) {
+        hl.view = true;
+      } else if (!inVictory && tour_ui::kBtnEra.contains(x,y)) {
+        hl.era = true;
+      } else if (!inVictory && tour_ui::kBtnKit.contains(x, y)) {
+        hl.kit = true;
+      } else if (!inVictory && tour_ui::kBtnFire.contains(x, y)) {
+        hl.fire = true;
+      } else if (!inVictory && tour_ui::kBtnAutoPilot.contains(x, y)) {
+        hl.autoPilot = true;
+        pilotHit = true;
+      } else if (!inVictory && tour_ui::kBtnAutoSpeed.contains(x, y)) {
+        hl.autoSpeed = true;
+        autoSpdHit = true;
+      } else if (!inVictory && tour_ui::kBtnSteerLeft.contains(x, y)) {
+        hl.steerLeft = true;
+        manualInput.manualSteerActive = true;
+        manualInput.manualSteerCmd = -1.0f;
+      } else if (!inVictory && tour_ui::kBtnSteerRight.contains(x, y)) {
+        hl.steerRight = true;
+        manualInput.manualSteerActive = true;
+        manualInput.manualSteerCmd = 1.0f;
+      } else if (!inVictory && tour_ui::kBtnSpeedDown.contains(x, y)) {
+        hl.speedDown = true;
+        spdDownHit = true;
+        manualInput.speedDownHeld = true;
+      } else if (!inVictory && tour_ui::kBtnSpeedUp.contains(x, y)) {
+        hl.speedUp = true;
+        spdUpHit = true;
+        manualInput.speedUpHeld = true;
+      } else if (!inVictory && grandTour_.state() == TOUR_STATE_PLAY) {
+        manualInput.playfieldSteerActive = true;
+        manualInput.playfieldTouchX = x;
+      }
+    }
+
+    if (hasSynSteer_) {
+      if (!manualInput.manualSteerActive && std::fabs(synSteerVx_) > 0.01f) {
+        manualInput.manualSteerActive = true;
+        manualInput.manualSteerCmd = synSteerVx_;
+      }
+      if (std::fabs(synSteerVy_) > 0.01f) {
+        manualInput.syntheticSpeedCmd = synSteerVy_;
+      }
+    }
+
+    if (hl.view && !tourUiHighlight_.view) grandTour_.cycleView();
+    if (hl.era && !tourUiHighlight_.era) grandTour_.cycleEra();
+    if (hl.kit && !tourUiHighlight_.kit) grandTour_.cycleKit();
+    if (hl.dial && !tourUiHighlight_.dial) dialState_ = dialState_ ? 0 : 1;
+    hl.dialState = dialState_;
+    if (std::memcmp(&hl, &tourUiHighlight_, sizeof(hl)) != 0) {
+      dirty_ = true;
+    }
+    tourUiHighlight_ = hl;
+
+    const uint32_t actionBits =
+        (appsHit ? 1u : 0u) | (pauseHit ? 2u : 0u) | (classicHit ? 4u : 0u) |
+        (hudHit ? 8u : 0u) | (pilotHit ? 16u : 0u) | (autoSpdHit ? 32u : 0u) |
+        (spdDownHit ? 64u : 0u) | (spdUpHit ? 128u : 0u) | (newTourHit ? 256u : 0u);
+    const uint32_t rising = actionBits & ~prevTourActionBits_;
+    prevTourActionBits_ = actionBits;
+
+    if ((rising & 1u) != 0u) {
+      openPicker(nowMs);
+      return;
+    }
+    if ((rising & 4u) != 0u) {
+      setRoadChaseEngineMode(RoadChaseEngineMode::Classic, nowMs);
+      return;
+    }
+    if ((rising & 8u) != 0u) {
+      toggleOverlay();
+    }
+    if ((rising & 2u) != 0u) {
+      grandTour_.togglePause(nowMs);
+      invalidateFrameHashes();
+    }
+    if ((rising & 16u) != 0u) {
+      grandTour_.toggleAutoPilot();
+      invalidateFrameHashes();
+    }
+    if ((rising & 32u) != 0u) {
+      grandTour_.toggleAutoSpeed();
+      invalidateFrameHashes();
+    }
+    if ((rising & 64u) != 0u) {
+      grandTour_.adjustManualSpeed(-14);
+      invalidateFrameHashes();
+    }
+    if ((rising & 128u) != 0u) {
+      grandTour_.adjustManualSpeed(14);
+      invalidateFrameHashes();
+    }
+    if ((rising & 256u) != 0u) {
+      grandTour_.reset(nowMs, 0x70570101u ^ (nowMs * 2654435761u));
+      invalidateFrameHashes();
+      return;
+    }
+
+    if (manualInput.manualSteerActive) grandTour_.cancelSteer();
+    else grandTour_.aimAt(manualInput.playfieldSteerActive ? manualInput.playfieldTouchX : -1);
+    if (hl.fire || synFireHold_) grandTour_.shoot();
+    if (grandTour_.advance(nowMs, manualInput)) {
+      dirty_ = true;
+    }
+  }
+
+  static inline uint32_t hashTourHighlight(const GrandTourUiHighlight& hl) {
+    uint32_t bits = 0U;
+    if (hl.apps) bits |= 1U;
+    if (hl.pause) bits |= 2U;
+    if (hl.classic) bits |= 4U;
+    if (hl.hud) bits |= 8U;
+    if (hl.steerLeft) bits |= 16U;
+    if (hl.steerRight) bits |= 32U;
+    if (hl.autoPilot) bits |= 64U;
+    if (hl.speedDown) bits |= 128U;
+    if (hl.speedUp) bits |= 256U;
+    if (hl.autoSpeed) bits |= 512U;
+    if (hl.newTour) bits |= 1024U;
+    if (hl.fire) bits |= 2048U;
+    if (hl.view) bits |= 32768U;
+    if (hl.era) bits |= 65536U;
+    if (hl.kit) bits |= 16384U;
+    bits |= unsigned(hl.dialState) << 12;
+    return bits * 0x9E3779B9u;
   }
 
   void stepRoadChaseTouch(uint32_t nowMs, bool anyDown, bool newTap) {
@@ -688,7 +1012,11 @@ class Ws7SuiteRouter {
     dirty_ = true;
   }
 
+  uint8_t dialState_ = 0;
   Ws7AppId activeApp_ = WS7_APP_ROADCHASE;
+  RoadChaseEngineMode rcEngineMode_ = RoadChaseEngineMode::GrandTour;
+  uint32_t tourSeed_ = 0x70570101u;
+  bool classicEntered_ = false;
   bool pickerOpen_ = false;
   bool overlayVisible_ = false;
   bool autoFireAssist_ = true;
@@ -697,6 +1025,7 @@ class Ws7SuiteRouter {
   float synSteerVy_ = 0.0f;
   bool synFireHold_ = false;
 
+  GrandTourEngine grandTour_{};
   rlcd_suite::RoadChaseAdapter roadChase_{};
   rlcd_suite::EyesAdapter eyes_{};
   rlcd_suite::DitherSuiteAdapter dither_{};
@@ -705,10 +1034,12 @@ class Ws7SuiteRouter {
 
   TouchTrackerState touchState_{};
   Ws7RailHighlight railHighlight_{};
+  GrandTourUiHighlight tourUiHighlight_{};
   bool lastTouchDown_ = false;
   int prevTouchX_ = -1;
   int prevTouchY_ = -1;
   uint32_t prevRailActionBits_ = 0U;
+  uint32_t prevTourActionBits_ = 0U;
   bool eyesDragActive_ = false;
   int eyesDownX_ = -1;
   int eyesDownY_ = -1;

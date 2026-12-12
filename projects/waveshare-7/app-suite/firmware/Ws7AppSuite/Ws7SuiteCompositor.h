@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "Ws7GrandTourRenderer.h"
 #include "Ws7SuiteMetadata.h"
 #include "Ws7SuiteRouter.h"
 
@@ -76,6 +77,8 @@ class Ws7SuiteCompositor {
     }
   }
 
+  void setTourService(void (*service)()) { tourScratch_.service = service; }
+
   void composeFullRgb565(const Ws7SuiteRouter& router,
                          const road_chase::DisplayFrame& rlcdFrame,
                          const DelsartePsramBuffers& dBuf,
@@ -95,6 +98,16 @@ class Ws7SuiteCompositor {
     }
 
     if (app == WS7_APP_ROADCHASE) {
+      if (router.isGrandTourModeSelected()) {
+        Ws7GrandTourRenderer::renderFullRgb565(
+            router.grandTour(),
+            router.tourUiHighlight(),
+            router.overlayVisible(),
+            router.telemetry().fbUpdateFps,
+            tourScratch_,
+            dst800x480);
+        return;
+      }
       drawCenteredRlcdViewport(rlcdFrame, dst800x480, CompositorColors::kPaperWhite, CompositorColors::kPaperInk);
       drawRoadChaseRails(router, dst800x480);
       if (router.overlayVisible()) {
@@ -429,6 +442,7 @@ class Ws7SuiteCompositor {
 
   uint16_t xSrc_[VIEWPORT_W]{};
   uint16_t ySrc_[SCREEN_H]{};
+  mutable GrandTourRenderScratch tourScratch_{};
 };
 
 }  // namespace ws7_suite

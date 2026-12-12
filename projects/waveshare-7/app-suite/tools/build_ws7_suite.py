@@ -108,6 +108,7 @@ def main() -> int:
     cmd = [
         "arduino-cli",
         "compile",
+        "--build-property", "compiler.cpp.extra_flags=-O3",
         "--fqbn",
         WS7_FQBN,
         "--build-path",

@@ -31,6 +31,8 @@ The gamepad proposal conflicts with the existing Select+Start blink/close chord.
 
 For one-button Eyes, the primary action is a brief blink/reaction; expose **Poke left / Poke right** as explicit app menu actions if separate direct inputs are unavailable. Do not pretend that one button provides simultaneous independent eye holds. Touch and gamepad retain their richer direct controls.
 
+On the [seven-inch Waveshare](../projects/waveshare-7/app-suite/README.md#play-on-glass), **APPS** opens the picker. In Grand Tour, drag to steer and tap FIRE or DROP with a second finger. **PILOT** and **SPEED** control the two assists independently. **VIEW** and **ERA** keep the current game running. The optional external dial starts disabled. See the [knob checks](../projects/waveshare-7/app-suite/README.md#optional-arduino-modulino-knob) before use.
+
 ## Menu and presentation
 
 Keep this order and wording wherever supported: **Return to play**, **Apps**, **Personality**, **Sound**, **Display**, **Controls**, **About**. Back returns one level. Initial focus is Return to play. Personality names remain Curious, Dreamy and Cheeky where implemented. Sound contains mute/volume and, once implemented, listening sensitivity. Display contains Performance and applicable brightness/orientation settings. About contains app/version/date, board and honest battery information.

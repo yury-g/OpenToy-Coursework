@@ -113,8 +113,16 @@ void testRoadChaseBootPlayRailsPauseAndTelemetry() {
 
   router->reset(100U, 0x70570101u);
   assert(router->activeApp() == WS7_APP_ROADCHASE);
+  assert(router->isGrandTourActive());
+  assert(router->grandTourTelemetry().state == TOUR_STATE_PLAY);
+  assert(router->grandTourAutoPilot());
+  assert(router->grandTourAutoSpeed());
   assert(!router->pickerOpen());
   assert(!router->overlayVisible());
+
+  // Switch explicitly to Classic 640x480 RoadChase to verify legacy rail & gameplay compatibility.
+  router->setRoadChaseClassicMode(100U);
+  assert(!router->isGrandTourActive());
   assert(router->roadChase().game().state == road_chase::ST_PLAY);
 
   const float startRoadB = router->roadChase().game().pl.b;
@@ -193,6 +201,7 @@ void testAppPickerVirtualClockFreezeAndAllFiveApps() {
   std::vector<uint16_t> rgb565(size_t(SCREEN_W) * SCREEN_H, 0U);
 
   router->reset(1000U, 0x70570101u);
+  const uint32_t tourTimeBeforePicker = router->grandTourTelemetry().activeTimeMs;
   const float roadBBeforePicker = router->roadChase().game().pl.b;
   const float roadCamABeforePicker = router->roadChase().game().camA;
 
@@ -238,7 +247,8 @@ void testAppPickerVirtualClockFreezeAndAllFiveApps() {
   }
 
   // After switching through other apps and returning to RoadChase at 2040ms..3000ms,
-  // virtual clock remained frozen while suspended rather than jumping 2000ms forward.
+  // virtual clock remained frozen while suspended (advancing only during the brief 2040..2200ms live RoadChase slice).
+  assert(router->grandTourTelemetry().activeTimeMs <= tourTimeBeforePicker + 200U);
   assert(router->roadChase().game().pl.b == roadBBeforePicker);
   assert(router->roadChase().game().camA <= roadCamABeforePicker + 1.0f);
 
