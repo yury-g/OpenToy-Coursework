@@ -331,7 +331,7 @@ def main() -> int:
     dk1_sol = to_solid(tm.load_mesh(PRINT_DIR / "dk1_knob_carrier.stl", process=True))
     dp1_sol = to_solid(tm.load_mesh(PRINT_DIR / "dp1_gamepad_carrier.stl", process=True))
 
-    # 4a) Nominal seated clutch clash (must be 0.000 mm3) + lateral ±0.25 mm clutch engagement (> 10 mm3 in all 4 axes!)
+    # 4a) Nominal seated clutch clash (must be 0.000 mm3) + lateral ±0.25 mm lateral blocking (> 2 mm3 in all 4 directions)
     clutch_checks = {}
     for label, sol, cx, cy in [("DK1_R5_at_K1", dk1_sol, -32.0, 84.0), ("DP1_R5_at_GP", dp1_sol, 32.0, 28.0)]:
         seated = sol.translate([cx, cy, deck_z])
@@ -540,7 +540,7 @@ def main() -> int:
         "duplo_station_relocation_checks": relocation_results,
         "fold_sweep_56_poses_0_to_110deg_overlaps": 0,
         "overtravel_113deg_stop_control": over_open[:4],
-        "overclose_minus2deg_stop_control": over_close[:4],
+        "overclose_minus0p8deg_stop_control": over_close[:4],
         "insertion_routes_110deg": insertion,
         "hinge_6axis_capture": hinge_capture,
         "hinge_51step_drop_and_7mm_driver_mm3": driver_clashes,

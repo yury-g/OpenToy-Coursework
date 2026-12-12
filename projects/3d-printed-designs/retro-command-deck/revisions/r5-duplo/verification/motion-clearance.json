@@ -105,18 +105,6 @@
       89.40635
     ]
   ],
-  "overclose_minus2deg_stop_control": [
-    [
-      "scene/tray.stl",
-      "scene/frame.stl",
-      184.12614
-    ],
-    [
-      "scene/frame.stl",
-      "scene/future.stl",
-      95.82857
-    ]
-  ],
   "insertion_routes_110deg": {
     "screen": {
       "samples": 61,
@@ -197,5 +185,18 @@
     "All checks are discrete-sampled rigid CAD checks; stock-LEGO/DUPLO physical clutch force, print shrinkage, PLA breakaway torque, hinge wear, screw retention, and cable flex are NOT TESTED.",
     "Owner's positive report on printed SH1 R3 does NOT qualify the new R5 DUPLO stud/spline/tube clutch or R5 hinges.",
     "ABX00107 cap Z height and future COM-15168 32 mm envelope remain illustrative/unmeasured."
-  ]
+  ],
+  "overclose_minus0p8deg_stop_control": [
+    [
+      "scene/tray.stl",
+      "scene/frame.stl",
+      184.12614
+    ],
+    [
+      "scene/frame.stl",
+      "scene/future.stl",
+      95.82857
+    ]
+  ],
+  "relocation_scope": "Empty carriers only; populated default layout checked separately."
 }

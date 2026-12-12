@@ -57,7 +57,7 @@ module r5_box(x, y, z, w, d, h, r = 1.0) {
 // =============================================================================
 // 1. REUSED R4 SADDLE CAPTIVE PIP HINGES (`HL1 R5` / `HR1 R5`)
 // =============================================================================
-// Exact proven R4 Saddle conical trunnion bearing + SH1 R3 rotating saddle cups!
+// Reused R4 Saddle conical trunnion bearing + SH1 R3 rotating saddle cups!
 // Only physical ID updated to "S5" (flush debossed on base flange, away from mates).
 module r5_hinge_foot() {
     difference() {
@@ -96,7 +96,7 @@ module r5_hinge_right_print() { r5_hinge_foot(); rotate(98) r5_hinge_leaf( 1); }
 // Front stops at X = +/-99.5 (X in +/-[96.9, 102.1]) sit strictly OUTSIDE the 12-col
 // DUPLO brick envelope ([-96.0, +96.0]) while catching SH1 R3 outer walls cleanly!
 module r5_duplo_studs_field() {
-    // 84 authentic hollow DUPLO studs (Ø9.40 OD, Ø6.50 ID, 4.50 mm tall, top bevel 0.4 mm)
+    // 84 source-dimensioned hollow DUPLO studs (Ø9.40 OD, Ø6.50 ID, 4.50 mm tall, top bevel 0.4 mm)
     // Built directly from verified LEGO.scad DUPLO stud parameters (stud_rescale = 1.00).
     for (ci = [0 : duplo_cols - 1]) {
         sx = duplo_x0 + ci * duplo_pitch;
@@ -201,14 +201,14 @@ module sb1_r5_base_solid() {
 // =============================================================================
 // Both carriers directly instantiate LEGO.scad `block(..., brand="duplo", type="tile",
 // include_wall_splines=true, stud_rescale=1.0)` so underside outer walls, wall splines,
-// and Ø13.10 mm clutch tubes are 100% genuine LEGO.scad DUPLO clutch geometry!
+// and Ø13.10 mm clutch tubes are sourced LEGO.scad DUPLO clutch geometry!
 // Print upright flat on their skirt rim -> <= 7.75 mm internal bridges -> Supports OFF!
 
 // DK1 R5: 2 x 3 DUPLO Carrier (31.8 x 47.8 mm) for Arduino ABX00107 Modulino Knob
 module dk1_knob_carrier_solid() {
     difference() {
         union() {
-            // Genuine LEGO.scad 2 x 3 DUPLO tile skirt (rotated so 2-stud=31.8 along X, 3-stud=47.8 along Y)
+            // Sourced LEGO.scad 2 x 3 DUPLO tile skirt (rotated so 2-stud=31.8 along X, 3-stud=47.8 along Y)
             rotate([0, 0, 90])
                 block(width = 2, length = 3, height = car_h_ratio,
                       type = "tile", brand = "duplo",
@@ -243,7 +243,7 @@ module dk1_knob_carrier_solid() {
 module dp1_gamepad_carrier_solid() {
     difference() {
         union() {
-            // Genuine LEGO.scad 4 x 2 DUPLO tile skirt (4-stud=63.8 along X, 2-stud=31.8 along Y)
+            // Sourced LEGO.scad 4 x 2 DUPLO tile skirt (4-stud=63.8 along X, 2-stud=31.8 along Y)
             block(width = 2, length = 4, height = car_h_ratio,
                   type = "tile", brand = "duplo",
                   include_wall_splines = true, stud_rescale = 1.0);

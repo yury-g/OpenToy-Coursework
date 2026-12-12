@@ -3,7 +3,7 @@
   "project": "retro-command-deck",
   "revision": "r5-duplo",
   "part_revision": "R5",
-  "status": "Owner-authorized R5 DUPLO Folding Saddle (reuses printed SH1 R3 screen holder; replaces fixed screw posts & custom grids with true 16 mm LEGO DUPLO-compatible clutch) — physical fit & DUPLO clutch NOT TESTED",
+  "status": "Owner-authorized R5 DUPLO Folding Saddle (reuses printed SH1 R3 screen holder; replaces fixed screw posts & custom grids with true 16 mm LEGO DUPLO-compatible clutch) \u2014 physical fit & DUPLO clutch NOT TESTED",
   "units": "mm",
   "coordinate_frame": {
     "X": "Left (-X) to Right (+X), centered at 0",
@@ -11,7 +11,7 @@
     "Z": "Desk surface (Z=0) upward (+Z)"
   },
   "design_architecture": {
-    "reused_screen_holder": "Exact existing printed SH1 R3 (59.03 g, completed 2026-12-12 00:23 on Snapmaker U1) slides into rotating saddle cups — NO screen holder reprint.",
+    "reused_screen_holder": "Exact existing printed SH1 R3 (59.03 g, completed 2026-12-12 00:23 on Snapmaker U1) slides into rotating saddle cups \u2014 NO screen holder reprint.",
     "hinge_lineage": "Localized pair of R4 Saddle captive print-in-place conical trunnion hinges (HL1 R5 / HR1 R5, 0.45 mm radial / 0.60 mm axial nominal allowance, printed upright at 98 deg, 22 mm tall, zero inserted pins/axle).",
     "mounting_standard": "True 16.00 mm LEGO DUPLO-compatible stud/spline/tube clutch ONLY (from OpenToy vendor/LEGO.scad, Christopher Finke, MIT). Zero ModMount, zero custom grid, zero cosmetic studs, zero mixed systems.",
     "duplo_field": {
@@ -19,19 +19,19 @@
       "rows_y": 7,
       "total_studs": 84,
       "pitch_mm": 16.0,
-      "stud_od_mm": 9.40,
-      "stud_id_hollow_mm": 6.50,
-      "stud_height_mm": 4.50,
-      "stud_rescale": 1.00,
+      "stud_od_mm": 9.4,
+      "stud_id_hollow_mm": 6.5,
+      "stud_height_mm": 4.5,
+      "stud_rescale": 1.0,
       "stud_play_mm": 0.03,
-      "wall_play_mm": 0.10,
-      "tube_od_mm": 13.10,
+      "wall_play_mm": 0.1,
+      "tube_od_mm": 13.1,
       "first_stud_x_mm": -88.0,
       "last_stud_x_mm": 88.0,
       "first_stud_y_mm": 20.0,
       "last_stud_y_mm": 116.0,
-      "deck_floor_z_mm": 1.60,
-      "stud_top_z_mm": 6.10,
+      "deck_floor_z_mm": 1.6,
+      "stud_top_z_mm": 6.1,
       "source_library": "projects/3d-printed-designs/modular-accessory-mounts/source/vendor/LEGO.scad",
       "source_license": "MIT (Copyright 2015 Christopher Finke; LEGO and DUPLO are trademarks of the LEGO Group, no endorsement implied)"
     }
@@ -46,61 +46,145 @@
     "base_corner_r": 15.0,
     "base_wall_t": 1.8,
     "base_floor_t": 1.6,
-    "hinge_axis_xyz": [0.0, 158.0, 59.0],
-    "hinge_x_centers": [-93.8, 93.8],
+    "hinge_axis_xyz": [
+      0.0,
+      158.0,
+      59.0
+    ],
+    "hinge_x_centers": [
+      -93.8,
+      93.8
+    ],
     "hinge_open_angle_deg": 110.0,
     "hinge_print_angle_deg": 98.0,
     "hinge_radial_gap_mm": 0.45,
-    "hinge_axial_gap_mm": 0.60,
+    "hinge_axial_gap_mm": 0.6,
     "pedestal_height_mm": 47.0,
     "pedestal_pocket_z_mm": 42.0,
     "front_stop_x_mm": 99.5,
     "front_stop_y_mm": 29.0,
     "front_stop_width_mm": 5.2,
     "front_stop_depth_mm": 17.0,
-    "front_stop_top_z_mm": 46.80,
-    "folded_sh1_bezel_z_mm": 46.80,
-    "folded_sh1_glass_z_mm": 49.00
+    "front_stop_top_z_mm": 46.8,
+    "folded_sh1_bezel_z_mm": 46.8,
+    "folded_sh1_glass_z_mm": 49.0
   },
   "duplo_carriers_mm": {
     "carrier_height_ratio": 0.375,
-    "carrier_skirt_h_mm": 7.20,
-    "carrier_roof_pad_mm": 0.60,
-    "carrier_top_z_local_mm": 7.80,
-    "carrier_inner_cavity_h_mm": 6.20,
-    "stud_engagement_depth_mm": 4.50,
-    "stud_top_air_gap_mm": 1.70,
-    "pcb_standoff_h_mm": 2.80,
-    "pcb_bottom_z_deck_mm": 12.20,
+    "carrier_skirt_h_mm": 7.2,
+    "carrier_roof_pad_mm": 0.6,
+    "carrier_top_z_local_mm": 7.8,
+    "carrier_inner_cavity_h_mm": 6.2,
+    "stud_engagement_depth_mm": 4.5,
+    "stud_top_air_gap_mm": 1.7,
+    "pcb_standoff_h_mm": 2.8,
+    "pcb_bottom_z_deck_mm": 12.2,
     "knob_carrier": {
       "part_id": "DK1 R5",
-      "duplo_studs_xy": [2, 3],
-      "outer_xy_mm": [31.80, 47.80],
+      "duplo_studs_xy": [
+        2,
+        3
+      ],
+      "outer_xy_mm": [
+        31.8,
+        47.8
+      ],
       "qty": 3,
-      "default_centers_xy": [[-32.0, 84.0], [16.0, 84.0], [64.0, 84.0]],
+      "default_centers_xy": [
+        [
+          -32.0,
+          84.0
+        ],
+        [
+          16.0,
+          84.0
+        ],
+        [
+          64.0,
+          84.0
+        ]
+      ],
       "pitch_x_mm": 48.0,
-      "pcb_mm": [25.36, 41.00, 1.60],
-      "hole_span_xy_mm": [16.00, 32.00],
+      "pcb_mm": [
+        25.36,
+        41.0,
+        1.6
+      ],
+      "hole_span_xy_mm": [
+        16.0,
+        32.0
+      ],
       "pilot_d_mm": 2.75,
-      "fastener": "M3 x 6 mm pan screw (2 diagonal min / 4 max per knob)"
+      "fastener": "M3 x 5 mm pan screw (2 diagonal min / 4 max per knob); verify real depth"
     },
     "gamepad_carrier": {
       "part_id": "DP1 R5",
-      "duplo_studs_xy": [4, 2],
-      "outer_xy_mm": [63.80, 31.80],
+      "duplo_studs_xy": [
+        4,
+        2
+      ],
+      "outer_xy_mm": [
+        63.8,
+        31.8
+      ],
       "qty": 1,
-      "default_center_xy": [32.0, 28.0],
-      "pcb_mm": [50.80, 22.86, 1.57],
-      "hole_span_xy_mm": [45.72, 17.78],
-      "pilot_d_mm": 2.20,
-      "fastener": "M2.5 x 6 mm pan screw (2 diagonal min / 4 max)"
+      "default_center_xy": [
+        32.0,
+        28.0
+      ],
+      "pcb_mm": [
+        50.8,
+        22.86,
+        1.57
+      ],
+      "hole_span_xy_mm": [
+        45.72,
+        17.78
+      ],
+      "pilot_d_mm": 2.2,
+      "fastener": "M2.5 x 5 mm pan screw (2 diagonal min / 4 max); verify real depth"
     },
     "future_com15168_reservation": {
-      "status": "RESERVED FUTURE BAY ONLY — NOT INSTALLED HARDWARE",
-      "duplo_studs_xy": [2, 4],
-      "default_center_xy": [-80.0, 60.0],
-      "pcb_eagle_sourced_mm": [25.40, 50.80, 1.60],
-      "six_holes_local_mm": [[2.54, 2.54], [22.86, 2.54], [2.54, 27.94], [22.86, 27.94], [2.54, 48.26], [22.86, 48.26]],
+      "status": "RESERVED FUTURE BAY ONLY \u2014 NOT INSTALLED HARDWARE",
+      "duplo_studs_xy": [
+        2,
+        4
+      ],
+      "default_center_xy": [
+        -80.0,
+        60.0
+      ],
+      "pcb_eagle_sourced_mm": [
+        25.4,
+        50.8,
+        1.6
+      ],
+      "six_holes_local_mm": [
+        [
+          2.54,
+          2.54
+        ],
+        [
+          22.86,
+          2.54
+        ],
+        [
+          2.54,
+          27.94
+        ],
+        [
+          22.86,
+          27.94
+        ],
+        [
+          2.54,
+          48.26
+        ],
+        [
+          22.86,
+          48.26
+        ]
+      ],
       "reserved_sweep_d_mm": 46.0,
       "reserved_height_above_pcb_mm": 32.0,
       "source_file": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
