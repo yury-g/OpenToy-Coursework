@@ -4,6 +4,7 @@ The READMEs are OpenToy's home. GitHub Pages runs the interactive HTML that the 
 
 | Project | Open viewer |
 | --- | --- |
+| Folding command deck R4 | [Rotate both decks, try loading the electronics and compare printed hinges](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/) · [U1 guide](../projects/3d-printed-designs/retro-command-deck/hinge-lab/README.md) |
 | ditherCam | [Flip viewer](https://yury-g.github.io/OpenToy-Coursework/dithercam/) · [Assembly guide](https://yury-g.github.io/OpenToy-Coursework/dithercam/assembly/) |
 | CYD tri-fold | [A6 folding viewer](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/) · [Hinges](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/hinges.html) · [Four rounded notebooks](https://yury-g.github.io/OpenToy-Coursework/cyd-trifold/notebooks.html) |
 | Animatronic Eyes 2 | [Doodle face controls](https://yury-g.github.io/OpenToy-Coursework/face-v2/) |

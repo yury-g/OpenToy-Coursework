@@ -1,0 +1,116 @@
+[
+  {
+    "name": "Base",
+    "file": "print/hydrogen-plate-1.gcode.3mf",
+    "geometry": "print/hydrogen-plate-1.3mf",
+    "image": "hydrogen-plate-1.png",
+    "sha256": "abb59e35d531c29a9d85ce401e87096529c27a726d052aabc11559a4924ed21d",
+    "metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 230,
+      "max_z_mm": 46.0,
+      "estimated_filament_g": 117.2,
+      "estimated_time": "3h 32m 3s",
+      "prediction_seconds": 12723,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 459.1,
+      "bridge_extrusion_mm": 15607.09,
+      "extrusion_xy_bounds_mm": [
+        12.21,
+        44.21,
+        257.79,
+        225.79
+      ]
+    },
+    "checks": {
+      "pass": true,
+      "all_bodies_watertight_and_volume": true,
+      "all_identical_triangle_indices": true,
+      "max_vertex_error_mm": 1.72e-05,
+      "max_symdiff_mm3": 0.0,
+      "objects": [
+        {
+          "label": "base",
+          "vertices": 15652,
+          "faces": 31336,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 1.72e-05,
+          "symdiff_mm3": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "Lid and Hinges",
+    "file": "print/hydrogen-plate-2.gcode.3mf",
+    "geometry": "print/hydrogen-plate-2.3mf",
+    "image": "hydrogen-plate-2.png",
+    "sha256": "be86689a1e33bfa993cf30c7479d6f87c0521b9ea44fc717202673e0db786180",
+    "metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 615,
+      "max_z_mm": 123.0,
+      "estimated_filament_g": 85.12,
+      "estimated_time": "3h 23m 56s",
+      "prediction_seconds": 12236,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 42.43,
+      "bridge_extrusion_mm": 8505.38,
+      "extrusion_xy_bounds_mm": [
+        14.21,
+        33.01,
+        255.79,
+        165.37
+      ]
+    },
+    "checks": {
+      "pass": true,
+      "all_bodies_watertight_and_volume": true,
+      "all_identical_triangle_indices": true,
+      "max_vertex_error_mm": 1.04e-05,
+      "max_symdiff_mm3": 0.0,
+      "objects": [
+        {
+          "label": "lid",
+          "vertices": 1197,
+          "faces": 2422,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 8.1e-06,
+          "symdiff_mm3": 0.0
+        },
+        {
+          "label": "hinge",
+          "vertices": 1572,
+          "faces": 3152,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 8.5e-06,
+          "symdiff_mm3": 0.0
+        },
+        {
+          "label": "hinge",
+          "vertices": 1572,
+          "faces": 3152,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 1.04e-05,
+          "symdiff_mm3": 0.0
+        }
+      ]
+    }
+  }
+]

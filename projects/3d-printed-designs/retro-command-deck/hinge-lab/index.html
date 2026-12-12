@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Hinge lab · OpenToy</title><link rel="stylesheet" href="viewer/lab.css"></head>
+<body>
+<header><div class="wrap head"><a class="brand" href="https://github.com/yury-g/OpenToy-Coursework"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ec562b"/><path d="M7 10l9-4 9 4v12l-9 4-9-4zM7 10l9 4 9-4m-9 4v12" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>OpenToy</a><span class="slash">/</span><span class="sub">Mechanical lab</span><a class="source" href="https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/3d-printed-designs/retro-command-deck/hinge-lab">CAD &amp; source ↗</a></div></header>
+<main class="wrap">
+<section class="heading"><div><div class="kicker">WAVESHARE 7″ &nbsp; / &nbsp; REVISION 04</div>
+<h1>Folding command deck</h1></div>
+<div class="config"><span class="dot"></span> Snapmaker U1 &nbsp; · &nbsp; PLA &nbsp; · &nbsp; 0.4 mm nozzle</div></section>
+<div class="toolbar">
+<div class="seg" id="views"><button data-view="iso" aria-pressed="true">3D view</button><button data-view="side">Side</button><button data-view="rear">Rear</button><button data-view="top">Top</button><button data-view="hinge">Hinge</button><button data-view="print">As printed</button></div>
+<div class="tools"><label><input id="sync" type="checkbox" checked> Link cameras</label><button id="reset">↺ Reset</button></div></div>
+<div class="pair" id="models"></div>
+<section class="panel controls">
+<div class="controlrow"><strong>Hinge angle</strong><button id="play" aria-label="Play one fold cycle">▷ Play</button><button id="close">Closed</button><input aria-label="Hinge angle in degrees" id="angle" type="range" min="0" max="110" value="110" step=".5"><button id="open">Open</button><output id="degrees">110°</output></div>
+<div class="controlrow assembly"><strong>Electronics</strong><button id="install">Install all</button><div class="parts" id="components"></div><button id="empty">Remove all</button></div>
+<div class="hint"><span id="status" role="status">Loading production meshes…</span><label><input type="checkbox" id="future"> Show joystick space</label></div>
+</section>
+<section class="results"><div class="sectionTitle"><h2>Fit &amp; print comparison</h2><span class="badge">Physical fit untested</span></div>
+<p>Both designs use the same brief, electronics and PLA profile. Dimensions below are modeled clearances. The real hinge can bind or wobble after cooling.</p>
+<div id="table"></div><details><summary>Check a tighter print</summary><div class="tolerance"><label for="loss">Assumed clearance lost across both surfaces</label><input type="range" id="loss" min="0" max=".5" step=".01" value=".15"><output id="cost"></output></div><div id="scenario"></div><p>Illustrative sensitivity only. Equal loss is subtracted from each nominal gap once. A positive result cannot predict surface roughness, sag, adhesion or wear.</p></details></section>
+<section><div class="sectionTitle"><h2>Print plates</h2><span>0.20 mm layers · 3 walls · 15% infill</span></div>
+<p>Actual U1 toolpaths with supports and brim off. Each hinge is shown in the orientation used in its production plate. Open a layer view to inspect it.</p>
+<div class="pair" id="downloads"></div></section>
+<footer>OpenToy &nbsp; / &nbsp; Bench study 04 &nbsp; · &nbsp; <a href="BRIEF.md">Shared design brief</a> &nbsp; · &nbsp; <a href="https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/3d-printed-designs/retro-command-deck">Revision history ↗</a></footer>
+</main>
+<script type="module" src="viewer/lab.js"></script></body></html>

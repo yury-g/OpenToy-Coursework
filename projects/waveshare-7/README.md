@@ -1,5 +1,7 @@
 # Waveshare 7-inch touch LCD (`ESP32-S3-Touch-LCD-7`) device track
 
+[**R4 folding deck comparison**](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/) · [Assembly, tolerances and U1 downloads](../3d-printed-designs/retro-command-deck/hinge-lab/README.md) · Physical fit untested
+
 [← All OpenToy projects](../README.md) · [Hardware reference & schematic](../../hardware/waveshare-7/README.md) · [Hardware manifest (`sources.json`)](../../hardware/waveshare-7/sources.json) · [Delsarte Giant Eye guide](delsarte-loop/README.md) · [Touch App Suite (`RoadChase` + 5 apps)](app-suite/README.md)
 
 **`ESP32-S3-Touch-LCD-7` · SKU `27078` · V1.2 hardware.** Touch cover glass `192.96 × 110.76 mm` (`154.88 × 86.72 mm` lens VA, `800 × 480` 16-bit RGB `ST7262` + `GT911` capacitive touch `0x5D` + `CH422G` I/O expander `0x24`/`0x38`). Firmware for `ESP32-S3-Touch-LCD-7B` (`1024 × 600`), `7C-BOX`, Nesso, E1002, and Waveshare `1.85C` is **not interchangeable**.

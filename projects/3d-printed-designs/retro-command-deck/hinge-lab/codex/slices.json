@@ -1,0 +1,116 @@
+[
+  {
+    "name": "Base + two hinges",
+    "file": "print/codex-plate-1.gcode.3mf",
+    "geometry": "print/codex-plate-1.3mf",
+    "image": "codex-plate-1.png",
+    "sha256": "11cbc046d494a4ebf815372b9a12d8321c3ef2dce16275aa8f391b324abe49bc",
+    "metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 231,
+      "max_z_mm": 46.2,
+      "estimated_filament_g": 133.84,
+      "estimated_time": "4h 27m 58s",
+      "prediction_seconds": 16078,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 1096.44,
+      "bridge_extrusion_mm": 11017.24,
+      "extrusion_xy_bounds_mm": [
+        16.21,
+        11.21,
+        253.79,
+        252.26
+      ]
+    },
+    "checks": {
+      "pass": true,
+      "all_bodies_watertight_and_volume": true,
+      "all_identical_triangle_indices": true,
+      "max_vertex_error_mm": 1.08e-05,
+      "max_symdiff_mm3": 0.0,
+      "objects": [
+        {
+          "label": "base",
+          "vertices": 11161,
+          "faces": 22450,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 1.08e-05,
+          "symdiff_mm3": 0.0
+        },
+        {
+          "label": "left",
+          "vertices": 3316,
+          "faces": 6632,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 8.5e-06,
+          "symdiff_mm3": 0.0
+        },
+        {
+          "label": "right",
+          "vertices": 3316,
+          "faces": 6632,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 1.08e-05,
+          "symdiff_mm3": 0.0
+        }
+      ]
+    }
+  },
+  {
+    "name": "SH1 screen holder",
+    "file": "print/codex-plate-2.gcode.3mf",
+    "geometry": "print/codex-plate-2.3mf",
+    "image": "codex-plate-2.png",
+    "sha256": "9ff3c88f47b39bea3d3702d14ac619267f8729de499bad13fa897373a2ac8d65",
+    "metrics": {
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 587,
+      "max_z_mm": 117.4,
+      "estimated_filament_g": 59.03,
+      "estimated_time": "2h 20m 38s",
+      "prediction_seconds": 8438,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 96.78,
+      "bridge_extrusion_mm": 9783.64,
+      "extrusion_xy_bounds_mm": [
+        33.21,
+        123.01,
+        236.79,
+        146.99
+      ]
+    },
+    "checks": {
+      "pass": true,
+      "all_bodies_watertight_and_volume": true,
+      "all_identical_triangle_indices": true,
+      "max_vertex_error_mm": 1.03e-05,
+      "max_symdiff_mm3": 0.0,
+      "objects": [
+        {
+          "label": "SH1",
+          "vertices": 1346,
+          "faces": 2720,
+          "zero_area_triangles": 0,
+          "is_watertight": true,
+          "is_volume": true,
+          "identical_triangle_indices": true,
+          "max_vertex_error_mm": 1.03e-05,
+          "symdiff_mm3": 0.0
+        }
+      ]
+    }
+  }
+]

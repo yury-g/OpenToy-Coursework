@@ -1,0 +1,170 @@
+{
+  "title": "Hydrogen Biconical PIP Folding Deck",
+  "axis": [
+    0.0,
+    150.0,
+    60.0
+  ],
+  "open": 110.0,
+  "parts": [
+    {
+      "file": "scene/base.stl",
+      "role": "base",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/hinge_base.stl",
+      "role": "pivot",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/hinge_lid.stl",
+      "role": "pivot",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/lid.stl",
+      "role": "lid",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/screen_glass.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0.0,
+        -135.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/screen_rear.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0.0,
+        -135.0,
+        0.0
+      ]
+    },
+    {
+      "file": "scene/knob1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0.0,
+        0.0,
+        50.0
+      ]
+    },
+    {
+      "file": "scene/knob2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0.0,
+        0.0,
+        50.0
+      ]
+    },
+    {
+      "file": "scene/knob3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0.0,
+        0.0,
+        50.0
+      ]
+    },
+    {
+      "file": "scene/pad.stl",
+      "role": "pad",
+      "lid": false,
+      "group": "pad",
+      "out": [
+        0.0,
+        0.0,
+        45.0
+      ]
+    },
+    {
+      "file": "scene/reserve.stl",
+      "role": "reserve",
+      "lid": false,
+      "group": "reserve",
+      "out": [
+        0.0,
+        0.0,
+        55.0
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "name": "Base",
+      "items": [
+        [
+          "print/base.stl",
+          135.0,
+          135.0
+        ]
+      ]
+    },
+    {
+      "name": "Lid and Hinges",
+      "items": [
+        [
+          "print/lid.stl",
+          135.0,
+          45.0
+        ],
+        [
+          "print/hinge.stl",
+          80.0,
+          145.0
+        ],
+        [
+          "print/hinge.stl",
+          190.0,
+          145.0
+        ]
+      ]
+    }
+  ],
+  "gaps": {
+    "radial": 0.35,
+    "axial": 0.5,
+    "glass": 0.5
+  },
+  "notes": "Dual-grounded biconical PIP hinges (zero flat horizontal overhangs, 1.40 mm L1/top gaps, twin M3 flanges), strapless top-drop-in lid (4x M3x8 into Waveshare standoffs), and tool-less 16 mm grounded cantilever snap cradles in base (zero loose clips/carriers). COM-15168 32 mm reservation clears folded bezel by +7.40 mm."
+}

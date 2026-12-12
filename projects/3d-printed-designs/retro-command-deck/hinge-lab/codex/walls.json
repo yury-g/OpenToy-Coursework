@@ -1,0 +1,48 @@
+[
+  {
+    "part": "print/left.stl",
+    "xy": [
+      93,
+      225
+    ],
+    "layers": 110,
+    "minimum": {
+      "z": 19.4,
+      "center": 0.855,
+      "estimate": 0.435
+    },
+    "first": {
+      "z": 0.2,
+      "center": 3.726,
+      "estimate": 3.226
+    },
+    "middle": {
+      "z": 11.2,
+      "center": 1.412,
+      "estimate": 0.992
+    }
+  },
+  {
+    "part": "print/right.stl",
+    "xy": [
+      177,
+      225
+    ],
+    "layers": 110,
+    "minimum": {
+      "z": 19.4,
+      "center": 0.855,
+      "estimate": 0.435
+    },
+    "first": {
+      "z": 0.2,
+      "center": 3.726,
+      "estimate": 3.226
+    },
+    "middle": {
+      "z": 11.2,
+      "center": 1.412,
+      "estimate": 0.992
+    }
+  }
+]

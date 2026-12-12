@@ -257,6 +257,26 @@ def main():
             if p.is_file():
                 copy(p.relative_to(ROOT), Path('retro-command-deck/cad/sim') / p.name)
         copy('hardware/qwiic-oled/source/5743-mini-gamepad-qt.stl', 'retro-command-deck/cad/sim/ref_adafruit_5743.stl')
+        # R4 folding comparison uses R1's vendored Three.js and the approved eye.
+        lab = rcd_root / 'hinge-lab'
+        if lab.is_dir():
+            dest = Path('hinge-lab')
+            for rel in ('index.html', 'BRIEF.md', 'viewer/lab.css'):
+                copy((lab / rel).relative_to(ROOT), dest / rel)
+            art = 'projects/waveshare-7/delsarte-loop/previews/frames/05-center.png'
+            copy(art, dest / 'eye.png')
+            copy('hardware/qwiic-oled/licenses/Adafruit-CAD-MIT.txt', dest / 'Adafruit-CAD-MIT.txt')
+            js = (lab / 'viewer/lab.js').read_text().replace('../../viewer/', './')
+            write(dest / 'viewer/lab.js', js.replace('../../../' + art.removeprefix('projects/'), 'eye.png'))
+            for rel in ('stl-loader.js', 'vendor/OrbitControls.js', 'vendor/three.module.min.js',
+                        'vendor/three.core.min.js', 'vendor/THREE-LICENSE.txt', 'vendor/THIRD-PARTY.md'):
+                copy((rcd_viewer / rel).relative_to(ROOT), dest / 'viewer' / rel)
+            for entry in ('codex', 'hydrogen'):
+                for pattern in ('scene/*.stl', 'print/*.3mf', 'print/hinge.stl', 'print/right.stl',
+                                '*.png', 'scene.json',
+                                'slices.json', 'checks.json', 'walls.json'):
+                    for src in sorted((lab / entry).glob(pattern)):
+                        copy(src.relative_to(ROOT), dest / src.relative_to(lab))
     write('index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='+REPO+'#readme"><title>OpenToy</title><a href="'+REPO+'#readme">OpenToy on GitHub</a></html>')
     write('.nojekyll', '')
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
