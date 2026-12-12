@@ -19,6 +19,14 @@ def main():
     modmount_prov = ROOT / 'projects/3d-printed-designs/modular-accessory-mounts/viewer/provenance.json'
     if modmount_prov.is_file():
         prov_paths.append(modmount_prov)
+    tour_dir = ROOT / 'projects/waveshare-7/app-suite/viewer'
+    if (tour_dir / 'tour.html').is_file():
+        tour_prov = tour_dir / 'tour-build.json'
+        prov_paths.append(tour_prov)
+        outputs = json.loads(tour_prov.read_text())['outputs']
+        for name in ('tour-core.js', 'tour-core.wasm'):
+            if hashlib.sha256((tour_dir / name).read_bytes()).hexdigest() != outputs.get(name):
+                raise SystemExit(f'Rebuild Waveshare Grand Tour browser artifacts. Mismatch in {name}')
     for provenance in prov_paths:
         metadata = json.loads(provenance.read_text())
         if not metadata.get('sourceSha256'):

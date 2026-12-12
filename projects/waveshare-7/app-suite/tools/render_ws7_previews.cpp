@@ -78,7 +78,8 @@ int main(int argc, char** argv) {
   std::vector<uint16_t> rgb565(fullPx, 0U);
   router->reset(0U, 0x70570101u);
 
-  // 1. RoadChase playable action screenshot
+  // 1. Retain the Classic view alongside the separate Grand Tour captures.
+  router->setRoadChaseClassicMode(0U);
   MultiTouchFrame steerRight{};
   steerRight.status = MultiTouchStatus::Contact;
   steerRight.count = 1U;

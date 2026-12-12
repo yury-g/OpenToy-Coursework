@@ -84,6 +84,14 @@ class Ws7AppSuiteTests(unittest.TestCase):
             res = subprocess.run([str(suite_bin)], capture_output=True, text=True, check=True)
             self.assertIn("ALL_WS7_SUITE_HOST_TESTS_PASSED", res.stdout)
 
+            tour_bin = Path(td) / "test_ws7_grand_tour"
+            subprocess.run([cxx, "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror",
+                            str(SUITE_DIR / "tests/test_ws7_grand_tour.cpp"), "-o", str(tour_bin)],
+                           check=True, env=env)
+            tour = subprocess.run([str(tour_bin)], check=True, env=env, capture_output=True, text=True)
+            self.assertIn("PASS_DIAL_WRAP_PRESS_LOSS_AND_MULTITOUCH", tour.stdout)
+            self.assertIn("ALL_WS7_GRAND_TOUR_HOST_TESTS_PASSED", tour.stdout)
+
             rc_bin = Path(td) / "roadchase_test"
             subprocess.run(
                 [
@@ -164,6 +172,8 @@ class Ws7AppSuiteTests(unittest.TestCase):
             suite_site = site / "waveshare-7-suite"
             self.assertTrue((suite_site / "index.html").is_file())
             self.assertTrue((suite_site / "app.js").is_file())
+            for name in ("tour-core.wasm", "tour-core.js", "tour-build.json", "tour.html", "tour.css", "tour.js"):
+                self.assertEqual((suite_site / name).read_bytes(), (SUITE_DIR / "viewer" / name).read_bytes())
             self.assertTrue((suite_site / "styles.css").is_file())
             html_out = (suite_site / "index.html").read_text(encoding="utf-8")
             self.assertIn(
@@ -234,6 +244,36 @@ window.addEventListener('load', () => {
 """
             harness.write_text(src_html.replace("</body>", test_script + "\n</body>"), encoding="utf-8")
 
+            # Exercise the compiled game itself without accelerating the board test.
+            (suite_site / "_tour_test.html").write_text("""
+<!doctype html><output>pending</output>
+<script type="module">
+import createGame from "./tour-core.js";
+const g = await createGame();
+const stat = g._ws_stat;
+const check = (v, msg) => { if (!v) throw Error(msg); };
+check(g._ws_init() === 0, 'init');
+for (const idx of [0, 2]) {
+  g._ws_visit(0, idx);
+  check(stat(2) === idx && stat(1) === idx * 75000, 'practice');
+  const shots = stat(15);
+  const down = (t,x) => g._ws_input(t,x,200,715,275);
+  for(let t=20;t<=900;t+=20) down(t,165);
+  const left = stat(18);
+  for(let t=920;t<=1900;t+=20) down(t,650);
+  check(stat(18) > left+120 && stat(15) >= shots+3, 'drag and fire');
+  g._ws_input(1920,-1,-1,-1,-1);
+  check(g._ws_draw(1920) !== 0, 'compose');
+}
+g._ws_visit(2000,0);
+for (let t=2200;t<=1802000;t+=200) g._ws_input(t,-1,-1,-1,-1);
+check(stat(3)===2 && stat(1)===1800000 && stat(2)===23, 'finish');
+check(stat(10)===255 && stat(11)===511 && stat(12)===6 && stat(13)===127, 'coverage');
+check((stat(17)&60)===60, 'all rivals');
+document.querySelector('output').textContent = 'TOUR_'+'PASSED';
+</script>
+""", encoding="utf-8")
+
             handler = functools.partial(QuietHandler, directory=str(site))
             with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
                 port = httpd.server_address[1]
@@ -258,6 +298,14 @@ window.addEventListener('load', () => {
                     self.assertEqual(proc.returncode, 0, proc.stderr)
                     self.assertIn("BROWSER SIMULATION PREVIEW", proc.stdout)
                     self.assertIn("PASS_WS7_SUITE_BROWSER_SMOKE", proc.stdout)
+                    tour = subprocess.run(
+                        [chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
+                         "--virtual-time-budget=5000", "--dump-dom",
+                         f"http://127.0.0.1:{port}/waveshare-7-suite/_tour_test.html"],
+                        capture_output=True, text=True, timeout=25,
+                    )
+                    self.assertEqual(tour.returncode, 0, tour.stderr)
+                    self.assertIn("<output>TOUR_PASSED</output>", tour.stdout, tour.stderr[-600:])
                 finally:
                     httpd.shutdown()
 

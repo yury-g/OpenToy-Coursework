@@ -92,6 +92,14 @@ Snapshot: **2026-11-17**. Hardware capability, installed firmware and owner-conf
 | [<img src="projects/waveshare-rlcd-4.2/docs/images/roadchase-preview.png" width="110" alt="Simulated 400x300 1-bit RoadChase top-down LAKESIDE scene">](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md)<br>[RoadChase](projects/waveshare-rlcd-4.2/firmware/RoadChase/README.md) | Not targeted yet | Not targeted yet | Not targeted yet | **0.2.1** hosted in installed Suite 0.2.9 with Eyes 1, Dither Gallery and Vibes; [USB switching verified](projects/dither-gallery/VERIFICATION.md), optical/physical/audio acceptance pending | Not targeted yet |
 | [<img src="projects/vibes/docs/images/vibes-hero.png" width="110" alt="HOST SIMULATED The Vibes Are People app Live Moire on 400x300 RLCD">](projects/vibes/README.md)<br>[The Vibes Are People](projects/vibes/README.md) | Proposed (`240×135`, `D1`/`D2`; [roadmap](library/visual-techniques/PORTING-ROADMAP.md)) | Proposed (`135×240`) | Proposed (`360×360` round) | **0.1.2 installed experimental** in Suite 0.2.9; same-core browser and USB checks pass, [performance/physical limits remain](projects/waveshare-rlcd-4.2/docs/ACCESSORIES.md) | Proposed (`1024×600`) |
 
+### Waveshare 7-inch capacitive touch LCD
+
+[<img src="projects/waveshare-7/app-suite/previews/gt-cab.png" width="330" alt="RoadChase cockpit with a coastal road and gauges">](projects/waveshare-7/app-suite/README.md) [<img src="projects/waveshare-7/app-suite/previews/gt-mix-chase.png" width="330" alt="Overhead chase in a neon landscape">](projects/waveshare-7/app-suite/README.md)
+
+[Play RoadChase Grand Tour](https://yury-g.github.io/OpenToy-Coursework/waveshare-7-suite/tour.html) · [Five-app suite and controls](projects/waveshare-7/app-suite/README.md) · [Hardware tests](projects/waveshare-7/app-suite/BENCH.md) · [Board, CAD and examples](hardware/waveshare-7/README.md)
+
+On the 800 × 480 V1.2 touch model, drag to steer or let the driver handle all 24 stages. Switch between cockpit and overhead views without restarting the trip. APPS opens RoadChase, Eyes 1, Dither Gallery, Vibes and Delsarte.
+
 ### Waveshare 1.69 touch
 
 [![Full-screen Water and Curious eyes — firmware simulation](projects/waveshare-1.69/previews/water-fullscreen.png)](projects/waveshare-1.69/README.md)

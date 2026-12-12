@@ -8,7 +8,7 @@ namespace ws7_suite {
 
 constexpr char SUITE_APP_ID[] = "ws7-app-suite";
 constexpr char SUITE_NAME[] = "OPENTOY 7";
-constexpr char SUITE_VERSION[] = "0.1.0";
+constexpr char SUITE_VERSION[] = "0.4.0";
 constexpr char SUITE_CREATED[] = "2026-12-11";
 constexpr char SUITE_TARGET[] = "waveshare-esp32-s3-touch-lcd-7-v1.2";
 constexpr char SUITE_BATTERY_TEXT[] = "BAT --";
@@ -39,7 +39,7 @@ struct Ws7AppInfo {
 };
 
 constexpr Ws7AppInfo kWs7Apps[kWs7AppCount] = {
-    {WS7_APP_ROADCHASE, "road-chase", "ROADCHASE", "640X480 TOP-DOWN CHASE", "PLAYABLE TOUCH + AF ASSIST (NO AUDIO)"},
+    {WS7_APP_ROADCHASE, "road-chase", "ROADCHASE", "GRAND TOUR + CLASSIC", "CAR + BOAT / TOUCH OR AUTOPILOT"},
     {WS7_APP_EYES1, "rlcd-eyes", "EYES 1", "ANIMATRONIC COMPANION", "TOUCH GAZE + POKE + PERSONALITY"},
     {WS7_APP_DITHER, "dither-gallery", "DITHER", "ORDERED & ERR-DIFFUSE", "LEFT/RIGHT SCENE + TAP PLAY/PAUSE"},
     {WS7_APP_VIBES, "vibes", "VIBES", "PROCEDURAL DITHER LAB", "LEFT/RIGHT SCENE + TAP PLAY/PAUSE"},
