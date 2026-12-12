@@ -261,13 +261,15 @@ def main():
         lab = rcd_root / 'hinge-lab'
         if lab.is_dir():
             dest = Path('hinge-lab')
-            for rel in ('index.html', 'BRIEF.md', 'viewer/lab.css'):
+            for rel in ('index.html', 'BRIEF.md', 'viewer/lab.css', 'ports.html', 'viewer/ports.css', 'codex/board.json'):
                 copy((lab / rel).relative_to(ROOT), dest / rel)
             art = 'projects/waveshare-7/delsarte-loop/previews/frames/05-center.png'
             copy(art, dest / 'eye.png')
             copy('hardware/qwiic-oled/licenses/Adafruit-CAD-MIT.txt', dest / 'Adafruit-CAD-MIT.txt')
             js = (lab / 'viewer/lab.js').read_text().replace('../../viewer/', './')
             write(dest / 'viewer/lab.js', js.replace('../../../' + art.removeprefix('projects/'), 'eye.png'))
+            for module in ('board.js', 'ports.js'):
+                write(dest / 'viewer' / module, (lab / 'viewer' / module).read_text().replace('../../viewer/', './'))
             for rel in ('stl-loader.js', 'vendor/OrbitControls.js', 'vendor/three.module.min.js',
                         'vendor/three.core.min.js', 'vendor/THREE-LICENSE.txt', 'vendor/THIRD-PARTY.md'):
                 copy((rcd_viewer / rel).relative_to(ROOT), dest / 'viewer' / rel)

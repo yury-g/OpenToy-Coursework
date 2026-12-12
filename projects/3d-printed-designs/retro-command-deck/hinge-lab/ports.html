@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saddle · Cable access | OpenToy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="viewer/lab.css"><link rel="stylesheet" href="viewer/ports.css">
+</head>
+<body>
+<header><div class="wrap head"><a class="brand" href="index.html"><span class="logo">↖</span> OpenToy</a><span class="slash">/</span><span class="sub">Mechanical lab</span><a href="index.html" class="source">Fold &amp; assemble ↗</a></div></header>
+<main class="wrap">
+<section class="heading"><div><div class="kicker">SADDLE &nbsp; / &nbsp; WAVESHARE 7″ &nbsp; · &nbsp; V1.2</div><h1>Cable access</h1></div>
+<span class="config">CAD study &nbsp; · &nbsp; Physical fit untested</span></section>
+<section class="bench">
+<div class="panel">
+<div class="bar" id="views"><button data-v="all">Overview</button><button data-v="back">Rear</button><button data-v="usb">USB edge</button><button data-v="bus">I/O edge</button><button data-v="top">Top</button><button data-v="sd">Bottom</button></div>
+<div id="stage"><div id="note">Loading Saddle…</div>
+<div id="labels"></div>
+<div class="zooms"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
+</div>
+<div class="settings"><label>Frame <select id="frame"><option>Solid</option><option>Ghost</option><option>Hidden</option></select></label>
+<label>Leads <select id="leads"><option>All eight</option><option>Selected</option><option>None</option></select></label>
+<label><input type="checkbox" id="tags" checked> Labels</label>
+<label><input type="checkbox" id="zones" checked> Grip zones</label></div>
+<div class="scrub"><button id="pull">Unplug</button><input id="travel" aria-label="Withdraw plug" type="range" min="0" max="100" value="0"><output id="mm">0 mm</output><button id="focus">Locate</button></div>
+</div>
+<aside class="panel"><div class="sidehead"><h2>Connectors</h2><select id="width" aria-label="Finger pad width"><option value="grip">6 mm pads</option><option value="wide">10 mm pads</option></select></div>
+<div id="rows"></div>
+<div id="detail" aria-live="polite"></div></aside>
+</section>
+<section class="below"><div class="sectionTitle"><h2>Card, buttons &amp; jumpers</h2><span>Open position · 110°</span></div>
+<div id="extras"></div><p id="msg">Select a feature to see the space reserved for access.</p>
+</section>
+<div class="notes">
+<div><b>Read the overlay</b><p>Blue shows the plug’s straight path. The two rectangular pads test a pinch from behind. Red flags interference, green means these pads clear. Select one lead to check the fit with its neighbors unplugged. Hiding the frame changes only the view.</p></div>
+<div><b>What fits on paper</b><p>Each colored line represents one cable bundle with a modeled bend and a short free end. Dimensions are examples. The test covers plug bodies outside the socket, fixed cable routes and grip space. Strain relief, latches, actual hand size, slack through folding and printed variation need a bench check.</p></div>
+<div><b>Before connecting</b><p>All eight together simulate space use only. Verify the battery socket direction on your unit. Confirm the H2 supply setting and adapter pin order before attaching a knob. Disconnect external cables before folding.</p></div>
+</div>
+<footer><a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-7">Waveshare interfaces ↗</a> &nbsp; · &nbsp; <a href="codex/board.json">Geometry &amp; test data</a> &nbsp; · &nbsp; <a href="https://github.com/yury-g/OpenToy-Coursework/tree/main/projects/3d-printed-designs/retro-command-deck/hinge-lab">Method &amp; source ↗</a></footer>
+</main><script type="module" src="viewer/ports.js"></script>
+</body></html>

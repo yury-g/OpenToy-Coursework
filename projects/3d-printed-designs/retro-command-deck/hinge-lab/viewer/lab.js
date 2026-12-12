@@ -1,3 +1,4 @@
+import {board,loadBoard} from './board.js';
 import * as T from '../../viewer/vendor/three.module.min.js';
 import {OrbitControls} from '../../viewer/vendor/OrbitControls.js';
 import {fetchStlGeometry} from '../../viewer/stl-loader.js';
@@ -89,7 +90,13 @@ async function init(entry){
   const axis=new T.Vector3(...meta.axis);
   const cover=new T.Group();cover.position.copy(axis);scene.add(cover);
   const objects=await Promise.all(meta.parts.map(async p=>{
-    const node=new T.Group(), geom=await retry(()=>fetchStlGeometry(id+'/'+p.file));
+    const node=new T.Group();
+    if(!i && p.file==='scene/rear.stl'){
+      node.add(board(await retry(loadBoard)));
+      cover.add(node);
+      return {node,p};
+    }
+    const geom=await retry(()=>fetchStlGeometry(id+'/'+p.file));
     const mesh=new T.Mesh(geom,material(p,i));node.add(mesh);
     mesh.castShadow=mesh.receiveShadow=p.role!=='reserve';
     if(p.file.includes('glass')){
