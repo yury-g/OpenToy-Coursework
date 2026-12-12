@@ -1,0 +1,36 @@
+{
+  "left": {
+    "firstBlockedMmXYZThenNegative": [
+      0.45,
+      0.45,
+      0.45,
+      0.45,
+      0.45,
+      0.45
+    ]
+  },
+  "right": {
+    "firstBlockedMmXYZThenNegative": [
+      0.45,
+      0.45,
+      0.45,
+      0.45,
+      0.45,
+      0.45
+    ]
+  },
+  "driverMm3": [
+    [
+      0,
+      0.0,
+      0.0
+    ],
+    [
+      0,
+      0.0,
+      0.0
+    ]
+  ],
+  "hingeDropSamplesPerSide": 51,
+  "holderLiftSamples": 46
+}

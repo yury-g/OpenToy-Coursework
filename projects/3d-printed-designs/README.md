@@ -1,5 +1,7 @@
 # 3D printed designs
 
+[**R4 folding deck comparison**](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/) · [Assembly, tolerances and U1 downloads](retro-command-deck/hinge-lab/README.md) · Physical fit untested
+
 [Visual development history](DEVELOPMENT.md) · [Design defaults: lightweight prototypes and simple assembly](DESIGN-GUIDELINES.md)
 
 [XIAO six-screen one-piece faceplate (`R2` · zero screws/clamps)](xiao-six-screen-faceplate/r2-one-piece/README.md) · [XIAO five-eye adjustable faceplate and first-fit coupon](xiao-five-eye-faceplate/README.md)

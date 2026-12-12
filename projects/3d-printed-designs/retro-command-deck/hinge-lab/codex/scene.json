@@ -1,0 +1,269 @@
+{
+  "title": "Saddle",
+  "axis": [
+    0,
+    158,
+    57
+  ],
+  "open": 110,
+  "parts": [
+    {
+      "file": "scene/tray.stl",
+      "role": "base",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/L0.stl",
+      "role": "pivot",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/L1.stl",
+      "role": "pivot",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/R0.stl",
+      "role": "pivot",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/R1.stl",
+      "role": "pivot",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/frame.stl",
+      "role": "lid",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/rear.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/glass.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/active.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/knob1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/shaft1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/board1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/knob2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/shaft2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/board2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/knob3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/shaft3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/board3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/gamepad.stl",
+      "role": "pad",
+      "lid": false,
+      "group": "pad",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    },
+    {
+      "file": "scene/future.stl",
+      "role": "reserve",
+      "lid": false,
+      "group": "reserve",
+      "out": [
+        0,
+        0,
+        52
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "name": "Base + two hinges",
+      "items": [
+        [
+          "print/base.stl",
+          135,
+          97
+        ],
+        [
+          "print/left.stl",
+          93,
+          225
+        ],
+        [
+          "print/right.stl",
+          177,
+          225
+        ]
+      ]
+    },
+    {
+      "name": "SH1 screen holder",
+      "items": [
+        [
+          "print/SH1.stl",
+          135,
+          135
+        ]
+      ]
+    }
+  ],
+  "gaps": {
+    "radial": 0.45,
+    "axial": 0.6,
+    "glass": 0.5
+  },
+  "notes": "Lift-out screen in two wide saddles. Printed-in-place pivots bolt to the tray. Controls drop onto built-in board supports."
+}
