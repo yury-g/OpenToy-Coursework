@@ -1,0 +1,77 @@
+{
+  "revision": "R5",
+  "generated_at_utc": "2026-12-12T14:41:57Z",
+  "reused_screen_holder": "SH1 R3",
+  "parts": [
+    {
+      "physical_id": "SB1 R5",
+      "stl": "print/base.stl",
+      "part_key": "base",
+      "connected_bodies": 1,
+      "size_mm": [
+        238.0,
+        172.0,
+        48.2
+      ],
+      "volume_cm3": 119.4586,
+      "sha256": "a594812364337cc80e1c966615774997752c4544a1a4fac1d42a9b4bd78897df",
+      "description": "Thin-shell R5 DUPLO Folding Saddle base (238 x 172 x 48.2 mm; 12x7=84 hollow DUPLO studs; hollow arched pedestals & front stops; open underside)"
+    },
+    {
+      "physical_id": "HL1 R5",
+      "stl": "print/left.stl",
+      "part_key": "left",
+      "connected_bodies": 2,
+      "size_mm": [
+        38.008,
+        54.955,
+        22.0
+      ],
+      "volume_cm3": 16.4114,
+      "sha256": "3d7e85e8c9fa0f230bb1d67b8d4d9325dce02525748e7b663bbde83c060b104a",
+      "description": "Localized R5 captive print-in-place left Saddle hinge (0.45 mm radial / 0.60 mm axial; 22 mm tall; SH1 R3 rotating cup; debossed S5)"
+    },
+    {
+      "physical_id": "HR1 R5",
+      "stl": "print/right.stl",
+      "part_key": "right",
+      "connected_bodies": 2,
+      "size_mm": [
+        38.008,
+        54.955,
+        22.0
+      ],
+      "volume_cm3": 16.4114,
+      "sha256": "0bbdc9b4d9ce459b6d6f32a9dec8588f9e745597f8ddb7eb1910aaaea616b452",
+      "description": "Localized R5 captive print-in-place right Saddle hinge (0.45 mm radial / 0.60 mm axial; 22 mm tall; SH1 R3 rotating cup; debossed S5)"
+    },
+    {
+      "physical_id": "DK1 R5",
+      "stl": "print/dk1_knob_carrier.stl",
+      "part_key": "dk1",
+      "connected_bodies": 1,
+      "size_mm": [
+        31.8,
+        47.8,
+        12.2
+      ],
+      "volume_cm3": 5.1595,
+      "sha256": "f904256473db7eaabc97f6c129d03e9b1015bc76d36e49991cbbfa3e5c543f74",
+      "description": "Removable 2x3 DUPLO carrier (31.8 x 47.8 mm) for Arduino ABX00107 Modulino Knob (LEGO.scad splines+tubes; 4x M3 pilots; 2.8 mm solder gap)"
+    },
+    {
+      "physical_id": "DP1 R5",
+      "stl": "print/dp1_gamepad_carrier.stl",
+      "part_key": "dp1",
+      "connected_bodies": 1,
+      "size_mm": [
+        63.8,
+        31.8,
+        12.2
+      ],
+      "volume_cm3": 6.2421,
+      "sha256": "8b54a397f74adf0266df5e0c965f2cf0ed44caac51b950ac567eae0701231ec9",
+      "description": "Removable 4x2 DUPLO carrier (63.8 x 31.8 mm) for Adafruit #5743 Mini Gamepad QT (LEGO.scad splines+tubes; 4x M2.5 pilots; 2.8 mm solder gap)"
+    }
+  ]
+}

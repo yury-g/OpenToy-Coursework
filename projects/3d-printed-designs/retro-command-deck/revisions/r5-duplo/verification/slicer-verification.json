@@ -1,0 +1,368 @@
+{
+  "schema": "opentoy-retro-command-deck-r5-duplo-slicer-v1",
+  "generated_at_utc": "2026-12-12T14:47:44Z",
+  "part_revision": "R5",
+  "slicer_banner": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+  "effective_settings": {
+    "machine_profile": "Snapmaker U1 (0.4 nozzle)",
+    "process_profile": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+    "filament_profile": "Generic PLA @U1 0.4 nozzle",
+    "resolved_build_plate_type": "Textured PEI Plate",
+    "nozzle_diameter_mm": 0.4,
+    "layer_height_mm": 0.2,
+    "initial_layer_print_height_mm": 0.2,
+    "wall_loops": 3,
+    "sparse_infill_density": "15%",
+    "enable_support": false,
+    "brim": false,
+    "raft": false,
+    "enable_prime_tower": false
+  },
+  "network_or_printer_actions": "NONE",
+  "topology_gate_regression": {
+    "synthetic_collapsed_zero_area_mesh_rejected": "PASS_REJECTED",
+    "detail": "Topology gate REJECTED synthetic_collapsed_mesh: V=8, F=13, zero_area=1, is_watertight=False, is_volume=False, is_winding_consistent=True, trimesh_vol=8000.0000, manifold_status=No error, manifold_vol=8000.0000"
+  },
+  "portable_geometry_only_3mf_plates": {
+    "r5-plate1-base-hinges.3mf": {
+      "file": "print/r5-plate1-base-hinges.3mf",
+      "sha256": "2b95bb442f7abafef07f0dec521eea356b234b55ea67c5f3a614c18ede78a3c8",
+      "bytes": 885718,
+      "placed_object_count": 3,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1e-07,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "base#1",
+            "vertices": 39313,
+            "faces": 79286,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "left#2",
+            "vertices": 3006,
+            "faces": 6012,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "right#3",
+            "vertices": 3006,
+            "faces": 6012,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      }
+    },
+    "r5-plate2-duplo-carriers.3mf": {
+      "file": "print/r5-plate2-duplo-carriers.3mf",
+      "sha256": "2d84a952809c1a7603647461206cda6be80e4f0a1c91785bc48c5292431e41bc",
+      "bytes": 176180,
+      "placed_object_count": 4,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1e-07,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "dk1_knob_carrier#1",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dk1_knob_carrier#2",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dk1_knob_carrier#3",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dp1_gamepad_carrier#4",
+            "vertices": 2616,
+            "faces": 5228,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "saved_machine_specific_u1_plates": {
+    "r5-plate1-base-hinges-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r5-plate1-base-hinges-u1-generic-pla.gcode.3mf",
+      "is_primary_first_print": true,
+      "stage": "Plate 1 \u00b7 Complete R5 DUPLO Base + Both Hinges (print first; reuse SH1 R3)",
+      "sha256": "eecfb01a4ae780906e2efb7b042e8fe520cee101d0693b0cc1a7c50770c11b14",
+      "bytes": 7741843,
+      "source_portable_geometry_3mf": "print/r5-plate1-base-hinges.3mf",
+      "source_portable_geometry_3mf_sha256": "2b95bb442f7abafef07f0dec521eea356b234b55ea67c5f3a614c18ede78a3c8",
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.11e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "base#1",
+            "vertices": 39313,
+            "faces": 79286,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.11e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "left#2",
+            "vertices": 3006,
+            "faces": 6012,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 8.5e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "right#3",
+            "vertices": 3006,
+            "faces": 6012,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.08e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "placed_object_count": 3,
+      "layers": 241,
+      "max_z_mm": 48.2,
+      "estimated_filament_g": 152.08,
+      "estimated_print_time": "5h 57m 10s",
+      "prediction_seconds": 21430,
+      "supports_used": false,
+      "brim_used": false,
+      "support_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 965.45,
+      "bridge_extrusion_mm": 10487.75,
+      "extrusion_xy_bounds_mm": [
+        16.21,
+        11.21,
+        253.79,
+        252.26
+      ],
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS"
+    },
+    "r5-plate2-duplo-carriers-u1-generic-pla.gcode.3mf": {
+      "saved_file": "print/u1-sliced/r5-plate2-duplo-carriers-u1-generic-pla.gcode.3mf",
+      "is_primary_first_print": false,
+      "stage": "Plate 2 \u00b7 Removable Functional DUPLO Carriers (3x DK1 R5 + 1x DP1 R5)",
+      "sha256": "98f2ab4817374101ee95ac82792b451683c459a16c5832739068af952884f6ed",
+      "bytes": 1082541,
+      "source_portable_geometry_3mf": "print/r5-plate2-duplo-carriers.3mf",
+      "source_portable_geometry_3mf_sha256": "2d84a952809c1a7603647461206cda6be80e4f0a1c91785bc48c5292431e41bc",
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.39e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "dk1_knob_carrier#1",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.26e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dk1_knob_carrier#2",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.38e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dk1_knob_carrier#3",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.26e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dp1_gamepad_carrier#4",
+            "vertices": 2616,
+            "faces": 5228,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.39e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "placed_object_count": 4,
+      "layers": 61,
+      "max_z_mm": 12.2,
+      "estimated_filament_g": 25.94,
+      "estimated_print_time": "1h 2m 23s",
+      "prediction_seconds": 3743,
+      "supports_used": false,
+      "brim_used": false,
+      "support_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 0.0,
+      "bridge_extrusion_mm": 15396.21,
+      "extrusion_xy_bounds_mm": [
+        58.31,
+        91.31,
+        185.69,
+        189.69
+      ],
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS"
+    }
+  },
+  "hinge_bearing_layer_audit": [
+    {
+      "part": "print/left.stl",
+      "xy_mm": [
+        93.0,
+        225.0
+      ],
+      "layers_sampled": 110,
+      "first_layer": {
+        "z_mm": 0.2,
+        "centerline_mm": 3.726,
+        "est_gap_mm": 3.226
+      },
+      "tightest_layer": {
+        "z_mm": 19.4,
+        "centerline_mm": 0.855,
+        "est_gap_mm": 0.435
+      },
+      "middle_layer": {
+        "z_mm": 11.2,
+        "centerline_mm": 1.412,
+        "est_gap_mm": 0.992
+      },
+      "note": "Modeled in-plane centerline gap minus nominal line width (0.50 mm Layer 1, 0.42 mm upper); physical breakaway NOT TESTED."
+    },
+    {
+      "part": "print/right.stl",
+      "xy_mm": [
+        177.0,
+        225.0
+      ],
+      "layers_sampled": 110,
+      "first_layer": {
+        "z_mm": 0.2,
+        "centerline_mm": 3.726,
+        "est_gap_mm": 3.226
+      },
+      "tightest_layer": {
+        "z_mm": 19.4,
+        "centerline_mm": 0.855,
+        "est_gap_mm": 0.435
+      },
+      "middle_layer": {
+        "z_mm": 11.2,
+        "centerline_mm": 1.412,
+        "est_gap_mm": 0.992
+      },
+      "note": "Modeled in-plane centerline gap minus nominal line width (0.50 mm Layer 1, 0.42 mm upper); physical breakaway NOT TESTED."
+    }
+  ],
+  "r4_vs_r5_comparison": {
+    "comparison_basis": "Exact same stock Snapmaker U1 (0.4 nozzle) / 0.20mm Standard / Generic PLA (3 walls, 15% infill, 0.20/0.20 layers, Textured PEI Plate, enable_support=0, Brim OFF, Prime Tower OFF).",
+    "r4_saddle_plate1_base_hinges_g": 133.84,
+    "r4_saddle_plate1_base_hinges_time": "4h 27m 58s",
+    "r5_duplo_plate1_base_hinges_g": 152.08,
+    "r5_duplo_plate1_base_hinges_time": "5h 57m 10s",
+    "plate1_delta_g_vs_r4": 18.24,
+    "plate1_delta_pct_vs_r4": 13.6,
+    "r5_plate2_duplo_carriers_g": 25.94,
+    "r5_plate2_duplo_carriers_time": "1h 2m 23s",
+    "r5_new_print_total_2plates_g": 178.02,
+    "r5_new_print_total_2plates_time": "6h 59m 33s",
+    "reused_sh1_r3_already_printed_g": 59.03,
+    "full_console_incl_reused_sh1_g": 237.05,
+    "r4_full_console_incl_sh1_g": 192.87
+  },
+  "rendered_gcode_inspection_sheets": {
+    "u1-gcode-r5-plate1-base-hinges.png": {
+      "file": "verification/u1-gcode-r5-plate1-base-hinges.png",
+      "sha256": "52742a1136d054beddb82adfba8f097076ae6d033f88242304661b279a409773"
+    },
+    "u1-gcode-r5-plate2-carriers.png": {
+      "file": "verification/u1-gcode-r5-plate2-carriers.png",
+      "sha256": "4e32536a36af218a5d704d1363d0288ab0d99e3132da1005e84021ceca650d22"
+    },
+    "u1-gcode-r5-hinge-walls.png": {
+      "file": "verification/u1-gcode-r5-hinge-walls.png",
+      "sha256": "70673631c6b856ef04196c12185cbcf87d37ceaf5f462f7f20b0d34601530cc1"
+    }
+  }
+}

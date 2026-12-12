@@ -1,0 +1,214 @@
+{
+  "schema": "opentoy-retro-command-deck-r5-duplo-geometry-v1",
+  "generated_at_utc": "2026-12-12T14:41:57Z",
+  "part_revision": "R5",
+  "physical_status": "NOT_TESTED_UNPRINTED",
+  "fail_closed_csg_regressions": {
+    "syntax_error_rejected": "PASS_REJECTED",
+    "unknown_module_rejected": "PASS_REJECTED",
+    "missing_include_rejected": "PASS_REJECTED",
+    "assert_failure_rejected": "PASS_REJECTED",
+    "true_empty_intersection_passes": "PASS_EMPTY"
+  },
+  "raw_print_stls": {
+    "base.stl": {
+      "physical_id": "SB1 R5",
+      "part_key": "base",
+      "vertices": 39313,
+      "facets": 79286,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.035953,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "all_components_touch_bed": true,
+      "component_volumes_cm3": [
+        119.4586
+      ],
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 119458.5818,
+      "min_mm": [
+        -119.0,
+        0.0,
+        0.0
+      ],
+      "max_mm": [
+        119.0,
+        172.0,
+        48.2
+      ],
+      "size_mm": [
+        238.0,
+        172.0,
+        48.2
+      ],
+      "volume_cm3": 119.4586,
+      "sha256": "a594812364337cc80e1c966615774997752c4544a1a4fac1d42a9b4bd78897df"
+    },
+    "left.stl": {
+      "physical_id": "HL1 R5",
+      "part_key": "left",
+      "vertices": 3006,
+      "facets": 6012,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.000752,
+      "float32_bed_placement_stable": true,
+      "connected_components": 2,
+      "expected_components": 2,
+      "all_components_touch_bed": true,
+      "component_volumes_cm3": [
+        8.6212,
+        7.7902
+      ],
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 16411.4217,
+      "min_mm": [
+        -20.008,
+        -17.0,
+        0.0
+      ],
+      "max_mm": [
+        18.0,
+        37.955,
+        22.0
+      ],
+      "size_mm": [
+        38.008,
+        54.955,
+        22.0
+      ],
+      "volume_cm3": 16.4114,
+      "sha256": "3d7e85e8c9fa0f230bb1d67b8d4d9325dce02525748e7b663bbde83c060b104a"
+    },
+    "right.stl": {
+      "physical_id": "HR1 R5",
+      "part_key": "right",
+      "vertices": 3006,
+      "facets": 6012,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.000752,
+      "float32_bed_placement_stable": true,
+      "connected_components": 2,
+      "expected_components": 2,
+      "all_components_touch_bed": true,
+      "component_volumes_cm3": [
+        8.6212,
+        7.7902
+      ],
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 16411.4214,
+      "min_mm": [
+        -20.008,
+        -17.0,
+        0.0
+      ],
+      "max_mm": [
+        18.0,
+        37.955,
+        22.0
+      ],
+      "size_mm": [
+        38.008,
+        54.955,
+        22.0
+      ],
+      "volume_cm3": 16.4114,
+      "sha256": "0bbdc9b4d9ce459b6d6f32a9dec8588f9e745597f8ddb7eb1910aaaea616b452"
+    },
+    "dk1_knob_carrier.stl": {
+      "physical_id": "DK1 R5",
+      "part_key": "dk1",
+      "vertices": 2088,
+      "facets": 4172,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.067283,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "all_components_touch_bed": true,
+      "component_volumes_cm3": [
+        5.1595
+      ],
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 5159.4565,
+      "min_mm": [
+        -15.9,
+        -23.9,
+        0.0
+      ],
+      "max_mm": [
+        15.9,
+        23.9,
+        12.2
+      ],
+      "size_mm": [
+        31.8,
+        47.8,
+        12.2
+      ],
+      "volume_cm3": 5.1595,
+      "sha256": "f904256473db7eaabc97f6c129d03e9b1015bc76d36e49991cbbfa3e5c543f74"
+    },
+    "dp1_gamepad_carrier.stl": {
+      "physical_id": "DP1 R5",
+      "part_key": "dp1",
+      "vertices": 2616,
+      "facets": 5228,
+      "zero_area_degenerate_triangles": 0,
+      "min_edge_length_mm": 0.067283,
+      "float32_bed_placement_stable": true,
+      "connected_components": 1,
+      "expected_components": 1,
+      "all_components_touch_bed": true,
+      "component_volumes_cm3": [
+        6.2421
+      ],
+      "trimesh_is_watertight": true,
+      "trimesh_is_volume": true,
+      "trimesh_is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "manifold3d_volume_mm3": 6242.1095,
+      "min_mm": [
+        -31.9,
+        -15.9,
+        0.0
+      ],
+      "max_mm": [
+        31.9,
+        15.9,
+        12.2
+      ],
+      "size_mm": [
+        63.8,
+        31.8,
+        12.2
+      ],
+      "volume_cm3": 6.2421,
+      "sha256": "8b54a397f74adf0266df5e0c965f2cf0ed44caac51b950ac567eae0701231ec9"
+    }
+  },
+  "envelopes_mm": {
+    "folded_0deg": [
+      238.0,
+      172.0,
+      74.424
+    ],
+    "open_110deg": [
+      238.0,
+      218.202,
+      197.079
+    ]
+  }
+}

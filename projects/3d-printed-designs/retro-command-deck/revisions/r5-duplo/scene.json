@@ -1,0 +1,330 @@
+{
+  "title": "Saddle R5 \u00b7 DUPLO",
+  "revision": "R5",
+  "axis": [
+    0.0,
+    158.0,
+    59.0
+  ],
+  "open": 110.0,
+  "reused_screen_holder": "SH1 R3 (printed 2026-12-12 00:23, 59.03 g)",
+  "parts": [
+    {
+      "file": "scene/tray.stl",
+      "role": "base",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/L0.stl",
+      "role": "pivot",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/L1.stl",
+      "role": "pivot",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/R0.stl",
+      "role": "pivot",
+      "lid": false,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/R1.stl",
+      "role": "pivot",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/frame.stl",
+      "role": "lid",
+      "lid": true,
+      "group": "fixed",
+      "out": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "scene/rear.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/glass.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/active.stl",
+      "role": "screen",
+      "lid": true,
+      "group": "screen",
+      "out": [
+        0,
+        -127,
+        0
+      ]
+    },
+    {
+      "file": "scene/dk1_1.stl",
+      "role": "carrier",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/board1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/shaft1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/knob1.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob1",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/dk1_2.stl",
+      "role": "carrier",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/board2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/shaft2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/knob2.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob2",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/dk1_3.stl",
+      "role": "carrier",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/board3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/shaft3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/knob3.stl",
+      "role": "knob",
+      "lid": false,
+      "group": "knob3",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/dp1.stl",
+      "role": "carrier",
+      "lid": false,
+      "group": "pad",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/gamepad.stl",
+      "role": "pad",
+      "lid": false,
+      "group": "pad",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    },
+    {
+      "file": "scene/future.stl",
+      "role": "reserve",
+      "lid": false,
+      "group": "reserve",
+      "out": [
+        0,
+        0,
+        54
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "name": "Plate 1 \u00b7 Complete R5 DUPLO Base + Both Hinges (print first; reuse SH1 R3)",
+      "items": [
+        [
+          "print/base.stl",
+          135.0,
+          97.0
+        ],
+        [
+          "print/left.stl",
+          93.0,
+          225.0
+        ],
+        [
+          "print/right.stl",
+          177.0,
+          225.0
+        ]
+      ]
+    },
+    {
+      "name": "Plate 2 \u00b7 Removable Functional DUPLO Carriers (3x DK1 R5 + 1x DP1 R5)",
+      "items": [
+        [
+          "print/dk1_knob_carrier.stl",
+          74.0,
+          115.0
+        ],
+        [
+          "print/dk1_knob_carrier.stl",
+          122.0,
+          115.0
+        ],
+        [
+          "print/dk1_knob_carrier.stl",
+          170.0,
+          115.0
+        ],
+        [
+          "print/dp1_gamepad_carrier.stl",
+          122.0,
+          174.0
+        ]
+      ]
+    }
+  ],
+  "gaps": {
+    "radial": 0.45,
+    "axial": 0.6,
+    "glass": 0.5,
+    "duplo_stud_play": 0.03
+  }
+}

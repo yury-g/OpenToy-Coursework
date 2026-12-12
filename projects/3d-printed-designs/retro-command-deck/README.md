@@ -1,8 +1,8 @@
 # Retro Command Deck (`R1`) — Checked First-Fit CAD & Snapmaker U1 Deliverable
 
-[**R4 folding deck comparison**](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/) · [Assembly, tolerances and U1 downloads](hinge-lab/README.md) · Physical fit untested
+[**`R5` DUPLO Folding Saddle (Current — `16 mm` DUPLO clutch + reused printed `SH1 R3`)**](revisions/r5-duplo/README.md) · [`R4` folding deck comparison](https://yury-g.github.io/OpenToy-Coursework/hinge-lab/) ([`hinge-lab` docs](hinge-lab/README.md)) · Physical fit untested
 
-[← 3D Printed Designs](../README.md) · [**Stand-Style `R3` (Current — Simple 2-Part Stand)**](revisions/r3-stand/README.md) · [Folding `R2` (Preserved)](revisions/r2-folding/README.md) · [Print First & Acceptance](PRINT-FIRST.md) · [**Interactive 3D Assembly & Service Viewer**](https://yury-g.github.io/OpenToy-Coursework/retro-command-deck/) ([offline source](viewer/index.html)) · [Part-ID Manifest](part-ids.json) · [Independent review](verification/INDEPENDENT-REVIEW.md) · [Waveshare 7" Hardware Guide](../../../hardware/waveshare-7/README.md) · [ModMount v0.1 Spec](../modular-accessory-mounts/SPEC.md) · [Development Log](../DEVELOPMENT.md)
+[← 3D Printed Designs](../README.md) · [**`R5` DUPLO Saddle**](revisions/r5-duplo/README.md) · [Stand-Style `R3` (`SH1 R3` printed)](revisions/r3-stand/README.md) · [Folding `R2` (Preserved)](revisions/r2-folding/README.md) · [Print First & Acceptance](PRINT-FIRST.md) · [**Interactive 3D Assembly & Service Viewer (`R1`)**](https://yury-g.github.io/OpenToy-Coursework/retro-command-deck/) ([offline source](viewer/index.html)) · [Part-ID Manifest](part-ids.json) · [Independent review](verification/INDEPENDENT-REVIEW.md) · [Waveshare 7" Hardware Guide](../../../hardware/waveshare-7/README.md) · [ModMount v0.1 Spec](../modular-accessory-mounts/SPEC.md) · [Development Log](../DEVELOPMENT.md)
 
 > [!IMPORTANT]
 > **Verification & Release Boundary (`2026-12-11` · Revision `R1`):**

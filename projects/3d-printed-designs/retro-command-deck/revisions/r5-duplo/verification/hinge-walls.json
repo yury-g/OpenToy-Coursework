@@ -1,0 +1,50 @@
+[
+  {
+    "part": "print/left.stl",
+    "xy_mm": [
+      93.0,
+      225.0
+    ],
+    "layers_sampled": 110,
+    "first_layer": {
+      "z_mm": 0.2,
+      "centerline_mm": 3.726,
+      "est_gap_mm": 3.226
+    },
+    "tightest_layer": {
+      "z_mm": 19.4,
+      "centerline_mm": 0.855,
+      "est_gap_mm": 0.435
+    },
+    "middle_layer": {
+      "z_mm": 11.2,
+      "centerline_mm": 1.412,
+      "est_gap_mm": 0.992
+    },
+    "note": "Modeled in-plane centerline gap minus nominal line width (0.50 mm Layer 1, 0.42 mm upper); physical breakaway NOT TESTED."
+  },
+  {
+    "part": "print/right.stl",
+    "xy_mm": [
+      177.0,
+      225.0
+    ],
+    "layers_sampled": 110,
+    "first_layer": {
+      "z_mm": 0.2,
+      "centerline_mm": 3.726,
+      "est_gap_mm": 3.226
+    },
+    "tightest_layer": {
+      "z_mm": 19.4,
+      "centerline_mm": 0.855,
+      "est_gap_mm": 0.435
+    },
+    "middle_layer": {
+      "z_mm": 11.2,
+      "centerline_mm": 1.412,
+      "est_gap_mm": 0.992
+    },
+    "note": "Modeled in-plane centerline gap minus nominal line width (0.50 mm Layer 1, 0.42 mm upper); physical breakaway NOT TESTED."
+  }
+]
