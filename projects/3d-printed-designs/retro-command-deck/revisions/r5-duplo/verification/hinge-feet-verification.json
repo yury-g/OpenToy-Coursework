@@ -1,7 +1,7 @@
 {
   "schema": "opentoy-retro-command-deck-r5-hinge-feet-v1",
-  "generated_at_utc": "2026-12-13T19:19:39Z",
-  "physical_fit_status": "NOT_TESTED_UNPRINTED",
+  "generated_at_utc": "2026-12-13T19:24:37Z",
+  "physical_fit_status": "NOT_TESTED",
   "network_or_printer_actions": "NONE",
   "unchanged_baseline_sha256": {
     "print/base.stl": "a594812364337cc80e1c966615774997752c4544a1a4fac1d42a9b4bd78897df",
@@ -136,11 +136,10 @@
     },
     "cantilever_latch_mechanics": {
       "thickness_mm": 1.35,
-      "free_length_mm": 23.4,
-      "deflection_mm": 2.1,
-      "estimated_bending_strain_pct": 0.777,
-      "print_fiber_orientation": "Continuous Y-Z in-plane XY extrusion fibers (side-printed; zero Z-layer bending)",
-      "physical_snap_and_creep_status": "NOT_TESTED_UNPRINTED"
+      "modeled_tab_deflection_mm": 2.4,
+      "release_model": "Rigid rotation about a nominal root for clearance only. Force, local strain and fatigue are unmeasured.",
+      "print_orientation": "Outer face on bed. Latch bends in the plane of the deposited PLA layers.",
+      "physical_snap_and_creep_status": "NOT_TESTED"
     },
     "straight_down_install_16steps_max_clash_mm3": 0.0,
     "fold_sweep_0_to_110_plus_stops_max_clash_mm3": 0.0,
@@ -148,7 +147,7 @@
     "open_110deg_usbc_h1_plug_max_clash_mm3": 0.0
   },
   "slicer": {
-    "slicer_banner": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+    "slicer_banner": "Snapmaker Orca 2.4.2 (G-code header)",
     "profile": {
       "machine": "Snapmaker U1 (0.4 nozzle)",
       "process": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
@@ -248,7 +247,7 @@
       "layers": 257,
       "max_z_mm": 51.4,
       "estimated_filament_g": 19.93,
-      "estimated_filament_m": 0.0,
+      "estimated_filament_m": 6.68156,
       "estimated_time": "56m 14s",
       "prediction_seconds": 3374,
       "support_extrusion_mm": 0.0,
@@ -281,17 +280,17 @@
     },
     "gcode_audit_sheet": {
       "file": "verification/u1-gcode-r5-hinge-feet.png",
-      "sha256": "52d72d8031d6fd82ed46f610aef2e1b1dc557652601884216602fce6b0e3ff4a"
+      "sha256": "06861de8d0c915e535e6894fea421b77f6dc5aa20da9d1b001a22e1f38fb6cdc"
     }
   },
   "preview_images": {
     "07-r5-hinge-feet-detail-and-section.png": {
       "file": "images/07-r5-hinge-feet-detail-and-section.png",
-      "sha256": "518b7bfb0f373fdfe876b8401948355f2b7e46cf5ebaad89b12a6de8ef0d0f9f"
+      "sha256": "33092e101a18f82b00b7ae0d6693f060ea1a3fd5c75fb143a3ed6632685f16e3"
     },
     "08-r5-hinge-feet-assembled-deck.png": {
       "file": "images/08-r5-hinge-feet-assembled-deck.png",
-      "sha256": "46735717a8aafd16466df54431af86c776b197c64df996cb9475dd526aeb9599"
+      "sha256": "9000db1438d1fec9bbbd7ac088c50e527230663aa6e9c285d93cdab8f86dc1cc"
     }
   }
 }

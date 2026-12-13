@@ -435,14 +435,14 @@ Path(r"{tdir / 'anc.json'}").write_text(json.dumps(anc))
         dr.text((24, 14), "R5 SCREWLESS DUPLO HINGE-FOOT RETAINERS — HF1L R5 & HF1R R5 DETAIL + EXACT STL SECTION", fill="#F8FAFC", font=load_font(22, True))
         dr.text((24, 44), "Side-printed on outboard face (Supports OFF) · Captures existing HL1/HR1 R5 feet on printed SB1 R5 · Zero screws, pins or glue", fill="#CBD5E1", font=load_font(14, False))
         dr.rounded_rectangle([W - 434, 16, W - 24, 54], radius=8, fill="#C2410C")
-        dr.text((W - 229, 35), "UNPRINTED CAD · SNAP/CLUTCH NOT TESTED", fill="#FFFFFF", anchor="mm", font=load_font(14, True))
+        dr.text((W - 229, 35), "CAD · SNAP/CLUTCH NOT TESTED", fill="#FFFFFF", anchor="mm", font=load_font(14, True))
 
         a1 = anc["s1"]
-        callout(dr, (a1["arm"][0], a1["arm"][1] + 72), (24, 108, 470, 168), "Broad Top Retaining Arm (9.6x5.8 mm)", "Clamps L0/R0 flat flange at Z=48.65 (+1.55 clear of L1)", "#B91C1C")
-        callout(dr, (a1["barb"][0], a1["barb"][1] + 72), (24, 340, 470, 400), "Compliant Arch Snap-Latch (~0.78% strain)", "Peaked 45° barb locks under SB1 Z=32.8 arch peak", "#0F766E")
-        callout(dr, (a1["tab"][0], a1["tab"][1] + 72), (24, 620, 460, 680), "Outboard Thumb Release Tab", "Pinch 2.2 mm forward (-Y) & lift straight up (+Z)", "#7C3AED")
+        callout(dr, (a1["arm"][0], a1["arm"][1] + 72), (24, 108, 470, 168), "Broad Top Retaining Arm (9.6x5.8 mm)", "Sits 0.05 mm above the flat flange in CAD", "#B91C1C")
+        callout(dr, (a1["barb"][0], a1["barb"][1] + 72), (24, 340, 470, 400), "Arch latch (2.4 mm modeled travel)", "Peaked 45° barb locks under SB1 Z=32.8 arch peak", "#0F766E")
+        callout(dr, (a1["tab"][0], a1["tab"][1] + 72), (24, 620, 460, 680), "Outboard Thumb Release Tab", "Pull toward the controls to clear the arch, then lift", "#7C3AED")
         callout(dr, (a1["id"][0], a1["id"][1] + 72), (1320, 108, 1776, 168), "Debossed ID on Outboard Riser", "HF1L R5 / HF1R R5 on flat build-plate face (Z=0..0.4)", "#B45309")
-        callout(dr, (a1["duplo"][0], a1["duplo"][1] + 72), (1310, 620, 1776, 680), "Genuine 2x1 (16 mm) DUPLO Row 6 Foot", "Grasps Cols 0&1 / 10&11 studs (Z>=1.60, no floor protrusion)", "#1D4ED8")
+        callout(dr, (a1["duplo"][0], a1["duplo"][1] + 72), (1310, 620, 1776, 680), "Two-stud foot on 16 mm centers", "Grasps Cols 0&1 / 10&11 studs (Z>=1.60, no floor protrusion)", "#1D4ED8")
 
         # Bottom exact STL Y-Z section at X = -93.80 (pedestal center + arch peak + L0 hole + L1 0 deg!) & X = -88.0 (Col 0 stud!)
         sb = (24, 826, W - 24, H - 72)
@@ -479,12 +479,12 @@ Path(r"{tdir / 'anc.json'}").write_text(json.dumps(anc))
         draw_cut(m_hf,   -88.0, "#0284C7", 2)  # HF1L R5 DUPLO socket around Col 0 stud!
 
         dr.text(map_yz(116.0, 16.0), "Col 0 DUPLO Stud (Y=116)", fill="#0284C7", anchor="mm", font=load_font(12, True))
-        dr.text(map_yz(128.0, 35.0), "Folded 0° L1 Cup (+14 mm above latch)", fill="#EA580C", anchor="mm", font=load_font(12, True))
+        dr.text(map_yz(128.0, 35.0), "Folded 0° L1 Cup", fill="#EA580C", anchor="mm", font=load_font(12, True))
         dr.text(map_yz(147.0, 29.5), "Arch Peak Catch (Z=32.8)", fill="#0F766E", anchor="lm", font=load_font(12, True))
-        dr.text(map_yz(133.5, 58.0), "Top Arm + L0 Counterbore Boss (+1.55 clear of L1)", fill="#0F766E", anchor="rm", font=load_font(12, True))
+        dr.text(map_yz(133.5, 58.0), "Top Arm + L0 Counterbore Boss", fill="#0F766E", anchor="rm", font=load_font(12, True))
         dr.text(map_yz(170.0, 58.0), "Existing HL1 R5 (L0)", fill="#DC2626", anchor="lm", font=load_font(12, True))
 
-        dr.text((24, H - 54), "RETENTION VERIFIED IN CSG: +Z=1 mm lift hits SB1 arch (4.74 mm3) & L0 hits arm (128.9 mm3); ±0.25 mm DUPLO engagement 3.5-5.4 mm3; 56-pose sweep = 0.000 mm3.", fill="#FDE047", font=load_font(13, True))
+        dr.text((24, H - 54), "At 1 mm lift, the hook intersects the arch and the flange meets the arm. No added collisions across 56 sampled poses from 0 to 110 degrees.", fill="#FDE047", font=load_font(13, True))
         dr.text((24, H - 30), "BOUNDARY: Discrete rigid/deflected CAD verification ONLY. Physical snap strength, PLA creep/fatigue, and DUPLO clutch tightness remain NOT TESTED.", fill="#CBD5E1", font=load_font(13, False))
         p_out1 = IMG_DIR / "07-r5-hinge-feet-detail-and-section.png"
         cv.save(p_out1)
@@ -498,14 +498,14 @@ Path(r"{tdir / 'anc.json'}").write_text(json.dumps(anc))
         dr2.text((24, 14), "R5 DUPLO FOLDING SADDLE — SCREWLESS HINGE-FOOT RETAINERS INSTALLED (HF1L R5 + HF1R R5)", fill="#F8FAFC", font=load_font(23, True))
         dr2.text((24, 44), "Captures existing HL1/HR1 R5 feet on printed SB1 R5 (axis Y=158, Z=59 unchanged) · All 3 controls (DJ1, DK1, DP1) & cables preserved", fill="#CBD5E1", font=load_font(14, False))
         dr2.rounded_rectangle([W2 - 434, 16, W2 - 24, 54], radius=8, fill="#C2410C")
-        dr2.text((W2 - 229, 35), "UNPRINTED CAD · FIT NOT TESTED", fill="#FFFFFF", anchor="mm", font=load_font(14, True))
+        dr2.text((W2 - 229, 35), "CAD · FIT NOT TESTED", fill="#FFFFFF", anchor="mm", font=load_font(14, True))
 
         a2 = anc["s2"]
         callout(dr2, (a2["hf1l"][0], a2["hf1l"][1] + 72), (24, 108, 465, 168), "HF1L R5 (Left Screwless Retainer)", "Outboard riser inside tub channel + Row 6 Cols 0&1 DUPLO", "#B91C1C")
         callout(dr2, (a2["dj1"][0], a2["dj1"][1] + 72), (24, 620, 470, 680), "Protected DJ1 R5 (-80, 76) + COM-15168", "Rows 2..5 untouched; +0.2 mm DUPLO gap to HF1L foot", "#D97706")
         callout(dr2, (a2["hf1r"][0], a2["hf1r"][1] + 72), (1430, 115, 1896, 175), "HF1R R5 (Right Screwless Retainer)", "Clamps existing HR1 R5 flange + counterbore + arch peak", "#0F766E")
-        callout(dr2, (a2["duplo"][0], a2["duplo"][1] + 72), (1430, 440, 1896, 500), "Row 6 DUPLO Engagement (Y = 116 mm)", "Cols 10&11 studs; 117 mm center rear cable bay 100% open", "#1D4ED8")
-        callout(dr2, (a2["dk1"][0], a2["dk1"][1] + 72), (1430, 740, 1896, 800), "Protected DK1 (+16, 84) & DP1 (+32, 28)", "Zero control sacrifice; straight-down snap install/remove", "#475569")
+        callout(dr2, (a2["duplo"][0], a2["duplo"][1] + 72), (1430, 440, 1896, 500), "Row 6 DUPLO Engagement (Y = 116 mm)", "Columns 10 and 11 leave the 117 mm cable bay clear", "#1D4ED8")
+        callout(dr2, (a2["dk1"][0], a2["dk1"][1] + 72), (1430, 740, 1896, 800), "Protected DK1 (+16, 84) & DP1 (+32, 28)", "Keep both mounts in place while fitting the clips", "#475569")
 
         dr2.text((24, 1080 + 84), "ONLY 2 PIECES TO PRINT: HF1L R5 + HF1R R5 (White PLA, U1 0.4/0.20, Supports OFF). Reuses printed SB1 R5, SH1 R3, HL1/HR1 R5 & 3 control carriers.", fill="#FDE047", font=load_font(14, True))
         dr2.text((24, 1080 + 108), "LIMITATIONS: Physical snap force, PLA creep/fatigue, and DUPLO clutch tightness on printed SB1 R5 are NOT TESTED. LEGO/DUPLO trademarks without endorsement.", fill="#CBD5E1", font=load_font(13, False))
@@ -521,6 +521,7 @@ Path(r"{tdir / 'anc.json'}").write_text(json.dumps(anc))
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--private-out-dir", type=Path, default=None, help="Optional private directory for PREVIEW-READY.json, PRINT-READY.json & direct extracted .gcode")
+    ap.add_argument("--verify-saved", action="store_true", help="Refresh CAD evidence and check the existing slice without replacing either archive")
     args = ap.parse_args()
 
     U1_SLICED_DIR.mkdir(parents=True, exist_ok=True)
@@ -626,7 +627,7 @@ def main() -> int:
             cb_lock[lbl] = round(intersect_vol(l0_s, m_hl), 3)
         assert all(v > 0.5 for v in cb_lock.values()), f"Counterbore lock failed: {cb_lock}"
 
-        # Straight-down installation / removal path (16 steps, dz=0..45 mm, latch deflected 2.4 mm -> ~0.78% strain)
+        # Straight-down installation / removal path (16 steps, dz=0..45 mm, latch deflected 2.4 mm)
         install_max = 0.0
         for dz in (0, 1, 2, 3, 4, 6, 8, 10, 14, 18, 22, 26, 30, 35, 40, 45):
             hl_i = m_hlf.copy(); hl_i.apply_translation([0, 0, dz])
@@ -674,11 +675,10 @@ def main() -> int:
             "l0_counterbore_xy_lock_mm3": cb_lock,
             "cantilever_latch_mechanics": {
                 "thickness_mm": 1.35,
-                "free_length_mm": 23.4,
-                "deflection_mm": 2.1,
-                "estimated_bending_strain_pct": round(3 * 1.35 * 2.1 / (2 * 23.4 ** 2) * 100.0, 3),
-                "print_fiber_orientation": "Continuous Y-Z in-plane XY extrusion fibers (side-printed; zero Z-layer bending)",
-                "physical_snap_and_creep_status": "NOT_TESTED_UNPRINTED",
+                "modeled_tab_deflection_mm": 2.4,
+                "release_model": "Rigid rotation about a nominal root for clearance only. Force, local strain and fatigue are unmeasured.",
+                "print_orientation": "Outer face on bed. Latch bends in the plane of the deposited PLA layers.",
+                "physical_snap_and_creep_status": "NOT_TESTED",
             },
             "straight_down_install_16steps_max_clash_mm3": install_max,
             "fold_sweep_0_to_110_plus_stops_max_clash_mm3": sweep_max,
@@ -716,7 +716,15 @@ def main() -> int:
 
         p_out = PRINT_DIR / PLATE_3MF
         s_out = U1_SLICED_DIR / PLATE_GCODE_3MF
-        expected, p_meta = r3s.build_neutral_3mf({"items": PLATE_ITEMS, "portable_3mf": PLATE_3MF}, p_out)
+        if args.verify_saved:
+            r3s.ROOT = tdir
+        expected, p_meta = r3s.build_neutral_3mf({"items": PLATE_ITEMS, "portable_3mf": PLATE_3MF}, tdir / PLATE_3MF if args.verify_saved else p_out)
+        if args.verify_saved:
+            r3s.ROOT = ROOT
+            rb_saved = r3s.verify_3mf_solids(p_out, expected)
+            assert rb_saved["pass"] and rb_saved["max_symdiff_mm3"] == 0.0
+            p_meta.update(file=str(p_out.relative_to(ROOT)), sha256=sha256_file(p_out),
+                          bytes=p_out.stat().st_size, solid_readback_check=rb_saved)
         assert len(expected) == 2
         for (_, a), (_, b) in combinations(expected, 2):
             assert np.any(np.maximum(a.bounds[0] - b.bounds[1], b.bounds[0] - a.bounds[1]) >= 15.0), "Insufficient spacing on plate"
@@ -740,9 +748,10 @@ def main() -> int:
             "--export-3mf", PLATE_GCODE_3MF,
             PLATE_3MF,
         ]
-        res = subprocess.run(cmd, cwd=sub, capture_output=True, text=True)
-        assert res.returncode == 0 and (sub / PLATE_GCODE_3MF).exists(), f"U1 slice failed:\n{res.stdout}\n{res.stderr}"
-        shutil.copy2(sub / PLATE_GCODE_3MF, s_out)
+        if not args.verify_saved:
+            res = subprocess.run(cmd, cwd=sub, capture_output=True, text=True)
+            assert res.returncode == 0 and (sub / PLATE_GCODE_3MF).exists(), f"U1 slice failed:\n{res.stdout}\n{res.stderr}"
+            shutil.copy2(sub / PLATE_GCODE_3MF, s_out)
 
         info_res = subprocess.run([r3s.ORCA_BIN, "--datadir", str(clean_dd), "--info", PLATE_GCODE_3MF], cwd=U1_SLICED_DIR, capture_output=True, text=True)
         assert info_res.returncode == 0, f"--info rejected {PLATE_GCODE_3MF}"
@@ -756,6 +765,9 @@ def main() -> int:
         assert metrics["support_extrusion_mm"] == 0.0 and metrics["brim_skirt_extrusion_mm"] == 0.0
         assert metrics["md5_verified"] is True and metrics["privacy_audit"] == "PASS_0_LEAKS"
         raw_gcode_bytes, gcode_extra = parse_gcode_details(s_out)
+        assert gcode_extra["filament_used_mm"] > 0
+        metrics["estimated_filament_m"] = gcode_extra["filament_used_mm"] / 1000
+
         print(f"  [PASS] {PLATE_GCODE_3MF} | objs=2 | {metrics['layers']}L | {metrics['estimated_filament_g']} g ({gcode_extra['filament_used_m']} m) | {metrics['estimated_time']} | tools={gcode_extra['tools_used']} | temps={gcode_extra['nozzle_temps_c']}/{gcode_extra['bed_temps_c']}C | sup=0")
 
         print("[6/6] Rendering 4-panel saved U1 G-code layer audit sheet & writing manifests ...")
@@ -765,8 +777,8 @@ def main() -> int:
             "R5 SCREWLESS DUPLO HINGE-FOOT RETAINERS — SAVED U1 G-CODE AUDIT (HF1L R5 + HF1R R5 · SUPPORTS OFF)",
             f"2 objs | {metrics['layers']}L | {metrics['estimated_filament_g']} g ({gcode_extra['filament_used_m']} m) | {metrics['estimated_time']} | Tools: {','.join(gcode_extra['tools_used'])} | Nozzle {gcode_extra['nozzle_temps_c']}C / Bed {gcode_extra['bed_temps_c']}C | Supports OFF",
             [
-                ((20, 80, 888, 540), "Layer 1 (Z = 0.20 mm) — Flat Outboard Bed Contact & Debossed IDs", "HF1L R5 & HF1R R5 debossed glyphs on riser + continuous latch/arm fibers on PEI", segs, [0.20], (62, 100, 208, 170), 2),
-                ((912, 80, 1780, 540), "Arch Snap-Latch & L0 Counterbore Boss (Z = 21.80 mm)", "Peaked 45° arch barb (X=+/-93.8) + Ø5.2 locating boss + broad retaining arm", segs, [21.80], (62, 100, 208, 170), 2),
+                ((20, 80, 888, 540), "Layer 1 (Z = 0.20 mm) — Flat Outboard Bed Contact & Debossed IDs", "HF1L R5 & HF1R R5 debossed glyphs on riser + latch and arm perimeters on PEI", segs, [0.20], (62, 100, 208, 170), 2),
+                ((912, 80, 1780, 540), "Arch Snap-Latch & L0 Counterbore Boss (Z = 21.80 mm)", "Peaked 45° arch barb (X=+/-93.8) + Ø5.6 locating boss + broad retaining arm", segs, [21.80], (62, 100, 208, 170), 2),
                 ((20, 560, 888, 1040), "Col 0/11 DUPLO Stud Cavity & 1.57 mm Splines (Z = 27.60 mm)", "Exact 9.46 mm inscribed DUPLO clutch socket + flanking wall-flex relief notches", segs, [27.60], (62, 100, 208, 170), 2),
                 ((912, 560, 1780, 1040), "Col 1/10 DUPLO 45°-Arched Peak Closure (Z = 43.60 & 49.00 mm)", "Self-supporting <=2.82 mm peak bridge over 2nd DUPLO stud (0 supports)", segs, [43.60, 49.00], (62, 100, 208, 170), 2),
             ],
@@ -775,13 +787,13 @@ def main() -> int:
         verify_doc = {
             "schema": "opentoy-retro-command-deck-r5-hinge-feet-v1",
             "generated_at_utc": now_utc,
-            "physical_fit_status": "NOT_TESTED_UNPRINTED",
+            "physical_fit_status": "NOT_TESTED",
             "network_or_printer_actions": "NONE",
             "unchanged_baseline_sha256": unchanged_hashes,
             "raw_stl_topology": topo,
             "geometry_and_retention_checks": geom_checks,
             "slicer": {
-                "slicer_banner": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+                "slicer_banner": "Snapmaker Orca 2.4.2 (G-code header)",
                 "profile": {
                     "machine": r3s.U1_MACHINE_NAME,
                     "process": r3s.U1_PROCESS_NAME,
@@ -833,7 +845,7 @@ def main() -> int:
                 "schema": "opentoy-r5-hinge-feet-print-ready-v1",
                 "generated_at_utc": now_utc,
                 "status": "DIGITAL_SLICE_AND_VERIFICATION_READY_PHYSICAL_NOT_TESTED",
-                "physical_fit_status": "NOT_TESTED_UNPRINTED",
+                "physical_fit_status": "NOT_TESTED",
                 "network_or_printer_actions": "NONE",
                 "worktree": str(REPO),
                 "branch": "cad/r5-hinge-feet",
@@ -876,7 +888,7 @@ def main() -> int:
                 "known_limitations": [
                     "Physical snap-latch retention force, PLA creep/fatigue, and DUPLO stud clutch tightness on printed SB1 R5 are NOT TESTED.",
                     "Side-printed DUPLO sockets use exact LEGO.scad stud_play (0.03 mm -> 9.46 mm inscribed) with 45-deg self-supporting arched roofs (<=2.82 mm peak bridge); actual printed fit depends on filament flow and tolerance.",
-                    "Stop immediately if excessive force is required to snap over Row 6 studs or into SB1 R5 pedestal arch; release by pinching outboard thumb tab ~2.2 mm forward (-Y) before lifting straight up (+Z).",
+                    "Stop immediately if excessive force is required to snap over Row 6 studs or into SB1 R5 pedestal arch; release by pinching outboard thumb tab about 2.4 mm forward (-Y) before lifting straight up (+Z).",
                 ],
             }
             (args.private_out_dir / "PRINT-READY.json").write_text(json.dumps(print_ready, indent=2) + "\n", encoding="utf-8")

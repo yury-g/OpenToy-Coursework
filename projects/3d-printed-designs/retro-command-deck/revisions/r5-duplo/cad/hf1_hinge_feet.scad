@@ -10,19 +10,19 @@
 //     using verified LEGO.scad parameters (stud_od=9.40, stud_play=0.03,
 //     wall_play=0.10, wall_t=1.60, spline_len=1.57, stud_h=4.50).
 //   - Triple positive screwless retention:
-//       1) Broad 9.6 x 5.8 mm top retaining arm pressing flat on L0/R0 front
-//          flange (Z=48.65, +1.55 mm clear of rotating L1/R1 across 0..110 deg)
-//          + 45-deg self-supporting locating boss (Ø5.2 -> Ø4.4) seated 1.80 mm
-//          inside L0/R0's Ø6.20 mm M3 counterbore (locks X/Y positively).
-//       2) Side-printed continuous-fiber compliant cantilever arch snap-latch
-//          (t=1.35 mm, L=23.4 mm -> ~0.78% bending strain) with peaked 45-deg
+//       1) Broad 9.6 x 5.8 mm top retaining arm spanning the L0/R0 front
+//          flange (Z=48.65, nominal gap 0.05 mm)
+//          + tapered locating boss (Ø5.6 -> Ø5.0) projecting 2.00 mm
+//          into L0/R0's Ø6.20 mm M3 counterbore (locks X/Y positively).
+//       2) Side-printed compliant cantilever arch snap-latch
+//          (t=1.35 mm, 2.4 mm nominal travel for the release check) with peaked 45-deg
 //          barb clicking positively underneath SB1 R5 pedestal arch peak (Z=32.8)
 //          + exposed outboard thumb release tab for tool-free hand removal.
 //       3) Two-stud 16 mm DUPLO clutch foot on Row 6 (Y=108.1..123.9, Z>=1.60,
 //          zero protrusion below SB1 floor) clearing DJ1(-80,76), DK1(+16,84),
 //          DP1(+32,28) and the 117 mm rear cable corridor completely.
 //   - Print orientation: Side-printed flat on outboard Y-Z face (Z_print = 0 at
-//     X = +/-115.6 mm) -> 100% Supports OFF, Brim OFF, continuous fibers through
+//     X = +/-115.6 mm) -> 100% Supports OFF, Brim OFF, PLA perimeters at the
 //     riser, top retaining arm, and cantilever snap spring.
 //   - LEGO and DUPLO are trademarks of the LEGO Group; no endorsement implied.
 //     Physical snap strength, creep, and DUPLO clutch fit are NOT TESTED.
@@ -52,21 +52,21 @@ x_duplo_in    = -64.10;     // Col 1 inner DUPLO brick face (-72 + 7.9)
 y_duplo_ctr   = 116.00;     // Row 6 stud center Y
 y_duplo_front = 108.10;     // +0.20 mm clear of DJ1 R5 / DK1 R5 Y_max = 107.90!
 y_duplo_rear  = 123.90;     // +3.10 mm clear of SB1 R5 rear rail Y = 127..129
-y_arm_front   = 138.60;     // Clears folded 0 deg L1 cup (Y_max = 136.6) by +2.0 mm!
-y_arm_rear    = 148.20;     // Clears L0 hinge knuckle (Y_min = 149.27) by +1.07 mm!
+y_arm_front   = 138.60;     // Check against the folded cup in the pose sweep
+y_arm_rear    = 148.20;     // Check against the actual curved shoulder at each height
 y_hole_ctr    = 144.20;     // Exact L0 M3 counterbore center Y
 
-z_arm_bot     = 48.65;      // +0.10 mm clear of L0 flange top (48.55); +0.45 mm over pedestal rim (48.20)
-z_arm_top     = 54.45;      // 5.80 mm thick arm; +1.55 mm clear of L1 (min Z = 56.00 across 0..110 deg!)
+z_arm_bot     = 48.65;      // +0.05 mm clear of L0 flange top (48.60); +0.45 mm over pedestal rim (48.20)
+z_arm_top     = 54.45;      // 5.80 mm thick arm
 z_floor_clr   = 4.50;       // +0.80 mm clear of SB1 rear rail (Z=3.7) & +0.50 mm over side web (Z=4.0)
 z_beam_top    = 9.50;       // 5.00 mm thick structural floor beam connecting DUPLO foot to riser & latch
 
-// Compliant cantilever arch snap-latch (continuous Y-Z fibers when side-printed!)
+// Compliant cantilever arch snap-latch (Y-Z bending plane when side-printed!)
 y_latch_back  = 136.25;     // +0.75 mm clear in front of SB1 pedestal front wall (Y=137.00)
-latch_t       = 1.35;       // 3 walls on 0.4 mm nozzle -> ~0.78% strain at 2.1 mm deflection
+latch_t       = 1.35;       // Check web continuity in the 0.4 mm slice
 y_latch_front = y_latch_back - latch_t;  // 134.90
 z_latch_root  = 6.00;
-z_latch_top   = 29.40;      // Free length L = 23.4 mm
+z_latch_top   = 29.40;      // Beam extends into the solid root
 barb_y_tip    = 138.55;     // Engages 1.55 mm deep past Y=137.00 pedestal front wall under Z=32.8 arch peak!
 
 // Clean 2D rounded rectangle in Y-Z plane (for single-extrusion non-coplanar solids along X)
@@ -141,7 +141,7 @@ module hf1l_deck_solid(id_text = "HF1L R5", latch_flex = 0.0) {
             //    Lower rear floor tie bridging riser forward to floor beam & latch root
             abox(x_out_face - 1.0, x_riser_in - 0.30, y_latch_front + 0.30, y_arm_rear - 0.70, z_floor_clr + 0.50, z_beam_top - 0.50);
 
-            //    Self-supporting 45-deg locating boss seated 2.00 mm inside L0's Ø6.20 mm counterbore!
+            //    Tapered locating boss extending approximately 1.95 mm inside L0's Ø6.20 mm counterbore!
             //    Ø5.60 mm top (+0.30 mm/side crisp slip in Ø6.20 bore) tapering to Ø5.00 mm tip!
             hull() {
                 translate([x_ped_ctr, y_hole_ctr, z_arm_bot - 0.05])
@@ -171,7 +171,7 @@ module hf1l_deck_solid(id_text = "HF1L R5", latch_flex = 0.0) {
             //    Floor connection into latch root across X in [-96.50, -90.60]
             abox(x_duplo_out - 0.60, -90.60, y_duplo_rear - 1.40, y_latch_back - 0.25, z_floor_clr + 0.50, z_beam_top - 0.80);
 
-            // 5. SIDE-PRINTED COMPLIANT CANTILEVER ARCH SNAP-LATCH (continuous Y-Z fibers!)
+            // 5. SIDE-PRINTED COMPLIANT CANTILEVER ARCH SNAP-LATCH (Y-Z bending plane!)
             translate([0, 135.6, 9.0])
                 rotate([flex_ang, 0, 0])
                     translate([0, -135.6, -9.0]) {
