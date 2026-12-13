@@ -250,6 +250,7 @@ def parse_gcode_details(gcode_3mf: Path) -> tuple[bytes, dict]:
     return raw, {
         "gcode_sha256": hashlib.sha256(raw).hexdigest(),
         "gcode_bytes": len(raw),
+        "estimated_filament_m": float(rx(r";\s*filament used \[mm\]\s*=\s*([0-9.]+)", "0")) / 1000.0,
         "tools_used": tools_used,
         "nozzle_temps_c": nozzle_temps,
         "bed_temps_c": bed_temps,
@@ -920,7 +921,7 @@ def main() -> int:
                     "All three carriers are unprinted/untested; owner completion of printed SB1 R5 base and SH1 R3 does NOT prove physical DUPLO clutch fit or stock-LEGO compatibility.",
                     "SparkFun COM-15168 PCB (25.4x50.8 mm), 6x Ø3.302 mm holes, J1/J4 Qwiic positions, and S1 14 through-hole pads are verified from manufacturer EAGLE blob 192ada42; thumbstick cap height (32 mm env) and Ø46 mm sweep are source-limited estimates.",
                     "Default seated position (-80, 76) clears front stop pillar with full Ø46 mm sweep (+7.8 mm); folded 0 deg SH1 R3 bezel headroom over 32 mm cap estimate is +0.80 mm (+3.00 mm glass) and requires physical check before closing lid.",
-                    "Use M3 x 5 mm or M3 x 6 mm screws on DJ1 R5 (6 blind Ø2.75 mm pilots, 4.40 mm deep, terminating +0.20 mm above DUPLO clutch cavity; stop if screw bottoms or flexes PCB).",
+                    "Use four M3 x 5 mm screws at H1-H4 on DJ1 R5. H5/H6 near the stick remain support-only initially: diameter6 mm heads can foul its outline; optional heads diameter5 mm maximum require physical movement check. Six blind diameter2.75 mm pilots are 4.40 mm deep; 6 mm screws have no nominal bottom allowance through assumed1.6 mm PCB. Stop if screw bottoms or flexes PCB.",
                 ],
             }
             (args.private_out_dir / "PRINT-READY.json").write_text(json.dumps(print_ready, indent=2) + "\n", encoding="utf-8")

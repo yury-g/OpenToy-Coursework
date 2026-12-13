@@ -401,7 +401,7 @@
       "layers": 62,
       "max_z_mm": 12.4,
       "estimated_filament_g": 21.24,
-      "estimated_filament_m": 0.0,
+      "estimated_filament_m": 7.12245,
       "estimated_time": "51m 43s",
       "prediction_seconds": 3103,
       "support_extrusion_mm": 0.0,
@@ -452,5 +452,10 @@
       "file": "images/06-r5-three-controls-fitted-deck.png",
       "sha256": "00eebf6489bb19a0dc2679a1cb457f06c543688674e7fffc060f5248ea4db7f3"
     }
+  },
+  "independent_review": {
+    "fasteners": "Use four M3x5 at H1-H4; H5/H6 support-only initially, optional diameter5mm maximum head after physical check. Diameter6mm head can foul S1; 6mm screw length has zero nominal bottom allowance.",
+    "reference_limits": "PCB thickness1.6mm, solder protrusion2.2mm and cap envelope are assumptions; EAGLE verifies XY only.",
+    "toolpath": "Unchanged; report-only corrections."
   }
 }
