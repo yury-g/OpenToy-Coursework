@@ -50,7 +50,7 @@ Both revisions were sliced with the exact same stock Snapmaker U1 `Generic PLA` 
 
 ## 3. Saved U1 G-Code Layer & Hinge Bearing Audit
 
-| Plate 1 Saved G-Code Audit (`SB1 R5 + HL1/HR1 R5`) | Plate 2 Saved G-Code Audit (`3× DK1 R5 + 1× DP1 R5`) |
+| Plate 1 Saved G-Code Audit (`SB1 R5 + HL1/HR1 R5`) | Historical Four-Carrier Plate 2 Audit (`3× DK1 R5 + 1× DP1 R5`; superseded) |
 | --- | --- |
 | [![Saved U1 G-code audit for R5 Plate 1 base and hinges](verification/u1-gcode-r5-plate1-base-hinges.png)](verification/u1-gcode-r5-plate1-base-hinges.png) | [![Saved U1 G-code audit for R5 Plate 2 DUPLO carriers](verification/u1-gcode-r5-plate2-carriers.png)](verification/u1-gcode-r5-plate2-carriers.png) |
 
@@ -71,6 +71,10 @@ Both revisions were sliced with the exact same stock Snapmaker U1 `Generic PLA` 
 
 ## 4. Functional `16 mm` DUPLO Clutch, Relocation & Mechanical Clearances
 
+**Current three-control layout:** carrier centers are DJ1 **`(-80, 76)`**, DK1 **`(+16, 84)`**, DP1 **`(+32, 28)`**, in the CAD base datum (+Y toward the hinges). DJ1 is one 16 mm row toward the hinges from the old `(-80, 60)` reservation. **Do not use that old reservation for the installed joystick:** its modeled thumb sweep overlaps the front stop by `21.948 mm³`. The current layout and sampled connector checks are in [three-control verification](verification/three-controls-verification.json). Check full stick travel with the lid open; remove DJ1 before folding unless the actual cap height and clearance have been checked. Current modeled folded headroom is only `0.8 mm` to the bezel, using an illustrative cap envelope.
+
+The original four-control checks below are preserved as dated design history; they do not replace the current three-control placement above.
+
 - **Geometry & Attribution:** Stud dimensions are reproduced from the source parameters; carrier walls, inner splines (`1.57 mm`) and clutch tubes (`Ø13.10 mm`) are generated with [`modular-accessory-mounts/source/vendor/LEGO.scad`](../../../modular-accessory-mounts/source/vendor/LEGO.scad) by **Christopher Finke (MIT License)** (`stud_spacing = 16.00 mm`, `stud_diameter = 9.40 mm`, `hollow_stud_inner_diameter = 6.50 mm`, `stud_height = 4.50 mm`, `wall_play = 0.10 mm`, `stud_play = 0.03 mm`, `stud_rescale = 1.00`). *LEGO® and DUPLO® are trademarks of the LEGO Group, which does not sponsor, authorize, or endorse this project; stock-LEGO physical clutch qualification is `Not tested`.*
 - **Clutch Engagement Verification ([`verification/motion-clearance.json`](verification/motion-clearance.json)):**
   - `DK1 R5` (`2×3`) at `K1 (-32, 84)` and `DP1 R5` (`4×2`) at `GP (32, 28)` both show **`0.000 mm³`** nominal seated interference (`+1.70 mm` stud-top air gap).
@@ -78,7 +82,7 @@ Both revisions were sliced with the exact same stock Snapmaker U1 `Generic PLA` 
   - **Five empty-carrier relocation checks pass (`0.000 mm³`):** Moving `DK1 R5` (`-80, 52`, `+80, 84`, `-32, 52`) or `DP1 R5` (`-48, 28`, `+16, 92`) clears `SB1 R5`, front stop pillars, and the folded `0°` `SH1 R3` lid. These checks omit the carried boards and neighboring controls; the populated default layout has its own fold check.
 - **Folded `0°` Headroom & `56`-Pose Sweep (`0°..110°` every `2°`):** Raising the hinge axis `+2.0 mm` over `R4` (`Y = 158, Z = 59.0 mm`; unchanged `HL1/HR1` hinge geometry) seats `SH1 R3`'s outer frame on two hollow front closed-stop pillars (`X = ±99.5`, `Z = 46.80 mm`) located outside the `12`-column (`X ∈ [-96, +96]`) DUPLO field:
   - **Installed controls (modeled):** `3× ABX00107` illustrative caps (`Z = 37.80 mm`) clear the folded bezel by **`+9.00 mm`** (`+11.20 mm` to cover glass); official Adafruit `#5743` STL (`Z = 25.27 mm`) clears by **`+21.53 mm`**.
-  - **Reserved future SparkFun `COM-15168` (`2×4` DUPLO footprint at `(-80, 60)`, `25.4 × 50.8 mm` 6-hole EAGLE PCB + `Ø46 mm` thumb sweep, NOT installed):** `32.0 mm` modeled envelope clears folded bezel by **`+1.00 mm`** (`+3.20 mm` to glass) — physical thumbstick cap height remains unmeasured and unqualified for folded fit.
+  - **Historical uninstalled reservation — not the current DJ1 position:** SparkFun `COM-15168` (`2×4` DUPLO footprint at `(-80, 60)`, `25.4 × 50.8 mm` 6-hole EAGLE PCB + `Ø46 mm` thumb sweep, NOT installed):** `32.0 mm` modeled envelope clears folded bezel by **`+1.00 mm`** (`+3.20 mm` to glass) — physical thumbstick cap height remains unmeasured and unqualified for folded fit.
   - **Overtravel & Overclose Stops:** `+113°` hits both hinge rear hard stops (`2` hits); `-0.8°` overclose contacts `SB1 R5` front stops against `SH1 R3` outer frame ONLY (`0` contact with glass, knobs, or `#5743`).
 - **Serviceability & Cable Boundaries:**
   - Open `110°` discrete-sampled insertion/extraction checks pass (`0.000 mm³`) for `HL1/HR1 R5` (`51`-step vertical drop + `Ø7 mm` driver), `SH1 R3` (`46`-step lift-out from saddle cups), all `4` carriers (sampled drop), dual USB-C (`54 mm`), `H1 HY2.0` (`25 mm`), `SD1` (`20 mm`), and all `4` Qwiic JST-SH plugs (`14 mm`); oversized USB-C negative blocker triggers `332.9 mm³`.
@@ -99,9 +103,9 @@ Both revisions were sliced with the exact same stock Snapmaker U1 `Generic PLA` 
 
 **First-Fit Physical Acceptance Checklist (Record observed outcome on printed parts — currently ALL `Not tested`):**
 1. **`HL1 R5` & `HR1 R5` PIP Breakaway (`Not tested`):** Confirm both hinges free cleanly by hand without cracking the `45°` conical trunnions, rotate smoothly `0°..110°`, and hold `SH1 R3` without unintended axial pop-out.
-2. **Reused `SH1 R3` Drop-In & Folded Front Stops (`Not tested`):** Drop already-printed `SH1 R3` into both rotating cups, close slowly to `0°`, and confirm `SH1 R3` outer frame lands squarely on both front stop pillars (`X = ±99.5`) with clear daylight above knob caps and `#5743` before applying pressure.
-3. **`DK1 R5` / `DP1 R5` DUPLO Clutch & Relocation (`Not tested`):** Seat each carrier onto `SB1 R5` hollow studs across at least 3 different `16 mm` stations; confirm repeatable hand-removable retention without cracking `1.6 mm` walls or splines. (Optional check against a stock DUPLO brick may be logged separately; stock-LEGO fit is not guaranteed.)
-4. **Board Mounting & Cable Routing (`Not tested`):** Dry-fit `ABX00107` and `#5743` on their carriers before driving the recommended `5 mm` screws (stop immediately if a screw bottoms or flexes a PCB); verify Qwiic JST-SH plugs clear the adjacent carrier row and unplug rear USB-C/H1 cables prior to folding.
+2. **Reused `SH1 R3` Drop-In & Folded Front Stops (`Not tested`):** Drop already-printed `SH1 R3` into both rotating cups, close slowly to `0°`, and confirm `SH1 R3` outer frame lands squarely on both front stop pillars (`X = ±99.5`) with clear daylight above knob caps and `#5743` before applying pressure. Remove DJ1 first unless its actual stick/cap has been qualified for this motion; the illustrative `0.8 mm` headroom is not a physical clearance guarantee.
+3. **`DK1 R5` / `DJ1 R5` / `DP1 R5` DUPLO Clutch & Relocation (`Not tested`):** Test empty carriers on the studs first; install populated controls only at the current layout above, then check any relocation for board, finger and cable clearance; confirm repeatable hand-removable retention without cracking `1.6 mm` walls or splines. (Optional check against a stock DUPLO brick may be logged separately; stock-LEGO fit is not guaranteed.)
+4. **Board Mounting & Cable Routing (`Not tested`):** Dry-fit `ABX00107`, SparkFun `COM-15168`, and `#5743` on their carriers before driving the recommended `5 mm` screws (stop immediately if a screw bottoms or flexes a PCB); verify both SparkFun Qwiic connectors and the other plugs clear neighboring carriers. Exercise full joystick travel with the lid OPEN. Unplug rear USB-C/H1 cables and remove the joystick carrier before folding until actual cap clearance is confirmed.
 
 ---
 

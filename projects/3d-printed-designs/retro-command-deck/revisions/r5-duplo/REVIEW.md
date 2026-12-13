@@ -17,3 +17,5 @@ Independent review checked the pinned EAGLE hole locations, unchanged DK1/DP1 ha
 Review corrections: H5/H6 near the stick do not qualify for ordinary Ø6 mm screw heads; use H1–H4 initially and check optional narrow heads physically. Recommend M3 × 5 mm, since 6 mm length has no nominal bottom allowance. Filament-length metadata corrected to 7.12245 m from the saved G-code. These changes did not alter meshes or toolpaths.
 
 Board thickness, solder protrusion, cap height and sweep are modeled assumptions. Printed fit, screw retention, cable handling and closed-screen clearance remain untested.
+
+A second review caught stale placement guidance: current DJ1 is at (-80,76), one stud row toward the hinges from the old (-80,60) reservation, whose modeled thumb sweep contacts the front stop. The guide now identifies that old layout and layer sheet as history, includes DJ1 in dry-fit checks, and requires open-lid travel testing plus removal before folding until actual cap clearance is checked.
