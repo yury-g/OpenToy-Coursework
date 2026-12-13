@@ -1,0 +1,456 @@
+{
+  "schema": "opentoy-retro-command-deck-r5-three-controls-v1",
+  "generated_at_utc": "2026-12-13T14:03:52Z",
+  "physical_fit_status": "NOT_TESTED_UNPRINTED",
+  "network_or_printer_actions": "NONE",
+  "eagle_source": {
+    "repo_path": "projects/3d-printed-designs/retro-mini/proposals/accessories-v0.1/source/vendor/Qwiic_Joystick.brd",
+    "git_blob_sha1": "192ada4285d81558d03dc56e868513e83b40377f",
+    "sha256": "a17846c831faea482de2bebfd5a4d39b4f0905b54de5b96ee6fe6fb053b44f38",
+    "pcb_size_mm": [
+      25.4,
+      50.8
+    ],
+    "six_holes_mm": [
+      [
+        2.54,
+        2.54,
+        3.302
+      ],
+      [
+        2.54,
+        27.94,
+        3.302
+      ],
+      [
+        2.54,
+        48.26,
+        3.302
+      ],
+      [
+        22.86,
+        2.54,
+        3.302
+      ],
+      [
+        22.86,
+        27.94,
+        3.302
+      ],
+      [
+        22.86,
+        48.26,
+        3.302
+      ]
+    ],
+    "centered_holes_mm": [
+      [
+        -10.16,
+        -22.86
+      ],
+      [
+        -10.16,
+        2.54
+      ],
+      [
+        -10.16,
+        22.86
+      ],
+      [
+        10.16,
+        -22.86
+      ],
+      [
+        10.16,
+        2.54
+      ],
+      [
+        10.16,
+        22.86
+      ]
+    ],
+    "qwiic_connectors": [
+      {
+        "name": "J1",
+        "x": 5.08,
+        "y": 38.1,
+        "rot": "R270"
+      },
+      {
+        "name": "J4",
+        "x": 20.32,
+        "y": 38.1,
+        "rot": "R90"
+      }
+    ],
+    "joystick_s1_center_mm": [
+      12.7,
+      12.7
+    ]
+  },
+  "unchanged_baseline_sha256": {
+    "print/dk1_knob_carrier.stl": "f904256473db7eaabc97f6c129d03e9b1015bc76d36e49991cbbfa3e5c543f74",
+    "print/dp1_gamepad_carrier.stl": "8b54a397f74adf0266df5e0c965f2cf0ed44caac51b950ac567eae0701231ec9",
+    "print/base.stl": "a594812364337cc80e1c966615774997752c4544a1a4fac1d42a9b4bd78897df",
+    "print/r5-plate2-duplo-carriers.3mf": "2d84a952809c1a7603647461206cda6be80e4f0a1c91785bc48c5292431e41bc",
+    "print/u1-sliced/r5-plate2-duplo-carriers-u1-generic-pla.gcode.3mf": "98f2ab4817374101ee95ac82792b451683c459a16c5832739068af952884f6ed"
+  },
+  "raw_stl_topology": {
+    "dk1_knob_carrier.stl": {
+      "file": "print/dk1_knob_carrier.stl",
+      "sha256": "f904256473db7eaabc97f6c129d03e9b1015bc76d36e49991cbbfa3e5c543f74",
+      "vertices": 2088,
+      "faces": 4172,
+      "zero_area_triangles": 0,
+      "min_edge_mm": 0.067283,
+      "connected_bodies": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "float32_bed_watertight": true,
+      "bounds_min_mm": [
+        -15.9,
+        -23.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        15.9,
+        23.9,
+        12.2
+      ],
+      "size_mm": [
+        31.8,
+        47.8,
+        12.2
+      ],
+      "volume_cm3": 5.1595
+    },
+    "dp1_gamepad_carrier.stl": {
+      "file": "print/dp1_gamepad_carrier.stl",
+      "sha256": "8b54a397f74adf0266df5e0c965f2cf0ed44caac51b950ac567eae0701231ec9",
+      "vertices": 2616,
+      "faces": 5228,
+      "zero_area_triangles": 0,
+      "min_edge_mm": 0.067283,
+      "connected_bodies": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "float32_bed_watertight": true,
+      "bounds_min_mm": [
+        -31.9,
+        -15.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        31.9,
+        15.9,
+        12.2
+      ],
+      "size_mm": [
+        63.8,
+        31.8,
+        12.2
+      ],
+      "volume_cm3": 6.2421
+    },
+    "dj1_joystick_carrier.stl": {
+      "file": "print/dj1_joystick_carrier.stl",
+      "sha256": "dfd3d442de549551485a9f1e3d10db7d549ed19dea6b1282a37b9a339e6f8e78",
+      "vertices": 2933,
+      "faces": 5862,
+      "zero_area_triangles": 0,
+      "min_edge_mm": 0.067285,
+      "connected_bodies": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "float32_bed_watertight": true,
+      "bounds_min_mm": [
+        -15.9,
+        -31.9,
+        0.0
+      ],
+      "bounds_max_mm": [
+        15.9,
+        31.9,
+        12.4
+      ],
+      "size_mm": [
+        31.8,
+        63.8,
+        12.4
+      ],
+      "volume_cm3": 6.347
+    }
+  },
+  "geometry_checks": {
+    "pilot_roof_seal_above_clutch_cavity_z6p30": true,
+    "six_m3_pilots_open_at_z9p00": true,
+    "com15168_pcb_and_14_s1_pins_seated_clash_mm3": 0.0,
+    "com15168_negative_drop_blocker_mm3": 94.34,
+    "qwiic_j1_j4_plug_vs_dj1_max_clash_mm3": 0.0,
+    "qwiic_j1_j4_plug_vs_deck_max_clash_mm3": 0.0,
+    "duplo_clutch_and_relocations": {
+      "default_(-80,76)": {
+        "xy_mm": [
+          -80.0,
+          76.0
+        ],
+        "seated_clash_mm3": 0.0,
+        "lateral_0p25mm_clutch_mm3": {
+          "+X_0.25mm": 6.102,
+          "-X_0.25mm": 6.102,
+          "+Y_0.25mm": 4.316,
+          "-Y_0.25mm": 4.316
+        },
+        "lift_4p6mm_mm3": 0.0,
+        "drop_stop_0p5mm_mm3": 183.12,
+        "folded_sh1_clash_mm3": 0.0,
+        "thumb_sweep_vs_base_mm3": 0.0
+      },
+      "alt_(-80,60)": {
+        "xy_mm": [
+          -80.0,
+          60.0
+        ],
+        "seated_clash_mm3": 0.0,
+        "lateral_0p25mm_clutch_mm3": {
+          "+X_0.25mm": 6.102,
+          "-X_0.25mm": 6.102,
+          "+Y_0.25mm": 4.316,
+          "-Y_0.25mm": 4.316
+        },
+        "lift_4p6mm_mm3": 0.0,
+        "drop_stop_0p5mm_mm3": 183.12,
+        "folded_sh1_clash_mm3": 0.0,
+        "thumb_sweep_vs_base_mm3": 21.948
+      },
+      "alt_(-64,60)": {
+        "xy_mm": [
+          -64.0,
+          60.0
+        ],
+        "seated_clash_mm3": 0.0,
+        "lateral_0p25mm_clutch_mm3": {
+          "+X_0.25mm": 6.102,
+          "-X_0.25mm": 6.102,
+          "+Y_0.25mm": 4.316,
+          "-Y_0.25mm": 4.316
+        },
+        "lift_4p6mm_mm3": 0.0,
+        "drop_stop_0p5mm_mm3": 161.77,
+        "folded_sh1_clash_mm3": 0.0,
+        "thumb_sweep_vs_base_mm3": 0.0
+      },
+      "alt_(+16,60)": {
+        "xy_mm": [
+          16.0,
+          60.0
+        ],
+        "seated_clash_mm3": 0.0,
+        "lateral_0p25mm_clutch_mm3": {
+          "+X_0.25mm": 6.102,
+          "-X_0.25mm": 6.102,
+          "+Y_0.25mm": 4.316,
+          "-Y_0.25mm": 4.316
+        },
+        "lift_4p6mm_mm3": 0.0,
+        "drop_stop_0p5mm_mm3": 161.77,
+        "folded_sh1_clash_mm3": 0.0,
+        "thumb_sweep_vs_base_mm3": 0.0
+      }
+    },
+    "three_control_deck_coexistence_mm3": {
+      "dj1_vs_dk1_mm3": 0.0,
+      "dj1_vs_dp1_mm3": 0.0,
+      "dk1_vs_dp1_mm3": 0.0,
+      "sweep_vs_dk1_mm3": 0.0,
+      "sweep_vs_dp1_mm3": 0.0
+    },
+    "folded_0deg_clearances_mm": {
+      "folded_sh1_bezel_z_mm": 46.8,
+      "folded_sh1_glass_z_mm": 49.0,
+      "dj1_com15168_cap_top_z_mm": 46.0,
+      "dj1_com15168_bezel_mm": 0.8,
+      "dj1_com15168_glass_mm": 3.0,
+      "dk1_knob_bezel_mm": 9.0,
+      "dp1_gamepad_bezel_mm": 21.53
+    }
+  },
+  "slicer": {
+    "slicer_banner": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+    "profile": {
+      "machine": "Snapmaker U1 (0.4 nozzle)",
+      "process": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+      "filament": "Generic PLA @U1 0.4 nozzle",
+      "bed_type": "Textured PEI Plate",
+      "nozzle_mm": 0.4,
+      "layer_mm": 0.2,
+      "walls": 3,
+      "infill": "15%",
+      "enable_support": false,
+      "brim": false,
+      "enable_prime_tower": false,
+      "logical_tool": "T0"
+    },
+    "topology_gate_regression": {
+      "synthetic_collapsed_zero_area_mesh_rejected": "PASS_REJECTED",
+      "detail": "Topology gate REJECTED synthetic_collapsed_mesh: V=8, F=13, zero_area=1, is_watertight=False, is_volume=False, is_winding_consistent=True, trimesh_vol=8000.0000, manifold_status=No error, manifold_vol=8000.0000"
+    },
+    "neutral_3mf": {
+      "file": "print/r5-plate2-three-controls.3mf",
+      "sha256": "7d732f2bca80d7497c64a6d2ff362f13fe383b7b16da71a73c661c83fe72377a",
+      "bytes": 150569,
+      "object_count": 3,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1e-07,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "dk1_knob_carrier#1",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dj1_joystick_carrier#2",
+            "vertices": 2933,
+            "faces": 5862,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dp1_gamepad_carrier#3",
+            "vertices": 2616,
+            "faces": 5228,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      }
+    },
+    "saved_gcode_3mf": {
+      "file": "print/u1-sliced/r5-plate2-three-controls-u1-generic-pla.gcode.3mf",
+      "sha256": "f56c7d095d8615622648872c75ef20276efa86a3a96d78bd695dcffea85e5338",
+      "bytes": 972525,
+      "object_count": 3,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1.62e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "dk1_knob_carrier#1",
+            "vertices": 2088,
+            "faces": 4172,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.23e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dj1_joystick_carrier#2",
+            "vertices": 2933,
+            "faces": 5862,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.62e-05,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "dp1_gamepad_carrier#3",
+            "vertices": 2616,
+            "faces": 5228,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1.37e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "layers": 62,
+      "max_z_mm": 12.4,
+      "estimated_filament_g": 21.24,
+      "estimated_filament_m": 0.0,
+      "estimated_time": "51m 43s",
+      "prediction_seconds": 3103,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 0.0,
+      "bridge_extrusion_mm": 13095.74,
+      "extrusion_xy_bounds_mm": [
+        66.31,
+        96.31,
+        229.69,
+        159.69
+      ],
+      "supports_used": false,
+      "brim_used": false,
+      "estimated_print_time": "51m 43s",
+      "gcode_sha256": "95c6deb1eb16d694a3ad0fc2011fa665817c2d66a179b3b12dabed08233dc0de",
+      "gcode_bytes": 4299713,
+      "tools_used": [
+        "T0"
+      ],
+      "nozzle_temps_c": [
+        160,
+        220
+      ],
+      "bed_temps_c": [
+        65
+      ],
+      "filament_type": "PLA",
+      "nozzle_diameter_mm": "0.4,0.4,0.4,0.4",
+      "layer_height_mm": "0.2",
+      "bridge_layers_segment_counts": {
+        "6.4": 891,
+        "6.6": 3
+      },
+      "total_z_layers": 62
+    },
+    "gcode_audit_sheet": {
+      "file": "verification/u1-gcode-r5-three-controls.png",
+      "sha256": "ab6533bfe8cdc63f983a71f45f1755386930290ecb8f008ffd3ad5138fd975bc"
+    }
+  },
+  "preview_images": {
+    "05-r5-three-controls-plate-preview.png": {
+      "file": "images/05-r5-three-controls-plate-preview.png",
+      "sha256": "ec0e19d11d56f90bab953fe7af18a3b8f76da8e56b32846d97789048c0b1c67e"
+    },
+    "06-r5-three-controls-fitted-deck.png": {
+      "file": "images/06-r5-three-controls-fitted-deck.png",
+      "sha256": "00eebf6489bb19a0dc2679a1cb457f06c543688674e7fffc060f5248ea4db7f3"
+    }
+  }
+}
