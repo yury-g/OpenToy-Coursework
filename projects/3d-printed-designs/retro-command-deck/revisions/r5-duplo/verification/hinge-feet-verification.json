@@ -1,0 +1,297 @@
+{
+  "schema": "opentoy-retro-command-deck-r5-hinge-feet-v1",
+  "generated_at_utc": "2026-12-13T19:19:39Z",
+  "physical_fit_status": "NOT_TESTED_UNPRINTED",
+  "network_or_printer_actions": "NONE",
+  "unchanged_baseline_sha256": {
+    "print/base.stl": "a594812364337cc80e1c966615774997752c4544a1a4fac1d42a9b4bd78897df",
+    "print/left.stl": "3d7e85e8c9fa0f230bb1d67b8d4d9325dce02525748e7b663bbde83c060b104a",
+    "print/right.stl": "0bbdc9b4d9ce459b6d6f32a9dec8588f9e745597f8ddb7eb1910aaaea616b452",
+    "print/dk1_knob_carrier.stl": "f904256473db7eaabc97f6c129d03e9b1015bc76d36e49991cbbfa3e5c543f74",
+    "print/dp1_gamepad_carrier.stl": "8b54a397f74adf0266df5e0c965f2cf0ed44caac51b950ac567eae0701231ec9",
+    "print/dj1_joystick_carrier.stl": "dfd3d442de549551485a9f1e3d10db7d549ed19dea6b1282a37b9a339e6f8e78",
+    "print/r5-plate2-three-controls.3mf": "7d732f2bca80d7497c64a6d2ff362f13fe383b7b16da71a73c661c83fe72377a"
+  },
+  "raw_stl_topology": {
+    "hf1l_hinge_foot.stl": {
+      "file": "print/hf1l_hinge_foot.stl",
+      "sha256": "b373138197f5d267637c3a1b94ea739eea691e49e568e142cffebabb0b1e6059",
+      "vertices": 618,
+      "faces": 1232,
+      "zero_area_triangles": 0,
+      "min_edge_mm": 0.027742,
+      "connected_bodies": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "float32_bed_watertight": true,
+      "bounds_min_mm": [
+        -26.45,
+        -20.05,
+        0.0
+      ],
+      "bounds_max_mm": [
+        26.4,
+        20.05,
+        51.5
+      ],
+      "size_mm": [
+        52.85,
+        40.1,
+        51.5
+      ],
+      "volume_cm3": 11.5712
+    },
+    "hf1r_hinge_foot.stl": {
+      "file": "print/hf1r_hinge_foot.stl",
+      "sha256": "445caf19ef85f16b2146c94b60fc8e75a0b8ed6b0e8be8257081aa0c4b370008",
+      "vertices": 669,
+      "faces": 1334,
+      "zero_area_triangles": 0,
+      "min_edge_mm": 0.027742,
+      "connected_bodies": 1,
+      "is_watertight": true,
+      "is_volume": true,
+      "is_winding_consistent": true,
+      "manifold3d_status": "No error",
+      "float32_bed_watertight": true,
+      "bounds_min_mm": [
+        -26.4,
+        -20.05,
+        0.0
+      ],
+      "bounds_max_mm": [
+        26.45,
+        20.05,
+        51.5
+      ],
+      "size_mm": [
+        52.85,
+        40.1,
+        51.5
+      ],
+      "volume_cm3": 11.57
+    }
+  },
+  "geometry_and_retention_checks": {
+    "min_z_deck_mm": [
+      1.6,
+      1.6
+    ],
+    "zero_protrusion_below_sb1_floor": true,
+    "seated_clashes_mm3": {
+      "hf1l_vs_tray_mm3": 0.0,
+      "hf1r_vs_tray_mm3": 0.0,
+      "hf1l_vs_l0_mm3": 0.0,
+      "hf1r_vs_r0_mm3": 0.0,
+      "hf1l_vs_dj1_and_com15168_and_plugs_mm3": 0.0,
+      "hf1r_vs_dk1_and_dp1_mm3": 0.0
+    },
+    "duplo_row6_lateral_engagement_mm3": {
+      "HF1L_R5": {
+        "+X_0.25mm": 3.494,
+        "-X_0.25mm": 3.743,
+        "+Y_0.25mm": 5.366,
+        "-Y_0.25mm": 5.366
+      },
+      "HF1R_R5": {
+        "+X_0.25mm": 3.743,
+        "-X_0.25mm": 3.494,
+        "+Y_0.25mm": 5.366,
+        "-Y_0.25mm": 5.366
+      }
+    },
+    "positive_upward_retention": {
+      "+Z_0.5mm": {
+        "hf1l_vs_sb1_arch_mm3": 0.0,
+        "hf1r_vs_sb1_arch_mm3": 0.0,
+        "l0_vs_hf1l_arm_mm3": 56.6,
+        "r0_vs_hf1r_arm_mm3": 56.6
+      },
+      "+Z_1.0mm": {
+        "hf1l_vs_sb1_arch_mm3": 4.74,
+        "hf1r_vs_sb1_arch_mm3": 4.74,
+        "l0_vs_hf1l_arm_mm3": 128.83,
+        "r0_vs_hf1r_arm_mm3": 128.83
+      },
+      "+Z_2.0mm": {
+        "hf1l_vs_sb1_arch_mm3": 15.29,
+        "hf1r_vs_sb1_arch_mm3": 15.29,
+        "l0_vs_hf1l_arm_mm3": 282.64,
+        "r0_vs_hf1r_arm_mm3": 282.64
+      },
+      "+Z_3.0mm": {
+        "hf1l_vs_sb1_arch_mm3": 25.83,
+        "hf1r_vs_sb1_arch_mm3": 25.83,
+        "l0_vs_hf1l_arm_mm3": 445.42,
+        "r0_vs_hf1r_arm_mm3": 445.42
+      }
+    },
+    "l0_counterbore_xy_lock_mm3": {
+      "+X_0.8mm": 3.591,
+      "-X_0.8mm": 1.57,
+      "+Y_0.8mm": 2.475,
+      "-Y_0.8mm": 13.879
+    },
+    "cantilever_latch_mechanics": {
+      "thickness_mm": 1.35,
+      "free_length_mm": 23.4,
+      "deflection_mm": 2.1,
+      "estimated_bending_strain_pct": 0.777,
+      "print_fiber_orientation": "Continuous Y-Z in-plane XY extrusion fibers (side-printed; zero Z-layer bending)",
+      "physical_snap_and_creep_status": "NOT_TESTED_UNPRINTED"
+    },
+    "straight_down_install_16steps_max_clash_mm3": 0.0,
+    "fold_sweep_0_to_110_plus_stops_max_clash_mm3": 0.0,
+    "sh1_liftout_46steps_at_110deg_max_clash_mm3": 0.0,
+    "open_110deg_usbc_h1_plug_max_clash_mm3": 0.0
+  },
+  "slicer": {
+    "slicer_banner": "Snapmaker_Orca-01.10.01.50 (Snapmaker Orca 2.2.4)",
+    "profile": {
+      "machine": "Snapmaker U1 (0.4 nozzle)",
+      "process": "0.20mm Standard @Snapmaker U1 (0.4 nozzle)",
+      "filament": "Generic PLA @U1 0.4 nozzle",
+      "bed_type": "Textured PEI Plate",
+      "nozzle_mm": 0.4,
+      "layer_mm": 0.2,
+      "walls": 3,
+      "infill": "15%",
+      "enable_support": false,
+      "brim": false,
+      "enable_prime_tower": false,
+      "logical_tool": "T0"
+    },
+    "topology_gate_regression": {
+      "synthetic_collapsed_zero_area_mesh_rejected": "PASS_REJECTED",
+      "detail": "Topology gate REJECTED synthetic_collapsed_mesh: V=8, F=13, zero_area=1, is_watertight=False, is_volume=False, is_winding_consistent=True, trimesh_vol=8000.0000, manifold_status=No error, manifold_vol=8000.0000"
+    },
+    "neutral_3mf": {
+      "file": "print/r5-plate3-hinge-feet.3mf",
+      "sha256": "48b5752587456af7f9cc982c4c51be31fd5bb182c638fc17e08b8be3f2c92822",
+      "bytes": 25501,
+      "object_count": 2,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1e-07,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "hf1l_hinge_foot#1",
+            "vertices": 618,
+            "faces": 1232,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "hf1r_hinge_foot#2",
+            "vertices": 669,
+            "faces": 1334,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-07,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      }
+    },
+    "saved_gcode_3mf": {
+      "file": "print/u1-sliced/r5-plate3-hinge-feet-u1-generic-pla.gcode.3mf",
+      "sha256": "72e0be1fe73a861f2c86d1fff9fd400d25eebb3e95130f0d4f030442a973287f",
+      "bytes": 311079,
+      "object_count": 2,
+      "solid_readback_check": {
+        "pass": true,
+        "all_bodies_watertight_and_volume": true,
+        "all_identical_triangle_indices": true,
+        "max_vertex_error_mm": 1e-05,
+        "max_symdiff_mm3": 0.0,
+        "objects": [
+          {
+            "label": "hf1l_hinge_foot#1",
+            "vertices": 618,
+            "faces": 1232,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 8.3e-06,
+            "symdiff_mm3": 0.0
+          },
+          {
+            "label": "hf1r_hinge_foot#2",
+            "vertices": 669,
+            "faces": 1334,
+            "zero_area_triangles": 0,
+            "is_watertight": true,
+            "is_volume": true,
+            "identical_triangle_indices": true,
+            "max_vertex_error_mm": 1e-05,
+            "symdiff_mm3": 0.0
+          }
+        ]
+      },
+      "md5_verified": true,
+      "privacy_audit": "PASS_0_LEAKS",
+      "estimated_print_time": "56m 14s",
+      "supports_used": false,
+      "brim_used": false,
+      "layers": 257,
+      "max_z_mm": 51.4,
+      "estimated_filament_g": 19.93,
+      "estimated_filament_m": 0.0,
+      "estimated_time": "56m 14s",
+      "prediction_seconds": 3374,
+      "support_extrusion_mm": 0.0,
+      "brim_skirt_extrusion_mm": 0.0,
+      "overhang_extrusion_mm": 48.03,
+      "bridge_extrusion_mm": 3763.69,
+      "extrusion_xy_bounds_mm": [
+        71.78,
+        115.16,
+        198.22,
+        154.84
+      ],
+      "gcode_sha256": "d52dd7c4be42e22d54f8cee572d458aae97578f869d0947a08a97e4f77d5b462",
+      "gcode_bytes": 2969220,
+      "tools_used": [
+        "T0"
+      ],
+      "nozzle_temps_c": [
+        160,
+        220
+      ],
+      "bed_temps_c": [
+        65
+      ],
+      "filament_used_mm": 6681.56,
+      "filament_used_m": 6.682,
+      "filament_type": "PLA",
+      "bridge_layer_count": 16,
+      "overhang_layer_count": 4
+    },
+    "gcode_audit_sheet": {
+      "file": "verification/u1-gcode-r5-hinge-feet.png",
+      "sha256": "52d72d8031d6fd82ed46f610aef2e1b1dc557652601884216602fce6b0e3ff4a"
+    }
+  },
+  "preview_images": {
+    "07-r5-hinge-feet-detail-and-section.png": {
+      "file": "images/07-r5-hinge-feet-detail-and-section.png",
+      "sha256": "518b7bfb0f373fdfe876b8401948355f2b7e46cf5ebaad89b12a6de8ef0d0f9f"
+    },
+    "08-r5-hinge-feet-assembled-deck.png": {
+      "file": "images/08-r5-hinge-feet-assembled-deck.png",
+      "sha256": "46735717a8aafd16466df54431af86c776b197c64df996cb9475dd526aeb9599"
+    }
+  }
+}
