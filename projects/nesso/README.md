@@ -5,6 +5,10 @@ sensor and touchscreen.
 
 [All projects](../README.md) · [Feather](../feather/README.md) · [3D printed designs](../3d-printed-designs/README.md) · [Archive](../../archive/README.md)
 
+## [Heartbeat Up](../nesso-n1/heartbeat-up/README.md)
+
+Tune speed, intensity and fade for a two-part pulse. Save a favorite and explore battery draw. The Nesso app is installed. The external Hub and motors still need a physical check.
+
 ## Animatronic Eyes 1 — touch puppetry
 
 ![Nesso eyes behavior animation](../animatronic-eyes/docs/images/nesso-eyes-behavior.gif)
