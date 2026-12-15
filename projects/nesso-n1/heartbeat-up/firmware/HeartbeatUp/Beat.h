@@ -86,7 +86,10 @@ struct Beat {
     const double period = periodMsDouble();
     const double phaseMs = phase_ * period;
     const double onset = (motor == 0) ? 0.0 : dubDelayMsDouble();
-    const double decay = (motor == 0) ? effectiveFadeMsDouble() : dubDecayMsDouble();
+    // Leave a tactile gap on a single motor, even for long tails.
+    const double maxFirst = dubDelayMsDouble() - kAttackMs - 45;
+    const double fadeMs = effectiveFadeMsDouble();
+    const double decay = (motor == 0 && fadeMs > maxFirst) ? maxFirst : fadeMs;
     const double tau = phaseMs - onset;
     const double total = static_cast<double>(kAttackMs) + decay;
 
@@ -212,13 +215,4 @@ struct Beat {
     return (requested < cap) ? requested : cap;
   }
 
-  double dubDecayMsDouble() const {
-    const double eff = effectiveFadeMsDouble();
-    double d = eff * 0.85;
-    const double minStep = static_cast<double>(kDecayStepMs);
-    if (d < minStep) {
-      d = (eff < minStep) ? eff : minStep;
-    }
-    return d;
-  }
 };

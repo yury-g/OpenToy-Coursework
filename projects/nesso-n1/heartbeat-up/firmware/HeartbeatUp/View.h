@@ -13,7 +13,7 @@ namespace heartbeat_view {
 
 constexpr int kWidth = 240;
 constexpr int kHeight = 135;
-constexpr const char *kAppTitle = "Heartbeat Up v1.0.0";
+constexpr const char *kAppTitle = "Heartbeat Up v1.1.0";
 constexpr const char *kAppCreated = "2026-12-15";
 
 inline int clampInt(int v, int lo, int hi) {
@@ -205,7 +205,7 @@ inline void drawMotorHeart(M5Canvas &canvas,
   // Crisp A/B tag next to the micro-bar.
   const uint16_t halo = canvas.color565(12, 4, 8);
   const uint16_t tagCol = connected ? canvas.color565(212, 170, 176) : canvas.color565(140, 112, 118);
-  drawHaloText(canvas, isLub ? "A" : "B", barX - 8, barY - 2, 1, tagCol, halo);
+  drawHaloText(canvas, isLub ? "LUB" : "DUB", barX - 22, barY - 2, 1, tagCol, halo);
 }
 
 inline void drawKnobColumn(M5Canvas &canvas,
@@ -291,10 +291,10 @@ inline void drawStatusOverlay(M5Canvas &canvas, int battery) {
 inline void drawHeartbeat(M5Canvas &canvas,
                           const Beat &beat,
                           int battery,
-                          int knobs,
-                          int motors,
-                          bool hub,
-                          bool showHeader) {
+                          bool knob,
+                          bool motor,
+                          bool touchClear,
+                          bool showHeader, int selected) {
   using namespace heartbeat_view;
 
   canvas.setTextFont(1);
@@ -322,8 +322,8 @@ inline void drawHeartbeat(M5Canvas &canvas,
                            ? ((ph - dubStartFrac) / 0.35)
                            : 0.0;
 
-  drawMotorHeart(canvas, 76, 53, 10, 5, p0, true, motors >= 1, beat.paused, ringA);
-  drawMotorHeart(canvas, 164, 53, 9, 4, p1, false, motors >= 2, beat.paused, ringB);
+  drawMotorHeart(canvas, 76, 53, 10, 5, p0, true, motor, beat.paused, ringA);
+  drawMotorHeart(canvas, 164, 53, 9, 4, p1, false, motor, beat.paused, ringB);
 
   // 4. Pause or silent state indicator (always visible regardless of showHeader).
   const uint16_t halo = canvas.color565(10, 4, 8);
@@ -342,14 +342,16 @@ inline void drawHeartbeat(M5Canvas &canvas,
     drawHaloCentered(canvas, "SILENT", 120, 50, 1, canvas.color565(216, 154, 162), halo);
   }
 
-  // 5. Missing device status alert (clear warning whenever not hub + 3 knobs + 2 motors).
+  // Show connection status separately from the animated rhythm.
   char line[40];
   std::snprintf(line, sizeof line, "%.2f beats/s", beat.bpm / 60.0);
   drawHaloText(canvas, line, 5, 86, 1, canvas.color565(255, 215, 194), halo);
-  if (!hub) std::snprintf(line, sizeof line, "No hub / swipe values");
-  else if (knobs<3 || motors<2) std::snprintf(line,sizeof line,"%d/3 knobs  %d/2 motors",knobs,motors);
-  else if (beat.effectiveFade()<beat.fade) std::snprintf(line,sizeof line,"Fade capped at %dms",beat.effectiveFade());
-  else std::snprintf(line,sizeof line,"B follows A by %dms",beat.dubDelayMs());
+  if(!touchClear) std::snprintf(line,sizeof line,"Check 0x38 / touch");
+  else if(!knob && !motor) std::snprintf(line,sizeof line,"No knob or motor");
+  else if(!motor) std::snprintf(line,sizeof line,"Knob OK / no motor");
+  else if(!knob) std::snprintf(line,sizeof line,"No knob / swipe");
+  else if(beat.effectiveFade()<beat.fade) std::snprintf(line,sizeof line,"Fade capped at %dms",beat.effectiveFade());
+  else std::snprintf(line,sizeof line,"Push knob to select");
   drawHaloText(canvas,line,235-textWidthPx(line,1),86,1,canvas.color565(250,198,119),halo);
 
   // 6. Live readouts aligned to the three physical knobs (Left, Center, Right).
@@ -377,12 +379,14 @@ inline void drawHeartbeat(M5Canvas &canvas,
   const float effFrac = static_cast<float>(clampInt(effFade, Beat::kMinFadeMs, Beat::kMaxFadeMs) - Beat::kMinFadeMs) /
                         static_cast<float>(Beat::kMaxFadeMs - Beat::kMinFadeMs);
 
-  drawKnobColumn(canvas, 40, buf0, "BPM", bpmFrac, -1.0f, knobs >= 1,
+  drawKnobColumn(canvas, 40, buf0, "BPM", bpmFrac, -1.0f, selected == 0,
                  canvas.color565(245, 76, 86));
-  drawKnobColumn(canvas, 120, buf1, "INTENSITY", intFrac, -1.0f, knobs >= 2,
+  drawKnobColumn(canvas, 120, buf1, "INTENSITY", intFrac, -1.0f, selected == 1,
                  canvas.color565(250, 124, 88));
-  drawKnobColumn(canvas, 200, buf2, "FADE ms", fadeFrac, effFrac, knobs >= 3,
+  drawKnobColumn(canvas, 200, buf2, "FADE ms", fadeFrac, effFrac, selected == 2,
                  canvas.color565(242, 168, 92));
+
+  canvas.drawRoundRect(2+80*selected,97,76,38,5,canvas.color565(255,197,77));
 
   // 7. Overlaid status header drawn strictly last (v1.1 standard: no opaque bar, fixed layout).
   if (showHeader) {

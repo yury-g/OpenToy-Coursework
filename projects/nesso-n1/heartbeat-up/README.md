@@ -1,8 +1,8 @@
 # Heartbeat Up · Nesso N1
 
-Tune a two-part vibration with three knobs or the touchscreen. The first heart pulses on A. The second answers on B at lower power. Both hearts animate even without motors.
+Tune a two-part vibration with one push encoder and one Vibro. The left heart marks the first hit. The right heart marks the softer second hit on the same motor. Both animate when the motor is absent.
 
-**Version 1.0.0 · December 15, 2026** — Installed on a Nesso N1 over USB. USB telemetry confirmed startup, frame updates, touchscreen speed adjustment, pause and battery readings. The physical Hub did not respond on that run. Knob movement, vibration, favorite recall and battery-only runtime still need a bench check.
+**Version 1.1.0 · December 15, 2026** — Installed on a Nesso N1 over USB. USB telemetry confirmed display updates, battery readings and encoder packets at 0x3A. Version 1.0.0 also registered touchscreen speed adjustment and pause. Motor operation, favorite recall and battery-only runtime still need a bench check.
 
 ![Renderer simulation with the Hub disconnected](preview.png)
 
@@ -10,27 +10,29 @@ Tune a two-part vibration with three knobs or the touchscreen. The first heart p
 
 ## Tune and save
 
+Turn the knob to change the outlined number. Press the shaft to cycle through speed, intensity and fade. Tap a number to select it or drag vertically to change it directly.
+
 | Control | Effect | Initial setting |
 | --- | --- | --- |
-| First knob or swipe vertically from the BPM number | 40–160 BPM, in steps of 2 | 72 BPM or 1.20 beats/s |
-| Second knob or swipe from intensity | 0–100%, in steps of 5. Zero silences both motors | 65% |
-| Third knob or swipe from fade | 40–500 ms, in steps of 20 | 180 ms |
+| Speed | 40–160 BPM, in steps of 2 | 72 BPM or 1.20 beats/s |
+| Intensity | 0–100%, in steps of 5. Zero silences both motors | 65% |
+| Fade | 40–500 ms, in steps of 20 | 180 ms |
 | Tap the hearts | Pause or resume both pulses | Playing |
 | Yellow front button A | Click to save one favorite. Hold for 0.9 s to recall it. Startup loads that favorite | No preset required |
 | Tap the header or click B | Open the battery page. Tap again to return | Main view |
 | Hold B for 0.9 s | Hide or restore the status header for this session | Visible |
 
-At 72 BPM each cycle lasts about 833 ms. A starts at 0 ms and B at 250 ms. Each pulse rises over 20 ms and decays in steps. B has a shorter tail. At high speeds the engine shortens long fades to preserve a quiet interval. The numbers show the requested settings. Intensity describes a control level and does not measure force.
+At 72 BPM each cycle lasts about 833 ms. The first hit starts at 0 ms and the second at 250 ms. Each pulse rises over 20 ms and decays in steps. The first pulse ends at least 45 ms before the second begins. At high speeds the engine shortens long fades to preserve a quiet interval. The numbers show the requested settings. Intensity describes a control level and does not measure force.
 
 ## Connections
 
-Power down to rewire. Connect the Nesso **Qwiic** socket to an unnumbered socket centered on a short edge of the [Modulino Hub](https://docs.arduino.cc/resources/datasheets/ABX00100-datasheet.pdf#page=8). The Hub contains the multiplexer. Give each accessory its own numbered port. The app assigns roles in ascending port order within each type. For example, use 0, 1, 2 for speed, intensity and fade, then 3 and 4 for A and B.
+Power down to rewire. Connect **Nesso Qwiic → Modulino Knob → Modulino Vibro** using the spare Qwiic socket on the knob. No Hub is needed. Use one knob at 0x3A or 0x3B.
 
-**Check motor addresses before use.** The [Nesso touchscreen](https://docs.arduino.cc/resources/datasheets/TPX00227-datasheet.pdf#page=20) is upstream at 7-bit address 0x38. [Arduino’s AddressChanger](https://github.com/arduino-libraries/Arduino_Modulino/blob/main/examples/Utilities/AddressChanger/AddressChanger.ino) lists the Vibro at that address too. The Hub isolates downstream devices from one another but cannot isolate the touchscreen from a selected channel.
+**Check motor addresses before use.** The [Nesso touchscreen](https://docs.arduino.cc/resources/datasheets/TPX00227-datasheet.pdf#page=20) is upstream at 7-bit address 0x38. [Arduino’s AddressChanger](https://github.com/arduino-libraries/Arduino_Modulino/blob/main/examples/Utilities/AddressChanger/AddressChanger.ino) lists the Vibro at that address too. A Hub downstream of the Nesso cannot isolate its touchscreen from a selected channel.
 
-- On a separate, conflict-free 3.3 V I²C controller, verify each Vibro separately. If needed, use Arduino’s AddressChanger there to assign 0x30 and 0x31, then power-cycle and verify. Leave the Nesso disconnected during address changes.
-- The app checks for Vibro pinstrap 0x70 at 0x30, 0x31 and 0x1D. It never sends motor commands to 0x38. Knobs use 0x3A or 0x3B. Use a single Hub in the range 0x70–0x77.
-- Missing hardware triggers automatic retries. Serial at 115200 accepts **status** and **scan** with a newline. A and B count acknowledged nonzero motor commands. Confirm by feel before treating either as a working motor.
+- On a separate, conflict-free 3.3 V I²C controller, verify the Vibro alone. If needed, use Arduino’s AddressChanger there to assign 0x30, then power-cycle and verify. Leave the Nesso disconnected during address changes.
+- The app checks for Vibro pinstrap 0x70 at 0x30, 0x31 and 0x1D. It never sends motor commands to 0x38. A failed touchscreen ID check disables touch input and shows a warning.
+- Missing hardware triggers automatic retries. Serial at 115200 accepts **status** and **scan** with a newline. The lub and dub counters track acknowledged nonzero motor commands for each part of the beat. Confirm by feel before treating either as a working motor.
 
 ## Power experiment
 

@@ -7,7 +7,7 @@ sensor and touchscreen.
 
 ## [Heartbeat Up](../nesso-n1/heartbeat-up/README.md)
 
-Tune speed, intensity and fade for a two-part pulse. Save a favorite and explore battery draw. The Nesso app is installed. The external Hub and motors still need a physical check.
+Tune speed, intensity and fade for a two-part pulse. Save a favorite and explore battery draw. The Nesso app is installed. The direct knob responds. Motor testing is pending.
 
 ## Animatronic Eyes 1 — touch puppetry
 
