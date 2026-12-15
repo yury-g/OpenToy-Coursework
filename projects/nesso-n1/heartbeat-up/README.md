@@ -2,7 +2,7 @@
 
 Tune a two-part vibration with three knobs or the touchscreen. The first heart pulses on A. The second answers on B at lower power. Both hearts animate even without motors.
 
-**Version 1.0.0 · December 15, 2026** — Installed on a Nesso N1 over USB. USB telemetry confirmed startup, frame updates, a touchscreen pause and battery readings. The physical Hub did not respond on that run. Knob movement, vibration, touch adjustment, favorite recall and battery-only runtime still need a bench check.
+**Version 1.0.0 · December 15, 2026** — Installed on a Nesso N1 over USB. USB telemetry confirmed startup, frame updates, touchscreen speed adjustment, pause and battery readings. The physical Hub did not respond on that run. Knob movement, vibration, favorite recall and battery-only runtime still need a bench check.
 
 ![Renderer simulation with the Hub disconnected](preview.png)
 
