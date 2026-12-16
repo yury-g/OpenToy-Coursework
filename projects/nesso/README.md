@@ -7,7 +7,7 @@ sensor and touchscreen.
 
 ## [Heartbeat Up](../nesso-n1/heartbeat-up/README.md)
 
-Tune speed, intensity and fade for a two-part pulse. Save a favorite and explore battery draw. The Nesso app is installed. The direct knob responds. Motor testing is pending.
+Tune speed, intensity and fade for a two-part pulse. Save a favorite and explore battery draw. Version 1.2.0 runs on the Nesso with a SparkFun haptic and a Modulino Vibro. Press A or B to pause and wake the screen.
 
 ## Animatronic Eyes 1 — touch puppetry
 

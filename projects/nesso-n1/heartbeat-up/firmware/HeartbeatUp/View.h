@@ -13,7 +13,7 @@ namespace heartbeat_view {
 
 constexpr int kWidth = 240;
 constexpr int kHeight = 135;
-constexpr const char *kAppTitle = "Heartbeat Up v1.1.0";
+constexpr const char *kAppTitle = "Heartbeat Up v1.2.0";
 constexpr const char *kAppCreated = "2026-12-15";
 
 inline int clampInt(int v, int lo, int hi) {
@@ -294,7 +294,7 @@ inline void drawHeartbeat(M5Canvas &canvas,
                           bool knob,
                           bool motor,
                           bool touchClear,
-                          bool showHeader, int selected) {
+                          bool showHeader, int selected, bool paired=false) {
   using namespace heartbeat_view;
 
   canvas.setTextFont(1);
@@ -347,6 +347,7 @@ inline void drawHeartbeat(M5Canvas &canvas,
   std::snprintf(line, sizeof line, "%.2f beats/s", beat.bpm / 60.0);
   drawHaloText(canvas, line, 5, 86, 1, canvas.color565(255, 215, 194), halo);
   if(!touchClear) std::snprintf(line,sizeof line,"Check 0x38 / touch");
+  else if(paired) std::snprintf(line,sizeof line,beat.paused?"Tap hearts to play":"Press A or B to pause");
   else if(!knob && !motor) std::snprintf(line,sizeof line,"No knob or motor");
   else if(!motor) std::snprintf(line,sizeof line,"Knob OK / no motor");
   else if(!knob) std::snprintf(line,sizeof line,"No knob / swipe");

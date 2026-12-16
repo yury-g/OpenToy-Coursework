@@ -1,6 +1,6 @@
 # OpenToy on Arduino Nesso N1
 
-[Heartbeat Up](heartbeat-up/README.md) is a standalone Nesso app for a two-part vibration, one knob and a live battery display.
+[Heartbeat Up](heartbeat-up/README.md) is a standalone Nesso app for a two-part vibration with a SparkFun mux, touchscreen tuning and battery readings.
 
 Nesso runs the OpenToy Face v2 renderer on its built-in 135 × 240 display. Tap the left, center, or right third of the screen to tickle that side of the face. Turn the device upright for the gravity-driven face orientation. Shake it for a startled, then dizzy pose. The two programmable buttons shift the shade of orange.
 

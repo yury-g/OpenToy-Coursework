@@ -6,11 +6,25 @@
 #include "View.h"
 #include "Accessories.h"
 #include "Power.h"
+#include "SparkPair.h"
+#include <esp_system.h>
 
 namespace {
 M5Canvas panel(&M5.Display);
 Beat beat;
 Battery battery;
+SparkPair<m5::I2C_Class> pairDrive(M5.In_I2C);
+// The LCD and touch controller share reset. Reinitialize both via a soft
+// restart on pause. This handoff never writes over the saved favorite.
+struct PauseState {
+  uint32_t magic;
+  int bpm,intensity,fade,fault,ma,mw,minutes,external;
+  uint32_t first,second;
+};
+RTC_NOINIT_ATTR PauseState handoff;
+constexpr uint32_t pauseKey=0x48425531;
+bool countdown=false, haveSample=false;
+int fault=0;
 Accessories<m5::I2C_Class> io(M5.In_I2C);
 bool ready=false, header=true, powerPage=false;
 uint32_t started, noticeAt, changedAt;
@@ -67,6 +81,9 @@ void measure() {
 void inputs(uint32_t now) {
   M5.update();
   if(now-started<350) return;
+  if(countdown && (M5.BtnA.isPressed() || M5.BtnB.isPressed())){
+    countdown=false; beat.paused=true; toast("Paused"); return;
+  }
   if(M5.BtnA.wasClicked()) toast(preset(true)?"Favorite saved":"Save failed");
   if(M5.BtnA.wasHold()) toast(preset(false)?"Favorite recalled":"No favorite yet");
   if(M5.BtnB.wasClicked()) powerPage=!powerPage;
@@ -86,7 +103,7 @@ void inputs(uint32_t now) {
     if(now-tapAt<240) return;
     tapAt=now; ++touches;
     if(powerPage || pt.y<24) powerPage=!powerPage;
-    else if(pt.y<80) { beat.paused=!beat.paused; battery.reset(); }
+    else if(pt.y<80) { countdown=false; beat.paused=!beat.paused; battery.reset(); }
     else { selected=field=pt.x/80; lastY=pt.y; }
   } else if(field>=0 && field<3) {
     int d=(lastY-pt.y)/4;
@@ -95,12 +112,15 @@ void inputs(uint32_t now) {
 }
 
 void status() {
-  Serial.printf("Heartbeat Up 1.1.0 bpm=%d bps=%.2f intensity=%d fade=%d paused=%d "
+  Serial.printf("Heartbeat Up 1.2.0 bpm=%d bps=%.2f intensity=%d fade=%d paused=%d "
     "mV=%d mA=%d mW=%d ext=%d pct=%d min=%d touches=%u frames=%u ",
     beat.bpm,beat.bpm/60.,beat.intensity,beat.fade,beat.paused,
     battery.mv,battery.ma,battery.mw(),battery.external,battery.percent,battery.minutes,touches,frames);
-  Serial.printf("selected=%d touch_ok=%d ",selected,touchClear);
-  io.report(Serial);
+  Serial.printf("selected=%d touch_ok=%d ",selected,touchClear && !pairDrive.playing);
+  if(pairDrive.present || fault)
+    Serial.printf("paired=%d playing=%d lub=%u dub=%u fault=%d\n",
+      pairDrive.present,pairDrive.playing,pairDrive.lub,pairDrive.dub,fault);
+  else io.report(Serial);
 }
 
 void identify(bool verbose) {
@@ -116,6 +136,13 @@ void identify(bool verbose) {
     Serial.println();
   }
 }
+void stopPair(int reason) {
+  if(!pairDrive.finish())reason=4;
+  handoff={pauseKey,beat.bpm,beat.intensity,beat.fade,reason,battery.ma,battery.mw(),
+           battery.minutes,battery.external,pairDrive.lub,pairDrive.dub};
+  ESP.restart();
+}
+
 void serialInput() {
   static char cmd[16];
   static int len=0;
@@ -124,7 +151,12 @@ void serialInput() {
     if(c=='\n'||c=='\r'){
       cmd[len]=0;
       if(!strcmp(cmd,"status")||!strcmp(cmd,"?")) status();
-      if(!strcmp(cmd,"scan")) { identify(true); status(); }
+      if(pairDrive.present && !strcmp(cmd,"pause")) {
+        if(pairDrive.playing)stopPair(0);
+        countdown=false; beat.paused=true;
+      }
+      if(pairDrive.present && !strcmp(cmd,"play")) { countdown=false; beat.paused=false; }
+      if(!pairDrive.playing && !strcmp(cmd,"scan")) { identify(true); status(); }
       len=0;
     } else if(len<15) cmd[len++]=c;
   }
@@ -184,13 +216,18 @@ void drawPower() {
   else if(battery.minutes<0) strcpy(s,"Sampling load...");
   else snprintf(s,sizeof s,"~%dh %02dm left",battery.minutes/60,battery.minutes%60);
   info(82,s,0xffcb67U,2);
-  info(106,"mW = volts x |mA| at the battery",0xbbd1e4U);
+  if(haveSample) {
+    if(handoff.minutes>=0)
+      snprintf(s,sizeof s,"Last play: %d mW  ~%dh %02dm",handoff.mw,handoff.minutes/60,handoff.minutes%60);
+    else snprintf(s,sizeof s,"Last play: %+d mA  %d mW at cell",handoff.ma,handoff.mw);
+    info(106,s,0x8ad4ffU);
+  } else info(106,"mW = volts x |mA| at the battery",0xbbd1e4U);
   info(120,battery.external?"USB input power is not measured":"Estimate uses 250 mAh x level / load",0xbbd1e4U);
 }
 void render(uint32_t now) {
   if(powerPage) drawPower();
   else {
-    drawHeartbeat(panel,beat,battery.percent,io.knob!=0,io.motor!=0,touchClear,header,selected);
+    drawHeartbeat(panel,beat,battery.percent,io.knob!=0,io.motor!=0 || pairDrive.present,touchClear,header,selected,pairDrive.present);
     if(header && battery.percent>=0) {
       char row[40];
       if(battery.minutes>=0)
@@ -238,11 +275,46 @@ void setup() {
   M5.update(); M5.update();
   M5.BtnA.setHoldThresh(900);
   M5.BtnB.setHoldThresh(900);
-  if(preset(false)) toast("Favorite loaded");
+  bool resumeUI=esp_reset_reason()==ESP_RST_SW && handoff.magic==pauseKey;
+  handoff.magic=0;
+  pairDrive.detect();
+  if(resumeUI) {
+    beat.bpm=handoff.bpm; beat.intensity=handoff.intensity; beat.fade=handoff.fade;
+    beat.paused=true; fault=handoff.fault;
+    pairDrive.lub=handoff.first; pairDrive.dub=handoff.second;
+    haveSample=handoff.first>0 && !fault;
+    toast(fault?"Check MUX 7 + 0":"Swipe to adjust");
+  } else {
+    if(preset(false)) toast("Favorite loaded");
+    if(pairDrive.present) {
+      countdown=esp_reset_reason()==ESP_RST_POWERON || esp_reset_reason()==ESP_RST_EXT ||
+                esp_reset_reason()==ESP_RST_USB;
+      beat.paused=!countdown;
+      toast(countdown?"A / B to pause":"Tap hearts to play");
+    }
+  }
   measure();
   identify(false);
   started=millis(); ready=true;
   status();
+}
+
+void pairedLoop(uint32_t now) {
+  static uint32_t output,gauge;
+  static int presses=0;
+  if(now-output>=20) {
+    output=now;
+    int keys=pairDrive.buttons();
+    if(keys<0)stopPair(2);
+    presses=(keys&3)==3?0:presses+1;
+    if(presses>=2)stopPair(0);
+    beat.tick(now);
+    int a=beat.power(0), b=beat.power(1);
+    if(!pairDrive.drive(a,b))stopPair(3);
+    if(!a && !b && now-gauge>=1000) { gauge=now; measure(); }
+  }
+  serialInput();
+  delay(1);
 }
 
 void loop() {
@@ -250,6 +322,7 @@ void loop() {
   static uint32_t controls,scan,output,draw,gauge;
   static int previous=0;
   uint32_t now=millis();
+  if(pairDrive.playing) { pairedLoop(now); return; }
   if(now-controls>=16){
     controls=now;
     inputs(now);
@@ -260,11 +333,20 @@ void loop() {
     }
     if(delta) { powerPage=false; change(selected,delta); }
   }
+  if(pairDrive.present && !beat.paused && (!countdown || now-started>=2400)) {
+    countdown=false;
+    if(!pairDrive.begin())stopPair(1);
+    fault=0; battery.reset();
+    Beat fresh;
+    fresh.bpm=beat.bpm; fresh.intensity=beat.intensity; fresh.fade=beat.fade;
+    beat=fresh;
+    return;
+  }
   beat.tick(now);
   if(now-output>=20){
     output=now;
     int a=beat.power(0), b=beat.power(1);
-    if(io.motor && (a || b || previous)) io.drive(a,b);
+    if(!pairDrive.present && io.motor && (a || b || previous)) io.drive(a,b);
     previous=a+b;
   }
   if(now-draw>=40) { draw=now; render(now); }
